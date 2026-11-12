@@ -1,0 +1,19 @@
+﻿base            300000 books, 0 failures, RTP 96.700012% -> Studio 96.70% OK, brute-force way checks 3000, tiers {'normal': 45000, 'super': 18000, 'legendary': 9000, 'hidden': 3000}, retriggers 565
+enhancer        300000 books, 0 failures, RTP 96.700006% -> Studio 96.70% OK, brute-force way checks 3000, tiers {'normal': 60000, 'super': 27000, 'legendary': 13500, 'hidden': 4500}, retriggers 793
+buy_normal      100000 books, 0 failures, RTP 96.700000% -> Studio 96.70% OK, brute-force way checks 3000, tiers {'normal': 100000}, retriggers 750
+buy_super       100000 books, 0 failures, RTP 96.700000% -> Studio 96.70% OK, brute-force way checks 3000, tiers {'super': 100000}, retriggers 874
+buy_legendary    50000 books, 0 failures, RTP 96.700000% -> Studio 96.70% OK, brute-force way checks 3000, tiers {'legendary': 50000}, retriggers 406
+mult_drop       200000 books, 0 failures, RTP 96.700000% -> Studio 96.70% OK, brute-force way checks 3000
+degen           200000 books, 0 failures, RTP 96.700000% -> Studio 96.70% OK, brute-force way checks 3000
+ALL CHECKS PASS
+verify exit=0
+  paid_feature_two_mults_zero_pay: mult_drop book 6, pays 0.00x
+  guaranteed_refill_ends_chain: buy_super book 0, pays 203.40x
+  used_mult_clears: mult_drop book 10, pays 64.20x
+  bonus_one_or_two_scatters_nothing: buy_normal book 0, pays 13.50x
+  bonus_three_scatters_retrigger: buy_normal book 422, pays 879.30x
+  six_scatters_enter_hidden: base book 106, pays 91,500.00x
+  hidden_pays_guaranteed_max: enhancer book 106, pays 91,500.00x
+  round_reaches_cap: base book 106, pays 91,500.00x
+Wrote 8 test books to test_books/santa_paws_test_books.json
+testbooks exit=0
