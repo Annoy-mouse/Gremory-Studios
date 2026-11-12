@@ -80,7 +80,7 @@ When the math adds or changes an event, update `typesBookEvent.ts` and `bookEven
 
 ## Math
 
-> **Design status:** the studio brief is in [`math/santa_paws/BRIEF.md`](math/santa_paws/BRIEF.md): 6×4 tumbling ways, Multiplier Wilds 2×–1,000×, four bonus tiers (Normal, Super, Legendary, Hidden), and paid feature spins (Multiplier Drop, Degen Spin, Bonus Enhancer). The agreed rules, Stake Engine limits and open decisions are in [`math/santa_paws/SPEC.md`](math/santa_paws/SPEC.md). RTP is **96.70% in every mode** (Stake Studio's maximum). The code below is still the sample ways game until the spec is confirmed.
+> **Design status:** the studio brief is in [`math/santa_paws/BRIEF.md`](math/santa_paws/BRIEF.md): 6×4 tumbling ways, Multiplier Wilds 2×–1,000×, four bonus tiers (Normal, Super, Legendary, Hidden), and paid feature spins (Multiplier Drop, Degen Spin, Bonus Enhancer). The agreed rules, Stake Engine limits and open decisions are in [`math/santa_paws/SPEC.md`](math/santa_paws/SPEC.md). Every mode has the **same RTP, 96.70%** (Stake Studio's maximum), and Multiplier Wilds on the same winning way **add** their values. The code below is still the sample ways game until the spec is confirmed.
 
 The Santa Paws math lives in `math/santa_paws` (game ID `santa_paws`). It uses the Stake Engine Math SDK, which is pinned and kept unmodified as the `math-sdk` submodule. The SDK only loads games from its own `games/` folder, so a link script exposes our folder there.
 

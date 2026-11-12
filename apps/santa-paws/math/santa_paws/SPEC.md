@@ -1,4 +1,4 @@
-# Santa Paws — Math Spec (DRAFT v0.1, awaiting studio confirmation)
+# Santa Paws — Math Spec (DRAFT v0.2, awaiting studio confirmation)
 
 Response to [BRIEF.md](BRIEF.md). Nothing in this file is tuned yet; numbers marked *proposed* are starting points. Once the open decisions in §7 are answered, this becomes v1.0 and the math is built from it.
 
@@ -23,7 +23,7 @@ Stake's public review pages ("Core Requirements", "Submission Checklist", "Math 
 
 Every value in 97.70–98.00% is **1.0–1.3 points above the 96.70% maximum**.
 
-**Decided (D1): every mode targets 96.70%**, the highest RTP Studio accepts. Studio rounds RTP to four decimals before checking, so each mode is tuned to land in **96.690%–96.700%** (rounded value ≤ 0.9670). With every mode at the same value, the 0.5% spread rule is met.
+**Decided (D1): every mode has the same RTP, 96.70%**, the highest RTP Studio accepts. Studio rounds RTP to four decimals before checking, so every mode (base, each bonus buy, Multiplier Drop, Degen Spin, Bonus Enhancer) is tuned until it reads exactly **96.70%** at Studio's rounding. In practice that means landing in 96.6950%–96.7049%, aiming as close to 96.7000% as the book weights allow. The tuning report lists each mode's RTP to six decimals so any difference is visible. With every mode equal, the 0.5% spread rule is met.
 
 ## 2. What `$500`, `500max_1cent`, `100,000×` and `1,000×` refer to
 
@@ -98,9 +98,9 @@ The frontend currently uses the 5×3 sample config (`gameID '0_0_ways'`, symbols
 - **Used Multiplier Wild:** clears with the win; its value is gone, even if the tumble continues.
 - **Unused Multiplier Wild (did not take part in a win):** **proposed:** it stays on the grid with its value and may join a win later in the same spin. It still occupies its reel's one slot. It disappears when the spin ends.
 
-**Combining values in one win: decision D2.**
+**Combining values in one win: decided (D2), values add.**
 
-The SDK's built-in ways evaluator **multiplies** Multiplier Wilds on different reels. The proposal is to **add** them instead (custom evaluation): each way pays `symbol pay × (sum of the Multiplier Wild values on that way, or 1 if none)`.
+The SDK's built-in ways evaluator **multiplies** Multiplier Wilds on different reels. Santa Paws **adds** them instead (custom evaluation): each way pays `symbol pay × (sum of the Multiplier Wild values on that way, or 1 if none)`.
 
 **Worked example.** Teddy Bear (H2), 4 of a kind = 1.20× per way.
 
@@ -168,8 +168,8 @@ Scatters in refills raise these slightly; simulations will report exact figures.
 
 ## 7. Open decisions (studio to answer)
 
-- ~~D1 RTP~~ **Decided:** 96.70% in every mode (tuned to 96.690–96.700%).
-- **D2 Multiplier Wilds in the same win:** **add** (proposed) or multiply (SDK default)?
+- ~~D1 RTP~~ **Decided:** every mode the same, 96.70% at Studio's rounding (as close to 96.7000% as possible).
+- ~~D2 Multiplier Wilds in the same win~~ **Decided: add.** Each way pays symbol pay × the sum of its Multiplier Wild values (1 if none).
 - **D3 Hidden floor:** (a) **top-up**: play Hidden naturally and, if its total is below 4,000×, add a visible "Hidden guarantee" award to bring it to exactly 4,000× (an explicit book event; the "pays exactly 4,000×" test comes from real rounds). Or (b) **redraw**: re-simulate any Hidden round below 4,000× (the method used for Samurai Sakura's Forbidden bonus; no top-up event, and the exact-4,000× test needs a hand-made book).
 - **D4 Bonus Enhancer tier mix:** (a) **every tier exactly ×5** (proposed, set via weights). Or (b) natural: raise Scatter frequency, so Hidden becomes ≈ ×31 and Legendary ≈ ×17 more likely.
 - **D5 Grid:** 6 reels × 4 rows (proposed)?
