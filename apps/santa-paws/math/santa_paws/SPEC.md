@@ -1,6 +1,6 @@
-# Santa Paws — Math Spec (DRAFT v0.4, awaiting studio confirmation)
+# Santa Paws — Math Spec (v1.0, confirmed 2026-11-12)
 
-Response to [BRIEF.md](BRIEF.md). Nothing in this file is tuned yet; numbers marked *proposed* are starting points. Once the open decisions in §7 are answered, this becomes v1.0 and the math is built from it.
+Response to [BRIEF.md](BRIEF.md). Decisions D1–D4 and D10 were made by the studio. D5–D9 and D11 use the proposals below (the studio can still change them). Paytable and weights marked *proposed* are starting points for tuning.
 
 ---
 
@@ -136,7 +136,7 @@ With **multiplied** values (SDK default): (2) × (1 + 5) × (1 + 10) × (1) = 13
 |---|---:|---|
 | Multiplier Drop | 75× | **Exactly two** Multiplier Wilds on the opening grid (different reels, 2×–1,000×); refills use base-game drop rates. No Scatters. No bonus. |
 | Degen Spin | 1,000× | **Exactly two** on the opening grid (50×–1,000×); no A K Q J; may pay 0. No Scatters. No bonus. |
-| Bonus Enhancer | 3× | **Decided (D4): natural Scatter boost.** Scatters land more often on every reel, tuned so combined bonus entry (all four tiers) is exactly **5×** the base game's rate. Each tier then scales naturally, so higher tiers rise far more than 5× (estimate: Normal ≈ ×4.8, Super ≈ ×9, Legendary ≈ ×17, Hidden ≈ ×31; final figures come from simulation and are listed in the game rules). Hidden still needs 6 Scatters. Its RTP is still 96.70% at the 3× cost, balanced through base-game wins and book weights. |
+| Bonus Enhancer | 3× | **Decided (D4): a bonus, any bonus, is 5× as likely with the Enhancer on**, as on other slots. If a base spin has a 1 in 250 chance of entering a bonus, an Enhancer spin has a 1 in 50 chance. This is done with a natural Scatter boost: Scatters land more often on every reel, tuned so combined bonus entry (all four tiers together) is exactly **5×** the base game's rate. Each tier then scales naturally, so higher tiers rise far more than 5× (estimate: Normal ≈ ×4.8, Super ≈ ×9, Legendary ≈ ×17, Hidden ≈ ×31; final figures come from simulation and are listed in the game rules). Hidden still needs 6 Scatters. Its RTP is still 96.70% at the 3× cost, balanced through base-game wins and book weights. |
 
 ### 4.6 Hidden floor and the round cap
 - Hidden's total (all its free spins, including retriggers) must be **≥ 4,000×**. **Decided (D3): the "hit" spin.**
@@ -171,19 +171,19 @@ Scatters in refills raise these slightly; simulations will report exact figures.
 | Multiplied (SDK default) Multiplier Wilds | High risk of many capped rounds and failed tail-risk checks. This is why adding is proposed (D2). |
 | Mode count | 7 modes (base, Normal/Super/Legendary buys, Multiplier Drop, Degen, Enhancer). OK. |
 
-## 7. Open decisions (studio to answer)
+## 7. Decisions
 
 - ~~D1 RTP~~ **Decided:** every mode the same, 96.70% at Studio's rounding (as close to 96.7000% as possible).
 - ~~D2 Multiplier Wilds in the same win~~ **Decided: add.** Each way pays symbol pay × the sum of its Multiplier Wild values (1 if none).
 - ~~D3 Hidden floor~~ **Decided:** one randomly placed "hit" spin among the 10 starting spins pays ≥ 4,000× by itself; every other spin adds on top (§4.6).
 - ~~D4 Bonus Enhancer tier mix~~ **Decided:** natural Scatter boost. Combined entry is ×5, and each tier scales naturally (Hidden ≈ ×31, Legendary ≈ ×17).
-- **D5 Grid:** 6 reels × 4 rows (proposed)?
-- **D6 Symbols:** IDs and ranking in §3, Hidden = Santa Dog, Teddy Bear, Bell, no "10"?
-- **D7 Multiplier Drop / Degen:** exactly two Multiplier Wilds on the opening grid (proposed) or at least two?
-- **D8 Unused Multiplier Wild:** stays and can still be used later in the spin (proposed)?
-- **D9 Free spins:** 10 starting, +5 per retrigger, retriggers ≤ 1 in 1,000 spins?
-- **D10 Max win:** 91,500× (brief) or 81,500× (studio's earlier message)?
-- **D11 Base bonus frequency:** target combined entry around 1 in 250 base spins?
+- **D5 Grid** (proposal adopted): 6 reels × 4 rows, 4,096 ways.
+- **D6 Symbols** (proposal adopted): IDs and ranking in §3; Hidden uses Santa Dog, Teddy Bear and Bell; no "10".
+- **D7 Multiplier Drop / Degen** (proposal adopted): exactly two Multiplier Wilds on the opening grid.
+- **D8 Unused Multiplier Wild** (proposal adopted): stays with its value and can still be used later in the same spin.
+- **D9 Free spins** (proposal adopted): 10 starting spins in every tier, +5 per retrigger, retriggers ≤ 1 in 1,000 free spins.
+- ~~D10 Max win~~ **Decided:** 91,500× per round in every mode.
+- **D11 Base bonus frequency** (proposal adopted): combined bonus entry about 1 in 250 base spins (Enhancer about 1 in 50).
 
 ## 8. Test outcomes to deliver after confirmation
 
