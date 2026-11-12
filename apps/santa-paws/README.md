@@ -9,7 +9,7 @@ From the workspace root in PowerShell:
 ```powershell
 pnpm.cmd install --frozen-lockfile
 $env:PUBLIC_CHROMATIC = 'true'
-pnpm.cmd --filter santa-paws run storybook
+pnpm.cmd run storybook --filter=santa-paws
 ```
 
 Open port 6012 in the VS Code preview and choose MODE_BASE / book / random. To run the SvelteKit app, use `pnpm.cmd run dev --filter=santa-paws`. The SvelteKit route authenticates against RGS or loads a replay, while the Storybook story can play sample outcomes locally.

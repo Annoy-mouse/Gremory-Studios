@@ -13,6 +13,7 @@
 	},
 	"type": "module",
 	"devDependencies": {
+		"storybook": "9.0.15",
 		"eslint": "9.21.0",
 		"eslint-config-custom": "workspace:*",
 		"config-ts": "workspace:*",
