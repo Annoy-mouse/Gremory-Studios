@@ -1,3 +1,43 @@
+# Gremory Engine
+
+**Gremory Studios — Private Slot Development Framework**
+
+Gremory Engine is the shared SDK for building slot games at Gremory Studios. Use this repository to maintain the framework and review changes that could affect multiple games.
+
+## Getting started
+
+1. Make sure you have access to `XAkenoX/gremory-engine` on GitHub.
+2. Clone the repository:
+
+   ```sh
+   git clone https://github.com/XAkenoX/gremory-engine.git
+   cd gremory-engine
+   ```
+
+3. Install dependencies with Node.js 22.16+ and pnpm 10 (on Windows PowerShell, use `pnpm.cmd`):
+
+   ```sh
+   pnpm install --frozen-lockfile
+   ```
+
+4. Run a game's Storybook from the repository root, for example `pnpm run storybook --filter=<game>`. Each game lives in `apps/<game>` and documents its own port and stories in its README.
+
+## Working on the engine
+
+- Create a branch for each change and open a pull request for review. Explain what changed, how you tested it, and which games or integrations could be affected.
+- Include a migration example when changing a shared API or configuration format.
+- For changes to game math, payouts, or random number generation, document the expected behavior and include reproducible checks.
+- Keep title-specific assets and logic in their game projects. Describe the use case when proposing shared behavior.
+- Keep credentials, API keys, and production configuration out of Git.
+
+## Reporting an issue
+
+Include the SDK version or commit, the affected game or integration, steps to reproduce the issue, and the expected and actual results. For game-state bugs, include the smallest test case that reproduces the issue.
+
+---
+
+> The sections below are the upstream Stake Engine Web SDK documentation this engine is based on.
+
 # Web SDK
 
 This is a web sdk that is convenient for you to develop a game in a declarative way. It is an optional way to build and launch your games on with [Stake Engine](https://engine.stake.com/) with some easy steps. It is powered by Svelte 5, PixiJS 8 and TurboRepo.
