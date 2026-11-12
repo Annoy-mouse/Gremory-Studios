@@ -1,0 +1,185 @@
+# Santa Paws — Math Spec (DRAFT v0.1, awaiting studio confirmation)
+
+Response to [BRIEF.md](BRIEF.md). Nothing in this file is tuned yet; numbers marked *proposed* are starting points. Once the open decisions in §7 are answered, this becomes v1.0 and the math is built from it.
+
+---
+
+## 1. Verified Stake Engine requirements
+
+| Rule | Value | Source |
+|---|---|---|
+| RTP per mode | **96.00%–96.70%** (Studio rounds to 4 decimals, half away from zero, before checking). Studio "won't accept this math for submission" outside this range. | Stake Engine Math SDK, `utils/rgs_verification.py` → `SUBMISSION_LIMITS` ([StakeEngine/math-sdk](https://github.com/StakeEngine/math-sdk/blob/main/utils/rgs_verification.py)) |
+| RTP spread between modes | Every mode within **0.5%** of the base game (their example: base 97.0% → other modes 96.5–97.5%). | Stake Engine FAQ, "Does the 0.5% RTP variation rule apply to all game modes?" (stakeengine.github.io/docs/faq/math/rtp-variation-side-bets; the page now returns 404, text seen in search results only). **Needs confirmation from Stake Engine.** |
+| Base mode | One mode must cost exactly **1×**; its standard deviation must be **≥ 0.6**. | `SUBMISSION_LIMITS` |
+| Mode cost | At most **50,000×**; risk check flags cost above **5,000×**. | `SUBMISSION_LIMITS`, `RISK_CHECKS` |
+| Max win per mode | At most **1,000,000×**; risk check flags a top win above **100,000×**. | `SUBMISSION_LIMITS`, `RISK_CHECKS` |
+| Payout format | Book/lookup payouts are integers in hundredths of the bet, in steps of 10, so every non-zero round pays a multiple of **0.1×**, minimum 0.1×. | `rgs_verification.py` payout asserts |
+| All outcomes static | Every outcome is a pre-generated book; RTP and stats are computed at publish time. | stakeengine.org/docs/math |
+| After approval | No changes to the math model or modes. | stakeengine.org/docs/approval-guidelines |
+
+Stake's public review pages ("Core Requirements", "Submission Checklist", "Math Setup") do not yet list numeric math limits ("This section is still being built"). The SDK's Studio checks are the most specific official statement found.
+
+### Conflict: the 97.70%–98.00% target cannot be submitted
+
+Every value in 97.70–98.00% is **1.0–1.3 points above the 96.70% maximum**.
+
+**Decided (D1): every mode targets 96.70%**, the highest RTP Studio accepts. Studio rounds RTP to four decimals before checking, so each mode is tuned to land in **96.690%–96.700%** (rounded value ≤ 0.9670). With every mode at the same value, the 0.5% spread rule is met.
+
+## 2. What `$500`, `500max_1cent`, `100,000×` and `1,000×` refer to
+
+These come from the Studio checks in `rgs_verification.py`, not from the Ways example game:
+
+- **`$500` / `500max_1cent`**: the **bet template**, i.e. the max base bet Studio allows, with a 1-cent minimum. Studio picks the highest template at or below `min($1,000, exposure ÷ top win, round-cost limit ÷ top mode cost)`, where the exposure and round-cost limits come from `TEMPLATE_LIMITS` and drop one row for each risk-check category the math fails. "500max_1cent" reads as "$500 max, $0.01 min". The template list itself is only visible in Studio, so this name is inferred. **Needs confirmation in Studio.**
+- **`100,000×`**: the **"Top win" risk check**. A mode whose top win exceeds 100,000× fails it. 91,500× passes.
+- **`1,000×`**: `MAX_TEMPLATE_BET = 1_000`, meaning Studio never offers a max base bet above **$1,000**. Separately, Santa Paws' most expensive modes (Legendary buy, Degen Spin) cost 1,000×, which sets the round-cost limit.
+
+Max base bet for Santa Paws (top win 91,500×, top cost 1,000×):
+
+| Risk-check categories failed | Exposure / round-cost limit | Max base bet |
+|---:|---|---:|
+| 0 | $50M / $500k | **$500.00** (limited by 1,000× modes) |
+| 1 | $25M / $500k | $273.22 |
+| 2 | $15M / $250k | $163.93 |
+| 3 | $10M / $100k | $100.00 |
+
+So the **$500 template is reachable only if every mode passes every risk check** (see §6).
+
+## 3. Grid, symbols and IDs (proposed)
+
+- **6 reels × 4 rows** = 24 positions, **4,096 ways**. Wins pay left to right from reel 1, 3–6 of a kind. (4 reels × 6 rows would give only 1,296 ways and would need several Scatters per reel to reach six.)
+- **Wilds** (regular and Multiplier) land on **reels 2–6** only, substitute for every paying symbol, never for Scatters.
+
+| ID | Symbol | Group | Hidden Bonus |
+|---|---|---|:---:|
+| `H1` | Santa Dog | Top premium | ✔ |
+| `H2` | Teddy Bear | Premium | ✔ |
+| `H3` | Bell | Premium | ✔ |
+| `H4` | Star | Premium | |
+| `H5` | Bow | Premium | |
+| `H6` | Bone | Premium | |
+| `H7` | Dog Food | Premium | |
+| `L1`–`L4` | A, K, Q, J | Low | |
+| `W` | Wild | Wild | ✔ |
+| `M` | Multiplier Wild | Wild + multiplier | ✔ (50×–1,000×) |
+| `S` | Scatter | Scatter | ✔ (retriggers) |
+
+The brief lists A, J, K, Q (no 10); the studio's earlier message also had 10. **Proposed: no 10.**
+
+**Proposed paytable** (× base bet **per way**, before tuning):
+
+| Symbol | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|
+| H1 Santa Dog | 0.50 | 1.50 | 4.00 | 10.00 |
+| H2 Teddy Bear | 0.40 | 1.20 | 3.00 | 7.50 |
+| H3 Bell | 0.30 | 1.00 | 2.50 | 6.00 |
+| H4 Star | 0.25 | 0.75 | 2.00 | 5.00 |
+| H5 Bow | 0.20 | 0.60 | 1.50 | 4.00 |
+| H6 Bone | 0.15 | 0.50 | 1.20 | 3.00 |
+| H7 Dog Food | 0.10 | 0.40 | 1.00 | 2.50 |
+| L1 A | 0.10 | 0.25 | 0.60 | 1.50 |
+| L2 K | 0.10 | 0.20 | 0.50 | 1.20 |
+| L3 Q | 0.05 | 0.15 | 0.40 | 1.00 |
+| L4 J | 0.05 | 0.10 | 0.30 | 0.80 |
+
+The frontend currently uses the 5×3 sample config (`gameID '0_0_ways'`, symbols H1–H5, L1–L4, W, S). It changes to these IDs before any outcome books are generated.
+
+## 4. Proposed rules
+
+### 4.1 Tumbles
+1. Evaluate ways on the grid. Pay every win, then remove every symbol that took part (including Wilds and Multiplier Wilds that were part of a paying way).
+2. Remaining symbols drop; new symbols fill from the top (refill).
+3. Repeat until a step has no win. Scatters never clear.
+
+### 4.2 Multiplier Wilds
+- **At most one visible per reel** in every mode. A reel is *eligible* for a new one only if it has no Multiplier Wild and has at least one open position in this refill.
+- **How many drop and where:** each refill samples a count (0–n) from the mode's drop table, then places them on distinct eligible reels, at a random open position on each.
+- **Guarantee (Super, Legendary, Hidden):** after any winning step, the next refill contains at least one new Multiplier Wild if any reel is eligible. **Proposed:** if no reel is eligible, the guarantee is skipped for that refill and does not carry over.
+- **Values:** 2×–1,000× in every mode, except Hidden and Degen Spin (50×–1,000×). *Proposed ladder:* 2, 3, 4, 5, 10, 15, 20, 25, 50, 100, 250, 500, 1,000 (weights tuned per mode).
+- **Used Multiplier Wild:** clears with the win; its value is gone, even if the tumble continues.
+- **Unused Multiplier Wild (did not take part in a win):** **proposed:** it stays on the grid with its value and may join a win later in the same spin. It still occupies its reel's one slot. It disappears when the spin ends.
+
+**Combining values in one win: decision D2.**
+
+The SDK's built-in ways evaluator **multiplies** Multiplier Wilds on different reels. The proposal is to **add** them instead (custom evaluation): each way pays `symbol pay × (sum of the Multiplier Wild values on that way, or 1 if none)`.
+
+**Worked example.** Teddy Bear (H2), 4 of a kind = 1.20× per way.
+
+| Reel | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| Matching | 2 × H2 | H2 + **M 5×** | H2 + **M 10×** | H2 |
+
+8 ways. With **added** values: ways through neither Multiplier Wild 2 × 1, through M5 only 2 × 5, through M10 only 2 × 10, and through both 2 × (5 + 10) = 2 × 15. Total = 2 + 10 + 20 + 30 = 62, so the win is **62 × 1.20 = 74.4×**.
+With **multiplied** values (SDK default): (2) × (1 + 5) × (1 + 10) × (1) = 132, so the win is **158.4×**. Two 1,000× wilds would multiply to **1,000,000×** on a single way. Every such spin then pays the 91,500× cap, which piles RTP into capped wins and risks failing the risk checks.
+
+**Next tumble.** All 5 Teddy Bears and both Multiplier Wilds clear, and the 5× and 10× values are gone. In Super, the refill must contain at least one new Multiplier Wild, say **M 25×** landing on reel 5. If the refill forms a new win through reel 5, the 25× applies to that win only. If the refill forms no win, the chain (and the spin) ends; the 25× was never used and is discarded.
+
+### 4.3 Scatters and bonus triggers
+- **Base game and Bonus Enhancer:** at most **one Scatter per reel**, so six Scatters = one on every reel. Scatters can land on the opening grid and in refills. They never clear.
+- **Trigger check: once, after the tumble chain ends**, counting Scatters on the final grid. The count maps to exactly one tier (3 Normal, 4 Super, 5 Legendary, 6 Hidden), so no precedence rule is needed.
+- **During any bonus:** at most **3 Scatters visible** (and one per reel). Counted at the end of each free spin's chain: **exactly 3 retrigger the current tier**, while 1 or 2 are teases that pay nothing. Retrigger odds target **≤ 1 in 1,000 free spins** in every tier.
+- **Multiplier Drop and Degen Spin:** no Scatters anywhere.
+
+**Proposed free spins:** every tier starts with **10 free spins**; a retrigger adds **+5**.
+
+### 4.4 Bonus tiers
+
+| Tier | Entry | Buy | Board | Multiplier Wilds |
+|---|---|---:|---|---|
+| Normal | 3 Scatters | 100× | all symbols, richer strips than base | higher drop rate than base, no guarantee |
+| Super | 4 Scatters | 200× | all symbols | guaranteed refill drop |
+| Legendary | 5 Scatters | 1,000× | **no A K Q J** | guaranteed refill drop |
+| Hidden | 6 Scatters | — (never buyable) | **only H1 H2 H3**, W, M, S | guaranteed refill drop, **50×–1,000×** |
+
+### 4.5 Paid feature spins
+
+| Mode | Cost | Proposal |
+|---|---:|---|
+| Multiplier Drop | 75× | **Exactly two** Multiplier Wilds on the opening grid (different reels, 2×–1,000×); refills use base-game drop rates. No Scatters. No bonus. |
+| Degen Spin | 1,000× | **Exactly two** on the opening grid (50×–1,000×); no A K Q J; may pay 0. No Scatters. No bonus. |
+| Bonus Enhancer | 3× | Combined bonus entry exactly **5×** the base game's rate. See D4 for how the tiers scale. |
+
+### 4.6 Hidden floor and the round cap
+- Hidden's total (all its free spins, including retriggers) must be **≥ 4,000×**. Options in D3.
+- **Round cap:** the whole round (triggering spin, all tumbles, the bonus, retriggers, and any floor top-up) is capped at **91,500×**. When the running total reaches the cap, play stops and the book ends with the SDK's `wincap` event.
+- **If the triggering spin already paid a large win:** round total = min(trigger-spin win + max(Hidden total, 4,000), 91,500). Example: the trigger spin pays 89,000× and Hidden plays out 4,000×, so the round pays the cap of 91,500× (the floor is honoured but cut by the cap). If the trigger spin itself hits the cap during its tumbles, the round ends there and Hidden is not played.
+
+## 5. Bonus trigger odds (opening-grid binomial estimate, before tuning)
+
+With one possible Scatter per reel (probability *p*), entry odds per tier:
+
+| Combined entry | Normal | Super | Legendary | Hidden |
+|---|---:|---:|---:|---:|
+| Base 1 in 250 (p = 6.13%) | 1 in 263 | 1 in 5,362 | 1 in 205,316 | 1 in 18.9 M |
+| ×5 by raising p (p = 10.88%) → 1 in 50 | 1 in 55 (×4.8) | 1 in 598 (×9.0) | 1 in 12,250 (×16.8) | 1 in 601,877 (×31.3) |
+
+Scatters in refills raise these slightly; simulations will report exact figures. If the Enhancer simply raises Scatter frequency, **higher tiers grow far faster than 5×**: Hidden ×31 and Legendary ×17. Final tier odds are set through book weights (as with Samurai Sakura), so either behaviour is possible (D4).
+
+## 6. Feasibility
+
+| Item | Assessment |
+|---|---|
+| RTP 97.70–98.00% | **Not submittable** (max 96.70%). Decided: 96.70% in every mode (D1). |
+| Max win 91,500× | OK (< 100,000× risk limit, < 1,000,000× hard limit). Exposure at $500 max bet = $45.75M ≤ $50M. |
+| 1,000× modes | OK (< 5,000× risk limit). They set the max bet to $500 (round cost $500k). |
+| Hidden floor 4,000× | OK. Hidden is extremely rare, so its RTP share is tiny. With 50×–1,000× Multiplier Wilds, most Hidden rounds should clear 4,000× naturally, and many will reach the cap. |
+| Degen Spin (1,000×) and Legendary buy | Must average 967× (96.7% of 1,000×) per spin. Achievable by tuning Multiplier weights. **Risk:** "Worst 0.1% of rounds, absolute ≤ 50,000×" and "5,000×+ frequency ≤ 5%" will likely fail for these modes. Each failed category lowers the max bet ($500 → $273 → $164). This will only be known after simulation. |
+| Multiplied (SDK default) Multiplier Wilds | High risk of many capped rounds and failed tail-risk checks. This is why adding is proposed (D2). |
+| Mode count | 7 modes (base, Normal/Super/Legendary buys, Multiplier Drop, Degen, Enhancer). OK. |
+
+## 7. Open decisions (studio to answer)
+
+- ~~D1 RTP~~ **Decided:** 96.70% in every mode (tuned to 96.690–96.700%).
+- **D2 Multiplier Wilds in the same win:** **add** (proposed) or multiply (SDK default)?
+- **D3 Hidden floor:** (a) **top-up**: play Hidden naturally and, if its total is below 4,000×, add a visible "Hidden guarantee" award to bring it to exactly 4,000× (an explicit book event; the "pays exactly 4,000×" test comes from real rounds). Or (b) **redraw**: re-simulate any Hidden round below 4,000× (the method used for Samurai Sakura's Forbidden bonus; no top-up event, and the exact-4,000× test needs a hand-made book).
+- **D4 Bonus Enhancer tier mix:** (a) **every tier exactly ×5** (proposed, set via weights). Or (b) natural: raise Scatter frequency, so Hidden becomes ≈ ×31 and Legendary ≈ ×17 more likely.
+- **D5 Grid:** 6 reels × 4 rows (proposed)?
+- **D6 Symbols:** IDs and ranking in §3, Hidden = Santa Dog, Teddy Bear, Bell, no "10"?
+- **D7 Multiplier Drop / Degen:** exactly two Multiplier Wilds on the opening grid (proposed) or at least two?
+- **D8 Unused Multiplier Wild:** stays and can still be used later in the spin (proposed)?
+- **D9 Free spins:** 10 starting, +5 per retrigger, retriggers ≤ 1 in 1,000 spins?
+- **D10 Max win:** 91,500× (brief) or 81,500× (studio's earlier message)?
+- **D11 Base bonus frequency:** target combined entry around 1 in 250 base spins?
+
+## 8. Test outcomes to deliver after confirmation
+
+Paid feature spin with two Multiplier Wilds paying 0 · guaranteed refill that ends the chain · used Multiplier Wild clearing without carrying its value · 1 and 2 bonus Scatters awarding nothing · exactly 3 bonus Scatters retriggering the same tier · 6 Scatters entering Hidden · Hidden paying exactly 4,000× · round reaching the 91,500× cap.

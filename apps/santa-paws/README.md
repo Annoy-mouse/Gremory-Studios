@@ -80,6 +80,8 @@ When the math adds or changes an event, update `typesBookEvent.ts` and `bookEven
 
 ## Math
 
+> **Design status:** the studio brief is in [`math/santa_paws/BRIEF.md`](math/santa_paws/BRIEF.md): 6×4 tumbling ways, Multiplier Wilds 2×–1,000×, four bonus tiers (Normal, Super, Legendary, Hidden), and paid feature spins (Multiplier Drop, Degen Spin, Bonus Enhancer). The agreed rules, Stake Engine limits and open decisions are in [`math/santa_paws/SPEC.md`](math/santa_paws/SPEC.md). RTP is **96.70% in every mode** (Stake Studio's maximum). The code below is still the sample ways game until the spec is confirmed.
+
 The Santa Paws math lives in `math/santa_paws` (game ID `santa_paws`). It uses the Stake Engine Math SDK, which is pinned and kept unmodified as the `math-sdk` submodule. The SDK only loads games from its own `games/` folder, so a link script exposes our folder there.
 
 | File | Purpose |
@@ -97,15 +99,26 @@ git submodule update --init -- apps/santa-paws/math-sdk
 pnpm.cmd --filter=santa-paws run math:link
 ```
 
-Then set up the SDK's Python environment (Python 3.12 or newer) as described in `math-sdk/README.md`. The optimiser also needs Rust.
+Then create the Python environment (Python 3.12 or newer; the studio uses 3.15) inside `math-sdk`, using the pinned versions in `math/requirements.txt`:
+
+```powershell
+cd apps/santa-paws/math-sdk
+python -m venv env
+.\env\Scripts\python.exe -m pip install -r ..\math\requirements.txt
+.\env\Scripts\python.exe -m pip install --no-deps -e .
+```
+
+The optimiser also needs Rust (`cargo`).
 
 ### Running the math
 
 From `apps/santa-paws/math-sdk`:
 
-```sh
-make run GAME=santa_paws
+```powershell
+.\env\Scripts\python.exe games/santa_paws/run.py
 ```
+
+(`make run GAME=santa_paws` does the same where `make` is available.)
 
 Adjust simulation counts and steps (`run_sims`, `run_optimization`, `run_analysis`, `run_format_checks`) at the top of `math/santa_paws/run.py`.
 
