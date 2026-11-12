@@ -1,0 +1,410 @@
+{
+  "_readme": "Single source of truth for Santa Paws math (see SPEC.md). game_config.py reads this file. Pays are x base bet PER WAY and must be multiples of 0.1. Weights are relative chances per cell. Contexts: base, enhancer, mult_drop, degen (paid spins) and normal, super, legendary, hidden (bonus tiers). Buys play their trigger spin with base weights.",
+  "target_rtp": 0.967,
+  "wincap": 91500,
+  "reels": 6,
+  "rows": 4,
+  "costs": {
+    "base": 1,
+    "enhancer": 3,
+    "buy_normal": 100,
+    "buy_super": 200,
+    "buy_legendary": 1000,
+    "mult_drop": 75,
+    "degen": 1000
+  },
+  "pays": {
+    "H1": {
+      "3": 0.5,
+      "4": 1.5,
+      "5": 4.0,
+      "6": 10.0
+    },
+    "H2": {
+      "3": 0.4,
+      "4": 1.2,
+      "5": 3.0,
+      "6": 7.5
+    },
+    "H3": {
+      "3": 0.3,
+      "4": 1.0,
+      "5": 2.5,
+      "6": 6.0
+    },
+    "H4": {
+      "3": 0.3,
+      "4": 0.8,
+      "5": 2.0,
+      "6": 5.0
+    },
+    "H5": {
+      "3": 0.2,
+      "4": 0.6,
+      "5": 1.5,
+      "6": 4.0
+    },
+    "H6": {
+      "3": 0.2,
+      "4": 0.5,
+      "5": 1.2,
+      "6": 3.0
+    },
+    "H7": {
+      "3": 0.1,
+      "4": 0.4,
+      "5": 1.0,
+      "6": 2.5
+    },
+    "L1": {
+      "3": 0.1,
+      "4": 0.3,
+      "5": 0.6,
+      "6": 1.5
+    },
+    "L2": {
+      "3": 0.1,
+      "4": 0.2,
+      "5": 0.5,
+      "6": 1.2
+    },
+    "L3": {
+      "3": 0.1,
+      "4": 0.2,
+      "5": 0.4,
+      "6": 1.0
+    },
+    "L4": {
+      "3": 0.1,
+      "4": 0.1,
+      "5": 0.3,
+      "6": 0.8
+    }
+  },
+  "symbol_names": {
+    "H1": "Santa Dog",
+    "H2": "Teddy Bear",
+    "H3": "Bell",
+    "H4": "Star",
+    "H5": "Bow",
+    "H6": "Bone",
+    "H7": "Dog Food",
+    "L1": "A",
+    "L2": "K",
+    "L3": "Q",
+    "L4": "J",
+    "W": "Wild",
+    "M": "Multiplier Wild",
+    "S": "Scatter"
+  },
+  "symbol_weights": {
+    "base": {
+      "H1": 4,
+      "H2": 5,
+      "H3": 6,
+      "H4": 7,
+      "H5": 8,
+      "H6": 9,
+      "H7": 10,
+      "L1": 11,
+      "L2": 11,
+      "L3": 12,
+      "L4": 12,
+      "W": 0.6
+    },
+    "enhancer": {
+      "H1": 4,
+      "H2": 5,
+      "H3": 6,
+      "H4": 7,
+      "H5": 8,
+      "H6": 9,
+      "H7": 10,
+      "L1": 11,
+      "L2": 11,
+      "L3": 12,
+      "L4": 12,
+      "W": 0.6
+    },
+    "mult_drop": {
+      "H1": 4,
+      "H2": 5,
+      "H3": 6,
+      "H4": 7,
+      "H5": 8,
+      "H6": 9,
+      "H7": 10,
+      "L1": 11,
+      "L2": 11,
+      "L3": 12,
+      "L4": 12,
+      "W": 0.8
+    },
+    "degen": {
+      "H1": 4,
+      "H2": 5,
+      "H3": 6,
+      "H4": 7,
+      "H5": 8,
+      "H6": 9,
+      "H7": 10,
+      "W": 0.0
+    },
+    "normal": {
+      "H1": 4,
+      "H2": 5,
+      "H3": 6,
+      "H4": 7,
+      "H5": 8,
+      "H6": 9,
+      "H7": 10,
+      "L1": 11,
+      "L2": 11,
+      "L3": 12,
+      "L4": 12,
+      "W": 1.2
+    },
+    "super": {
+      "H1": 4,
+      "H2": 5,
+      "H3": 6,
+      "H4": 7,
+      "H5": 8,
+      "H6": 9,
+      "H7": 10,
+      "L1": 11,
+      "L2": 11,
+      "L3": 12,
+      "L4": 12,
+      "W": 1.2
+    },
+    "legendary": {
+      "H1": 3,
+      "H2": 4,
+      "H3": 5,
+      "H4": 6,
+      "H5": 7,
+      "H6": 8,
+      "H7": 9,
+      "W": 0.6
+    },
+    "hidden": {
+      "H1": 3,
+      "H2": 4,
+      "H3": 5
+    }
+  },
+  "mult_values": [
+    2,
+    3,
+    4,
+    5,
+    10,
+    25,
+    50,
+    100,
+    200,
+    500,
+    1000
+  ],
+  "mult_weights": {
+    "base": [
+      300,
+      200,
+      120,
+      100,
+      60,
+      50,
+      6,
+      3,
+      1,
+      0.4,
+      0.15
+    ],
+    "enhancer": [
+      300,
+      200,
+      120,
+      100,
+      60,
+      50,
+      6,
+      3,
+      1,
+      0.4,
+      0.15
+    ],
+    "mult_drop": [
+      55,
+      55,
+      55,
+      55,
+      60,
+      136,
+      30,
+      17,
+      6,
+      2.1,
+      0.8
+    ],
+    "degen": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      450,
+      30,
+      6,
+      1.5,
+      0.4
+    ],
+    "normal": [
+      300,
+      200,
+      120,
+      100,
+      60,
+      30,
+      5,
+      2.4,
+      0.8,
+      0.3,
+      0.12
+    ],
+    "super": [
+      300,
+      200,
+      120,
+      100,
+      60,
+      30,
+      5,
+      2.4,
+      0.8,
+      0.3,
+      0.12
+    ],
+    "legendary": [
+      400,
+      300,
+      200,
+      150,
+      60,
+      28,
+      2.6,
+      1.0,
+      0.25,
+      0.08,
+      0.03
+    ],
+    "hidden": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      400,
+      60,
+      8,
+      2,
+      0.5
+    ]
+  },
+  "_mult_drops": "How many Multiplier Wilds are added: on the opening grid of a spin, and in each refill. Keys are counts, values relative chances. 'guaranteed' contexts always add at least one in a refill after a win (if a reel is eligible). mult_drop and degen opening grids always hold exactly two.",
+  "mult_drop_open": {
+    "base": {
+      "0": 97.2,
+      "1": 2.6,
+      "2": 0.2
+    },
+    "enhancer": {
+      "0": 96.2,
+      "1": 3.4,
+      "2": 0.4
+    },
+    "normal": {
+      "0": 45,
+      "1": 40,
+      "2": 15
+    },
+    "super": {
+      "0": 42,
+      "1": 42,
+      "2": 16
+    },
+    "legendary": {
+      "0": 70,
+      "1": 25,
+      "2": 5
+    },
+    "hidden": {
+      "0": 1
+    }
+  },
+  "mult_drop_refill": {
+    "base": {
+      "0": 98.3,
+      "1": 1.6,
+      "2": 0.1
+    },
+    "enhancer": {
+      "0": 97.8,
+      "1": 2.0,
+      "2": 0.2
+    },
+    "mult_drop": {
+      "0": 92,
+      "1": 7,
+      "2": 1
+    },
+    "degen": {
+      "0": 97,
+      "1": 3
+    },
+    "normal": {
+      "0": 53,
+      "1": 36,
+      "2": 11
+    },
+    "super": {
+      "0": 0,
+      "1": 85,
+      "2": 15
+    },
+    "legendary": {
+      "0": 0,
+      "1": 95,
+      "2": 5
+    },
+    "hidden": {
+      "1": 1
+    }
+  },
+  "guaranteed_refill": [
+    "super",
+    "legendary",
+    "hidden"
+  ],
+  "_scatters": "Scatters land only on the opening grid of a spin, at most one per reel. base_bonus_rate is the chance a base spin enters any bonus (3+ Scatters); the Enhancer multiplies it by enhancer_factor. In bonuses each reel shows a Scatter with chance scatter_reel_free, never more than 3 at once; exactly 3 retrigger.",
+  "base_bonus_rate": 0.004,
+  "enhancer_factor": 5,
+  "scatter_reel_free": 0.035,
+  "free_spins": {
+    "start": 10,
+    "retrigger": 5
+  },
+  "bonus_tiers": {
+    "3": "normal",
+    "4": "super",
+    "5": "legendary",
+    "6": "hidden"
+  },
+  "buy_modes": {
+    "buy_normal": 3,
+    "buy_super": 4,
+    "buy_legendary": 5
+  }
+}

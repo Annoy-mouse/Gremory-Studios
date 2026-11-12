@@ -1,4 +1,4 @@
-# Santa Paws — Math Spec (v1.0, confirmed 2026-11-12)
+# Santa Paws — Math Spec (v1.1, confirmed 2026-11-12)
 
 Response to [BRIEF.md](BRIEF.md). Decisions D1–D4 and D10 were made by the studio. D5–D9 and D11 use the proposals below (the studio can still change them). Paytable and weights marked *proposed* are starting points for tuning.
 
@@ -94,7 +94,7 @@ The frontend currently uses the 5×3 sample config (`gameID '0_0_ways'`, symbols
 - **At most one visible per reel** in every mode. A reel is *eligible* for a new one only if it has no Multiplier Wild and has at least one open position in this refill.
 - **How many drop and where:** each refill samples a count (0–n) from the mode's drop table, then places them on distinct eligible reels, at a random open position on each.
 - **Guarantee (Super, Legendary, Hidden):** after any winning step, the next refill contains at least one new Multiplier Wild if any reel is eligible. **Proposed:** if no reel is eligible, the guarantee is skipped for that refill and does not carry over.
-- **Values:** 2×–1,000× in every mode, except Hidden and Degen Spin (50×–1,000×). *Proposed ladder:* 2, 3, 4, 5, 10, 15, 20, 25, 50, 100, 250, 500, 1,000 (weights tuned per mode).
+- **Values (decided by the studio):** the Multiplier Wild shows one of **2, 3, 4, 5, 10, 25, 50, 100, 200, 500, 1,000**. Hidden and Degen Spin use only **50, 100, 200, 500, 1,000**. How often each value appears is tuned per mode in `math_settings.json` (`mult_weights`).
 - **Used Multiplier Wild:** clears with the win; its value is gone, even if the tumble continues.
 - **Unused Multiplier Wild (did not take part in a win):** **proposed:** it stays on the grid with its value and may join a win later in the same spin. It still occupies its reel's one slot. It disappears when the spin ends.
 
@@ -114,8 +114,8 @@ With **multiplied** values (SDK default): (2) × (1 + 5) × (1 + 10) × (1) = 13
 **Next tumble.** All 5 Teddy Bears and both Multiplier Wilds clear, and the 5× and 10× values are gone. In Super, the refill must contain at least one new Multiplier Wild, say **M 25×** landing on reel 5. If the refill forms a new win through reel 5, the 25× applies to that win only. If the refill forms no win, the chain (and the spin) ends; the 25× was never used and is discarded.
 
 ### 4.3 Scatters and bonus triggers
-- **Base game and Bonus Enhancer:** at most **one Scatter per reel**, so six Scatters = one on every reel. Scatters can land on the opening grid and in refills. They never clear.
-- **Trigger check: once, after the tumble chain ends**, counting Scatters on the final grid. The count maps to exactly one tier (3 Normal, 4 Super, 5 Legendary, 6 Hidden), so no precedence rule is needed.
+- **Base game and Bonus Enhancer:** at most **one Scatter per reel**, so six Scatters = one on every reel. **Scatters land only on the opening grid of a spin; refills never drop Scatters.** Scatters never clear. (Changed from v1.0's "and in refills" during implementation, so that every tier's odds, and the Enhancer's exact ×5, are exact formulas rather than estimates; confirmed by the studio.)
+- **Trigger check: once, after the tumble chain ends**, counting the Scatters on the grid. The count maps to exactly one tier (3 Normal, 4 Super, 5 Legendary, 6 Hidden), so no precedence rule is needed.
 - **During any bonus:** at most **3 Scatters visible** (and one per reel). Counted at the end of each free spin's chain: **exactly 3 retrigger the current tier**, while 1 or 2 are teases that pay nothing. Retrigger odds target **≤ 1 in 1,000 free spins** in every tier.
 - **Multiplier Drop and Degen Spin:** no Scatters anywhere.
 
@@ -139,14 +139,9 @@ With **multiplied** values (SDK default): (2) × (1 + 5) × (1 + 10) × (1) = 13
 | Bonus Enhancer | 3× | **Decided (D4): a bonus, any bonus, is 5× as likely with the Enhancer on**, as on other slots. If a base spin has a 1 in 250 chance of entering a bonus, an Enhancer spin has a 1 in 50 chance. This is done with a natural Scatter boost: Scatters land more often on every reel, tuned so combined bonus entry (all four tiers together) is exactly **5×** the base game's rate. Each tier then scales naturally, so higher tiers rise far more than 5× (estimate: Normal ≈ ×4.8, Super ≈ ×9, Legendary ≈ ×17, Hidden ≈ ×31; final figures come from simulation and are listed in the game rules). Hidden still needs 6 Scatters. Its RTP is still 96.70% at the 3× cost, balanced through base-game wins and book weights. |
 
 ### 4.6 Hidden floor and the round cap
-- Hidden's total (all its free spins, including retriggers) must be **≥ 4,000×**. **Decided (D3): the "hit" spin.**
-  - One of Hidden's 10 starting free spins is the **hit spin**. Its position (spin 1–10) is chosen at random, so the player can't tell which spin it is.
-  - The hit spin, by itself, pays **at least 4,000×** through ordinary play (wins, tumbles and Multiplier Wilds). It is simulated until it does, so no top-up award or special event is needed. The book just shows a big spin.
-  - Every other Hidden spin, including retriggered spins, plays normally and can pay 0 or more. Anything they pay is added on top of the hit.
-  - So the bonus always pays ≥ 4,000×, and the minimum always arrives as one real spin.
-  - The "Hidden pays exactly 4,000×" test book is a round where the hit spin pays exactly 4,000× and every other spin pays 0. Exact natural totals are rare, so this one is built with a forced board for frontend testing.
+- **Decided (D12): Hidden is the guaranteed max-win bonus. Every Hidden round pays exactly 91,500×** (the round cap), counting the triggering spin. Hidden plays its free spins (top three symbols, Wilds, 50×–1,000× Multiplier Wilds with guaranteed refill drops) until the cap is reached and play stops. Only Hidden rounds that reach the cap are published (the SDK's win-criteria redraw); in testing every simulated Hidden round reached it naturally. This replaces D3: the brief's 4,000× floor is always exceeded, so there is no separate hit spin.
 - **Round cap:** the whole round (triggering spin, all tumbles, the bonus, retriggers, and any floor top-up) is capped at **91,500×**. When the running total reaches the cap, play stops and the book ends with the SDK's `wincap` event.
-- **If the triggering spin already paid a large win:** round total = min(trigger-spin win + Hidden total, 91,500), where the Hidden total is always ≥ 4,000× because of the hit spin. Example: the trigger spin pays 89,000× and the hit spin pays 4,000×, so the round pays the cap of 91,500× and play stops when the cap is reached (the floor is honoured but cut by the cap). If the trigger spin itself hits the cap during its tumbles, the round ends there and Hidden is not played.
+- **If the triggering spin already paid a large win:** the round still pays exactly 91,500× in total. Hidden plays until the cap is reached, so Hidden itself pays 91,500× minus the trigger spin's win. If the trigger spin itself reaches the cap during its tumbles, the round ends there and Hidden is not played.
 
 ## 5. Bonus trigger odds (opening-grid binomial estimate, before tuning)
 
@@ -166,7 +161,7 @@ Scatters in refills raise these slightly; simulations will report exact figures.
 | RTP 97.70–98.00% | **Not submittable** (max 96.70%). Decided: 96.70% in every mode (D1). |
 | Max win 91,500× | OK (< 100,000× risk limit, < 1,000,000× hard limit). Exposure at $500 max bet = $45.75M ≤ $50M. |
 | 1,000× modes | OK (< 5,000× risk limit). They set the max bet to $500 (round cost $500k). |
-| Hidden floor 4,000× (hit spin) | OK. Hidden is extremely rare, so its RTP share is tiny. A single 6×4 spin with only H1–H3, wilds and 50×–1,000× Multiplier Wilds on guaranteed refills can reach 4,000× (e.g. a 6-of-a-kind Santa Dog way through two 1,000× wilds pays 10 × 2,000 = 20,000× on that way alone). The simulation measures how often a spin gets there naturally, which shows how hard the hit spin has to be forced. |
+| Hidden = guaranteed 91,500× | OK. Hidden is extremely rare (1 in 18.9 M base spins, 1 in 602 k with the Enhancer), so its RTP share is 0.5% of the base game and 5.3% of the Enhancer. Every simulated Hidden round reached the cap naturally. |
 | Degen Spin (1,000×) and Legendary buy | Must average 967× (96.7% of 1,000×) per spin. Achievable by tuning Multiplier weights. **Risk:** "Worst 0.1% of rounds, absolute ≤ 50,000×" and "5,000×+ frequency ≤ 5%" will likely fail for these modes. Each failed category lowers the max bet ($500 → $273 → $164). This will only be known after simulation. |
 | Multiplied (SDK default) Multiplier Wilds | High risk of many capped rounds and failed tail-risk checks. This is why adding is proposed (D2). |
 | Mode count | 7 modes (base, Normal/Super/Legendary buys, Multiplier Drop, Degen, Enhancer). OK. |
@@ -175,7 +170,7 @@ Scatters in refills raise these slightly; simulations will report exact figures.
 
 - ~~D1 RTP~~ **Decided:** every mode the same, 96.70% at Studio's rounding (as close to 96.7000% as possible).
 - ~~D2 Multiplier Wilds in the same win~~ **Decided: add.** Each way pays symbol pay × the sum of its Multiplier Wild values (1 if none).
-- ~~D3 Hidden floor~~ **Decided:** one randomly placed "hit" spin among the 10 starting spins pays ≥ 4,000× by itself; every other spin adds on top (§4.6).
+- ~~D3 Hidden floor~~ **Superseded by D12:** Hidden always pays the 91,500× cap, so the 4,000× floor is always exceeded.
 - ~~D4 Bonus Enhancer tier mix~~ **Decided:** natural Scatter boost. Combined entry is ×5, and each tier scales naturally (Hidden ≈ ×31, Legendary ≈ ×17).
 - **D5 Grid** (proposal adopted): 6 reels × 4 rows, 4,096 ways.
 - **D6 Symbols** (proposal adopted): IDs and ranking in §3; Hidden uses Santa Dog, Teddy Bear and Bell; no "10".
@@ -185,6 +180,14 @@ Scatters in refills raise these slightly; simulations will report exact figures.
 - ~~D10 Max win~~ **Decided:** 91,500× per round in every mode.
 - **D11 Base bonus frequency** (proposal adopted): combined bonus entry about 1 in 250 base spins (Enhancer about 1 in 50).
 
+## 7a. Found while building and tuning (studio to review)
+
+- **Hidden effectively always pays the 91,500× cap.** With only the top three symbols, no regular Wild, and a guaranteed 50×–1,000× Multiplier Wild in every refill, almost every refill wins again. Even at the gentlest settings the brief allows (no opening Multiplier Wilds, exactly one per refill, values weighted towards 50×), a single Hidden free spin reaches the cap about half the time, so a 10-spin Hidden bonus reaches it in practice every time. The brief's 4,000× floor is therefore always exceeded. **Decided (D12): keep it. Hidden is the game's guaranteed max-win bonus (91,500× every time).**
+- **Degen Spin has no regular Wild.** With the regular Wild, Degen averaged ~1,130× per 1,000× spin even with the lowest multiplier weights, so 96.70% could not be reached naturally. Without it Degen averages ~960× and is weighted to exactly 96.70%. The brief only removes A, K, Q and J from Degen. **Decided (D13): Degen has no regular Wild.**
+- **Bonus Enhancer base game** drops slightly more Multiplier Wilds than the plain base game (opening 3.8% vs 2.8%, refill 2.2% vs 1.7%). Its bonuses are worth exactly the same; this only fills the 3× price to 96.70%.
+- **Bonus Scatters:** each reel shows a Scatter with 3.5% on a free spin's opening grid, so exactly three (a retrigger) happens about 1 in 1,300 free spins.
+- **Paytable** is now in steps of 0.1× per way (every win is an exact multiple of 0.1×, as Stake requires); the current values are in `math_settings.json`.
+
 ## 8. Test outcomes to deliver after confirmation
 
-Paid feature spin with two Multiplier Wilds paying 0 · guaranteed refill that ends the chain · used Multiplier Wild clearing without carrying its value · 1 and 2 bonus Scatters awarding nothing · exactly 3 bonus Scatters retriggering the same tier · 6 Scatters entering Hidden · Hidden paying exactly 4,000× · round reaching the 91,500× cap.
+Paid feature spin with two Multiplier Wilds paying 0 · guaranteed refill that ends the chain · used Multiplier Wild clearing without carrying its value · 1 and 2 bonus Scatters awarding nothing · exactly 3 bonus Scatters retriggering the same tier · 6 Scatters entering Hidden · Hidden paying its guaranteed 91,500× (replaces "Hidden paying exactly 4,000×", which cannot happen under D12) · round reaching the 91,500× cap.
