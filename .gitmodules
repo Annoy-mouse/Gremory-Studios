@@ -1,0 +1,3 @@
+[submodule "apps/santa-paws/math-sdk"]
+	path = apps/santa-paws/math-sdk
+	url = https://github.com/engineio/math-sdk.git
