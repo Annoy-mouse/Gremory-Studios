@@ -1,4 +1,4 @@
-# Santa Paws — Math Spec (DRAFT v0.2, awaiting studio confirmation)
+# Santa Paws — Math Spec (DRAFT v0.3, awaiting studio confirmation)
 
 Response to [BRIEF.md](BRIEF.md). Nothing in this file is tuned yet; numbers marked *proposed* are starting points. Once the open decisions in §7 are answered, this becomes v1.0 and the math is built from it.
 
@@ -139,9 +139,14 @@ With **multiplied** values (SDK default): (2) × (1 + 5) × (1 + 10) × (1) = 13
 | Bonus Enhancer | 3× | Combined bonus entry exactly **5×** the base game's rate. See D4 for how the tiers scale. |
 
 ### 4.6 Hidden floor and the round cap
-- Hidden's total (all its free spins, including retriggers) must be **≥ 4,000×**. Options in D3.
+- Hidden's total (all its free spins, including retriggers) must be **≥ 4,000×**. **Decided (D3): the "hit" spin.**
+  - One of Hidden's 10 starting free spins is the **hit spin**. Its position (spin 1–10) is chosen at random, so the player can't tell which spin it is.
+  - The hit spin, by itself, pays **at least 4,000×** through ordinary play (wins, tumbles and Multiplier Wilds). It is simulated until it does, so no top-up award or special event is needed. The book just shows a big spin.
+  - Every other Hidden spin, including retriggered spins, plays normally and can pay 0 or more. Anything they pay is added on top of the hit.
+  - So the bonus always pays ≥ 4,000×, and the minimum always arrives as one real spin.
+  - The "Hidden pays exactly 4,000×" test book is a round where the hit spin pays exactly 4,000× and every other spin pays 0. Exact natural totals are rare, so this one is built with a forced board for frontend testing.
 - **Round cap:** the whole round (triggering spin, all tumbles, the bonus, retriggers, and any floor top-up) is capped at **91,500×**. When the running total reaches the cap, play stops and the book ends with the SDK's `wincap` event.
-- **If the triggering spin already paid a large win:** round total = min(trigger-spin win + max(Hidden total, 4,000), 91,500). Example: the trigger spin pays 89,000× and Hidden plays out 4,000×, so the round pays the cap of 91,500× (the floor is honoured but cut by the cap). If the trigger spin itself hits the cap during its tumbles, the round ends there and Hidden is not played.
+- **If the triggering spin already paid a large win:** round total = min(trigger-spin win + Hidden total, 91,500), where the Hidden total is always ≥ 4,000× because of the hit spin. Example: the trigger spin pays 89,000× and the hit spin pays 4,000×, so the round pays the cap of 91,500× and play stops when the cap is reached (the floor is honoured but cut by the cap). If the trigger spin itself hits the cap during its tumbles, the round ends there and Hidden is not played.
 
 ## 5. Bonus trigger odds (opening-grid binomial estimate, before tuning)
 
@@ -161,7 +166,7 @@ Scatters in refills raise these slightly; simulations will report exact figures.
 | RTP 97.70–98.00% | **Not submittable** (max 96.70%). Decided: 96.70% in every mode (D1). |
 | Max win 91,500× | OK (< 100,000× risk limit, < 1,000,000× hard limit). Exposure at $500 max bet = $45.75M ≤ $50M. |
 | 1,000× modes | OK (< 5,000× risk limit). They set the max bet to $500 (round cost $500k). |
-| Hidden floor 4,000× | OK. Hidden is extremely rare, so its RTP share is tiny. With 50×–1,000× Multiplier Wilds, most Hidden rounds should clear 4,000× naturally, and many will reach the cap. |
+| Hidden floor 4,000× (hit spin) | OK. Hidden is extremely rare, so its RTP share is tiny. A single 6×4 spin with only H1–H3, wilds and 50×–1,000× Multiplier Wilds on guaranteed refills can reach 4,000× (e.g. a 6-of-a-kind Santa Dog way through two 1,000× wilds pays 10 × 2,000 = 20,000× on that way alone). The simulation measures how often a spin gets there naturally, which shows how hard the hit spin has to be forced. |
 | Degen Spin (1,000×) and Legendary buy | Must average 967× (96.7% of 1,000×) per spin. Achievable by tuning Multiplier weights. **Risk:** "Worst 0.1% of rounds, absolute ≤ 50,000×" and "5,000×+ frequency ≤ 5%" will likely fail for these modes. Each failed category lowers the max bet ($500 → $273 → $164). This will only be known after simulation. |
 | Multiplied (SDK default) Multiplier Wilds | High risk of many capped rounds and failed tail-risk checks. This is why adding is proposed (D2). |
 | Mode count | 7 modes (base, Normal/Super/Legendary buys, Multiplier Drop, Degen, Enhancer). OK. |
@@ -170,7 +175,7 @@ Scatters in refills raise these slightly; simulations will report exact figures.
 
 - ~~D1 RTP~~ **Decided:** every mode the same, 96.70% at Studio's rounding (as close to 96.7000% as possible).
 - ~~D2 Multiplier Wilds in the same win~~ **Decided: add.** Each way pays symbol pay × the sum of its Multiplier Wild values (1 if none).
-- **D3 Hidden floor:** (a) **top-up**: play Hidden naturally and, if its total is below 4,000×, add a visible "Hidden guarantee" award to bring it to exactly 4,000× (an explicit book event; the "pays exactly 4,000×" test comes from real rounds). Or (b) **redraw**: re-simulate any Hidden round below 4,000× (the method used for Samurai Sakura's Forbidden bonus; no top-up event, and the exact-4,000× test needs a hand-made book).
+- ~~D3 Hidden floor~~ **Decided:** one randomly placed "hit" spin among the 10 starting spins pays ≥ 4,000× by itself; every other spin adds on top (§4.6).
 - **D4 Bonus Enhancer tier mix:** (a) **every tier exactly ×5** (proposed, set via weights). Or (b) natural: raise Scatter frequency, so Hidden becomes ≈ ×31 and Legendary ≈ ×17 more likely.
 - **D5 Grid:** 6 reels × 4 rows (proposed)?
 - **D6 Symbols:** IDs and ranking in §3, Hidden = Santa Dog, Teddy Bear, Bell, no "10"?
