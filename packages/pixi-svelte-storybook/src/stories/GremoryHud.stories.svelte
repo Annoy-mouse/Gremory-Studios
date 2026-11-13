@@ -25,8 +25,8 @@
 <Story name="Menu open"><HudStage panel="menu" /></Story>
 <Story name="Autoplay panel"><HudStage panel="autoplay" /></Story>
 <Story name="Bet panel"><HudStage panel="bet" /></Story>
-<Story name="Bonus buy"><HudStage panel="bonus" /></Story>
-<Story name="Bonus buy, low balance"><HudStage panel="bonus" options={{ balance: 120 }} /></Story>
+<Story name="Bonus"><HudStage panel="bonus" /></Story>
+<Story name="Bonus, low balance"><HudStage panel="bonus" options={{ balance: 120 }} /></Story>
 <Story name="Game info"><HudStage panel="info" /></Story>
 <Story name="History"><HudStage panel="history" /></Story>
 

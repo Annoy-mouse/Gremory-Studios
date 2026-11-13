@@ -35,7 +35,7 @@
 	};
 </script>
 
-<HudPanel id="hud-bonus" title="Buy bonus" variant="dialog" {onclose} {returnFocus}>
+<HudPanel id="hud-bonus" title="Bonus" variant="dialog" {onclose} {returnFocus}>
 	<div class="bet" data-stagger>
 		<span class="bet-label" id="bonus-bet-label">Bet</span>
 		<button type="button" class="step" aria-label="Lower bet" disabled={!adapter.isIdle() || betIndex <= 0} onclick={() => step(-1)}>
@@ -89,7 +89,7 @@
 						aria-describedby={!affordable(b) ? `bonus-low-${b.id}` : undefined}
 						onclick={(e) => ask(b, e)}
 					>
-						{b.type === 'activate' ? 'Activate' : 'Buy'} · {adapter.format(price(b))}
+						{b.type === 'activate' ? 'Activate' : 'Play'} · {adapter.format(price(b))}
 					</button>
 					{#if !affordable(b)}
 						<p id="bonus-low-{b.id}" class="low">Balance too low</p>

@@ -197,7 +197,7 @@
 	<div class="sr" aria-live="polite" aria-atomic="true">{announce}</div>
 
 	<div class="dock" role="toolbar" aria-label="Game controls">
-		<!-- buy bonus -->
+		<!-- bonus -->
 		{#if caps.buyBonus && adapter.bonuses().length}
 			<button
 				type="button"
@@ -208,7 +208,7 @@
 				onclick={(e) => open('bonus', e)}
 			>
 				<span class="bonus-star"><HudIcon name="bonus" size={18} /></span>
-				<span class="bonus-text"><small>Buy</small>Bonus</span>
+				<span class="bonus-text">Bonus</span>
 			</button>
 		{/if}
 
@@ -426,7 +426,7 @@
 		cursor: not-allowed;
 	}
 
-	/* ---------- buy bonus: a ticket with notched sides ---------- */
+	/* ---------- bonus: a ticket with notched sides ---------- */
 	.bonus {
 		grid-area: bonus;
 		position: relative;
@@ -467,10 +467,10 @@
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
-		font-size: 15px;
+		font-size: 16px;
 		font-weight: 900;
 		line-height: 1;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 	.bonus-text small {
