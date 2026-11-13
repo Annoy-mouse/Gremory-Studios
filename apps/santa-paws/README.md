@@ -66,17 +66,22 @@ Storybook's automatic prop docs (docgen) are switched off for this game in `.sto
 
 ## HUD, menus and game info
 
-Santa Paws has its own HUD, pay table and rules (the shared engine in `packages/` is not changed):
+Santa Paws uses the **Gremory HUD**, the studio's reusable slot HUD (`packages/components-ui-html/src/hud/`; its own
+README explains it). It is HTML over the game canvas, so every control works with a keyboard and a screen reader.
 
 | Part | File | What it is |
 | --- | --- | --- |
-| Bottom bar (desktop, landscape) | `src/components/HudSantaPaws.svelte`, `HudBar.svelte`, `HudAmount.svelte` | Turbo · Menu · BALANCE · WIN · BET with up/down · Autoplay · big Spin · Buy Bonus, on a pine-green bar with a gold border. Reuses the engine's buttons, so bet / spin / autoplay / turbo / buy logic is the engine's. Phone portrait and tablet use the engine's layouts; replays use the engine's replay UI. |
-| Menu | `HudBar.svelte` | Opens above the Menu button: Paytable, Info (game rules), Settings, Sound, Exit. |
-| Buy feature screen | `src/game/betModeMeta.ts` | The engine's buy screen with the six Santa Paws features as cards: Bonus Enhancer, Multiplier Drop, Degen Spin (Activate) and Bonus, Super Bonus, Legendary Bonus (Buy). |
-| Pay table and rules | `src/components/SantaPawsInfo.svelte` | Shown in the engine's Pay Table / Game Rules popups. Pays come from `config.ts`; rules text, RTP and max win per mode match README-MATH.md. |
+| HUD | `EngineHud` in `src/components/Game.svelte` | The bottom dock: graffiti **BONUS** tag, Menu, Balance, Win, Bet (−/+ and a picker), the crimson graffiti-arrow Spin button, Autoplay and Turbo. White and crimson house theme. It appears once the title screen is closed. |
+| Connected to the RGS | (inside the HUD's engine adapter) | Balance, bet levels, spin and slam-stop, autoplay with loss and single-win limits, turbo, sound and music, and bonus buys and activations all use the engine's own state and the RGS. On Stake that is Stake's RGS; locally it is `scripts/local_rgs.py`. |
+| Bonus panel | `src/game/betModeMeta.ts`, `SANTA_PAWS_BONUS_EXTRAS` in `src/game/hudInfo.ts` | The six Santa Paws features as cards, with prices of cost × bet, volatility, and a confirm step before anything is charged. |
+| Game info | `SANTA_PAWS_HUD_INFO` in `src/game/hudInfo.ts` | Paytable (pays from `config.ts` at the current bet, with symbol pictures), features, bonus modes and rules. The text matches README-MATH.md. |
+| History | (HUD, `historyKey="santa-paws-history"`) | Every round played (time, mode, bet, win, ×), plus a Biggest wins tab. It's kept for the browser tab's session. The Stake RGS has no history endpoint; full bet history lives on Stake's site. |
+| Stop on feature | `freeSpinIntroShow` in `Game.svelte` | When free spins start, the game tells the HUD, so autoplay stops if the player chose that. |
 | Square symbol tiles | `src/components/Symbol.svelte`, `SYMBOL_TILE` in `constants.ts` | Every symbol sits on a framed square tile. |
-| Colours and sizes | `HUD_STYLE` and `SYMBOL_TILE` in `src/game/constants.ts` | One place to restyle the bar, panels, captions and tiles. |
 | Pay table pictures | `src/assets/paytable/<ID>.png` | One picture per symbol (H1–H7, L1–L4, W, M, S), bundled by Vite. |
+
+The engine's old Pay Table / Game Rules popups (`src/components/SantaPawsInfo.svelte`) are still wired up in
+`Game.svelte`, but the HUD's Info panel replaces them for players.
 
 ## Loading screens
 
@@ -161,7 +166,7 @@ Do these in order once the final design is agreed.
 1. **Math.** ✅ Built and confirmed (see [README-MATH.md](../../README-MATH.md) and SPEC.md v1.1). Upload `math/santa_paws/library/publish_files/` to Stake.
 2. **Frontend config.** ✅ `src/game/config.ts` matches the math (`gameID: 'santa_paws'`, 6×4, symbols, paytable, seven modes); `betModeMeta.ts` puts the seven modes in the bet / buy menu.
 3. **Sample books.** ✅ `src/stories/data/` holds real rounds of every mode and the eight test books.
-4. **Art and sound.** To do: replace the placeholder assets in `static/assets` with the Santa Paws art ([READMEART.md](../../READMEART.md)): symbols H1–H7, A K Q J, the Wild (gift), the Multiplier Wild ornaments for 2×–1,000×, the Scatter (Christmas tree), the background and big-win screens. Then update `src/game/assets.ts`, `constants.ts` (`SYMBOL_INFO_MAP`; remove the `PLACEHOLDER_ART` entries) and `sound.ts`. For the HUD and game info: replace the pictures in `src/assets/paytable/`, set the bar and tile colours in `HUD_STYLE` / `SYMBOL_TILE` (or swap the bar's `Rectangle` for a sprite), add card icons in `betModeMeta.ts` (`assets.icon`, local files only), and replace the corner title / logo text in `Game.svelte`.
+4. **Art and sound.** To do: replace the placeholder assets in `static/assets` with the Santa Paws art ([READMEART.md](../../READMEART.md)): symbols H1–H7, A K Q J, the Wild (gift), the Multiplier Wild ornaments for 2×–1,000×, the Scatter (Christmas tree), the background and big-win screens. Then update `src/game/assets.ts`, `constants.ts` (`SYMBOL_INFO_MAP`; remove the `PLACEHOLDER_ART` entries) and `sound.ts`. For the HUD and game info: replace the pictures in `src/assets/paytable/`, set the tile colours in `SYMBOL_TILE`, and add card art through `SANTA_PAWS_BONUS_EXTRAS` in `hudInfo.ts` (local files only).
 
 ## Troubleshooting
 

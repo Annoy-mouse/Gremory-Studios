@@ -4,11 +4,11 @@
 	import { EnablePixiExtension } from 'components-pixi';
 	import { EnableHotkey } from 'components-shared';
 	import { MainContainer } from 'components-layout';
-	import { App, Text, REM } from 'pixi-svelte';
+	import { App } from 'pixi-svelte';
 	import { stateModal } from 'state-shared';
 
-	import { UiGameName } from 'components-ui-pixi';
-	import { GameVersion, Modals } from 'components-ui-html';
+	import { GameVersion, Modals, EngineHud, createEngineHudAdapter } from 'components-ui-html';
+	import { SANTA_PAWS_HUD_INFO, SANTA_PAWS_BONUS_EXTRAS } from '../game/hudInfo';
 
 	import { getContext } from '../game/context';
 	import EnableSound from './EnableSound.svelte';
@@ -32,7 +32,6 @@
 	import FreeSpinCounter from './FreeSpinCounter.svelte';
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
 	import Transition from './Transition.svelte';
-	import HudSantaPaws from './HudSantaPaws.svelte';
 	import SantaPawsInfo from './SantaPawsInfo.svelte';
 
 	const context = getContext();
@@ -42,10 +41,15 @@
 	// title screen (HTML, over the canvas) -> transition -> game
 	let titlePressed = $state(false);
 
+	// Gremory HUD (components-ui-html/src/hud): its adapter, so the game can tell it when a feature triggers
+	let hud: ReturnType<typeof createEngineHudAdapter> | undefined;
+
 	context.eventEmitter.subscribeOnMount({
 		buyBonusConfirm: () => {
 			stateModal.modal = { name: 'buyBonusConfirm' };
 		},
+		// free spins starting: stops autoplay if the player chose "stop on feature"
+		freeSpinIntroShow: () => hud?.notifyFeature(),
 	});
 </script>
 
@@ -90,24 +94,6 @@
 			<MultiplierTotal />
 		</MainContainer>
 
-		<HudSantaPaws>
-			{#snippet gameName()}
-				<UiGameName name="SANTA PAWS" />
-			{/snippet}
-			{#snippet logo()}
-				<Text
-					anchor={{ x: 1, y: 0 }}
-					text="GREMORY STUDIOS"
-					style={{
-						fontFamily: 'proxima-nova',
-						fontSize: REM * 1.5,
-						fontWeight: '600',
-						lineHeight: REM * 2,
-						fill: 0xffffff,
-					}}
-				/>
-			{/snippet}
-		</HudSantaPaws>
 		<Win />
 		<FreeSpinIntro />
 		{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
@@ -124,6 +110,17 @@
 		progress={context.stateApp.loadingProgress}
 		loaded={context.stateApp.loaded}
 		onpress={() => (titlePressed = true)}
+	/>
+{/if}
+
+<!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
+{#if !context.stateLayout.showLoadingScreen}
+	<EngineHud
+		info={SANTA_PAWS_HUD_INFO}
+		bonusExtras={SANTA_PAWS_BONUS_EXTRAS}
+		historyKey="santa-paws-history"
+		stopOnFeature
+		onadapter={(a) => (hud = a)}
 	/>
 {/if}
 
