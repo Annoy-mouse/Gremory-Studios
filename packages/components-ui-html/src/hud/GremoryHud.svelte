@@ -24,7 +24,7 @@
 		/** open a panel on mount (Storybook / tests) */
 		initialPanel?: Panel;
 	};
-	const { adapter, info, theme = 'gremory', keyboardSpin = true, initialPanel = null }: Props = $props();
+	const { adapter, info, theme = 'gremoryGold', keyboardSpin = true, initialPanel = null }: Props = $props();
 
 	const t = $derived(resolveTheme(theme));
 	const caps = $derived(adapter.capabilities());

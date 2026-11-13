@@ -93,7 +93,7 @@ export const HUD_THEMES = {
 export type HudThemeName = keyof typeof HUD_THEMES;
 
 export const resolveTheme = (theme: HudThemeName | HudTheme | undefined): HudTheme =>
-	typeof theme === 'string' ? HUD_THEMES[theme] : (theme ?? HUD_THEMES.gremory);
+	typeof theme === 'string' ? HUD_THEMES[theme] : (theme ?? HUD_THEMES.gremoryGold);
 
 export const themeStyle = (t: HudTheme) =>
 	[

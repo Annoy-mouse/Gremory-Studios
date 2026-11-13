@@ -17,7 +17,7 @@ demo game, so all the controls work:
 | --- | --- |
 | Bar states | Default, Spinning, Autoplay running, Turbo on, Insufficient balance, Disabled by jurisdiction, Large values |
 | Panels | Menu, Autoplay, Bet, Bonus, Bonus with low balance, Game info, History |
-| Themes | ember, frost, jade (the default is `gremory`, deep crimson with neon backlighting) |
+| Themes | white and crimson (`gremory`), ember, frost, jade. The default is `gremoryGold`: gold neon, with a white pentagram that turns gold when pressed |
 
 ## Add it to a game
 

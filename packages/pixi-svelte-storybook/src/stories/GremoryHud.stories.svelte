@@ -31,7 +31,7 @@
 <Story name="History"><HudStage panel="history" /></Story>
 
 <!-- themes -->
-<Story name="Theme: gold"><HudStage theme="gremoryGold" /></Story>
+<Story name="Theme: white and crimson"><HudStage theme="gremory" /></Story>
 <Story name="Theme: ember"><HudStage theme="ember" /></Story>
 <Story name="Theme: frost"><HudStage theme="frost" /></Story>
 <Story name="Theme: jade"><HudStage theme="jade" /></Story>
