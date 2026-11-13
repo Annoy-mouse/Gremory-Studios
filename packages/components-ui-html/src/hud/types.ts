@@ -141,4 +141,8 @@ export type HudTheme = {
 	glow: string;
 	/** bright tube colour for neon edges and backlight; defaults to accent */
 	neon?: string;
+	/** colour of the spin glyph; defaults to accentInk */
+	glyph?: string;
+	/** CSS background for the spin button face; defaults to an accent gradient */
+	spinFace?: string;
 };

@@ -3,21 +3,23 @@
 import type { HudTheme } from './types';
 
 export const HUD_THEMES = {
-	/** Gremory house style: deep crimson on near-black glass */
+	/** Gremory house style: glowing white on near-black glass; the crimson pentagram is the only colour */
 	gremory: {
 		name: 'gremory',
-		accent: '#c0143c',
-		accentInk: '#ffffff',
-		accentSoft: 'rgba(192, 20, 60, 0.22)',
-		surface: 'rgba(12, 10, 16, 0.78)',
-		surfaceRaised: 'rgba(36, 30, 44, 0.92)',
-		line: 'rgba(255, 255, 255, 0.10)',
+		accent: '#f4f1f7',
+		accentInk: '#0d0b12',
+		accentSoft: 'rgba(255, 255, 255, 0.14)',
+		surface: 'rgba(10, 9, 14, 0.8)',
+		surfaceRaised: 'rgba(30, 28, 38, 0.94)',
+		line: 'rgba(255, 255, 255, 0.12)',
 		text: '#ffffff',
 		muted: 'rgba(255, 255, 255, 0.62)',
-		danger: '#ff6b6b',
-		success: '#4fd18b',
-		glow: 'rgba(192, 20, 60, 0.6)',
-		neon: '#ff2350',
+		danger: '#ffc65c',
+		success: '#7ee0a8',
+		glow: 'rgba(255, 255, 255, 0.45)',
+		neon: '#ffffff',
+		glyph: '#e0163f',
+		spinFace: 'radial-gradient(circle at 50% 30%, #2b2833 0%, #141218 55%, #07060a 100%)',
 	},
 	/** warm gold on charcoal */
 	ember: {
@@ -88,4 +90,6 @@ export const themeStyle = (t: HudTheme) =>
 		`--hud-success:${t.success}`,
 		`--hud-glow:${t.glow}`,
 		`--hud-neon:${t.neon ?? t.accent}`,
+		`--hud-glyph:${t.glyph ?? t.accentInk}`,
+		...(t.spinFace ? [`--hud-spin-face:${t.spinFace}`] : []),
 	].join(';');

@@ -437,7 +437,7 @@
 		padding: 0 16px 0 12px;
 		border: 0;
 		border-radius: 12px;
-		background: linear-gradient(135deg, var(--hud-accent), color-mix(in srgb, var(--hud-accent) 70%, #000));
+		background: linear-gradient(135deg, var(--hud-accent), color-mix(in srgb, var(--hud-accent) 82%, #000));
 		color: var(--hud-accent-ink);
 		cursor: pointer;
 		box-shadow: 0 6px 18px var(--hud-glow);
@@ -714,7 +714,8 @@
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		background: radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--hud-accent) 85%, #fff) 0%, var(--hud-accent) 45%, color-mix(in srgb, var(--hud-accent) 62%, #000) 100%);
+		background: var(--hud-spin-face, radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--hud-accent) 85%, #fff) 0%, var(--hud-accent) 45%, color-mix(in srgb, var(--hud-accent) 62%, #000) 100%));
+		color: var(--hud-glyph);
 		box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -6px 14px rgba(0, 0, 0, 0.25);
 	}
 	.spin-icon {
@@ -722,7 +723,7 @@
 		place-items: center;
 		width: 54px;
 		height: 54px;
-		filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
+		filter: drop-shadow(0 0 1.5px var(--hud-glyph)) drop-shadow(0 0 6px color-mix(in srgb, var(--hud-glyph) 45%, transparent));
 	}
 	.spin:not(:disabled):not(.stopping) .spin-ring {
 		animation: spin-breathe 3.2s ease-in-out infinite;

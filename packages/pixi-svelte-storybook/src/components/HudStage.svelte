@@ -84,9 +84,9 @@
 		height: 100vh;
 		overflow: hidden;
 		background:
-			radial-gradient(ellipse at 50% 20%, #3a1d4f 0%, transparent 60%),
-			radial-gradient(ellipse at 80% 90%, #4a1020 0%, transparent 55%),
-			#0d0a14;
+			radial-gradient(ellipse at 50% 20%, #2a2440 0%, transparent 60%),
+			radial-gradient(ellipse at 80% 90%, #1c2236 0%, transparent 55%),
+			#0b0a10;
 		font-family: 'Segoe UI', system-ui, sans-serif;
 	}
 	.game {
