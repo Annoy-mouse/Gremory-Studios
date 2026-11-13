@@ -471,6 +471,9 @@ importers:
       '@types/lodash':
         specifier: 4.17.16
         version: 4.17.16
+      animations-gsap:
+        specifier: workspace:*
+        version: link:../../packages/animations-gsap
       components-layout:
         specifier: workspace:*
         version: link:../../packages/components-layout

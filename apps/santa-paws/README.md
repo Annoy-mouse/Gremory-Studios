@@ -12,6 +12,7 @@ Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 
 - [Storybook](#storybook)
 - [HUD, menus and game info](#hud-menus-and-game-info)
 - [Loading screens](#loading-screens)
+- [Animations (GSAP)](#animations-gsap)
 - [Running the game app](#running-the-game-app)
 - [How the game works](#how-the-game-works)
 - [Math](#math) (full details: [README-MATH.md](../../README-MATH.md))
@@ -144,6 +145,33 @@ Notes on the ident:
 - Devices set to reduce motion get a simple fade instead.
 - To change the timing, edit `TOTAL_MS` and the keyframe delays at the top of the component.
 - To change the logo, replace the PNG with any transparent image.
+
+## Animations (GSAP)
+
+Santa Paws can use the studio animation library `animations-gsap` (GSAP + PixiPlugin). It only moves PixiJS objects; it never touches the math, RTP, Ways logic or the RGS.
+
+To browse every animation and copy its code, run the **Animation Playground** from the repo root and open **ANIMATION PLAYGROUND → GSAP** at <http://localhost:6006>:
+
+```bash
+pnpm run storybook --filter=pixi-svelte-storybook
+```
+
+To use one in a Santa Paws component:
+
+```svelte
+<script lang="ts">
+	import { onDestroy } from 'svelte';
+	import { createAnimationScope, winCelebration } from 'animations-gsap';
+
+	const scope = createAnimationScope();
+	onDestroy(() => scope.destroy());
+
+	// e.g. when a symbol wins (symbol = its PixiJS container):
+	const celebrate = (symbol) => scope.add(winCelebration(symbol, { intensity: 1.3 }));
+</script>
+```
+
+Every animation returns a GSAP timeline (`pause`, `restart`, `kill`, or `await` it). Options, the full list of animations, and how to add your own are in [packages/animations-gsap/README.md](../../packages/animations-gsap/README.md).
 
 ## Running the game app
 
