@@ -138,8 +138,8 @@
 	//   spin:    whip round, accelerating; two ghost copies trail behind (motion blur) and the arrowhead sprays paint
 	//   landing: overshoot into place, stamp squash, paint-burst ring
 	//   idle:    a small nudge every few seconds
-	const TIP_ANGLE = 66; // where the arrowhead sits (degrees clockwise from 3 o'clock) when the arrow is upright
-	const TIP_RADIUS = 0.27; // as a fraction of the button size
+	const TIP_ANGLE = 51; // where the arrowhead sits (degrees clockwise from 3 o'clock) when the arrow is upright
+	const TIP_RADIUS = 0.26; // as a fraction of the button size
 	let sprayTimer: ReturnType<typeof setInterval> | undefined;
 	const setGhosts = (rotation: number, speed: number) => {
 		const lag = 16 + speed * 18;
@@ -408,18 +408,18 @@
 							<symbol id="garrow-{t.name}" viewBox="0 0 100 100" overflow="visible">
 								<g transform="rotate(-8 50 50)">
 									<g class="ga-shadow" transform="translate(2.6 3.4)">
-										<path d="M38.5 69.9 A23 23 0 1 1 66.3 66.3" />
-										<polygon points="57.1,75.5 76.2,74.0 58.5,56.4" />
+										<path d="M32.4 64.8 A23 23 0 1 1 69.9 61.5" />
+										<polygon points="63.4,72.8 81.1,66.2 60.3,54.2" />
 									</g>
 									<g class="ga-outline">
-										<path d="M38.5 69.9 A23 23 0 1 1 66.3 66.3" />
-										<polygon points="57.1,75.5 76.2,74.0 58.5,56.4" />
+										<path d="M32.4 64.8 A23 23 0 1 1 69.9 61.5" />
+										<polygon points="63.4,72.8 81.1,66.2 60.3,54.2" />
 									</g>
 									<g class="ga-fill" style="--fill: url(#spin-fill-{t.name})">
-										<path d="M38.5 69.9 A23 23 0 1 1 66.3 66.3" />
-										<polygon points="57.1,75.5 76.2,74.0 58.5,56.4" />
+										<path d="M32.4 64.8 A23 23 0 1 1 69.9 61.5" />
+										<polygon points="63.4,72.8 81.1,66.2 60.3,54.2" />
 									</g>
-									<path class="ga-shine" d="M37.8 64.6 A19 19 0 1 1 66.6 59.2" />
+									<path class="ga-shine" d="M33.5 59.5 A19 19 0 1 1 68.4 54.6" />
 								</g>
 							</symbol>
 						</svg>
@@ -490,11 +490,11 @@
 		position: absolute;
 		inset: 0;
 		/* geometry: every size derives from these (set inside the container so container queries can change them) */
-		--hud-bar-h: 68px;
-		--hud-ctl: 44px;
-		--hud-spin: 92px;
+		--hud-bar-h: 78px;
+		--hud-ctl: 50px;
+		--hud-spin: 106px;
 		--hud-gap: 12px;
-		--hud-dock-w: min(1000px, calc(100% - 24px));
+		--hud-dock-w: min(1140px, calc(100% - 24px));
 		/* how far the spin button pokes out below the bar */
 		--hud-lift: max(0px, calc((var(--hud-spin) - var(--hud-bar-h)) / 2));
 		--hud-safe-b: env(safe-area-inset-bottom, 0px);
@@ -577,7 +577,7 @@
 		grid-area: bonus;
 		position: relative;
 		height: calc(var(--hud-ctl) + 10px);
-		width: 124px;
+		width: 142px;
 		margin: 0 -4px;
 		padding: 0;
 		border: 0;
@@ -720,7 +720,7 @@
 		grid-area: win;
 	}
 	.r-label {
-		font-size: 11px;
+		font-size: 12px;
 		font-weight: 800;
 		letter-spacing: 0.14em;
 		line-height: 1;
@@ -732,7 +732,7 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: clamp(15px, 1.7cqi, 20px);
+		font-size: clamp(17px, 1.9cqi, 23px);
 		font-weight: 800;
 		line-height: 1.1;
 		font-variant-numeric: tabular-nums;
@@ -762,8 +762,8 @@
 	.step {
 		display: grid;
 		place-items: center;
-		width: 36px;
-		height: 36px;
+		width: 40px;
+		height: 40px;
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
@@ -784,7 +784,7 @@
 		align-items: center;
 		justify-content: center;
 		gap: 3px;
-		min-width: 92px;
+		min-width: 104px;
 		height: 100%;
 		padding: 0 6px;
 		border: 0;
@@ -1044,35 +1044,35 @@
 	/* ---------- tablet ---------- */
 	@container hud (max-width: 899px) {
 		.frame {
-			--hud-spin: 84px;
+			--hud-spin: 96px;
 		}
 		.dock {
 			column-gap: 8px;
 			padding: 0 10px;
 		}
 		.bonus {
-			width: 108px;
+			width: 124px;
 		}
 		.readout {
 			padding-left: 10px;
 		}
 		.bet-value {
-			min-width: 80px;
+			min-width: 92px;
 		}
 	}
 
 	/* ---------- phones (portrait): two rows ---------- */
 	@container hud (max-width: 599px) {
 		.frame {
-			--hud-bar-h: 142px;
-			--hud-spin: 80px;
-			--hud-ctl: 46px;
+			--hud-bar-h: 156px;
+			--hud-spin: 88px;
+			--hud-ctl: 50px;
 			--hud-gap: 8px;
 			--hud-dock-w: calc(100% - 16px);
 		}
 		.dock {
 			grid-template-columns: minmax(0, 1fr) auto var(--hud-spin) auto minmax(0, 1fr);
-			grid-template-rows: 52px 1fr;
+			grid-template-rows: 56px 1fr;
 			grid-template-areas:
 				'info info info info info'
 				'menu autoplay spin turbo bonus';
@@ -1155,7 +1155,7 @@
 			position: absolute;
 			left: 12px;
 			right: 12px;
-			top: 58px;
+			top: 62px;
 			height: 1px;
 			background: var(--hud-line);
 		}
@@ -1173,9 +1173,9 @@
 	/* ---------- short landscape screens (phones on their side) ---------- */
 	@media (max-height: 500px) and (orientation: landscape) {
 		.frame {
-			--hud-bar-h: 56px;
-			--hud-ctl: 40px;
-			--hud-spin: 74px;
+			--hud-bar-h: 62px;
+			--hud-ctl: 44px;
+			--hud-spin: 82px;
 			--hud-gap: 8px;
 		}
 		.r-value {

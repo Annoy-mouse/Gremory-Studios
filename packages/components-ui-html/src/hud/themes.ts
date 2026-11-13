@@ -4,7 +4,7 @@ import type { HudTheme } from './types';
 
 // Gremory's house theme. Games can still pass their own HudTheme object (same fields) if a title needs one.
 export const HUD_THEMES = {
-	/** Gremory house style: glowing white on near-black glass; the crimson pentagram is the only colour */
+	/** Gremory house style: glowing white on near-black glass; the white spin arrow flashes crimson while pressed or spinning */
 	gremory: {
 		name: 'gremory',
 		accent: '#f4f1f7',
@@ -19,8 +19,8 @@ export const HUD_THEMES = {
 		success: '#7ee0a8',
 		glow: 'rgba(255, 255, 255, 0.45)',
 		neon: '#ffffff',
-		glyph: '#e0163f',
-		glyphActive: '#ff3a62',
+		glyph: '#ffffff',
+		glyphActive: '#e0163f',
 		spinFace: 'radial-gradient(circle at 50% 30%, #2b2833 0%, #141218 55%, #07060a 100%)',
 	},
 } satisfies Record<string, HudTheme>;
