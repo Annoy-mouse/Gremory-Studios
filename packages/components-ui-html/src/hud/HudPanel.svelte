@@ -145,12 +145,16 @@
 	}
 
 	/* dialogs cover the game */
+	/* dialogs fit their content (no dead space), centred in the space above the dock, scrolling when too tall */
 	.dialog {
 		left: 50%;
 		top: calc(var(--hud-safe-t) + var(--hud-gap) * 2);
 		bottom: calc(var(--hud-bar-h) + var(--hud-lift) * 2 + var(--hud-gap) * 2 + var(--hud-safe-b));
 		translate: -50% 0;
 		width: min(980px, calc(100% - var(--hud-gap) * 2));
+		height: fit-content;
+		max-height: calc(100% - var(--hud-safe-t) - var(--hud-gap) * 4 - var(--hud-bar-h) - var(--hud-lift) * 2 - var(--hud-safe-b));
+		margin-block: auto;
 		border-radius: 22px;
 	}
 
