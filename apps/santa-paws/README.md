@@ -6,6 +6,7 @@ Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 
 
 ## Contents
 
+- [New developer setup](#new-developer-setup)
 - [Quick start](#quick-start)
 - [Project layout](#project-layout)
 - [Storybook](#storybook)
@@ -16,6 +17,40 @@ Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 
 - [Math](#math) (full details: [README-MATH.md](../../README-MATH.md))
 - [Replacing the placeholders](#replacing-the-placeholders)
 - [Troubleshooting](#troubleshooting)
+
+## New developer setup
+
+Everything is in the private GitHub repo `XAkenoX/gremory-engine` (ask the owner for access).
+
+| What | Where |
+| --- | --- |
+| Santa Paws (game, math scripts, HUD) | branch `game/santa-paws` |
+| The preview build the owner reviewed | tag `santa-paws-dev-preview-2026-11-13` (same game code; this setup guide was added just after it) |
+| The studio HUD on its own | branch `gremory-main-hud` (see `packages/components-ui-html/src/hud/README.md`) |
+
+**1. Get the code.** You need Git, Node.js 20+ and pnpm 10 (`npm install -g pnpm@10`).
+
+```bash
+git clone --recurse-submodules https://github.com/XAkenoX/gremory-engine.git
+cd gremory-engine
+git checkout game/santa-paws
+pnpm install --frozen-lockfile
+```
+
+**2. Look at it without a server.** Run Storybook as in [Quick start](#quick-start). It plays sample rounds and needs nothing else.
+
+**3. Play the real game with a balance.** This needs the local RGS (below), which needs two more things:
+
+- **Python 3.10+ with `zstandard`:**
+
+  ```bash
+  pip install zstandard
+  ```
+
+  Any Python works; `math-sdk\env` is just the owner's local copy.
+- **The published math files** (about 913 MB, so they are not in git). Get the `publish_files` folder from the studio owner (it is also what gets uploaded to Stake), then copy it to `apps/santa-paws/math/santa_paws/library/publish_files/`. It should contain `index.json`, the `books_*.jsonl.zst` files and the `lookUpTable_*.csv` files. To build them yourself instead, run the math as described in [README-MATH.md](../../README-MATH.md); this takes a long time.
+
+Then start the RGS and the game, as in [Play with real balances locally](#play-with-real-balances-locally-local-stake-rgs). On macOS or Linux, use `python3 scripts/local_rgs.py` and `pnpm`.
 
 ## Quick start
 
