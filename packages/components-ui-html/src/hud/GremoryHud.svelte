@@ -205,13 +205,52 @@
 			<button
 				type="button"
 				class="bonus"
+				aria-label="Bonus"
 				aria-haspopup="dialog"
 				aria-expanded={panel === 'bonus'}
 				disabled={!idle || autoRunning}
 				onclick={(e) => open('bonus', e)}
 			>
-				<span class="bonus-star"><HudIcon name="bonus" size={18} /></span>
-				<span class="bonus-text">Bonus</span>
+				<!-- graffiti-style "BONUS": tilted, bouncing letters, dark outline, raised shadow, theme-colour fill, drips -->
+				<svg class="tag" viewBox="0 0 168 56" aria-hidden="true">
+					<defs>
+						<linearGradient id="tag-fill-{t.name}" x1="0" y1="0" x2="0" y2="1">
+							<stop offset="0" style="stop-color: color-mix(in srgb, var(--hud-accent) 55%, #fff)" />
+							<stop offset="0.5" style="stop-color: var(--hud-accent)" />
+							<stop offset="1" style="stop-color: color-mix(in srgb, var(--hud-accent) 65%, #000)" />
+						</linearGradient>
+					</defs>
+					<!-- paint drips: tapered necks ending in glossy beads; slowly stretch, a drop falls now and then -->
+					<g class="drips">
+						<g class="drip d1" style="transform-origin: 37px 37px">
+							<path d="M33.8 37 C33.8 40 35.9 42 35.9 47.8 A3.04 3.04 0 1 0 38.1 47.8 C38.1 42 40.2 40 40.2 37 Z" fill="url(#tag-fill-{t.name})" />
+							<ellipse class="gloss" cx="35.9" cy="47.9" rx="0.97" ry="1.37" />
+						</g>
+						<g class="drip d2" style="transform-origin: 88px 39px">
+							<path d="M84.4 39 C84.4 42 86.7 44 86.7 53.8 A3.42 3.42 0 1 0 89.3 53.8 C89.3 44 91.6 42 91.6 39 Z" fill="url(#tag-fill-{t.name})" />
+							<ellipse class="gloss" cx="86.8" cy="53.8" rx="1.09" ry="1.54" />
+						</g>
+						<g class="drip d3" style="transform-origin: 115px 40px">
+							<path d="M112.4 40 C112.4 43 114.1 45 114.1 45.8 A2.47 2.47 0 1 0 115.9 45.8 C115.9 45 117.6 43 117.6 40 Z" fill="url(#tag-fill-{t.name})" />
+							<ellipse class="gloss" cx="114.1" cy="46.1" rx="0.79" ry="1.11" />
+						</g>
+						<g class="drip d4" style="transform-origin: 137px 38px">
+							<path d="M134.0 38 C134.0 41 135.9 43 135.9 47.8 A2.85 2.85 0 1 0 138.1 47.8 C138.1 43 140.0 41 140.0 38 Z" fill="url(#tag-fill-{t.name})" />
+							<ellipse class="gloss" cx="136.0" cy="47.9" rx="0.91" ry="1.28" />
+						</g>
+						<circle class="drop drop-a" cx="88" cy="55.5" r="2.4" fill="url(#tag-fill-{t.name})" />
+						<circle class="drop drop-b" cx="37" cy="50" r="2" fill="url(#tag-fill-{t.name})" />
+						<!-- stray splatter -->
+						<circle class="splat" cx="62" cy="47" r="1.3" fill="url(#tag-fill-{t.name})" />
+						<circle class="splat" cx="150" cy="44" r="1" fill="url(#tag-fill-{t.name})" />
+					</g>
+					<!-- raised shadow -->
+					<text class="tag-shadow" x="84" y="42" text-anchor="middle" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3">BONUS</text>
+					<!-- outline + fill -->
+					<text class="tag-text" x="82" y="39" text-anchor="middle" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3" fill="url(#tag-fill-{t.name})">BONUS</text>
+					<!-- highlight -->
+					<text class="tag-shine" x="82" y="39" text-anchor="middle" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3">BONUS</text>
+				</svg>
 			</button>
 		{/if}
 
@@ -431,59 +470,123 @@
 		cursor: not-allowed;
 	}
 
-	/* ---------- bonus: a ticket with notched sides ---------- */
+	/* ---------- bonus: just the word, graffiti style ---------- */
 	.bonus {
 		grid-area: bonus;
 		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		height: calc(var(--hud-ctl) + 4px);
-		padding: 0 16px 0 12px;
+		height: calc(var(--hud-ctl) + 10px);
+		width: 124px;
+		margin: 0 -4px;
+		padding: 0;
 		border: 0;
-		border-radius: 12px;
-		background: linear-gradient(135deg, var(--hud-accent), color-mix(in srgb, var(--hud-accent) 82%, #000));
-		color: var(--hud-accent-ink);
+		background: none;
 		cursor: pointer;
-		box-shadow: 0 6px 18px var(--hud-glow);
-		-webkit-mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
-			radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
-		mask: radial-gradient(circle 7px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
-			radial-gradient(circle 7px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
-		transition: transform 0.15s, filter 0.15s;
+		filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hud-neon) 75%, transparent))
+			drop-shadow(0 0 14px color-mix(in srgb, var(--hud-neon) 35%, transparent));
+		transition:
+			transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+			filter 0.2s;
 	}
 	.bonus:hover:not(:disabled) {
-		filter: brightness(1.08);
-		transform: translateY(-1px);
+		transform: rotate(-3deg) scale(1.06);
+		filter: drop-shadow(0 0 8px var(--hud-neon)) drop-shadow(0 0 20px color-mix(in srgb, var(--hud-neon) 55%, transparent));
+	}
+	.bonus:active:not(:disabled) {
+		transform: rotate(2deg) scale(0.94);
 	}
 	.bonus:disabled {
-		filter: grayscale(0.7) brightness(0.7);
-		box-shadow: none;
+		filter: grayscale(0.85) brightness(0.55);
 	}
-	.bonus-star {
-		display: grid;
-		place-items: center;
-		width: 26px;
-		height: 26px;
-		border-radius: 50%;
-		background: rgba(0, 0, 0, 0.18);
+	.bonus:disabled .drip,
+	.bonus:disabled .drop {
+		animation: none;
 	}
-	.bonus-text {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		font-size: 16px;
+	.tag {
+		display: block;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.tag text {
+		font-family: 'Arial Black', 'Arial Rounded MT Bold', Impact, 'Segoe UI Black', system-ui, sans-serif;
+		font-size: 33px;
 		font-weight: 900;
-		line-height: 1;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		letter-spacing: -1px;
+		paint-order: stroke fill;
+		stroke-linejoin: round;
 	}
-	.bonus-text small {
-		font-size: 10px;
-		font-weight: 800;
-		letter-spacing: 0.18em;
-		opacity: 0.8;
-		margin-bottom: 2px;
+	.tag-shadow {
+		fill: #050407;
+		stroke: #050407;
+		stroke-width: 7px;
+	}
+	.tag-text {
+		stroke: #0c0a10;
+		stroke-width: 6px;
+	}
+	/* a thin bright edge along the top of each letter */
+	.tag-shine {
+		fill: none;
+		stroke: rgba(255, 255, 255, 0.55);
+		stroke-width: 1px;
+		transform: translate(-0.6px, -0.8px);
+	}
+	.drips path,
+	.drips .drop,
+	.drips .splat {
+		stroke: #0c0a10;
+		stroke-width: 1.3px;
+		paint-order: stroke fill;
+	}
+	.drips .gloss {
+		fill: rgba(255, 255, 255, 0.75);
+	}
+	.drip {
+		animation: drip-stretch 5s ease-in-out infinite;
+	}
+	.d2 {
+		animation-duration: 6.2s;
+		animation-delay: -1.5s;
+	}
+	.d3 {
+		animation-duration: 4.4s;
+		animation-delay: -3s;
+	}
+	.d4 {
+		animation-duration: 5.6s;
+		animation-delay: -0.7s;
+	}
+	@keyframes drip-stretch {
+		0%,
+		100% {
+			transform: scaleY(1);
+		}
+		50% {
+			transform: scaleY(1.18);
+		}
+	}
+	.drop {
+		opacity: 0;
+		animation: drop-fall 6.2s ease-in infinite;
+	}
+	.drop-b {
+		animation-duration: 5s;
+		animation-delay: 2.4s;
+	}
+	@keyframes drop-fall {
+		0%,
+		62% {
+			opacity: 0;
+			transform: translateY(0) scale(0.6);
+		}
+		70% {
+			opacity: 1;
+			transform: translateY(0) scale(1);
+		}
+		100% {
+			opacity: 0;
+			transform: translateY(16px) scale(0.9);
+		}
 	}
 
 	/* ---------- icon buttons ---------- */
@@ -817,10 +920,7 @@
 			padding: 0 10px;
 		}
 		.bonus {
-			padding: 0 12px 0 10px;
-		}
-		.bonus-text {
-			font-size: 13px;
+			width: 108px;
 		}
 		.readout {
 			padding-left: 10px;
@@ -899,27 +999,11 @@
 		.bet {
 			grid-area: auto;
 		}
-		/* bonus becomes a compact icon button (its text stays for screen readers) */
+		/* phones: the tag shrinks to fit its slot */
 		.bonus {
-			width: var(--hud-ctl);
+			width: 58px;
 			height: var(--hud-ctl);
-			padding: 0;
-			justify-content: center;
-			border-radius: 50%;
-			-webkit-mask: none;
-			mask: none;
-		}
-		.bonus-star {
-			width: auto;
-			height: auto;
-			background: none;
-		}
-		.bonus-text {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip: rect(0 0 0 0);
+			margin: 0;
 		}
 		.bonus {
 			justify-self: end;
@@ -973,6 +1057,11 @@
 		.icon-btn {
 			transition: none;
 		}
+		.drip,
+		.drop {
+			animation: none !important;
+		}
+
 		.spin .spin-face {
 			animation: none !important;
 		}
