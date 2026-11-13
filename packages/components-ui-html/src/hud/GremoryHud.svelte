@@ -55,6 +55,11 @@
 		return exact >= 0 ? exact : options.findIndex((v) => v > b) - 1;
 	});
 	const canBet = $derived(idle && !autoRunning);
+	// the active feature mode, if any (activate-type bonus such as Bonus Enhancer)
+	const activeBonus = $derived(adapter.bonuses().find((b) => b.active && b.type === 'activate'));
+	const tagWord = $derived(activeBonus ? 'OFF' : 'BONUS');
+	const tagRotate = $derived(activeBonus ? '-8 6 -6' : '-9 6 -5 8 -6');
+	const tagDy = $derived(activeBonus ? '0 -3 4' : '0 -3 4 -4 3');
 	// a feature mode (e.g. Bonus Enhancer) makes each spin cost more: show the total, in yellow
 	const costMult = $derived(adapter.spinCostMultiplier());
 	const boosted = $derived(costMult > 1);
@@ -301,30 +306,43 @@
 	<div class="dock" role="toolbar" aria-label="Game controls">
 		<!-- bonus -->
 		{#if caps.buyBonus && adapter.bonuses().length}
+			<!-- while a feature mode (e.g. Bonus Enhancer) is on, the tag reads OFF and switches it off -->
 			<button
 				type="button"
 				class="bonus"
-				aria-label="Bonus"
-				aria-haspopup="dialog"
-				aria-expanded={panel === 'bonus'}
+				class:off={!!activeBonus}
+				aria-label={activeBonus ? `Turn off ${activeBonus.title}` : 'Bonus'}
+				aria-haspopup={activeBonus ? undefined : 'dialog'}
+				aria-expanded={activeBonus ? undefined : panel === 'bonus'}
 				disabled={!idle || autoRunning}
-				onclick={(e) => open('bonus', e)}
+				onclick={(e) => {
+					if (activeBonus && adapter.deactivateBonus) {
+						adapter.deactivateBonus(activeBonus.id);
+						adapter.soundPress?.();
+						pressPop(e.currentTarget as Element, 0.88);
+					} else open('bonus', e);
+				}}
 			>
-				<!-- graffiti-style "BONUS": tilted, bouncing letters, dark outline, raised shadow, theme-colour fill -->
+				<!-- graffiti-style tag: tilted, bouncing letters, dark outline, raised shadow, colour fill -->
 				<svg class="tag" viewBox="0 0 168 56" aria-hidden="true">
 					<defs>
 						<linearGradient id="tag-fill-{t.name}" x1="0" y1="0" x2="0" y2="1">
-							<stop offset="0" style="stop-color: color-mix(in srgb, var(--hud-accent) 55%, #fff)" />
-							<stop offset="0.5" style="stop-color: var(--hud-accent)" />
-							<stop offset="1" style="stop-color: color-mix(in srgb, var(--hud-accent) 65%, #000)" />
+							<stop offset="0" style="stop-color: color-mix(in srgb, var(--tag-color) 55%, #fff)" />
+							<stop offset="0.5" style="stop-color: var(--tag-color)" />
+							<stop offset="1" style="stop-color: color-mix(in srgb, var(--tag-color) 65%, #000)" />
 						</linearGradient>
 					</defs>
-					<!-- raised shadow -->
-					<text class="tag-shadow" x="84" y="42" text-anchor="middle" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3">BONUS</text>
-					<!-- outline + fill -->
-					<text class="tag-text" x="82" y="39" text-anchor="middle" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3" fill="url(#tag-fill-{t.name})">BONUS</text>
-					<!-- highlight -->
-					<text class="tag-shine" x="82" y="39" text-anchor="middle" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3">BONUS</text>
+					{#each ['tag-shadow', 'tag-text', 'tag-shine'] as cls}
+						<text
+							class={cls}
+							x={cls === 'tag-shadow' ? 86 : 84}
+							y={cls === 'tag-shadow' ? 42 : 39}
+							text-anchor="middle"
+							rotate={tagRotate}
+							dy={tagDy}
+							fill={cls === 'tag-text' ? `url(#tag-fill-${t.name})` : undefined}>{tagWord}</text
+						>
+					{/each}
 				</svg>
 			</button>
 		{/if}
@@ -604,6 +622,16 @@
 	}
 	.bonus:disabled {
 		filter: grayscale(0.85) brightness(0.55);
+	}
+	.bonus {
+		--tag-color: var(--hud-accent);
+	}
+	.bonus.off {
+		--tag-color: #ffc83d;
+		filter: drop-shadow(0 0 6px rgba(255, 200, 61, 0.75)) drop-shadow(0 0 16px rgba(255, 200, 61, 0.35));
+	}
+	.bonus.off .tag text {
+		font-size: 38px;
 	}
 	.tag {
 		display: block;
