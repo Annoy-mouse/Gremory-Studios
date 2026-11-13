@@ -79,6 +79,8 @@ export type HudAdapter = {
 	spinCostMultiplier: () => number;
 	history: () => HudRound[];
 	capabilities: () => HudCapabilities;
+	/** social casino: say "play" instead of "bet" */
+	social?: () => boolean;
 
 	// ---- actions ----
 	spin: () => void;
