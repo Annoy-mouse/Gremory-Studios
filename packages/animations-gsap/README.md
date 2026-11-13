@@ -17,6 +17,8 @@ pnpm run storybook --filter=pixi-svelte-storybook
 3. Pick an animation, then use **Play/Replay**, **Pause/Resume** and **Reset**.
 4. Drag the **Duration** and **Intensity** sliders, change the **Ease**, or untick **Loop**.
 5. The line at the bottom of the sidebar shows the exact code for what you're watching. Copy it into the game.
+6. **Use your own art:** under **Your symbols**, press **+** (or drag images onto the stage) to add PNGs. Click one to use it for the symbol, Wild, Scatter and character animations; **H1** goes back to the placeholder. Images are kept until you reload.
+7. **Save to your device:** **Save video** records one play-through (two cycles for looping animations) and downloads it as an MP4 (WebM in browsers without MP4 recording). **Save settings** downloads a small JSON file with the animation, its options and the code line. Untick **Show reel grid** for a plain background.
 
 The **Self test** story runs every animation on fresh PixiJS objects. It checks that each one moves, pauses, restarts, is fully killed, resets to its start pose, and leaks nothing. It should say `31 / 31 checks passed`.
 
