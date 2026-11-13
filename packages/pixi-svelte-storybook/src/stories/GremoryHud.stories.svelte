@@ -1,0 +1,36 @@
+<script lang="ts" module>
+	import { defineMeta } from '@storybook/addon-svelte-csf';
+
+	// Gremory HUD (packages/components-ui-html/src/hud). Every story runs the demo adapter, so controls work.
+	const { Story } = defineMeta({
+		title: 'GREMORY HUD/HUD',
+		parameters: { layout: 'fullscreen' },
+	});
+</script>
+
+<script lang="ts">
+	import HudStage from '../components/HudStage.svelte';
+</script>
+
+<!-- bar states -->
+<Story name="Default"><HudStage /></Story>
+<Story name="Spinning"><HudStage options={{ spinning: true }} /></Story>
+<Story name="Autoplay running"><HudStage options={{ autoplay: 50 }} /></Story>
+<Story name="Turbo on"><HudStage options={{ turbo: true }} /></Story>
+<Story name="Insufficient balance"><HudStage options={{ balance: 0.15, bet: 1 }} /></Story>
+<Story name="Disabled by jurisdiction"><HudStage options={{ disable: { autoplay: true, turbo: true, buyBonus: true } }} /></Story>
+<Story name="Large values"><HudStage options={{ balance: 98765432.1, bet: 100, betOptions: [10, 20, 50, 100, 250] }} /></Story>
+
+<!-- panels -->
+<Story name="Menu open"><HudStage panel="menu" /></Story>
+<Story name="Autoplay panel"><HudStage panel="autoplay" /></Story>
+<Story name="Bet panel"><HudStage panel="bet" /></Story>
+<Story name="Bonus buy"><HudStage panel="bonus" /></Story>
+<Story name="Bonus buy, low balance"><HudStage panel="bonus" options={{ balance: 120 }} /></Story>
+<Story name="Game info"><HudStage panel="info" /></Story>
+<Story name="History"><HudStage panel="history" /></Story>
+
+<!-- themes -->
+<Story name="Theme: ember"><HudStage theme="ember" /></Story>
+<Story name="Theme: frost"><HudStage theme="frost" /></Story>
+<Story name="Theme: jade"><HudStage theme="jade" /></Story>

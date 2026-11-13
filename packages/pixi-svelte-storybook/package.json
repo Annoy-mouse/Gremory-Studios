@@ -7,20 +7,20 @@
     "svelte",
     "storybook"
   ],
-	"license": "MIT",
+  "license": "MIT",
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
   "devDependencies": {
-		"eslint": "9.21.0",
+    "eslint": "9.21.0",
     "eslint-config-custom": "workspace:*",
     "components-storybook": "workspace:*",
     "config-ts": "workspace:*",
-		"config-vite": "workspace:*",
-		"config-svelte": "workspace:*",
-		"config-lingui": "workspace:*",
-		"config-storybook": "workspace:*"
+    "config-vite": "workspace:*",
+    "config-svelte": "workspace:*",
+    "config-lingui": "workspace:*",
+    "config-storybook": "workspace:*"
   },
   "dependencies": {
     "svelte": "5.20.5",
@@ -37,7 +37,8 @@
     "@storybook/sveltekit": "9.0.15",
     "@sveltejs/adapter-static": "latest",
     "@sveltejs/vite-plugin-svelte": "5.0.3",
-    "pixi.js": "8.8.1"
+    "pixi.js": "8.8.1",
+    "components-ui-html": "workspace:*"
   },
   "type": "module"
 }

@@ -973,6 +973,9 @@ importers:
       envs:
         specifier: workspace:*
         version: link:../envs
+      gsap:
+        specifier: 3.15.1
+        version: 3.15.1
       rgs-requests:
         specifier: workspace:*
         version: link:../rgs-requests
@@ -994,6 +997,9 @@ importers:
       utils-shared:
         specifier: workspace:*
         version: link:../utils-shared
+      utils-xstate:
+        specifier: workspace:*
+        version: link:../utils-xstate
       vite:
         specifier: 6.2.0
         version: 6.2.0(@types/node@24.0.13)(jiti@1.21.7)(sass-embedded@1.89.2)
@@ -1356,6 +1362,9 @@ importers:
       animations-gsap:
         specifier: workspace:*
         version: link:../animations-gsap
+      components-ui-html:
+        specifier: workspace:*
+        version: link:../components-ui-html
       pixi-svelte:
         specifier: workspace:*
         version: link:../pixi-svelte
