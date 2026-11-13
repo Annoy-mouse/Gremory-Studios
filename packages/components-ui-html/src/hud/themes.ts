@@ -187,6 +187,8 @@ export const HUD_THEMES = {
 		danger: '#ff6b6b',
 		success: '#4fd18b',
 		glow: 'rgba(255, 194, 61, 0.5)',
+		glyph: '#ffffff',
+		glyphActive: '#2a1a00',
 		neon: '#ffd36a',
 	},
 	/** icy blue for winter titles */
@@ -203,6 +205,8 @@ export const HUD_THEMES = {
 		danger: '#ff7a7a',
 		success: '#5be3a0',
 		glow: 'rgba(95, 212, 255, 0.5)',
+		glyph: '#ffffff',
+		glyphActive: '#04202b',
 		neon: '#8be6ff',
 	},
 	/** jade green */
@@ -219,6 +223,8 @@ export const HUD_THEMES = {
 		danger: '#ff7a7a',
 		success: '#3ddc97',
 		glow: 'rgba(61, 220, 151, 0.5)',
+		glyph: '#ffffff',
+		glyphActive: '#03231a',
 		neon: '#6dffbf',
 	},
 } satisfies Record<string, HudTheme>;

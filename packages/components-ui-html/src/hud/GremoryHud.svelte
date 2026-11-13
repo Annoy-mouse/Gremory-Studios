@@ -13,6 +13,7 @@
 	import PanelBonus from './PanelBonus.svelte';
 	import PanelInfo from './PanelInfo.svelte';
 	import PanelHistory from './PanelHistory.svelte';
+	import gremoryCrest from './assets/gremory-crest.png';
 
 	type Panel = 'menu' | 'autoplay' | 'bet' | 'bonus' | 'info' | 'history' | null;
 	type Props = {
@@ -23,8 +24,10 @@
 		keyboardSpin?: boolean;
 		/** open a panel on mount (Storybook / tests) */
 		initialPanel?: Panel;
+		/** image used as the spin button (any transparent PNG/SVG; it is tinted with the theme's glyph colour). Defaults to the Gremory crest. */
+		crest?: string;
 	};
-	const { adapter, info, theme = 'gremoryGold', keyboardSpin = true, initialPanel = null }: Props = $props();
+	const { adapter, info, theme = 'gremoryGold', keyboardSpin = true, initialPanel = null, crest = gremoryCrest }: Props = $props();
 
 	const t = $derived(resolveTheme(theme));
 	const caps = $derived(adapter.capabilities());
@@ -149,8 +152,8 @@
 			spinTween = undefined;
 			t.kill();
 			const r = Number(gsap.getProperty(spinIcon, 'rotation')) || 0;
-			// land point-up: the pentagram repeats every 72°
-			gsap.to(spinIcon, { rotation: Math.ceil(r / 72) * 72 + 144, duration: 0.75, ease: 'back.out(1.7)' });
+			// land upright on the next whole turn (the crest has a top)
+			gsap.to(spinIcon, { rotation: Math.ceil((r + 90) / 360) * 360, duration: 0.8, ease: 'back.out(1.5)' });
 			if (spinFace) gsap.fromTo(spinFace, { scale: 0.94 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)', delay: 0.18 });
 			sheenTween?.kill();
 			sheenTween = undefined;
@@ -283,7 +286,7 @@
 				</span>
 				{#if !autoRunning}
 					<!-- the button is the Gremory pentagram; the theme colour glows behind it -->
-					<span class="spin-icon" aria-hidden="true" bind:this={spinIcon}><HudIcon name="spin" size="100%" /></span>
+					<span class="spin-icon" aria-hidden="true" bind:this={spinIcon}><span class="crest" style="--crest: url({crest})"></span></span>
 				{/if}
 			</button>
 		</div>
@@ -713,9 +716,9 @@
 		border-radius: 50%;
 		background: radial-gradient(
 			circle at 50% 42%,
-			color-mix(in srgb, var(--hud-accent) 88%, #000) 0%,
-			color-mix(in srgb, var(--hud-accent) 55%, #000) 58%,
-			color-mix(in srgb, var(--hud-accent) 28%, #000) 100%
+			color-mix(in srgb, var(--hud-accent) 92%, #000) 0%,
+			color-mix(in srgb, var(--hud-accent) 74%, #000) 60%,
+			color-mix(in srgb, var(--hud-accent) 52%, #000) 100%
 		);
 		color: var(--hud-text);
 		box-shadow:
@@ -760,7 +763,16 @@
 		transition: color 0.18s ease;
 		pointer-events: none;
 	}
-	/* pressed or mid-round: the pentagram lights up in its active colour */
+	/* the crest image, tinted with the glyph colour (the image is used as a mask) */
+	.crest {
+		display: block;
+		width: 100%;
+		height: 100%;
+		background: currentColor;
+		-webkit-mask: var(--crest) center / contain no-repeat;
+		mask: var(--crest) center / contain no-repeat;
+	}
+	/* pressed or mid-round: the crest lights up in its active colour */
 	.spin:active:not(:disabled) .spin-icon,
 	.spin.stopping .spin-icon {
 		color: var(--hud-glyph-active);

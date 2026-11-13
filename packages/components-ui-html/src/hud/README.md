@@ -83,6 +83,7 @@ two sets of controls.
 | `HudSwitch.svelte` | On/off switch. |
 | `HudIcon.svelte` | The icon set (24px grid). |
 | `themes.ts` | Themes. Add one by copying an entry; `neon` is the backlight colour. |
+| `assets/gremory-crest.png` | The Gremory crest used as the spin button. It is a transparent shape tinted with each theme's `glyph` colour (and `glyphActive` while pressed or spinning). Pass `crest="…"` to `GremoryHud` to use a different image. Keep the crest's centre in the exact middle of the image, or it will wobble when it spins. |
 | `motion.ts` | GSAP helpers: reduced motion, press pop, count-up, fit-to-width text. |
 | `adapters/engine.svelte.ts`, `adapters/demo.svelte.ts` | Engine and demo data. |
 | `EngineHud.svelte` | Drop-in component for engine games. |
