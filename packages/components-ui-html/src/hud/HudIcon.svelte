@@ -39,7 +39,7 @@
 	export const SPIN_BLADE = { arc: `M ${p(a0)} A ${r} ${r} 0 0 1 ${p(a1)}`, head };
 
 	// spin glyph: a point-up pentagram inside a ring, drawn as one continuous line (order 0-2-4-1-3)
-	const pr = 8.6;
+	const pr = 9.4;
 	const pts = [0, 1, 2, 3, 4].map((k) => {
 		const a = ((-90 + k * 72) * Math.PI) / 180;
 		return `${(12 + pr * Math.cos(a)).toFixed(2)} ${(12 + pr * Math.sin(a)).toFixed(2)}`;
@@ -66,8 +66,8 @@
 	focusable="false"
 >
 	{#if name === 'spin'}
-		<circle cx="12" cy="12" r="10.4" stroke-width="1.7" />
-		<path d={PENTAGRAM} stroke-width="1.7" stroke-linejoin="miter" stroke-miterlimit="10" />
+		<circle cx="12" cy="12" r="10.6" stroke-width="1.6" />
+		<path d={PENTAGRAM} stroke-width="1.6" stroke-linejoin="miter" stroke-miterlimit="10" />
 		<circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
 	{:else if name === 'stop'}
 		<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none" />

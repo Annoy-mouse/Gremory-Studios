@@ -279,10 +279,12 @@
 					{#if autoRunning}
 						<span class="auto-count">{autoplay === Infinity ? '∞' : autoplay}</span>
 						<HudIcon name="stop" size={18} class="auto-stop" />
-					{:else}
-						<span class="spin-icon" bind:this={spinIcon}><HudIcon name="spin" size={54} /></span>
 					{/if}
 				</span>
+				{#if !autoRunning}
+					<!-- the button is the Gremory pentagram; the theme colour glows behind it -->
+					<span class="spin-icon" aria-hidden="true" bind:this={spinIcon}><HudIcon name="spin" size="100%" /></span>
+				{/if}
 			</button>
 		</div>
 
@@ -676,17 +678,9 @@
 		color: var(--hud-accent-ink);
 		cursor: pointer;
 	}
+	/* no bezel: the pentagram's own ring is the button's edge */
 	.spin-ring {
-		position: absolute;
-		inset: 0;
-		border-radius: 50%;
-		background: radial-gradient(circle at 50% 30%, #2c2634, #0b0910 70%);
-		box-shadow:
-			0 10px 28px rgba(0, 0, 0, 0.55),
-			0 0 0 2px var(--hud-neon),
-			0 0 8px 1px var(--hud-neon),
-			0 0 22px color-mix(in srgb, var(--hud-neon) 70%, transparent),
-			0 0 48px color-mix(in srgb, var(--hud-neon) 40%, transparent);
+		display: none;
 	}
 	.spin-burst {
 		position: absolute;
@@ -697,87 +691,97 @@
 		opacity: 0;
 		pointer-events: none;
 	}
-	/* a band of light that sweeps round the dark rim while a round plays */
+	/* a band of light that sweeps round the pentagram's ring while a round plays */
 	.spin-sheen {
 		position: absolute;
 		inset: 0;
+		z-index: 1;
 		border-radius: 50%;
-		background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 255, 255, 0) 250deg, rgba(255, 220, 230, 0.9) 320deg, transparent 360deg);
-		-webkit-mask: radial-gradient(circle, transparent calc(50% - 7px), #000 calc(50% - 6px));
-		mask: radial-gradient(circle, transparent calc(50% - 7px), #000 calc(50% - 6px));
+		background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 255, 255, 0) 250deg, rgba(255, 255, 255, 0.95) 320deg, transparent 360deg);
+		-webkit-mask: radial-gradient(circle, transparent calc(50% - 7px), #000 calc(50% - 6px), #000 calc(50% - 2px), transparent calc(50% - 1px));
+		mask: radial-gradient(circle, transparent calc(50% - 7px), #000 calc(50% - 6px), #000 calc(50% - 2px), transparent calc(50% - 1px));
 		opacity: 0;
 		pointer-events: none;
+		mix-blend-mode: screen;
 	}
+	/* the theme colour behind the pentagram: a deep disc with a neon bloom */
 	.spin-face {
 		position: absolute;
-		inset: 7px;
+		inset: 5%;
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		background: var(--hud-spin-face, radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--hud-accent) 85%, #fff) 0%, var(--hud-accent) 45%, color-mix(in srgb, var(--hud-accent) 62%, #000) 100%));
-		color: var(--hud-glyph);
-		box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -6px 14px rgba(0, 0, 0, 0.25);
+		background: radial-gradient(
+			circle at 50% 42%,
+			color-mix(in srgb, var(--hud-accent) 88%, #000) 0%,
+			color-mix(in srgb, var(--hud-accent) 55%, #000) 58%,
+			color-mix(in srgb, var(--hud-accent) 28%, #000) 100%
+		);
+		color: var(--hud-text);
+		box-shadow:
+			0 0 16px color-mix(in srgb, var(--hud-neon) 55%, transparent),
+			0 0 40px color-mix(in srgb, var(--hud-neon) 28%, transparent),
+			inset 0 0 18px color-mix(in srgb, var(--hud-accent) 45%, transparent);
 	}
-	.spin-icon {
-		display: grid;
-		place-items: center;
-		width: 54px;
-		height: 54px;
-		filter: drop-shadow(0 0 1.5px currentColor) drop-shadow(0 0 6px color-mix(in srgb, currentColor 45%, transparent));
-		transition: color 0.18s ease;
-	}
-	/* pressed or mid-round: the glyph lights up in its active colour */
-	.spin:active:not(:disabled) .spin-icon,
-	.spin.stopping .spin-icon {
-		color: var(--hud-glyph-active);
-	}
-	.spin:not(:disabled):not(.stopping) .spin-ring {
+	.spin:not(:disabled):not(.stopping) .spin-face {
 		animation: spin-breathe 3.2s ease-in-out infinite;
 	}
 	@keyframes spin-breathe {
 		0%,
 		100% {
 			box-shadow:
-				0 10px 28px rgba(0, 0, 0, 0.55),
-				0 0 0 2px var(--hud-neon),
-				0 0 6px 1px var(--hud-neon),
-				0 0 18px color-mix(in srgb, var(--hud-neon) 60%, transparent),
-				0 0 36px color-mix(in srgb, var(--hud-neon) 30%, transparent);
+				0 0 12px color-mix(in srgb, var(--hud-neon) 45%, transparent),
+				0 0 30px color-mix(in srgb, var(--hud-neon) 22%, transparent),
+				inset 0 0 16px color-mix(in srgb, var(--hud-accent) 40%, transparent);
 		}
 		50% {
 			box-shadow:
-				0 10px 28px rgba(0, 0, 0, 0.55),
-				0 0 0 2px color-mix(in srgb, var(--hud-neon) 70%, #fff),
-				0 0 12px 2px var(--hud-neon),
-				0 0 30px color-mix(in srgb, var(--hud-neon) 80%, transparent),
-				0 0 64px color-mix(in srgb, var(--hud-neon) 45%, transparent);
+				0 0 22px color-mix(in srgb, var(--hud-neon) 70%, transparent),
+				0 0 56px color-mix(in srgb, var(--hud-neon) 38%, transparent),
+				inset 0 0 22px color-mix(in srgb, var(--hud-accent) 60%, transparent);
 		}
 	}
-	/* while a round plays the tube burns brightest */
-	.spin.stopping .spin-ring {
+	/* mid-round the colour burns brightest */
+	.spin.stopping .spin-face {
 		box-shadow:
-			0 10px 28px rgba(0, 0, 0, 0.55),
-			0 0 0 2px color-mix(in srgb, var(--hud-neon) 60%, #fff),
-			0 0 14px 2px var(--hud-neon),
-			0 0 34px var(--hud-neon),
-			0 0 72px color-mix(in srgb, var(--hud-neon) 50%, transparent);
+			0 0 26px var(--hud-neon),
+			0 0 64px color-mix(in srgb, var(--hud-neon) 50%, transparent),
+			inset 0 0 26px color-mix(in srgb, var(--hud-accent) 70%, transparent);
+	}
+	/* the pentagram itself, filling the whole button */
+	.spin-icon {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		color: var(--hud-glyph);
+		filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.6))
+			drop-shadow(0 0 5px color-mix(in srgb, currentColor 55%, transparent));
+		transition: color 0.18s ease;
+		pointer-events: none;
+	}
+	/* pressed or mid-round: the pentagram lights up in its active colour */
+	.spin:active:not(:disabled) .spin-icon,
+	.spin.stopping .spin-icon {
+		color: var(--hud-glyph-active);
 	}
 	.spin:hover:not(:disabled) .spin-face {
-		filter: brightness(1.08);
+		filter: brightness(1.12);
 	}
-	/* mid-round the face stays lit (pressing again slam-stops); it dims only when stopping is not allowed */
-	.spin.stopping:disabled .spin-face {
-		filter: brightness(0.75);
+	/* stopping not allowed right now */
+	.spin.stopping:disabled .spin-face,
+	.spin.stopping:disabled .spin-icon {
+		filter: brightness(0.7);
 	}
 	.spin:disabled {
 		cursor: not-allowed;
 	}
-	.spin:disabled .spin-ring,
-	.spin:disabled .spin-face {
+	.spin:not(.stopping):disabled .spin-face,
+	.spin:not(.stopping):disabled .spin-icon {
 		filter: grayscale(0.85) brightness(0.6);
 	}
-	.spin.low:disabled .spin-ring {
-		box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.45), 0 0 0 7px var(--hud-danger);
+	.spin.low:disabled .spin-face {
+		box-shadow: 0 0 0 3px var(--hud-danger);
 	}
 	.auto-count {
 		font-size: 26px;
@@ -957,7 +961,7 @@
 		.icon-btn {
 			transition: none;
 		}
-		.spin .spin-ring {
+		.spin .spin-face {
 			animation: none !important;
 		}
 	}
