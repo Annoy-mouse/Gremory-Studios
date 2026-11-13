@@ -413,6 +413,7 @@
 		background: linear-gradient(90deg, transparent, var(--hud-neon) 18%, color-mix(in srgb, var(--hud-neon) 60%, #fff) 50%, var(--hud-neon) 82%, transparent);
 		box-shadow: 0 0 8px var(--hud-neon), 0 0 18px color-mix(in srgb, var(--hud-neon) 60%, transparent);
 		pointer-events: none;
+		z-index: 1;
 	}
 
 	button {
@@ -656,6 +657,7 @@
 	.spin-slot {
 		grid-area: spin;
 		position: relative;
+		z-index: 2; /* above the dock's neon edge line */
 		width: var(--hud-spin);
 		height: 100%;
 	}
