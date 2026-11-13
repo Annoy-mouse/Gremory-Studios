@@ -723,7 +723,13 @@
 		place-items: center;
 		width: 54px;
 		height: 54px;
-		filter: drop-shadow(0 0 1.5px var(--hud-glyph)) drop-shadow(0 0 6px color-mix(in srgb, var(--hud-glyph) 45%, transparent));
+		filter: drop-shadow(0 0 1.5px currentColor) drop-shadow(0 0 6px color-mix(in srgb, currentColor 45%, transparent));
+		transition: color 0.18s ease;
+	}
+	/* pressed or mid-round: the glyph lights up in its active colour */
+	.spin:active:not(:disabled) .spin-icon,
+	.spin.stopping .spin-icon {
+		color: var(--hud-glyph-active);
 	}
 	.spin:not(:disabled):not(.stopping) .spin-ring {
 		animation: spin-breathe 3.2s ease-in-out infinite;

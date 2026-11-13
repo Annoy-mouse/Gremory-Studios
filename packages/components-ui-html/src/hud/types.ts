@@ -143,6 +143,8 @@ export type HudTheme = {
 	neon?: string;
 	/** colour of the spin glyph; defaults to accentInk */
 	glyph?: string;
+	/** glyph colour while pressed / spinning; defaults to glyph */
+	glyphActive?: string;
 	/** CSS background for the spin button face; defaults to an accent gradient */
 	spinFace?: string;
 };

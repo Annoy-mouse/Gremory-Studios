@@ -21,6 +21,25 @@ export const HUD_THEMES = {
 		glyph: '#e0163f',
 		spinFace: 'radial-gradient(circle at 50% 30%, #2b2833 0%, #141218 55%, #07060a 100%)',
 	},
+	/** Gremory gold: gold accents and neon; the white pentagram turns gold when pressed */
+	gremoryGold: {
+		name: 'gremoryGold',
+		accent: '#f2c45a',
+		accentInk: '#1a1204',
+		accentSoft: 'rgba(242, 196, 90, 0.16)',
+		surface: 'rgba(12, 10, 8, 0.8)',
+		surfaceRaised: 'rgba(36, 30, 22, 0.94)',
+		line: 'rgba(255, 230, 170, 0.14)',
+		text: '#ffffff',
+		muted: 'rgba(255, 245, 225, 0.64)',
+		danger: '#ff9f6b',
+		success: '#7ee0a8',
+		glow: 'rgba(242, 196, 90, 0.5)',
+		neon: '#ffd36b',
+		glyph: '#ffffff',
+		glyphActive: '#ffcf4a',
+		spinFace: 'radial-gradient(circle at 50% 30%, #2e2a24 0%, #15120e 55%, #070605 100%)',
+	},
 	/** warm gold on charcoal */
 	ember: {
 		name: 'ember',
@@ -91,5 +110,6 @@ export const themeStyle = (t: HudTheme) =>
 		`--hud-glow:${t.glow}`,
 		`--hud-neon:${t.neon ?? t.accent}`,
 		`--hud-glyph:${t.glyph ?? t.accentInk}`,
+		`--hud-glyph-active:${t.glyphActive ?? t.glyph ?? t.accentInk}`,
 		...(t.spinFace ? [`--hud-spin-face:${t.spinFace}`] : []),
 	].join(';');
