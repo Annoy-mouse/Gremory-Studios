@@ -52,6 +52,8 @@
 		"utils-bet": "workspace:*",
 		"utils-layout": "workspace:*",
 		"utils-sound": "workspace:*",
-		"animations-gsap": "workspace:*"
+		"animations-gsap": "workspace:*",
+		"gsap": "3.15.1",
+		"pixi.js": "8.8.1"
 	}
 }

@@ -1,0 +1,88 @@
+"""Gremory Studios - frost symbol atlas builder.
+
+Turns the Blender master layers (render_symbol.py) into the runtime texture atlases PixiJS loads:
+
+    python build_atlas.py A            # masters/A/*.png -> ../../src/frost/assets/A_{hd,sd}.webp + A.json
+
+Adds three layers made from the letter's alpha:
+    shadow  soft drop shadow under the letter
+    glow    blurred white silhouette, tinted and added at runtime for win light
+    spec    the highlight render turned into an additive layer (alpha = brightness)
+
+Resizing is done on premultiplied pixels so edges never get dark fringes.
+Tiles: hd = 512 px (desktop, up to ~2x DPR at the game's cell size), sd = 256 px (mobile / low power).
+"""
+import json
+import os
+import sys
+
+from PIL import Image, ImageChops, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SYMBOL = sys.argv[1] if len(sys.argv) > 1 else 'A'
+MASTERS = os.path.join(HERE, 'masters', SYMBOL)
+OUT = os.path.join(HERE, '..', '..', 'src', 'frost', 'assets')
+VIEW = 1.15  # the render shows -VIEW..VIEW cell units (render_symbol.py)
+ORDER = ['bg', 'env', 'rear', 'frost', 'shadow', 'letter', 'spec', 'glow', 'snow', 'front']
+COLS = 4
+TIERS = {'hd': 512, 'sd': 256}
+os.makedirs(OUT, exist_ok=True)
+
+
+def load(name):
+    return Image.open(os.path.join(MASTERS, f'{name}.png')).convert('RGBA')
+
+
+layers = {n: load(n) for n in ['bg', 'env', 'rear', 'frost', 'letter', 'spec', 'snow', 'front']}
+S = layers['letter'].size[0]
+alpha = layers['letter'].getchannel('A')
+
+# drop shadow: down-right, soft, cool navy (light comes from the top left)
+off = (round(S * 0.012), round(S * 0.022))
+sh_a = ImageChops.offset(alpha, *off).filter(ImageFilter.GaussianBlur(S * 0.012)).point(lambda v: int(v * 0.6))
+shadow = Image.new('RGBA', (S, S), (8, 16, 40, 0))
+shadow.putalpha(sh_a)
+layers['shadow'] = shadow
+
+# glow: white silhouette with a soft halo
+g_a = ImageChops.lighter(alpha.filter(ImageFilter.GaussianBlur(S * 0.006)), alpha.filter(ImageFilter.GaussianBlur(S * 0.03)))
+glow = Image.new('RGBA', (S, S), (255, 255, 255, 0))
+glow.putalpha(g_a)
+layers['glow'] = glow
+
+# spec: additive. alpha = brightest channel, colour un-premultiplied so PixiJS's premultiply restores it
+sp = layers['spec']
+r, g, b, a = sp.split()
+lum = ImageChops.lighter(ImageChops.lighter(r, g), b)
+lum = ImageChops.multiply(lum, a)
+# per-pixel un-premultiply
+px_r, px_g, px_b, px_a = [list(c.getdata()) for c in (r, g, b, lum)]
+out_r, out_g, out_b = [], [], []
+for i in range(len(px_a)):
+    k = px_a[i]
+    if k:
+        out_r.append(min(255, px_r[i] * 255 // k)); out_g.append(min(255, px_g[i] * 255 // k)); out_b.append(min(255, px_b[i] * 255 // k))
+    else:
+        out_r.append(0); out_g.append(0); out_b.append(0)
+spec = Image.new('RGBA', (S, S))
+spec.putdata(list(zip(out_r, out_g, out_b, px_a)))
+layers['spec'] = spec
+
+meta = {'symbol': SYMBOL, 'view': VIEW, 'cols': COLS, 'order': ORDER, 'tiers': {}}
+rows = (len(ORDER) + COLS - 1) // COLS
+for tier, size in TIERS.items():
+    atlas = Image.new('RGBA', (COLS * size, rows * size), (0, 0, 0, 0))
+    frames = {}
+    for i, name in enumerate(ORDER):
+        tile = layers[name].convert('RGBa').resize((size, size), Image.LANCZOS).convert('RGBA')
+        x, y = (i % COLS) * size, (i // COLS) * size
+        atlas.paste(tile, (x, y))
+        frames[name] = [x, y, size, size]
+    file = f'{SYMBOL}_{tier}.webp'
+    atlas.save(os.path.join(OUT, file), 'WEBP', quality=92, method=6, alpha_quality=100)
+    meta['tiers'][tier] = {'file': file, 'tile': size, 'frames': frames}
+    print(tier, file, os.path.getsize(os.path.join(OUT, file)) // 1024, 'KB')
+
+with open(os.path.join(OUT, f'{SYMBOL}.json'), 'w', encoding='utf-8') as f:
+    json.dump(meta, f, indent=1)
+print('ok')

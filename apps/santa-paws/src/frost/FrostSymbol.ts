@@ -1,0 +1,713 @@
+// A layered frost symbol: Blender-rendered art layers stacked in PixiJS, animated with GSAP.
+//
+//   art            the whole symbol in its rest state
+//     back         bg, env, idle snow, rear walls, frost
+//     letterGroup  shadow, letter, highlights, win glow, light sweep
+//     frontGroup   snow, front rim, rim glow
+//     cracks       crack glow + crack core (drawn during a win)
+//   pieces         the shattered fragments (built from snapshots of the art at the start of a win)
+//
+// States: spawn, idle, land, anticipate, win (recognise -> crack -> break -> shatter -> aftermath), reset.
+// Every state returns a GSAP timeline the reel system can await. Nothing here reads or changes game results.
+import { gsap } from 'gsap';
+import { Container, Graphics, MeshSimple, Rectangle, Sprite, type Renderer, type Texture } from 'pixi.js';
+
+import type { FrostAtlas, FrostLayer } from './assets';
+import { LOOK, QUALITY, WIN, type Quality, type QualityProfile } from './config';
+import { centroid, crackNetwork, scatter, voronoi, type CrackEdge, type Poly, type Pt } from './fracture';
+import type { FxTextures } from './fxTextures';
+import type { ParticleField } from './particles';
+import { mulberry32, pick, signed, type Rng } from './rng';
+
+/** Shared by every symbol on a board: the effects layer above the board, its particles and textures. */
+export type FrostFx = {
+	renderer: Renderer;
+	layer: Container;
+	particles: ParticleField;
+	tex: FxTextures;
+	quality: Quality;
+};
+
+type Piece = { mesh: MeshSimple; kind: 'chunk' | 'shard'; c: Pt };
+
+type Flake = { s: Sprite; vy: number; phase: number; sway: number };
+
+export type FrostSymbolOptions = {
+	atlas: FrostAtlas;
+	fx: FrostFx;
+	/** cell size in pixels */
+	size: number;
+	/** varies idle timing and every shatter */
+	seed?: number;
+};
+
+export class FrostSymbol extends Container {
+	readonly size: number;
+	readonly layers = {} as Record<FrostLayer, Sprite>;
+	readonly art = new Container();
+	private back = new Container();
+	private letterGroup = new Container();
+	private frontGroup = new Container();
+	private flakes = new Container();
+	private sweepBox = new Container();
+	private sweepBand: Sprite;
+	private sweepMask: Sprite;
+	private frontGlow: Sprite;
+	private glints: Sprite[] = [];
+	private crackGlow = new Graphics();
+	private crackCore = new Graphics();
+	private pieces = new Container();
+	private shards = new Container();
+	private chunks = new Container();
+	private core: Sprite;
+
+	private q: QualityProfile;
+	private rng: Rng;
+	private seed: number;
+	private wins = 0;
+	private idleOn = false;
+	private idleTweens: gsap.core.Animation[] = [];
+	private flakeList: Flake[] = [];
+	private flakeTick?: () => void;
+	private active?: gsap.core.Timeline;
+	private pieceList: Piece[] = [];
+	private snapshots: Texture[] = [];
+	private cracks: CrackEdge[] = [];
+	private _cleared = false;
+
+	constructor(private o: FrostSymbolOptions) {
+		super();
+		this.size = o.size;
+		this.seed = o.seed ?? Math.floor(Math.random() * 1e9);
+		this.rng = mulberry32(this.seed);
+		this.q = QUALITY[o.fx.quality];
+		this.label = `frost-${o.atlas.id}`;
+		const W = this.size * o.atlas.view;
+		const t = o.atlas.textures;
+		const sprite = (layer: FrostLayer) => {
+			const s = new Sprite(t[layer]);
+			s.anchor.set(0.5);
+			s.setSize(W, W);
+			s.label = layer;
+			this.layers[layer] = s;
+			return s;
+		};
+
+		this.back.addChild(sprite('bg'), sprite('env'), this.flakes, sprite('rear'), sprite('frost'));
+		this.sweepBand = new Sprite(o.fx.tex.sweep);
+		this.sweepBand.anchor.set(0.5);
+		this.sweepBand.setSize(W * 0.3, W * 1.4);
+		this.sweepBand.rotation = 0.35;
+		this.sweepBand.blendMode = 'add';
+		this.sweepBand.alpha = 0.55;
+		this.sweepMask = new Sprite(t.letter);
+		this.sweepMask.anchor.set(0.5);
+		this.sweepMask.setSize(W, W);
+		this.sweepBox.addChild(this.sweepBand, this.sweepMask);
+		this.sweepBox.visible = false;
+		this.letterGroup.addChild(sprite('shadow'), sprite('letter'), sprite('spec'), sprite('glow'), this.sweepBox);
+		this.layers.spec.blendMode = 'add';
+		this.layers.glow.blendMode = 'add';
+		this.layers.glow.alpha = 0;
+		this.frontGlow = new Sprite(t.front);
+		this.frontGlow.anchor.set(0.5);
+		this.frontGlow.setSize(W, W);
+		this.frontGlow.blendMode = 'add';
+		this.frontGlow.alpha = 0;
+		this.frontGroup.addChild(sprite('snow'), sprite('front'), this.frontGlow);
+		for (let i = 0; i < 2; i++) {
+			const g = new Sprite(o.fx.tex.sparkle);
+			g.anchor.set(0.5);
+			g.blendMode = 'add';
+			g.visible = false;
+			this.glints.push(g);
+		}
+		this.crackGlow.blendMode = 'add';
+		this.art.addChild(this.back, this.letterGroup, this.frontGroup, ...this.glints, this.crackGlow, this.crackCore);
+
+		this.core = new Sprite(o.fx.tex.dot);
+		this.core.anchor.set(0.5);
+		this.core.blendMode = 'add';
+		this.core.tint = LOOK.coreTint;
+		this.core.alpha = 0;
+		this.pieces.addChild(this.shards, this.core, this.chunks);
+		this.pieces.visible = false;
+		this.addChild(this.art, this.pieces);
+		this.buildFlakes();
+	}
+
+	/** true after a win has destroyed the symbol (the cell is empty until reset / spawn) */
+	get cleared() {
+		return this._cleared;
+	}
+
+	// ------------------------------------------------------------------ helpers
+
+	private get S() {
+		return this.size;
+	}
+
+	/** a point in this symbol (pixels) converted to the effects layer */
+	private fxPoint(x: number, y: number) {
+		return this.o.fx.layer.toLocal(this.toGlobal({ x, y }));
+	}
+
+	private get particles() {
+		return this.o.fx.particles;
+	}
+
+	private get fxScale() {
+		// particle textures are 64 px; scale them relative to the cell, including any board scaling
+		const p0 = this.fxPoint(0, 0);
+		const p1 = this.fxPoint(this.S, 0);
+		return Math.hypot(p1.x - p0.x, p1.y - p0.y) / this.S;
+	}
+
+	private burst(x: number, y: number, opts: Omit<Parameters<ParticleField['emit']>[0], 'x' | 'y'>) {
+		const p = this.fxPoint(x, y);
+		const k = this.fxScale;
+		this.particles.emit({
+			...opts,
+			x: p.x,
+			y: p.y,
+			spreadX: (opts.spreadX ?? 0) * k,
+			spreadY: (opts.spreadY ?? 0) * k,
+			speed: typeof opts.speed === 'number' ? opts.speed * k : [opts.speed[0] * k, opts.speed[1] * k],
+			gravity: (opts.gravity ?? 0) * k,
+			scale: typeof opts.scale === 'number' ? opts.scale * k : [opts.scale[0] * k, opts.scale[1] * k],
+			owner: this,
+		});
+	}
+
+	// ------------------------------------------------------------------ idle
+
+	private buildFlakes() {
+		const half = (this.S / 2) * LOOK.inner;
+		for (let i = 0; i < this.q.idleSnow; i++) {
+			const s = new Sprite(this.o.fx.tex.dot);
+			s.anchor.set(0.5);
+			const depth = this.rng();
+			s.scale.set(((0.05 + depth * 0.07) * this.S) / 64);
+			s.alpha = 0;
+			s.position.set((this.rng() * 2 - 1) * half, (this.rng() * 2 - 1) * half);
+			this.flakes.addChild(s);
+			this.flakeList.push({ s, vy: this.S * (0.03 + depth * 0.06), phase: this.rng() * 6.28, sway: this.S * (0.01 + this.rng() * 0.02) });
+		}
+	}
+
+	/** gentle life while nothing happens: snow, parallax, highlights, glimmers. Each symbol has its own timing. */
+	startIdle() {
+		if (this.idleOn || this._cleared) return;
+		this.idleOn = true;
+		const r = this.rng;
+		const S = this.S;
+		const half = (S / 2) * LOOK.inner;
+		const T = this.idleTweens;
+		// snow drifting inside the cube; flakes fade out near the walls (no mask needed)
+		let time = r() * 100;
+		this.flakeTick = () => {
+			const dt = gsap.ticker.deltaRatio() / 60;
+			time += dt;
+			for (const f of this.flakeList) {
+				f.s.y += f.vy * dt;
+				if (f.s.y > half) f.s.y -= half * 2;
+				const x = f.s.x + Math.sin(time * 0.9 + f.phase) * f.sway * dt;
+				f.s.x = x > half ? x - half * 2 : x < -half ? x + half * 2 : x;
+				const edge = Math.min(half - Math.abs(f.s.x), half - Math.abs(f.s.y)) / (half * 0.25);
+				f.s.alpha = 0.75 * Math.max(0, Math.min(1, edge));
+			}
+		};
+		gsap.ticker.add(this.flakeTick);
+		// parallax: the inside drifts against the letter, so the cube feels deep
+		T.push(gsap.to(this.back, { x: S * 0.006, y: S * 0.004, duration: pick(r, [4, 6]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 4 }));
+		T.push(gsap.to(this.letterGroup, { y: -S * 0.006, duration: pick(r, [2.6, 3.6]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 3 }));
+		T.push(gsap.to(this.layers.spec, { alpha: 0.65, duration: pick(r, [2.2, 3.4]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 3 }));
+		// occasional events at random intervals
+		const every = (min: number, max: number, fn: () => void) => {
+			const next = () => {
+				T.push(
+					gsap.delayedCall(pick(r, [min, max]), () => {
+						if (!this.idleOn) return;
+						fn();
+						next();
+					}),
+				);
+			};
+			next();
+		};
+		if (this.q.idleSweep) every(4, 9, () => this.sweep());
+		if (this.q.idleSparkle) {
+			every(1.6, 4, () => this.glint(this.frostPoint(), 0.16));
+			every(5, 11, () => {
+				const cx = signed(r) * S * 0.47;
+				const cy = signed(r) * S * 0.47;
+				this.glint({ x: cx, y: cy }, 0.24);
+			});
+			every(10, 20, () =>
+				this.burst((r() * 2 - 1) * S * 0.3, S * 0.3, {
+					texture: this.o.fx.tex.sparkle,
+					count: 2,
+					speed: [S * 0.15, S * 0.3],
+					angle: [-110, -70],
+					life: [1.2, 1.8],
+					scale: [S * 0.0016, S * 0.0026],
+					tint: LOOK.magicTint,
+					blend: 'add',
+					fadeIn: 0.3,
+					spin: [40, 120],
+				}),
+			);
+		}
+	}
+
+	stopIdle() {
+		this.idleOn = false;
+		for (const t of this.idleTweens) t.kill();
+		this.idleTweens = [];
+		if (this.flakeTick) gsap.ticker.remove(this.flakeTick);
+		this.flakeTick = undefined;
+		gsap.set([this.back, this.letterGroup], { x: 0, y: 0 });
+		this.layers.spec.alpha = 1;
+		this.sweepBox.visible = false;
+		this.sweepBox.mask = null;
+		for (const g of this.glints) g.visible = false;
+	}
+
+	/** a random point in the frosty border zone inside the cube */
+	private frostPoint(): Pt {
+		const S = this.S;
+		const a = (this.rng() * 2 - 1) * S * 0.4;
+		const b = signed(this.rng) * S * (0.33 + this.rng() * 0.07);
+		return this.rng() < 0.5 ? { x: a, y: b } : { x: b, y: a };
+	}
+
+	private glint(p: Pt, size: number) {
+		const g = this.glints.find((x) => !x.visible);
+		if (!g) return;
+		g.visible = true;
+		g.position.set(p.x, p.y);
+		g.rotation = this.rng() * 0.6;
+		const s = (size * this.S) / 96;
+		const tl = gsap.timeline({ onComplete: () => (g.visible = false) });
+		tl.fromTo(g.scale, { x: 0, y: 0 }, { x: s, y: s, duration: 0.25, ease: 'back.out(3)' })
+			.to(g, { rotation: '+=0.6', duration: 0.7, ease: 'none' }, 0)
+			.to(g.scale, { x: 0, y: 0, duration: 0.45, ease: 'power2.in' }, 0.3);
+		this.idleTweens.push(tl);
+	}
+
+	/** a band of light glides across the letter (masked to the letter only while it runs) */
+	private sweep() {
+		const W = this.S * this.o.atlas.view;
+		this.sweepBox.visible = true;
+		this.sweepBox.mask = this.sweepMask;
+		const tl = gsap.timeline({
+			onComplete: () => {
+				this.sweepBox.visible = false;
+				this.sweepBox.mask = null;
+			},
+		});
+		tl.fromTo(this.sweepBand, { x: -W * 0.6 }, { x: W * 0.6, duration: 0.9, ease: 'power1.inOut' });
+		this.idleTweens.push(tl);
+	}
+
+	// ------------------------------------------------------------------ spawn and landing
+
+	private killActive() {
+		this.active?.kill();
+		this.active = undefined;
+	}
+
+	/** appear in an empty cell (after a win cleared it) */
+	spawn() {
+		this.reset();
+		const S = this.S;
+		const tl = gsap.timeline();
+		tl.fromTo(this.art, { alpha: 0, y: -S * 0.12 }, { alpha: 1, y: 0, duration: 0.3, ease: 'power2.out' })
+			.fromTo(this.art.scale, { x: 0.7, y: 0.7 }, { x: 1, y: 1, duration: 0.45, ease: 'back.out(2.2)' }, 0)
+			.fromTo(this.layers.glow, { alpha: 0.35 }, { alpha: 0, duration: 0.5, ease: 'power2.out' }, 0.05)
+			.call(() =>
+				this.burst(0, S * 0.1, {
+					texture: this.o.fx.tex.sparkle,
+					count: 5,
+					spreadX: S * 0.35,
+					spreadY: S * 0.35,
+					speed: [S * 0.05, S * 0.2],
+					life: [0.4, 0.8],
+					scale: [S * 0.0012, S * 0.0022],
+					blend: 'add',
+					tint: 0xffffff,
+				}),
+			);
+		this.active = tl;
+		return tl;
+	}
+
+	/** reel stop: drop in, squash, settle; the snow lags a moment behind; a puff of snow dust */
+	land() {
+		this.killActive();
+		const S = this.S;
+		const a = this.art;
+		const keepBottom = () => (a.y = (1 - a.scale.y) * S * 0.5);
+		const tl = gsap.timeline();
+		tl.fromTo(a, { y: -S * LOOK.landDrop }, { y: 0, duration: 0.1, ease: 'power2.in' })
+			.to(a.scale, { x: 1.05, y: LOOK.landSquash, duration: 0.06, ease: 'power1.out', onUpdate: keepBottom })
+			.to(a.scale, { x: 1, y: 1, duration: 0.34, ease: 'elastic.out(1.1, 0.45)', onUpdate: keepBottom })
+			.fromTo(this.layers.snow, { y: -S * 0.018 }, { y: 0, duration: 0.4, ease: 'back.out(3)' }, 0.12)
+			.fromTo(this.layers.glow, { alpha: 0 }, { alpha: 0.18, duration: 0.05, yoyo: true, repeat: 1 }, 0.1)
+			.call(
+				() =>
+					this.burst(0, S * 0.47, {
+						texture: this.o.fx.tex.snow,
+						count: 7,
+						spreadX: S * 0.4,
+						spreadY: S * 0.02,
+						speed: [S * 0.15, S * 0.45],
+						angle: [-170, -10],
+						gravity: S * 1.5,
+						drag: 2.5,
+						life: [0.35, 0.6],
+						scale: [S * 0.0012, S * 0.0024],
+						scaleEnd: 1.6,
+						alpha: [0.5, 0.85],
+					}),
+				[],
+				0.1,
+			);
+		this.active = tl;
+		return tl;
+	}
+
+	// ------------------------------------------------------------------ win
+
+	/** the recognition pulse alone, looping (for near-wins / previews) */
+	anticipate() {
+		this.killActive();
+		const tl = gsap.timeline({ repeat: -1, yoyo: true });
+		this.layers.glow.tint = LOOK.winTint;
+		tl.to(this.layers.glow, { alpha: 0.35, duration: 0.45, ease: 'sine.inOut' }, 0)
+			.to(this.art.scale, { x: 1.03, y: 1.03, duration: 0.45, ease: 'sine.inOut' }, 0)
+			.to(this.frontGlow, { alpha: 0.3, duration: 0.45, ease: 'sine.inOut' }, 0);
+		this.active = tl;
+		return tl;
+	}
+
+	/**
+	 * The full connected-win sequence, 0 -> ~1.05 s:
+	 * recognise (0) -> crack (0.15) -> break (0.35) -> shatter (0.5) -> aftermath (0.75) -> cleared.
+	 * Labels let previews stop at any stage (e.g. `tl.tweenTo('break')`).
+	 */
+	win(): gsap.core.Timeline {
+		this.stopIdle();
+		this.killActive();
+		this.resetVisual();
+		const S = this.S;
+		const r = mulberry32(this.seed + ++this.wins * 7919);
+		const { chunkC, cracks, impacts } = this.prepareFracture(r);
+		this.cracks = cracks;
+		const glow = this.layers.glow;
+		const fxt = this.o.fx.tex;
+		const crack = { p: 0 };
+		const shake = { amp: 0 };
+
+		const tl = gsap.timeline({ onComplete: () => this.finishWin() });
+		tl.addLabel('recognise', 0)
+			.addLabel('crack', WIN.crack)
+			.addLabel('break', WIN.break)
+			.addLabel('shatter', WIN.shatter)
+			.addLabel('aftermath', WIN.aftermath);
+
+		// 1. recognition: the letter lights up, the icy edges catch light, a small anticipating lift
+		tl.set(glow, { tint: LOOK.winTint }, 0)
+			.to(glow, { alpha: 0.4, duration: 0.08, ease: 'power2.out' }, 0)
+			.to(glow, { alpha: 0.2, duration: 0.07, ease: 'power1.in' }, 0.08)
+			.to(this.frontGlow, { alpha: 0.5, duration: 0.1, ease: 'power2.out' }, 0)
+			.to(this.art.scale, { x: LOOK.recogniseScale, y: LOOK.recogniseScale, duration: 0.15, ease: 'back.out(3)' }, 0)
+			.call(() => this.burst(0, 0, { texture: fxt.sparkle, count: 4, spreadX: S * 0.3, spreadY: S * 0.35, speed: [S * 0.05, S * 0.15], life: [0.25, 0.45], scale: [S * 0.0014, S * 0.0024], blend: 'add' }), [], 0.02);
+
+		// 2. cracks race out from the impact points; light leaks through; the symbol trembles
+		tl.to(crack, { p: 1, duration: WIN.break - WIN.crack, ease: 'power1.in', onUpdate: () => this.drawCracks(crack.p) }, 'crack')
+			.to(shake, {
+				amp: S * LOOK.crackShake,
+				duration: WIN.break - WIN.crack,
+				ease: 'power2.in',
+				onUpdate: () => this.art.position.set((r() * 2 - 1) * shake.amp, (r() * 2 - 1) * shake.amp),
+			}, 'crack')
+			.to(glow, { tint: 0xffffff, alpha: 0.36, duration: 0.2, ease: 'power2.in' }, 'crack')
+			.call(() => this.crackPuffs(impacts, 0.4), [], 'crack+=0.05')
+			.call(() => this.crackPuffs(impacts, 1), [], 'crack+=0.14');
+
+		// 3. major break: swap to the real pieces, they part along the cracks, light floods out of the gaps
+		tl.call(() => this.showPieces(), [], 'break')
+			.fromTo(this.core, { alpha: 0 }, { alpha: 0.85, duration: 0.06, ease: 'power2.out' }, 'break')
+			.fromTo(this.core.scale, { x: (S * 0.25) / 64, y: (S * 0.25) / 64 }, { x: (S * 0.85) / 64, y: (S * 0.85) / 64, duration: 0.2, ease: 'power2.out' }, 'break')
+			.to(this.core, { alpha: 0, duration: 0.22, ease: 'power2.in' }, 'shatter')
+			.call(() => this.snowThrow(), [], 'break');
+		for (const p of this.pieceList) {
+			const dx = p.c.x - (p.kind === 'chunk' ? chunkC.x : 0);
+			const dy = p.c.y - (p.kind === 'chunk' ? chunkC.y : 0);
+			const d = Math.max(1, Math.hypot(dx, dy));
+			const sep = S * LOOK.separation * (p.kind === 'chunk' ? 0.6 : 1) * (0.6 + r() * 0.8);
+			tl.to(p.mesh, { x: p.c.x + (dx / d) * sep, y: p.c.y + (dy / d) * sep, rotation: (r() * 2 - 1) * 0.12, duration: 0.15, ease: 'power2.out' }, 'break');
+		}
+
+		// 4. full shatter: heavy letter chunks, fast spinning shards, each with its own physics
+		const k = S;
+		for (const p of this.pieceList) {
+			const heavy = p.kind === 'chunk';
+			const dx = p.c.x - (heavy ? chunkC.x : 0);
+			const dy = p.c.y - (heavy ? chunkC.y : 0);
+			const angle = (Math.atan2(dy, dx) * 180) / Math.PI + (r() * 2 - 1) * 25;
+			const up = angle > 0 && angle < 180 ? -25 : 0; // pieces in the lower half are thrown less downward
+			const speed = pick(r, heavy ? LOOK.chunkSpeed : LOOK.shardSpeed) * k;
+			const life = (heavy ? 0.6 : 0.5) + r() * 0.15;
+			const toward = r() < 0.5;
+			tl.to(p.mesh, {
+				physics2D: { velocity: speed, angle: angle + up, gravity: LOOK.gravity * k * (heavy ? 1.1 : 0.9) },
+				rotation: `+=${(r() * 2 - 1) * (heavy ? 2.4 : 9)}`,
+				duration: life,
+				ease: 'none',
+			}, 'shatter')
+				.to(p.mesh.scale, { x: heavy ? 1.18 : toward ? 1.25 : 0.6, y: heavy ? 1.18 : toward ? 1.25 : 0.6, duration: life, ease: 'power1.out' }, 'shatter')
+				.to(p.mesh, { alpha: 0, duration: heavy ? 0.28 : 0.22, ease: 'power1.in' }, `shatter+=${life - (heavy ? 0.28 : 0.22)}`);
+		}
+		tl.call(() => this.shatterBurst(), [], 'shatter');
+
+		// 5. aftermath: dust settles, last sparkles fade, the cell is left clean
+		tl.call(() => this.aftermath(), [], 'aftermath').set({}, {}, WIN.end);
+		this.active = tl;
+		return tl;
+	}
+
+	/** Snapshot the art, cut it into pieces (hidden until the break), and lay out the cracks. */
+	private prepareFracture(r: Rng) {
+		const S = this.S;
+		const W = S * this.o.atlas.view;
+		const h = W / 2;
+		const res = Math.min(2, this.o.atlas.tile / W);
+		const renderer = this.o.fx.renderer;
+		const frame = new Rectangle(-h, -h, W, W);
+		this.clearPieces(); // last win's pieces and snapshots
+		this.art.scale.set(1);
+		this.art.position.set(0, 0);
+		const snap = () => renderer.generateTexture({ target: this.art, frame, resolution: res, antialias: true });
+		// the cube without the letter, then the letter alone
+		this.letterGroup.visible = false;
+		const caseTex = snap();
+		this.letterGroup.visible = true;
+		this.back.visible = false;
+		this.frontGroup.visible = false;
+		this.layers.shadow.visible = false;
+		const letterTex = snap();
+		this.back.visible = true;
+		this.frontGroup.visible = true;
+		this.layers.shadow.visible = true;
+		this.snapshots.push(caseTex, letterTex);
+
+		const lb = LOOK.letterBox;
+		const lbox = { x0: (lb.x0 * S) / 2, y0: (lb.y0 * S) / 2, x1: (lb.x1 * S) / 2, y1: (lb.y1 * S) / 2 };
+		const cbox = { x0: -h, y0: -h, x1: h, y1: h };
+		const chunkSeeds = scatter(r, this.q.letterChunks, lbox, S * 0.22);
+		const shardSeeds = scatter(r, this.q.caseShards, cbox, S * 0.15, (p) => 0.35 + 0.65 * (Math.max(Math.abs(p.x), Math.abs(p.y)) / h));
+		const chunkCells = voronoi(chunkSeeds, lbox);
+		const shardCells = voronoi(shardSeeds, cbox);
+		const add = (cells: Poly[], tex: Texture, kind: Piece['kind'], parent: Container) => {
+			for (const poly of cells) {
+				if (poly.length < 3) continue;
+				const c = centroid(poly);
+				const n = poly.length;
+				const vertices = new Float32Array((n + 1) * 2);
+				const uvs = new Float32Array((n + 1) * 2);
+				vertices[0] = 0;
+				vertices[1] = 0;
+				uvs[0] = (c.x + h) / W;
+				uvs[1] = (c.y + h) / W;
+				poly.forEach((p, i) => {
+					vertices[(i + 1) * 2] = p.x - c.x;
+					vertices[(i + 1) * 2 + 1] = p.y - c.y;
+					uvs[(i + 1) * 2] = (p.x + h) / W;
+					uvs[(i + 1) * 2 + 1] = (p.y + h) / W;
+				});
+				const indices = new Uint32Array(n * 3);
+				for (let i = 0; i < n; i++) {
+					indices[i * 3] = 0;
+					indices[i * 3 + 1] = i + 1;
+					indices[i * 3 + 2] = ((i + 1) % n) + 1;
+				}
+				const mesh = new MeshSimple({ texture: tex, vertices, uvs, indices });
+				mesh.position.set(c.x, c.y);
+				parent.addChild(mesh);
+				this.pieceList.push({ mesh, kind, c });
+			}
+		};
+		add(shardCells, caseTex, 'shard', this.shards);
+		add(chunkCells, letterTex, 'chunk', this.chunks);
+
+		const impacts = chunkSeeds.slice(0, 3);
+		const cracks = [
+			...crackNetwork(chunkCells, lbox, impacts, r, S * 0.012),
+			// cube cracks: only inside the cube itself (the snapshot box is larger than the cell)
+			...crackNetwork(shardCells, cbox, impacts, r, S * 0.01)
+				.filter((e) => e.pts.every((q) => Math.abs(q.x) < S * 0.49 && Math.abs(q.y) < S * 0.49))
+				.map((e) => ({ ...e, start: Math.min(0.9, e.start + 0.2), weight: e.weight * 0.7 })),
+		];
+		const chunkC = centroid([
+			{ x: lbox.x0, y: lbox.y0 },
+			{ x: lbox.x1, y: lbox.y0 },
+			{ x: lbox.x1, y: lbox.y1 },
+			{ x: lbox.x0, y: lbox.y1 },
+		]);
+		return { chunkC, cracks, impacts };
+	}
+
+	/** trace every crack grown so far (p = 0..1 through the crack stage) into a Graphics path */
+	private traceCracks(g: Graphics, p: number) {
+		for (const e of this.cracks) {
+			const k = Math.max(0, Math.min(1, (p - e.start) / e.span));
+			if (k <= 0) continue;
+			const upto = k * (e.pts.length - 1);
+			g.moveTo(e.pts[0].x, e.pts[0].y);
+			for (let i = 1; i <= Math.ceil(upto); i++) {
+				const a = e.pts[i - 1];
+				const b = e.pts[i];
+				const f = Math.min(1, upto - (i - 1));
+				g.lineTo(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f);
+			}
+		}
+	}
+
+	private drawCracks(p: number) {
+		const S = this.S;
+		this.crackCore.clear();
+		this.traceCracks(this.crackCore, p);
+		this.crackCore.stroke({ width: S * LOOK.crackWidth, color: 0xffffff, alpha: 0.95, cap: 'round', join: 'round' });
+		this.crackGlow.clear();
+		if (this.q.crackGlow) {
+			this.traceCracks(this.crackGlow, p);
+			this.crackGlow.stroke({ width: S * LOOK.crackGlowWidth, color: LOOK.crackTint, alpha: 0.25 + 0.3 * p, cap: 'round', join: 'round' });
+		}
+	}
+
+	private crackPuffs(impacts: Pt[], amount: number) {
+		const S = this.S;
+		const t = this.o.fx.tex;
+		for (const c of impacts) {
+			this.burst(c.x, c.y, { texture: t.dot, count: 4 * amount, speed: [S * 0.2, S * 0.6], life: [0.25, 0.5], drag: 3, scale: [S * 0.0008, S * 0.0016], scaleEnd: 2, alpha: [0.5, 0.8], tint: 0xe8f6ff });
+			this.burst(c.x, c.y, { texture: t.shard, count: 2 * amount, speed: [S * 0.6, S * 1.2], gravity: S * 6, life: [0.3, 0.5], scale: [S * 0.0012, S * 0.002], spin: [300, 700] });
+		}
+	}
+
+	private showPieces() {
+		this.pieces.visible = true;
+		this.pieces.scale.copyFrom(this.art.scale);
+		this.pieces.position.copyFrom(this.art.position);
+		this.art.visible = false;
+		this.crackCore.clear();
+		this.crackGlow.clear();
+	}
+
+	private snowThrow() {
+		const S = this.S;
+		this.burst(0, -S * 0.38, {
+			texture: this.o.fx.tex.snow,
+			count: 9,
+			spreadX: S * 0.35,
+			spreadY: S * 0.06,
+			speed: [S * 0.8, S * 1.8],
+			angle: [-160, -20],
+			gravity: S * 7,
+			drag: 0.8,
+			life: [0.5, 0.8],
+			scale: [S * 0.0016, S * 0.003],
+			scaleEnd: 1.3,
+			spin: [60, 200],
+		});
+	}
+
+	private shatterBurst() {
+		const S = this.S;
+		const t = this.o.fx.tex;
+		// tiny glass-like ice glints
+		this.burst(0, 0, { texture: t.shard, count: 26, spreadX: S * 0.3, spreadY: S * 0.3, speed: [S * 1.5, S * 4], gravity: S * 6, drag: 0.6, life: [0.4, 0.75], scale: [S * 0.0009, S * 0.0019], spin: [400, 1100], blend: 'add', tint: [0xffffff, 0xd6f0ff, 0xbfe3ff] });
+		// fine snow powder, soft and slow
+		this.burst(0, 0, { texture: t.dot, count: 20, spreadX: S * 0.35, spreadY: S * 0.35, speed: [S * 0.4, S * 1.3], drag: 2.2, gravity: S * 0.6, life: [0.6, 1.0], scale: [S * 0.0015, S * 0.003], scaleEnd: 2.2, alpha: [0.35, 0.6], tint: 0xf2f8ff });
+		// sparkles
+		this.burst(0, 0, { texture: t.sparkle, count: 9, spreadX: S * 0.3, spreadY: S * 0.3, speed: [S * 0.6, S * 1.6], drag: 2, life: [0.4, 0.8], scale: [S * 0.0015, S * 0.003], blend: 'add', spin: [90, 240] });
+		// light streaks thrown outward
+		if (this.q.streaks) this.burst(0, 0, { texture: t.streak, count: this.q.streaks / this.particles.density, speed: [S * 3, S * 5], drag: 4, life: [0.2, 0.35], scale: [S * 0.004, S * 0.006], blend: 'add', stretch: true, tint: LOOK.crackTint });
+		// cold shockwave
+		if (this.q.shockwave) {
+			const p = this.fxPoint(0, 0);
+			const ring = new Sprite(t.ring);
+			ring.anchor.set(0.5);
+			ring.blendMode = 'add';
+			ring.tint = LOOK.crackTint;
+			ring.position.copyFrom(p);
+			this.o.fx.layer.addChild(ring);
+			const k = this.fxScale;
+			gsap.fromTo(ring.scale, { x: (S * 0.3 * k) / 128, y: (S * 0.3 * k) / 128 }, { x: (S * 1.9 * k) / 128, y: (S * 1.9 * k) / 128, duration: 0.45, ease: 'power2.out' });
+			gsap.fromTo(ring, { alpha: 0.85 }, { alpha: 0, duration: 0.45, ease: 'power1.in', onComplete: () => ring.destroy() });
+		}
+	}
+
+	private aftermath() {
+		const S = this.S;
+		const t = this.o.fx.tex;
+		this.burst(0, 0, { texture: t.dot, count: 10, spreadX: S * 0.45, spreadY: S * 0.3, speed: [S * 0.02, S * 0.08], gravity: S * 0.25, life: [0.5, 0.9], scale: [S * 0.0006, S * 0.0012], alpha: [0.4, 0.7], tint: 0xeaf6ff });
+		this.burst(0, 0, { texture: t.sparkle, count: 4, spreadX: S * 0.4, spreadY: S * 0.4, speed: [S * 0.02, S * 0.06], life: [0.4, 0.7], scale: [S * 0.001, S * 0.0018], blend: 'add' });
+	}
+
+	private finishWin() {
+		this.clearPieces();
+		this.pieces.visible = false;
+		this._cleared = true;
+		this.active = undefined;
+	}
+
+	// ------------------------------------------------------------------ reset / cleanup
+
+	private clearPieces() {
+		for (const p of this.pieceList) {
+			gsap.killTweensOf([p.mesh, p.mesh.scale]);
+			p.mesh.destroy();
+		}
+		this.pieceList = [];
+		// snapshots are this symbol's own temporary textures; the atlas textures are shared and stay
+		for (const t of this.snapshots) t.destroy(true);
+		this.snapshots = [];
+	}
+
+	private resetVisual() {
+		gsap.killTweensOf([this.art, this.art.scale, this.layers.glow, this.layers.snow, this.frontGlow, this.core, this.core.scale]);
+		this.art.visible = true;
+		this.art.alpha = 1;
+		this.art.position.set(0, 0);
+		this.art.scale.set(1);
+		this.layers.glow.alpha = 0;
+		this.layers.snow.y = 0;
+		this.frontGlow.alpha = 0;
+		this.crackCore.clear();
+		this.crackGlow.clear();
+		this.core.alpha = 0;
+		this.pieces.visible = false;
+	}
+
+	/** stop everything and return to the rest pose (idle restarts if it was running) */
+	reset() {
+		const wasIdle = this.idleOn;
+		this.killActive();
+		this.stopIdle();
+		this.clearPieces();
+		this.particles.clearOwner(this);
+		this.resetVisual();
+		this._cleared = false;
+		if (wasIdle) this.startIdle();
+	}
+
+	override destroy(options?: Parameters<Container['destroy']>[0]) {
+		this.killActive();
+		this.stopIdle();
+		this.clearPieces();
+		this.particles.clearOwner(this);
+		super.destroy(options ?? { children: true });
+	}
+}
