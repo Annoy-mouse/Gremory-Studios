@@ -5,8 +5,27 @@
 
 const LOCAL = /^https:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//;
 
+/** Local RGS settings used when a dev build is opened without them (e.g. plain http://localhost:3001/). */
+const LOCAL_DEFAULTS = { sessionID: 'local', rgs_url: 'localhost:7080', lang: 'en', device: 'desktop' };
+
+/**
+ * Dev builds only: if the address has no rgs_url (and isn't a replay link), reload once with the local RGS settings
+ * added, so the game never fails with "Failed to fetch" after the loading screen. Returns true when it reloads.
+ */
+const addLocalRgsParams = () => {
+	const url = new URL(window.location.href);
+	if (url.searchParams.get('rgs_url') || url.searchParams.get('replay') === 'true') return false;
+	for (const [key, value] of Object.entries(LOCAL_DEFAULTS)) {
+		if (!url.searchParams.get(key)) url.searchParams.set(key, value);
+	}
+	console.info('[Santa Paws] dev build: no rgs_url in the address, using the local RGS (localhost:7080)');
+	window.location.replace(url.href);
+	return true;
+};
+
 export const enableDevLocalRgs = () => {
 	if (!import.meta.env.DEV || typeof window === 'undefined') return;
+	if (addLocalRgsParams()) return;
 	const w = window as typeof window & { __santaPawsLocalRgs?: boolean };
 	if (w.__santaPawsLocalRgs) return;
 	w.__santaPawsLocalRgs = true;

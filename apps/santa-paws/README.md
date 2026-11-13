@@ -98,6 +98,8 @@ pnpm.cmd run dev --filter=santa-paws
 
 Then open <http://localhost:3001/?sessionID=local&rgs_url=localhost:7080&lang=en&device=desktop>.
 
+In development builds, plain <http://localhost:3001/> works too: if the address has no `rgs_url` (and isn't a replay link), the game reloads once with these local settings added. Without them the game would fail with "Failed to fetch" after the loading screen. Production builds never do this; on Stake the address always comes from Stake.
+
 - Each new `sessionID` starts with **$10,000** (`--balance`, `--currency`). Use a different `sessionID` for a fresh wallet; restart the server to reset all.
 - Bet ladder $0.01–$500 (Santa Paws' max-bet template), all seven modes (`BASE`, `ENHANCER`, `BUY_NORMAL`, `BUY_SUPER`, `BUY_LEGENDARY`, `MULT_DROP`, `DEGEN`) with their real costs.
 - Errors as on Stake: `ERR_IPB` (not enough balance), `ERR_BE` (a round is still open), `ERR_VAL` (bad mode or bet).
