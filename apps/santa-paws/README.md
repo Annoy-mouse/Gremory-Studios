@@ -10,6 +10,7 @@ Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 
 - [Project layout](#project-layout)
 - [Storybook](#storybook)
 - [HUD, menus and game info](#hud-menus-and-game-info)
+- [Loading screens](#loading-screens)
 - [Running the game app](#running-the-game-app)
 - [How the game works](#how-the-game-works)
 - [Math](#math) (full details: [README-MATH.md](../../README-MATH.md))
@@ -76,6 +77,25 @@ Santa Paws has its own HUD, pay table and rules (the shared engine in `packages/
 | Square symbol tiles | `src/components/Symbol.svelte`, `SYMBOL_TILE` in `constants.ts` | Every symbol sits on a framed square tile. |
 | Colours and sizes | `HUD_STYLE` and `SYMBOL_TILE` in `src/game/constants.ts` | One place to restyle the bar, panels, captions and tiles. |
 | Pay table pictures | `src/assets/paytable/<ID>.png` | One picture per symbol (H1–H7, L1–L4, W, M, S), bundled by Vite. |
+
+## Loading screens
+
+When the game opens, players see:
+
+1. **Stake Engine loader**: Stake's own logo. It comes from `components-shared` and is unchanged.
+2. **Gremory Studios ident** (`src/components/GremoryLoader.svelte`), about 4.4 seconds:
+   - A red magic circle draws itself in: rings, runes, then a hexagram.
+   - A flash and shockwave reveal the white logo (`src/assets/gremory/gremory-logo.png`), which sharpens from a blur.
+   - A gold shine sweeps across the logo while the circle turns and embers rise.
+   - Everything fades into the game.
+3. The game's own title screen (press to continue).
+
+Notes on the ident:
+- It is plain HTML, SVG and CSS (no PixiJS), so it plays smoothly while the game's assets load behind it.
+- Players can tap to skip it after one second.
+- Devices set to reduce motion get a simple fade instead.
+- To change the timing, edit `TOTAL_MS` and the keyframe delays at the top of the component.
+- To change the logo, replace the PNG with any transparent image.
 
 ## Running the game app
 

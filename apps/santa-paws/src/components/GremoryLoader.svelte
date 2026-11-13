@@ -1,0 +1,393 @@
+<script lang="ts" module>
+	// Gremory Studios studio ident: shown after the Stake Engine loader, before the game.
+	// Pure HTML/SVG/CSS (no PixiJS), so it plays while the game's assets load behind it.
+	//
+	// Timeline (seconds):            0.0  dark red glow + embers
+	//   0.2-1.4  magic circle draws in: rings, ticks, runes, hexagram
+	//   1.45     flash + shockwave, logo appears (blur -> sharp)
+	//   2.0      gold shine sweeps across the logo; circle keeps turning
+	//   3.7-4.4  everything fades out, then `oncomplete`
+	// Tap/click skips after SKIP_AFTER. Reduced-motion devices get a simple fade.
+
+	const TOTAL_MS = 4400;
+	const OUT_MS = 650;
+	const SKIP_AFTER_MS = 1000;
+
+	// deterministic pseudo-random so the runes look the same every time
+	const rand = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+	const CX = 500;
+	const CY = 500;
+	const polar = (r: number, deg: number) => {
+		const a = ((deg - 90) * Math.PI) / 180;
+		return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+	};
+
+	// small angular glyphs made of 2-3 strokes, placed around the rune band
+	const RUNES = (() => {
+		const rnd = rand(7);
+		const out: { d: string; x: number; y: number; rot: number; delay: number }[] = [];
+		const n = 24;
+		for (let i = 0; i < n; i++) {
+			const [x, y] = polar(392, (360 / n) * i);
+			const pts = () => [Math.round(rnd() * 2) * 9 - 9, Math.round(rnd() * 2) * 12 - 12];
+			let d = 'M0 -12 L0 12';
+			const strokes = 1 + Math.floor(rnd() * 2);
+			for (let s = 0; s < strokes; s++) {
+				const [x1, y1] = pts();
+				const [x2, y2] = pts();
+				d += ` M${x1} ${y1} L${x2} ${y2}`;
+			}
+			out.push({ d, x, y, rot: (360 / n) * i, delay: 0.55 + (i / n) * 0.6 });
+		}
+		return out;
+	})();
+
+	const TICKS = Array.from({ length: 72 }, (_, i) => {
+		const deg = i * 5;
+		const long = i % 6 === 0;
+		const [x1, y1] = polar(452, deg);
+		const [x2, y2] = polar(long ? 428 : 440, deg);
+		return { x1, y1, x2, y2, long };
+	});
+
+	// hexagram: two triangles inside r=300
+	const tri = (offset: number) =>
+		[0, 120, 240].map((d) => polar(300, d + offset).map((v) => v.toFixed(1)).join(' ')).join(' L ');
+	const HEX_A = `M ${tri(0)} Z`;
+	const HEX_B = `M ${tri(180)} Z`;
+
+	const EMBERS = (() => {
+		const rnd = rand(42);
+		return Array.from({ length: 36 }, () => ({
+			left: rnd() * 100,
+			size: 2 + rnd() * 4,
+			dur: 2.6 + rnd() * 2.6,
+			delay: rnd() * 2.4,
+			drift: (rnd() - 0.5) * 120,
+		}));
+	})();
+</script>
+
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import logoUrl from '../assets/gremory/gremory-logo.png';
+
+	type Props = { oncomplete?: () => void };
+	const props: Props = $props();
+
+	let leaving = $state(false);
+	let done = $state(false);
+	let canSkip = false;
+	const timers: ReturnType<typeof setTimeout>[] = [];
+
+	const finish = () => {
+		if (leaving) return;
+		leaving = true;
+		timers.push(
+			setTimeout(() => {
+				done = true;
+				props.oncomplete?.();
+			}, OUT_MS),
+		);
+	};
+
+	onMount(() => {
+		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		timers.push(setTimeout(() => (canSkip = true), SKIP_AFTER_MS));
+		timers.push(setTimeout(finish, (reduced ? 1800 : TOTAL_MS) - OUT_MS));
+		return () => timers.forEach(clearTimeout);
+	});
+</script>
+
+{#if !done}
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
+	<div
+		class="gremory-loader"
+		class:leaving
+		role="img"
+		aria-label="Gremory Studios"
+		onclick={() => canSkip && finish()}
+		style="--out: {OUT_MS}ms"
+	>
+		<div class="glow"></div>
+
+		<div class="embers" aria-hidden="true">
+			{#each EMBERS as e}
+				<span
+					style="left:{e.left}%;width:{e.size}px;height:{e.size}px;--dur:{e.dur}s;--delay:{e.delay}s;--drift:{e.drift}px"
+				></span>
+			{/each}
+		</div>
+
+		<div class="stage">
+			<svg class="circle" viewBox="0 0 1000 1000" aria-hidden="true">
+				<defs>
+					<filter id="gl-glow" x="-20%" y="-20%" width="140%" height="140%">
+						<feGaussianBlur stdDeviation="6" result="b" />
+						<feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+					</filter>
+				</defs>
+
+				<g filter="url(#gl-glow)">
+					<!-- outer band turns clockwise -->
+					<g class="spin-cw">
+						<circle class="draw ring r1" cx="500" cy="500" r="470" pathLength="1" />
+						<circle class="draw ring r2" cx="500" cy="500" r="452" pathLength="1" />
+						<g class="ticks">
+							{#each TICKS as t}
+								<line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class:long={t.long} />
+							{/each}
+						</g>
+						<circle class="draw ring r3" cx="500" cy="500" r="345" pathLength="1" />
+						<g class="runes">
+							{#each RUNES as r}
+								<path d={r.d} transform="translate({r.x} {r.y}) rotate({r.rot})" style="--d:{r.delay}s" />
+							{/each}
+						</g>
+					</g>
+
+					<!-- inner star turns the other way -->
+					<g class="spin-ccw">
+						<circle class="draw ring r4" cx="500" cy="500" r="318" pathLength="1" />
+						<path class="draw hex h1" d={HEX_A} pathLength="1" />
+						<path class="draw hex h2" d={HEX_B} pathLength="1" />
+						<circle class="draw ring r5" cx="500" cy="500" r="120" pathLength="1" />
+					</g>
+				</g>
+			</svg>
+
+			<div class="shockwave"></div>
+			<div class="flash"></div>
+
+			<div class="logo-wrap">
+				<img class="logo" src={logoUrl} alt="" draggable="false" />
+				<div class="shine" style="--logo: url({logoUrl})"></div>
+			</div>
+		</div>
+	</div>
+{/if}
+
+<style lang="scss">
+	$red: #d4202a;
+	$red-deep: #6e0a10;
+	$gold: #ffd27a;
+
+	.gremory-loader {
+		position: absolute;
+		inset: 0;
+		z-index: 999;
+		overflow: hidden;
+		background: #050102;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		user-select: none;
+		transition:
+			opacity var(--out) ease,
+			transform var(--out) ease;
+
+		&.leaving {
+			opacity: 0;
+			transform: scale(1.06);
+		}
+	}
+
+	.glow {
+		position: absolute;
+		inset: -20%;
+		background: radial-gradient(circle at 50% 50%, rgba($red-deep, 0.75) 0%, rgba($red-deep, 0.25) 35%, transparent 65%);
+		opacity: 0;
+		animation: glow-in 1.4s ease-out 0.1s forwards, glow-pulse 2.4s ease-in-out 1.5s infinite;
+	}
+
+	.stage {
+		position: relative;
+		width: min(82vmin, 680px);
+		aspect-ratio: 1;
+	}
+
+	/* ---------- magic circle ---------- */
+	.circle {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+		fill: none;
+		stroke: $red;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		animation: circle-brighten 0.5s ease-out 1.35s both;
+	}
+
+	.spin-cw,
+	.spin-ccw {
+		transform-origin: 500px 500px;
+		transform-box: view-box;
+	}
+	.spin-cw {
+		animation: spin 40s linear infinite;
+	}
+	.spin-ccw {
+		animation: spin 28s linear infinite reverse;
+	}
+
+	.draw {
+		stroke-dasharray: 1;
+		stroke-dashoffset: 1;
+		animation: draw var(--dur, 0.9s) cubic-bezier(0.65, 0, 0.35, 1) var(--at, 0s) forwards;
+	}
+	.ring {
+		stroke-width: 5;
+	}
+	.r1 { --at: 0.2s; --dur: 1s; stroke-width: 7; }
+	.r2 { --at: 0.3s; --dur: 1s; stroke-width: 3; }
+	.r3 { --at: 0.4s; --dur: 0.9s; }
+	.r4 { --at: 0.5s; --dur: 0.8s; stroke-width: 3; }
+	.r5 { --at: 0.95s; --dur: 0.5s; stroke-width: 3; }
+	.hex { stroke-width: 6; }
+	.h1 { --at: 0.6s; --dur: 0.75s; }
+	.h2 { --at: 0.75s; --dur: 0.75s; }
+
+	.ticks line {
+		stroke-width: 3;
+		opacity: 0;
+		animation: fade-in 0.4s ease-out 0.7s forwards;
+		&.long {
+			stroke-width: 5;
+		}
+	}
+
+	.runes path {
+		stroke-width: 4;
+		opacity: 0;
+		animation: rune-in 0.35s ease-out var(--d) forwards;
+	}
+
+	/* ---------- impact ---------- */
+	.flash {
+		position: absolute;
+		inset: 10%;
+		border-radius: 50%;
+		background: radial-gradient(circle, #fff 0%, rgba(255, 210, 190, 0.85) 20%, rgba($red, 0.4) 45%, transparent 70%);
+		opacity: 0;
+		animation: flash 0.7s ease-out 1.42s forwards;
+		pointer-events: none;
+	}
+
+	.shockwave {
+		position: absolute;
+		inset: 25%;
+		border-radius: 50%;
+		border: 3px solid rgba(255, 190, 170, 0.9);
+		box-shadow: 0 0 30px rgba($red, 0.9), inset 0 0 30px rgba($red, 0.6);
+		opacity: 0;
+		animation: shockwave 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) 1.45s forwards;
+		pointer-events: none;
+	}
+
+	/* ---------- logo ---------- */
+	.logo-wrap {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 64%;
+		aspect-ratio: 900 / 871;
+		transform: translate(-50%, -50%);
+	}
+
+	.logo {
+		width: 100%;
+		height: 100%;
+		display: block;
+		opacity: 0;
+		filter: drop-shadow(0 0 18px rgba($red, 0.9)) drop-shadow(0 0 4px rgba(0, 0, 0, 0.9));
+		animation: logo-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.45s forwards;
+	}
+
+	.shine {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(105deg, transparent 35%, rgba($gold, 0) 40%, rgba($gold, 0.95) 50%, rgba(#fff, 0.9) 52%, rgba($gold, 0) 62%, transparent 70%);
+		background-size: 300% 100%;
+		background-position: 120% 0;
+		-webkit-mask: var(--logo) center / contain no-repeat;
+		mask: var(--logo) center / contain no-repeat;
+		mix-blend-mode: screen;
+		opacity: 0;
+		animation: shine 1.1s ease-in-out 2.05s forwards;
+	}
+
+	/* ---------- embers ---------- */
+	.embers span {
+		position: absolute;
+		bottom: -10px;
+		border-radius: 50%;
+		background: radial-gradient(circle, #ffe0a0 0%, #ff7a2a 45%, rgba(255, 60, 20, 0) 70%);
+		opacity: 0;
+		animation: ember var(--dur) linear var(--delay) infinite;
+	}
+
+	/* ---------- keyframes ---------- */
+	@keyframes draw {
+		to { stroke-dashoffset: 0; }
+	}
+	@keyframes fade-in {
+		to { opacity: 1; }
+	}
+	@keyframes rune-in {
+		from { opacity: 0; }
+		60% { opacity: 1; stroke: #ff8a7a; }
+		to { opacity: 0.9; }
+	}
+	@keyframes spin {
+		to { transform: rotate(360deg); }
+	}
+	@keyframes glow-in {
+		to { opacity: 1; }
+	}
+	@keyframes glow-pulse {
+		0%, 100% { opacity: 1; }
+		50% { opacity: 0.7; }
+	}
+	@keyframes circle-brighten {
+		0% { filter: brightness(1); }
+		40% { filter: brightness(2.2); }
+		100% { filter: brightness(1.15); }
+	}
+	@keyframes flash {
+		0% { opacity: 0; transform: scale(0.4); }
+		20% { opacity: 1; }
+		100% { opacity: 0; transform: scale(1.4); }
+	}
+	@keyframes shockwave {
+		0% { opacity: 0.95; transform: scale(0.3); }
+		100% { opacity: 0; transform: scale(2.3); }
+	}
+	@keyframes logo-in {
+		0% { opacity: 0; transform: scale(1.35); filter: blur(14px) brightness(3) drop-shadow(0 0 18px rgba($red, 0.9)); }
+		60% { opacity: 1; }
+		100% { opacity: 1; transform: scale(1); filter: blur(0) brightness(1) drop-shadow(0 0 18px rgba($red, 0.9)) drop-shadow(0 0 4px rgba(0, 0, 0, 0.9)); }
+	}
+	@keyframes shine {
+		0% { opacity: 1; background-position: 120% 0; }
+		100% { opacity: 1; background-position: -20% 0; }
+	}
+	@keyframes ember {
+		0% { opacity: 0; transform: translate(0, 0) scale(1); }
+		10% { opacity: 1; }
+		80% { opacity: 0.8; }
+		100% { opacity: 0; transform: translate(var(--drift), -105vh) scale(0.4); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.gremory-loader *,
+		.gremory-loader *::before {
+			animation: none !important;
+		}
+		.glow, .logo, .ticks line, .runes path { opacity: 1 !important; }
+		.draw { stroke-dashoffset: 0 !important; }
+	}
+</style>

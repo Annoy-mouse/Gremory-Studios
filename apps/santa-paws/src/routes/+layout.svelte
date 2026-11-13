@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 	import { GlobalStyle } from 'components-ui-html';
-	import { Authenticate, LoaderStakeEngine, LoaderExample, LoadI18n } from 'components-shared';
+	import { Authenticate, LoaderStakeEngine, LoadI18n } from 'components-shared';
+	import GremoryLoader from '../components/GremoryLoader.svelte';
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
 	import { enableDevLocalRgs } from '../game/devLocalRgs';
@@ -15,7 +16,6 @@
 	let showYourLoader = $state(false);
 
 	const loaderUrlStakeEngine = new URL('../../stake-engine-loader.gif', import.meta.url).href;
-	const loaderUrl = new URL('../../loader.gif', import.meta.url).href;
 
 	// dev builds only: local Stake RGS over http (scripts/local_rgs.py); does nothing in production
 	enableDevLocalRgs();
@@ -33,9 +33,8 @@
 <LoaderStakeEngine src={loaderUrlStakeEngine} oncomplete={() => (showYourLoader = true)} />
 
 {#if showYourLoader}
-	<LoaderExample src={loaderUrl} />
-	<!-- '/loader.gif' is served from static folder of sveltekit -->
-	<!-- File location: apps/scatter/static/loader.gif -->
+	<!-- Gremory Studios ident (src/components/GremoryLoader.svelte), plays after the Stake Engine loader -->
+	<GremoryLoader />
 {/if}
 
 {@render props.children()}
