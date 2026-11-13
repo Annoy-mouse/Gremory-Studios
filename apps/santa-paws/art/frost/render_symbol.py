@@ -53,16 +53,46 @@ LETTERS = {
         'canes': [{'path': [(-0.74, -0.78), (0.0, 0.78), (0.74, -0.78)], 'fillet': 0.16},
                   {'path': [(-0.46, -0.22), (0.46, -0.22)], 'fillet': 0.0, 'z': -0.045}],
         # snow on the bend of the cane: list of (path, height), x in fitted units, y relative to the letter top
-        'snow': [([(-0.11, 0.0), (0.11, 0.0)], 0.06)],
+    },
+    'K': {
+        'scale': 0.876,
+        'dy': -0.09,
+        # a straight cane for the stem; one cane bent at the stem forms both arms
+        'canes': [{'path': [(-0.73, -0.78), (-0.73, 0.78)], 'fillet': 0.0},
+                  {'path': [(0.53, 0.66), (-0.52, -0.02), (0.6, -0.67)], 'fillet': 0.1, 'z': -0.04}],
+    },
+    'Q': {
+        'scale': 0.866,
+        'dy': -0.09,  # centre the oval, not the tail
+        # a cane looped into an oval (ends tucked inside each other) and a cane tail across its foot
+        'canes': [{'loop': (0.0, 0.06, 0.8, 0.72), 'fillet': 0.0},
+                  {'path': [(0.08, -0.36), (0.66, -0.86)], 'fillet': 0.0, 'z': 0.05}],
+    },
+    'J': {
+        'scale': 0.876,
+        'dy': -0.09,
+        # the classic candy cane hook, with a short cane across the top
+        'canes': [{'path': [(0.385, 0.78), (0.385, -0.78), (-0.71, -0.78), (-0.71, -0.26)], 'fillet': 0.44},
+                  {'path': [(-0.26, 0.78), (0.86, 0.78)], 'fillet': 0.0, 'z': -0.04}],
     },
 }
+
+
+def cane_points(c):
+    """A cane's centre line: a polyline, or an oval loop (cx, cy, rx, ry) closed with a small overlap."""
+    if 'loop' in c:
+        cx, cy, rx, ry = c['loop']
+        n = 72
+        a0 = -math.pi * 0.42
+        return [(cx + rx * math.cos(a0 + 2 * math.pi * k / n * 1.04), cy + ry * math.sin(a0 + 2 * math.pi * k / n * 1.04)) for k in range(n + 1)]
+    return c['path']
 
 # candy colours per symbol: (stripe colour, glow colour)
 CANDY = {
     'A': ((0.80, 0.015, 0.03), (1.0, 0.2, 0.25)),     # red and white
     'K': ((0.02, 0.48, 0.12), (0.35, 1.0, 0.5)),      # green and white
     'Q': ((0.05, 0.32, 0.85), (0.5, 0.8, 1.0)),       # blue and white
-    'J': ((0.95, 0.62, 0.05), (1.0, 0.85, 0.35)),     # gold and white
+    'J': ((0.80, 0.45, 0.02), (1.0, 0.8, 0.3)),       # gold and white
 }
 CANE_R = 0.115      # cane tube radius (cell units, after fitting)
 FIT = 0.76          # the letter's half-size inside the opening (opening half-size is FRAME_IN = 0.86)
@@ -801,17 +831,17 @@ stripe, glow_c = CANDY.get(SYMBOL, CANDY['A'])
 candy = candy_material(stripe)
 
 # fit: scale the designed centre lines so the letter (with its tube thickness) sits centred in the opening
-pts = [q for c in spec['canes'] for q in c['path']]
+pts = [q for c in spec['canes'] for q in cane_points(c)]
 minx, maxx = min(q[0] for q in pts), max(q[0] for q in pts)
 miny, maxy = min(q[1] for q in pts), max(q[1] for q in pts)
 half = max(maxx - minx, maxy - miny) / 2 + CANE_R
-fit_k = FIT / half
+fit_k = FIT / half * spec.get('scale', 1.0)  # optical size: straight letters look bigger than the A
 cx_, cy_ = (minx + maxx) / 2, (miny + maxy) / 2 + 0.03  # a touch low: the snow cap adds height on top
 canes = []
 cane_paths = []
 letter_top = 0.0
 for i, c in enumerate(spec['canes']):
-    path = [((x - cx_) * fit_k, (y - cy_) * fit_k) for x, y in c['path']]
+    path = [((x - cx_) * fit_k, (y - cy_) * fit_k + spec.get('dy', 0.0)) for x, y in cane_points(c)]
     curve_pts = fillet_path(path, c['fillet'] * fit_k)
     letter_top = max(letter_top, max(v.y for v in curve_pts) + CANE_R)
     canes.append(cane_mesh(f'cane{i}', curve_pts, CANE_R, candy, 'letter', z=c.get('z', 0.0), phase=i * 0.37))
@@ -918,13 +948,26 @@ def snow_cap(name, path, top, reach, height, seed):
         # a few lumps hanging over the front edge
         if k > 0.35 and r.random() < 0.35:
             blobs.append((c.x + r.uniform(-0.02, 0.02), c.y - h * 0.4, CANE_R * 0.75, w * 0.7, h * 0.55, 0.04))
-    return snow_mass(name, blobs, 'snow', grain=0.008)
+    return snow_mass(name, blobs, 'snow', grain=0.008) if blobs else None
 
 
-# a thick cap over the bend of the main cane, light dustings lower down
-snow_cap('lsnow_cap', cane_paths[0], letter_top - CANE_R, 0.3, 0.11, 5)
-if len(cane_paths) > 1:  # a little snow on the crossbar
-    snow_cap('lsnow_bar', cane_paths[1], max(v.y for v in cane_paths[1]), 0.01, 0.045, 6)
+# snow on the letter: thick on the highest bends, a dusting on flat canes, a small dome on upright cane tops
+for i, path in enumerate(cane_paths):
+    top_i = max(v.y for v in path)
+    flat = top_i - min(v.y for v in path) < 0.03
+    highest = top_i > letter_top - CANE_R - 0.06
+    if flat:
+        snow_cap(f'lsnow{i}', path, top_i, 0.01, 0.06 if highest else 0.045, 5 + i)
+    else:
+        snow_cap(f'lsnow{i}', path, top_i, 0.3, 0.11 if highest else 0.07, 5 + i)
+    for end, nxt in ((path[0], path[1]), (path[-1], path[-2])):
+        t = (end - nxt).normalized()
+        if t.y > 0.8 and end.y > top_i - 0.01:
+            rr = random.Random(40 + i)
+            snow_mass(f'ldome{i}_{round(end.x, 2)}', [
+                (end.x + rr.uniform(-0.02, 0.02) + dx, end.y + CANE_R * 0.95 + dy, 0.03, w, h, CANE_R * 0.9)
+                for dx, dy, w, h in ((0, 0, CANE_R * 1.05, 0.06), (-CANE_R * 0.55, -0.025, CANE_R * 0.6, 0.045), (CANE_R * 0.6, -0.03, CANE_R * 0.55, 0.04))
+            ], 'snow', grain=0.008)
 for i, (x0, x1, y, h, z) in enumerate(ENV_DRIFTS):
     drift(f'drift{i}', x0, x1, y, h, z, 7, 30 + i, layer='env', depth=0.16)
 drift('topsnow', -0.98, 0.12, FRAME_OUT - 0.03, 0.095, 0.13, 12, 11)

@@ -1,6 +1,6 @@
 # Frost symbols
 
-Layered Christmas symbols for Santa Paws: Blender-rendered art layers, drawn by PixiJS 8 and animated with GSAP 3 (with its `Physics2DPlugin` for the flying pieces). The first one is the candy-cane **A**; K, Q and J use the same pipeline.
+Layered Christmas symbols for Santa Paws: Blender-rendered art layers, drawn by PixiJS 8 and animated with GSAP 3 (with its `Physics2DPlugin` for the flying pieces). The four low symbols are candy canes: **A** (red, L1), **K** (green, L2), **Q** (blue, L3) and **J** (gold, L4).
 
 ## Preview
 
@@ -8,7 +8,7 @@ Layered Christmas symbols for Santa Paws: Blender-rendered art layers, drawn by 
 pnpm run storybook --filter=santa-paws
 ```
 
-Open **FROST SYMBOLS → Ace** at <http://localhost:6012>:
+Open **FROST SYMBOLS → Candy canes** at <http://localhost:6012>:
 
 - **Game board** (6 × 4 at game cell size)
 - **Single symbol** (large)

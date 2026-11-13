@@ -12,7 +12,7 @@ import { mulberry32 } from './rng';
 gsap.registerPlugin(Physics2DPlugin);
 
 export { FrostSymbol, type FrostFx, type FrostSymbolOptions } from './FrostSymbol';
-export { loadFrostAtlas, FROST_LAYERS, type FrostAtlas, type FrostLayer, type FrostSymbolId } from './assets';
+export { loadFrostAtlas, FROST_LAYERS, FROST_SYMBOL_IDS, type FrostAtlas, type FrostLayer, type FrostSymbolId } from './assets';
 export { playGroupWins, type WinGroup } from './group';
 export { QUALITY, WIN, LOOK, type Quality, type QualityProfile } from './config';
 

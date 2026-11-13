@@ -4,8 +4,8 @@ import type { Application } from 'pixi.js';
 
 import { createFrostFx, type FrostFx, type FrostSymbolId, type Quality } from './index';
 
-/** game symbol name -> frost symbol (A = L1; K, Q and J follow once their art is made) */
-export const FROST_SYMBOLS: Record<string, FrostSymbolId> = { L1: 'A' };
+/** game symbol name -> frost symbol (the four low symbols) */
+export const FROST_SYMBOLS: Record<string, FrostSymbolId> = { L1: 'A', L2: 'K', L3: 'Q', L4: 'J' };
 
 const fxByApp = new WeakMap<Application, FrostFx>();
 

@@ -6,6 +6,7 @@
 
 	import {
 		FROST_LAYERS,
+		FROST_SYMBOL_IDS,
 		FrostSymbol,
 		createFrostFx,
 		destroyFrostFx,
@@ -13,6 +14,7 @@
 		playGroupWins,
 		QUALITY,
 		type FrostFx,
+		type FrostSymbolId,
 		type Quality,
 	} from '../frost';
 
@@ -22,6 +24,7 @@
 
 	let view = $state<View>(props.view ?? 'board');
 	let quality = $state<Quality>(props.quality ?? 'ultra');
+	let letter = $state<FrostSymbolId>('A');
 	let idle = $state(true);
 	let slow = $state(false);
 	let fps = $state(0);
@@ -68,7 +71,11 @@
 		if (!app) return;
 		const id = ++building;
 		status = 'Loading art…';
-		const atlas = await loadFrostAtlas('A', QUALITY[quality].tier);
+		const tier = QUALITY[quality].tier;
+		const atlases = Object.fromEntries(
+			await Promise.all(FROST_SYMBOL_IDS.map(async (s) => [s, await loadFrostAtlas(s, tier)] as const)),
+		) as Record<FrostSymbolId, Awaited<ReturnType<typeof loadFrostAtlas>>>;
+		const atlas = atlases[letter];
 		if (id !== building || !app) return;
 		clearStage();
 		gsap.globalTimeline.timeScale(slow ? 0.25 : 1);
@@ -90,7 +97,9 @@
 			for (let reel = 0; reel < REELS; reel++) {
 				grid[reel] = [];
 				for (let row = 0; row < ROWS; row++) {
-					const s = new FrostSymbol({ atlas, fx, size: cell, seed: seed++ * 977 });
+					// a mixed board; each winning path below uses one letter, like a real win
+					const pick = FROST_SYMBOL_IDS[(reel * 7 + row * 3) % 4];
+					const s = new FrostSymbol({ atlas: atlases[pick], fx, size: cell, seed: seed++ * 977 });
 					s.position.set(cell * (reel + 0.5), cell * (row + 0.5));
 					board.addChild(s);
 					grid[reel][row] = s;
@@ -245,13 +254,18 @@
 <div class="lab">
 	<aside>
 		<h1>Frost symbols</h1>
-		<p class="hint">Candy cane Ace. Layered Blender art, PixiJS rendering, GSAP choreography.</p>
+		<p class="hint">Candy cane A, K, Q, J. Layered Blender art, PixiJS rendering, GSAP choreography.</p>
 
 		<label for="view">View</label>
 		<select id="view" bind:value={view} onchange={build}>
 			<option value="board">Game board (6 × 4)</option>
 			<option value="single">Single symbol (large)</option>
 			<option value="layers">Layer inspector</option>
+		</select>
+
+		<label for="letter">Letter (single and layer views)</label>
+		<select id="letter" bind:value={letter} onchange={build}>
+			{#each FROST_SYMBOL_IDS as l}<option value={l}>{l}</option>{/each}
 		</select>
 
 		<label for="q">Quality</label>

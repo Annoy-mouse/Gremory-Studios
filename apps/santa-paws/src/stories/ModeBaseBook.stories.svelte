@@ -103,3 +103,14 @@
 	})}
 	{template}
 />
+
+<!-- a real base round (23x) where A, K, Q and J all win and shatter across several tumbles -->
+<Story
+	name="frost akqj wins"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => play(books.find((b) => b.id === 2549)!),
+	})}
+	{template}
+/>

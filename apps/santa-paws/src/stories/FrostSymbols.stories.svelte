@@ -3,7 +3,7 @@
 
 	// Layered frost symbols (src/frost). Board, single and layer views, every animation state, quality profiles.
 	const { Story } = defineMeta({
-		title: 'FROST SYMBOLS/Ace',
+		title: 'FROST SYMBOLS/Candy canes',
 		parameters: { layout: 'fullscreen' },
 	});
 </script>
