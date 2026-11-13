@@ -37,6 +37,14 @@
 		.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
 		.join(' ');
 	export const SPIN_BLADE = { arc: `M ${p(a0)} A ${r} ${r} 0 0 1 ${p(a1)}`, head };
+
+	// spin glyph: a point-up pentagram inside a ring, drawn as one continuous line (order 0-2-4-1-3)
+	const pr = 8.6;
+	const pts = [0, 1, 2, 3, 4].map((k) => {
+		const a = ((-90 + k * 72) * Math.PI) / 180;
+		return `${(12 + pr * Math.cos(a)).toFixed(2)} ${(12 + pr * Math.sin(a)).toFixed(2)}`;
+	});
+	export const PENTAGRAM = `M ${pts[0]} L ${pts[2]} L ${pts[4]} L ${pts[1]} L ${pts[3]} Z`;
 </script>
 
 <script lang="ts">
@@ -58,12 +66,9 @@
 	focusable="false"
 >
 	{#if name === 'spin'}
-		{#each [0, 120, 240] as rot}
-			<g transform="rotate({rot} 12 12)">
-				<path d={SPIN_BLADE.arc} stroke-width="2.6" />
-				<polygon points={SPIN_BLADE.head} fill="currentColor" stroke="none" />
-			</g>
-		{/each}
+		<circle cx="12" cy="12" r="10.4" stroke-width="1.7" />
+		<path d={PENTAGRAM} stroke-width="1.7" stroke-linejoin="miter" stroke-miterlimit="10" />
+		<circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
 	{:else if name === 'stop'}
 		<rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor" stroke="none" />
 	{:else if name === 'autoplay'}

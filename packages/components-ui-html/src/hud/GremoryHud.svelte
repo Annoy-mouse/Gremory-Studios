@@ -149,7 +149,8 @@
 			spinTween = undefined;
 			t.kill();
 			const r = Number(gsap.getProperty(spinIcon, 'rotation')) || 0;
-			gsap.to(spinIcon, { rotation: Math.ceil(r / 120) * 120 + 240, duration: 0.75, ease: 'back.out(1.7)' });
+			// land point-up: the pentagram repeats every 72°
+			gsap.to(spinIcon, { rotation: Math.ceil(r / 72) * 72 + 144, duration: 0.75, ease: 'back.out(1.7)' });
 			if (spinFace) gsap.fromTo(spinFace, { scale: 0.94 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)', delay: 0.18 });
 			sheenTween?.kill();
 			sheenTween = undefined;
