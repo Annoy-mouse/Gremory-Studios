@@ -144,13 +144,24 @@
 		cursor: not-allowed;
 	}
 
+	/* centred rows: an incomplete last row sits in the middle */
 	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 14px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.cards > .card {
+		flex: 0 1 214px;
+		box-sizing: border-box;
+	}
+	@container hud (max-width: 599px) {
+		.cards > .card {
+			flex-basis: 100%;
+		}
 	}
 	.card {
 		display: flex;

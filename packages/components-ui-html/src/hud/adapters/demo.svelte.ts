@@ -26,6 +26,8 @@ export const DEMO_BONUSES: HudBonus[] = [
 	{ id: 'BUY_NORMAL', title: 'Free spins', description: '10 free spins with sticky multipliers.', costMultiplier: 100, type: 'buy', volatility: 3 },
 	{ id: 'BUY_SUPER', title: 'Super free spins', description: '12 free spins; multipliers never reset.', costMultiplier: 300, type: 'buy', volatility: 4 },
 	{ id: 'BUY_LEGENDARY', title: 'Legendary spins', description: 'Guaranteed big multipliers from the first spin.', costMultiplier: 1000, type: 'buy', volatility: 5 },
+	{ id: 'MULT_DROP', title: 'Multiplier drop', description: 'Two multipliers on every opening grid.', costMultiplier: 75, type: 'activate', volatility: 4 },
+	{ id: 'DEGEN', title: 'Degen spin', description: 'Two huge multipliers, premium symbols only.', costMultiplier: 1000, type: 'activate', volatility: 5 },
 ];
 
 const DEFAULT_BETS = [0.1, 0.2, 0.4, 0.6, 0.8, 1, 2, 4, 6, 8, 10, 20, 50, 100];
