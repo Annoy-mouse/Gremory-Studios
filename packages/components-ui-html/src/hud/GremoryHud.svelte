@@ -390,7 +390,6 @@
 				<span class="spin-face" aria-hidden="true" bind:this={spinFace}>
 					{#if autoRunning}
 						<span class="auto-count">{autoplay === Infinity ? '∞' : autoplay}</span>
-						<HudIcon name="stop" size={18} class="auto-stop" />
 					{/if}
 				</span>
 				{#if !autoRunning}
@@ -1040,11 +1039,6 @@
 		font-weight: 900;
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
-	}
-	.spin-face :global(.auto-stop) {
-		position: absolute;
-		bottom: 14px;
-		opacity: 0.7;
 	}
 
 	/* ---------- tablet ---------- */
