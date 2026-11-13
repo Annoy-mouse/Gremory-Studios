@@ -17,6 +17,7 @@
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
+	import SantaPawsTitle from './SantaPawsTitle.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
 	import Anticipations from './Anticipations.svelte';
@@ -38,6 +39,9 @@
 
 	onMount(() => (context.stateLayout.showLoadingScreen = true));
 
+	// title screen (HTML, over the canvas) -> transition -> game
+	let titlePressed = $state(false);
+
 	context.eventEmitter.subscribeOnMount({
 		buyBonusConfirm: () => {
 			stateModal.modal = { name: 'buyBonusConfirm' };
@@ -54,7 +58,7 @@
 	<Background />
 
 	{#if context.stateLayout.showLoadingScreen}
-		<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
+		<LoadingScreen started={titlePressed} onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
 	{:else}
 		<ResumeBet />
 		<!--
@@ -114,6 +118,14 @@
 
 	{/if}
 </App>
+
+{#if context.stateLayout.showLoadingScreen && !titlePressed}
+	<SantaPawsTitle
+		progress={context.stateApp.loadingProgress}
+		loaded={context.stateApp.loaded}
+		onpress={() => (titlePressed = true)}
+	/>
+{/if}
 
 <Modals>
 	{#snippet version()}

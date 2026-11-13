@@ -89,7 +89,13 @@ When the game opens, players see:
    - A gold shine sweeps across the logo while the circle turns and embers rise.
    - Everything fades into the game.
    - Sound: `src/assets/gremory/gremory-ident.aac`, copied without re-encoding from the studio's ident video. It starts 0.4 s in so its big hit lands on the logo flash, and it fades out with the screen.
-3. The game's own title screen (press to continue).
+3. **Santa Paws title screen** (`src/components/SantaPawsTitle.svelte`, shown by `Game.svelte`):
+   - The scene follows the art brief in `READMEART.md`: a snowy backyard at night with a dog house, a lit Christmas tree, presents, paw prints and falling snow.
+   - It shows the SANTA PAWS logo with a Santa hat and a paw badge, and a candy-cane loading bar.
+   - When loading finishes, it shows "PRESS ANYWHERE TO CONTINUE". Tap, click, Space or Enter goes on to the transition into the game (`LoadingScreen.svelte`).
+   - On phones held upright, the dog house and tree move closer together so both stay on screen.
+   - It is drawn in code as a placeholder. When the final key art arrives, replace the `<svg class="scene">` with the background image and the logo block with the real logo.
+   - The "press anywhere" text is English only for now; the old screen used per-language images.
 
 Notes on the ident:
 - It is plain HTML, SVG and CSS (no PixiJS), so it plays smoothly while the game's assets load behind it.
