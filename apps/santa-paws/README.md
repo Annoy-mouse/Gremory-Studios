@@ -9,6 +9,7 @@ Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 
 - [Quick start](#quick-start)
 - [Project layout](#project-layout)
 - [Storybook](#storybook)
+- [HUD, menus and game info](#hud-menus-and-game-info)
 - [Running the game app](#running-the-game-app)
 - [How the game works](#how-the-game-works)
 - [Math](#math) (full details: [README-MATH.md](../../README-MATH.md))
@@ -61,6 +62,20 @@ Storybook runs on port **6012**. In the story toolbar, the **stake iframe** view
 
 Storybook's automatic prop docs (docgen) are switched off for this game in `.storybook/main.ts`. With them on, Storybook 9.0 stalls the dev server for minutes, giving a white screen or an endless spinner. As a result, the Controls panel does not list component props automatically.
 
+## HUD, menus and game info
+
+Santa Paws has its own HUD, pay table and rules (the shared engine in `packages/` is not changed):
+
+| Part | File | What it is |
+| --- | --- | --- |
+| Bottom bar (desktop, landscape) | `src/components/HudSantaPaws.svelte`, `HudBar.svelte`, `HudAmount.svelte` | Turbo · Menu · BALANCE · WIN · BET with up/down · Autoplay · big Spin · Buy Bonus, on a pine-green bar with a gold border. Reuses the engine's buttons, so bet / spin / autoplay / turbo / buy logic is the engine's. Phone portrait and tablet use the engine's layouts; replays use the engine's replay UI. |
+| Menu | `HudBar.svelte` | Opens above the Menu button: Paytable, Info (game rules), Settings, Sound, Exit. |
+| Buy feature screen | `src/game/betModeMeta.ts` | The engine's buy screen with the six Santa Paws features as cards: Bonus Enhancer, Multiplier Drop, Degen Spin (Activate) and Bonus, Super Bonus, Legendary Bonus (Buy). |
+| Pay table and rules | `src/components/SantaPawsInfo.svelte` | Shown in the engine's Pay Table / Game Rules popups. Pays come from `config.ts`; rules text, RTP and max win per mode match README-MATH.md. |
+| Square symbol tiles | `src/components/Symbol.svelte`, `SYMBOL_TILE` in `constants.ts` | Every symbol sits on a framed square tile. |
+| Colours and sizes | `HUD_STYLE` and `SYMBOL_TILE` in `src/game/constants.ts` | One place to restyle the bar, panels, captions and tiles. |
+| Pay table pictures | `src/assets/paytable/<ID>.png` | One picture per symbol (H1–H7, L1–L4, W, M, S), bundled by Vite. |
+
 ## Running the game app
 
 ```powershell
@@ -95,7 +110,7 @@ Do these in order once the final design is agreed.
 1. **Math.** ✅ Built and confirmed (see [README-MATH.md](../../README-MATH.md) and SPEC.md v1.1). Upload `math/santa_paws/library/publish_files/` to Stake.
 2. **Frontend config.** ✅ `src/game/config.ts` matches the math (`gameID: 'santa_paws'`, 6×4, symbols, paytable, seven modes); `betModeMeta.ts` puts the seven modes in the bet / buy menu.
 3. **Sample books.** ✅ `src/stories/data/` holds real rounds of every mode and the eight test books.
-4. **Art and sound.** To do: replace the placeholder assets in `static/assets` with the Santa Paws art ([READMEART.md](../../READMEART.md)): symbols H1–H7, A K Q J, the Wild (gift), the Multiplier Wild ornaments for 2×–1,000×, the Scatter (Christmas tree), the background and big-win screens. Then update `src/game/assets.ts`, `constants.ts` (`SYMBOL_INFO_MAP`; remove the `PLACEHOLDER_ART` entries) and `sound.ts`.
+4. **Art and sound.** To do: replace the placeholder assets in `static/assets` with the Santa Paws art ([READMEART.md](../../READMEART.md)): symbols H1–H7, A K Q J, the Wild (gift), the Multiplier Wild ornaments for 2×–1,000×, the Scatter (Christmas tree), the background and big-win screens. Then update `src/game/assets.ts`, `constants.ts` (`SYMBOL_INFO_MAP`; remove the `PLACEHOLDER_ART` entries) and `sound.ts`. For the HUD and game info: replace the pictures in `src/assets/paytable/`, set the bar and tile colours in `HUD_STYLE` / `SYMBOL_TILE` (or swap the bar's `Rectangle` for a sprite), add card icons in `betModeMeta.ts` (`assets.icon`, local files only), and replace the corner title / logo text in `Game.svelte`.
 
 ## Troubleshooting
 

@@ -7,7 +7,7 @@
 	import { App, Text, REM } from 'pixi-svelte';
 	import { stateModal } from 'state-shared';
 
-	import { UI, UiGameName } from 'components-ui-pixi';
+	import { UiGameName } from 'components-ui-pixi';
 	import { GameVersion, Modals } from 'components-ui-html';
 
 	import { getContext } from '../game/context';
@@ -31,7 +31,8 @@
 	import FreeSpinCounter from './FreeSpinCounter.svelte';
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
 	import Transition from './Transition.svelte';
-	import I18nTest from './I18nTest.svelte';
+	import HudSantaPaws from './HudSantaPaws.svelte';
+	import SantaPawsInfo from './SantaPawsInfo.svelte';
 
 	const context = getContext();
 
@@ -85,14 +86,14 @@
 			<MultiplierTotal />
 		</MainContainer>
 
-		<UI>
+		<HudSantaPaws>
 			{#snippet gameName()}
-				<UiGameName name="SCATTER GAME" />
+				<UiGameName name="SANTA PAWS" />
 			{/snippet}
 			{#snippet logo()}
 				<Text
 					anchor={{ x: 1, y: 0 }}
-					text="ADD YOUR LOGO"
+					text="GREMORY STUDIOS"
 					style={{
 						fontFamily: 'proxima-nova',
 						fontSize: REM * 1.5,
@@ -102,7 +103,7 @@
 					}}
 				/>
 			{/snippet}
-		</UI>
+		</HudSantaPaws>
 		<Win />
 		<FreeSpinIntro />
 		{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
@@ -111,12 +112,12 @@
 		<FreeSpinOutro />
 		<Transition />
 
-		<I18nTest />
 	{/if}
 </App>
 
 <Modals>
 	{#snippet version()}
-		<GameVersion version="0.0.0" />
+		<SantaPawsInfo />
+		<GameVersion version="1.0.0" />
 	{/snippet}
 </Modals>

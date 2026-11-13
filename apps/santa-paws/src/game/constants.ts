@@ -431,3 +431,34 @@ export const PLACEHOLDER_ART: Record<string, { label: string; color: number; bor
 	H6: { label: 'BONE', color: 0xf3ead2, border: 0x8a6d3b, text: 0x5a3d1a },
 	H7: { label: 'DOG FOOD', color: 0xb5562b, border: 0x5e2a10, text: 0xffffff },
 };
+
+// Square symbol tiles (Symbol.svelte): every symbol sits on its own framed square, ready for square Santa Paws art.
+export const SYMBOL_TILE = {
+	size: 0.94, // of SYMBOL_SIZE
+	radius: 12,
+	color: 0x13263a,
+	alpha: 0.92,
+	border: 0xc9a24a,
+	borderWin: 0xffe14d,
+	borderWidth: 4,
+};
+
+// Santa Paws HUD (HudBar.svelte): one place for the bar's colours and sizes.
+export const HUD_STYLE = {
+	barHeight: 170,
+	barColor: 0x0d2a22, // deep pine green
+	barAlpha: 0.92,
+	barBorder: 0xd9a53b, // gold
+	barBorderWidth: 4,
+	panelColor: 0x14382d,
+	panelAlpha: 0.95,
+	maxScale: 0.8,
+	label: 0.8,
+	smallButton: 0.72,
+	arrowButton: 0.52,
+	spinButton: 1.12,
+	menuStep: 125,
+	captionSize: 30,
+	captionColor: 0xd9a53b,
+	valueSize: 44,
+};

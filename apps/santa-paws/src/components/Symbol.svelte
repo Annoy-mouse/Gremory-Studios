@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Circle, Text } from 'pixi-svelte';
+	import { Circle, Rectangle, Text } from 'pixi-svelte';
 
 	import SymbolSpine from './SymbolSpine.svelte';
 	import SymbolSprite from './SymbolSprite.svelte';
 	import { getSymbolBackgroundInfo, getSymbolInfo } from '../game/utils';
 	import type { SymbolState, RawSymbol } from '../game/types';
 	import { getContext } from '../game/context';
-	import { PLACEHOLDER_ART, SYMBOL_SIZE } from '../game/constants';
+	import { PLACEHOLDER_ART, SYMBOL_SIZE, SYMBOL_TILE } from '../game/constants';
 
 	type Props = {
 		x?: number;
@@ -41,6 +41,22 @@
 		if (drawPlaceholder) props.oncomplete?.();
 	});
 </script>
+
+{#if props.state !== 'explosion'}
+	<!-- square tile behind every symbol -->
+	<Rectangle
+		x={props.x}
+		y={props.y}
+		anchor={0.5}
+		width={SYMBOL_SIZE * SYMBOL_TILE.size}
+		height={SYMBOL_SIZE * SYMBOL_TILE.size}
+		borderRadius={SYMBOL_TILE.radius}
+		backgroundColor={SYMBOL_TILE.color}
+		backgroundAlpha={SYMBOL_TILE.alpha}
+		borderColor={props.state === 'win' ? SYMBOL_TILE.borderWin : SYMBOL_TILE.border}
+		borderWidth={SYMBOL_TILE.borderWidth}
+	/>
+{/if}
 
 {#if drawPlaceholder && placeholder}
 	<Circle
