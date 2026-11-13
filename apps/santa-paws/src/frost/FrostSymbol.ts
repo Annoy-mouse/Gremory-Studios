@@ -384,9 +384,9 @@ export class FrostSymbol extends Container {
 		this.killActive();
 		const tl = gsap.timeline({ repeat: -1, yoyo: true });
 		this.layers.glow.tint = LOOK.winTint;
-		tl.to(this.layers.glow, { alpha: 0.35, duration: 0.45, ease: 'sine.inOut' }, 0)
-			.to(this.art.scale, { x: 1.03, y: 1.03, duration: 0.45, ease: 'sine.inOut' }, 0)
-			.to(this.frontGlow, { alpha: 0.3, duration: 0.45, ease: 'sine.inOut' }, 0);
+		tl.to(this.layers.glow, { alpha: 0.55, duration: 0.45, ease: 'sine.inOut' }, 0)
+			.to(this.art.scale, { x: LOOK.recogniseScale, y: LOOK.recogniseScale, duration: 0.45, ease: 'sine.inOut' }, 0)
+			.to(this.frontGlow, { alpha: 0.5, duration: 0.45, ease: 'sine.inOut' }, 0);
 		this.active = tl;
 		return tl;
 	}
@@ -506,8 +506,8 @@ export class FrostSymbol extends Container {
 		const lb = LOOK.letterBox;
 		const lbox = { x0: (lb.x0 * S) / 2, y0: (lb.y0 * S) / 2, x1: (lb.x1 * S) / 2, y1: (lb.y1 * S) / 2 };
 		const cbox = { x0: -h, y0: -h, x1: h, y1: h };
-		const chunkSeeds = scatter(r, this.q.letterChunks, lbox, S * 0.22);
-		const shardSeeds = scatter(r, this.q.caseShards, cbox, S * 0.15, (p) => 0.35 + 0.65 * (Math.max(Math.abs(p.x), Math.abs(p.y)) / h));
+		const chunkSeeds = scatter(r, this.q.letterChunks, lbox, S * 0.15);
+		const shardSeeds = scatter(r, this.q.caseShards, cbox, S * 0.1, (p) => 0.35 + 0.65 * (Math.max(Math.abs(p.x), Math.abs(p.y)) / h));
 		const chunkCells = voronoi(chunkSeeds, lbox);
 		const shardCells = voronoi(shardSeeds, cbox);
 		const add = (cells: Poly[], tex: Texture, kind: Piece['kind'], parent: Container) => {

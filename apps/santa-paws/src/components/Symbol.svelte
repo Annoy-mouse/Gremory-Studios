@@ -4,6 +4,8 @@
 
 	import SymbolSpine from './SymbolSpine.svelte';
 	import SymbolSprite from './SymbolSprite.svelte';
+	import FrostCell from './FrostCell.svelte';
+	import { FROST_SYMBOLS } from '../frost/game';
 	import { getSymbolBackgroundInfo, getSymbolInfo } from '../game/utils';
 	import type { SymbolState, RawSymbol } from '../game/types';
 	import { getContext } from '../game/context';
@@ -22,6 +24,8 @@
 	const context = getContext();
 	const symbolInfo = $derived(getSymbolInfo({ rawSymbol: props.rawSymbol, state: props.state }));
 	const isSprite = $derived(symbolInfo.type === 'sprite');
+	// layered frost art (src/frost) replaces the sample art for these symbols
+	const frostId = $derived(FROST_SYMBOLS[props.rawSymbol.name]);
 
 	// Symbols without final Santa Paws art (READMEART.md) are drawn as a coloured disc with their name, so they can
 	// never be mistaken for another symbol. Their explosion still uses the normal animation.
@@ -42,6 +46,9 @@
 	});
 </script>
 
+{#if frostId}
+	<FrostCell id={frostId} state={props.state} x={props.x} y={props.y} oncomplete={props.oncomplete} />
+{:else}
 {#if props.state !== 'explosion'}
 	<!-- square tile behind every symbol -->
 	<Rectangle
@@ -122,4 +129,5 @@
 			stroke: { color: 0x7a0010, width: SYMBOL_SIZE * 0.06 },
 		}}
 	/>
+{/if}
 {/if}

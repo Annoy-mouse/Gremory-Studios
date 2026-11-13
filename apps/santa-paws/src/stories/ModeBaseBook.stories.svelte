@@ -92,3 +92,14 @@
 	})}
 	{template}
 />
+
+<!-- a real base round whose win includes the frost Ace (L1): recognition glow, then the crack-and-shatter on tumble -->
+<Story
+	name="frost ace win"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => play(books.find((b) => b.id === 2100)!),
+	})}
+	{template}
+/>

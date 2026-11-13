@@ -26,10 +26,10 @@ export type QualityProfile = {
 };
 
 export const QUALITY: Record<Quality, QualityProfile> = {
-	ultra: { tier: 'hd', idleSnow: 9, idleSweep: true, idleSparkle: true, particles: 1, caseShards: 18, letterChunks: 7, crackGlow: true, shockwave: true, streaks: 8 },
-	high: { tier: 'hd', idleSnow: 6, idleSweep: true, idleSparkle: true, particles: 0.7, caseShards: 14, letterChunks: 6, crackGlow: true, shockwave: true, streaks: 5 },
-	mobile: { tier: 'sd', idleSnow: 3, idleSweep: false, idleSparkle: true, particles: 0.45, caseShards: 10, letterChunks: 5, crackGlow: true, shockwave: false, streaks: 3 },
-	low: { tier: 'sd', idleSnow: 0, idleSweep: false, idleSparkle: false, particles: 0.25, caseShards: 7, letterChunks: 4, crackGlow: false, shockwave: false, streaks: 0 },
+	ultra: { tier: 'hd', idleSnow: 9, idleSweep: true, idleSparkle: true, particles: 1, caseShards: 30, letterChunks: 11, crackGlow: true, shockwave: false, streaks: 8 },
+	high: { tier: 'hd', idleSnow: 6, idleSweep: true, idleSparkle: true, particles: 0.7, caseShards: 24, letterChunks: 9, crackGlow: true, shockwave: false, streaks: 5 },
+	mobile: { tier: 'sd', idleSnow: 3, idleSweep: false, idleSparkle: true, particles: 0.45, caseShards: 16, letterChunks: 7, crackGlow: true, shockwave: false, streaks: 3 },
+	low: { tier: 'sd', idleSnow: 0, idleSweep: false, idleSparkle: false, particles: 0.25, caseShards: 10, letterChunks: 5, crackGlow: false, shockwave: false, streaks: 0 },
 };
 
 /** Win sequence stage start times (seconds from the symbol's own start). */
