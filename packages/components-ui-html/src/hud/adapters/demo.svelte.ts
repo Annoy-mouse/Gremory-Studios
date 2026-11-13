@@ -19,6 +19,10 @@ export type DemoHudOptions = {
 	history?: number;
 	/** chance a demo round triggers a feature (for stop-on-feature) */
 	featureChance?: number;
+	/** start with this activate mode switched on */
+	active?: string;
+	/** social casino wording */
+	social?: boolean;
 };
 
 export const DEMO_BONUSES: HudBonus[] = [
@@ -46,7 +50,7 @@ export const createDemoHudAdapter = (o: DemoHudOptions = {}) => {
 		turbo: o.turbo ?? false,
 		sound: true,
 		music: true,
-		active: null as string | null,
+		active: (o.active ?? null) as string | null,
 		history: [] as HudRound[],
 	});
 	let limits: HudAutoplayOptions | null = null;
@@ -118,6 +122,7 @@ export const createDemoHudAdapter = (o: DemoHudOptions = {}) => {
 		bonuses: () => bonuses.map((b) => ({ ...b, active: b.id === s.active })),
 		spinCostMultiplier: () => cost() / s.bet,
 		history: () => s.history,
+		social: () => !!o.social,
 		capabilities: () => ({
 			autoplay: !o.disable?.autoplay,
 			turbo: !o.disable?.turbo,

@@ -17,6 +17,8 @@
 <Story name="Spinning"><HudStage options={{ spinning: true }} /></Story>
 <Story name="Autoplay running"><HudStage options={{ autoplay: 50 }} /></Story>
 <Story name="Turbo on"><HudStage options={{ turbo: true }} /></Story>
+<Story name="Feature mode active"><HudStage options={{ active: 'ENHANCER' }} /></Story>
+<Story name="Feature mode active, social"><HudStage options={{ active: 'ENHANCER', social: true }} /></Story>
 <Story name="Insufficient balance"><HudStage options={{ balance: 0.15, bet: 1 }} /></Story>
 <Story name="Disabled by jurisdiction"><HudStage options={{ disable: { autoplay: true, turbo: true, buyBonus: true } }} /></Story>
 <Story name="Large values"><HudStage options={{ balance: 98765432.1, bet: 100, betOptions: [10, 20, 50, 100, 250] }} /></Story>

@@ -55,6 +55,12 @@
 		return exact >= 0 ? exact : options.findIndex((v) => v > b) - 1;
 	});
 	const canBet = $derived(idle && !autoRunning);
+	// a feature mode (e.g. Bonus Enhancer) makes each spin cost more: show the total, in yellow
+	const costMult = $derived(adapter.spinCostMultiplier());
+	const boosted = $derived(costMult > 1);
+	const betWord = $derived(adapter.social?.() ? 'Play' : 'Bet');
+	const betLabel = $derived(boosted ? `Total ${betWord.toLowerCase()}` : betWord);
+	const shownBet = $derived(adapter.bet() * costMult);
 	const stepBet = (d: 1 | -1, e: Event) => {
 		const next = options[Math.max(0, Math.min(options.length - 1, betIndex + d))];
 		if (next === undefined || !canBet) return;
@@ -347,23 +353,23 @@
 		</div>
 
 		<!-- bet -->
-		<div class="bet" role="group" aria-label="Bet">
-			<button type="button" class="step" aria-label="Lower bet" disabled={!canBet || betIndex <= 0} onclick={(e) => stepBet(-1, e)}>
+		<div class="bet" class:boosted role="group" aria-label={betWord}>
+			<button type="button" class="step" aria-label="Lower {betWord.toLowerCase()}" disabled={!canBet || betIndex <= 0} onclick={(e) => stepBet(-1, e)}>
 				<HudIcon name="minus" size={18} />
 			</button>
 			<button
 				type="button"
 				class="bet-value"
-				aria-label="Bet {adapter.format(adapter.bet())}, choose bet"
+				aria-label="{betLabel} {adapter.format(shownBet)}{boosted ? ` (${adapter.format(adapter.bet())} × ${costMult})` : ''}, choose {betWord.toLowerCase()}"
 				aria-haspopup="dialog"
 				aria-expanded={panel === 'bet'}
 				disabled={!canBet}
 				onclick={(e) => open('bet', e)}
 			>
-				<span class="r-label">Bet</span>
-				<span class="r-value" bind:this={betValueEl} use:fitText>{adapter.format(adapter.bet())}</span>
+				<span class="r-label">{betLabel}</span>
+				<span class="r-value" bind:this={betValueEl} use:fitText>{adapter.format(shownBet)}</span>
 			</button>
-			<button type="button" class="step" aria-label="Raise bet" disabled={!canBet || betIndex >= options.length - 1} onclick={(e) => stepBet(1, e)}>
+			<button type="button" class="step" aria-label="Raise {betWord.toLowerCase()}" disabled={!canBet || betIndex >= options.length - 1} onclick={(e) => stepBet(1, e)}>
 				<HudIcon name="plus" size={18} />
 			</button>
 		</div>
@@ -759,6 +765,27 @@
 		background: rgba(0, 0, 0, 0.35);
 		border: 1px solid var(--hud-line);
 	}
+	/* feature mode active: yellow pod showing the total cost per spin */
+	.bet.boosted {
+		--boost: #ffc83d;
+		border-color: var(--boost);
+		background: color-mix(in srgb, var(--boost) 14%, rgba(0, 0, 0, 0.45));
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, var(--boost) 40%, transparent),
+			0 0 18px color-mix(in srgb, var(--boost) 45%, transparent);
+	}
+	.bet.boosted .r-label,
+	.bet.boosted .r-value {
+		color: var(--boost);
+	}
+	.bet.boosted .r-value {
+		text-shadow: 0 0 10px color-mix(in srgb, var(--boost) 55%, transparent);
+	}
+	.bet.boosted .step {
+		background: color-mix(in srgb, var(--boost) 22%, transparent);
+		color: var(--boost);
+	}
+
 	.step {
 		display: grid;
 		place-items: center;

@@ -15,6 +15,7 @@ import {
 	stateMeta,
 	stateSound,
 	stateUi,
+	stateUrlDerived,
 	INFINITY_MARK,
 } from 'state-shared';
 import { getContextEventEmitter } from 'utils-event-emitter';
@@ -142,6 +143,7 @@ export const createEngineHudAdapter = (options: EngineHudOptions = {}): HudAdapt
 		spinCostMultiplier: () => (stateBet.betAmount > 0 ? stateBetDerived.betCost() / stateBet.betAmount : 1),
 		history: () => history,
 		capabilities,
+		social: () => stateUrlDerived.social() || stateConfig.jurisdiction.socialCasino,
 
 		spin: () => {
 			eventEmitter.broadcast({ type: 'soundPressBet' });
