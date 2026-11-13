@@ -88,18 +88,46 @@
 
 	let audio: HTMLAudioElement | undefined;
 	let startedAt = 0;
-	/** true when the browser refused to autoplay; the first tap then turns the sound on instead of skipping */
-	let audioBlocked = false;
+	/** the intro is playing (animations run, timers started) */
+	let running = $state(false);
+	/** the browser blocks sound until the player taps: hold on the first frame and ask for a tap */
+	let waiting = $state(false);
+	let reduced = false;
 
 	const playAudio = () => {
 		if (!audio || leaving) return;
 		const offset = (performance.now() - startedAt - AUDIO_DELAY_MS) / 1000;
 		if (offset < 0) return;
 		audio.currentTime = offset;
+		audio.play().catch(() => {});
+	};
+
+	/** start the intro from its first frame (sound in sync) */
+	const start = () => {
+		if (running) return;
+		running = true;
+		waiting = false;
+		startedAt = performance.now();
+		timers.push(setTimeout(playAudio, AUDIO_DELAY_MS));
+		timers.push(setTimeout(() => (canSkip = true), SKIP_AFTER_MS));
+		timers.push(setTimeout(finish, (reduced ? 1800 : TOTAL_MS) - OUT_MS));
+	};
+
+	/** a tap (or key) while waiting unlocks sound for this page, then the intro plays */
+	const unlockAndStart = () => {
+		if (!audio) return start();
+		audio.volume = 0;
 		audio
 			.play()
-			.then(() => (audioBlocked = false))
-			.catch(() => (audioBlocked = true));
+			.then(() => {
+				audio?.pause();
+				if (audio) {
+					audio.currentTime = 0;
+					audio.volume = AUDIO_VOLUME;
+				}
+			})
+			.catch(() => {})
+			.finally(start);
 	};
 
 	const fadeOutAudio = () => {
@@ -129,20 +157,39 @@
 	};
 
 	const onTap = () => {
-		if (audioBlocked) return playAudio(); // first tap unlocks the sound
+		if (waiting) return unlockAndStart();
 		if (canSkip) finish();
 	};
 
 	onMount(() => {
-		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		startedAt = performance.now();
+		reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 		audio = new Audio(audioUrl);
 		audio.preload = 'auto';
-		audio.volume = AUDIO_VOLUME;
-		timers.push(setTimeout(playAudio, AUDIO_DELAY_MS));
-		timers.push(setTimeout(() => (canSkip = true), SKIP_AFTER_MS));
-		timers.push(setTimeout(finish, (reduced ? 1800 : TOTAL_MS) - OUT_MS));
+		// silent check: may this page play sound yet? (volume 0 still counts as sound for the browser)
+		audio.volume = 0;
+		audio
+			.play()
+			.then(() => {
+				audio?.pause();
+				if (audio) {
+					audio.currentTime = 0;
+					audio.volume = AUDIO_VOLUME;
+				}
+				start();
+			})
+			.catch(() => {
+				if (audio) audio.volume = AUDIO_VOLUME;
+				waiting = true;
+			});
+		const onKey = (e: KeyboardEvent) => {
+			if (waiting && (e.code === 'Space' || e.code === 'Enter')) {
+				e.preventDefault();
+				unlockAndStart();
+			}
+		};
+		window.addEventListener('keydown', onKey);
 		return () => {
+			window.removeEventListener('keydown', onKey);
 			timers.forEach(clearTimeout);
 			audio?.pause();
 			audio = undefined;
@@ -155,6 +202,7 @@
 	<div
 		class="gremory-loader"
 		class:leaving
+		class:running
 		role="img"
 		aria-label="Gremory Studios"
 		onclick={onTap}
@@ -169,6 +217,10 @@
 				></span>
 			{/each}
 		</div>
+
+		{#if waiting}
+			<div class="tap" role="button" tabindex="0" aria-label="Tap to start">TAP TO START</div>
+		{/if}
 
 		<div class="stage">
 			<svg class="circle" viewBox="0 0 1000 1000" aria-hidden="true">
@@ -241,6 +293,39 @@
 		&.leaving {
 			opacity: 0;
 			transform: scale(1.06);
+		}
+	}
+
+	/* nothing animates until the intro starts (so a tap-to-start begins from the first frame) */
+	.gremory-loader:not(.running) :global(*:not(.tap)),
+	.gremory-loader:not(.running) .glow {
+		animation-play-state: paused !important;
+	}
+	.tap {
+		position: absolute;
+		left: 50%;
+		bottom: 12%;
+		z-index: 3;
+		transform: translateX(-50%);
+		padding: 12px 26px;
+		border-radius: 999px;
+		border: 2px solid rgba(255, 255, 255, 0.85);
+		background: rgba(10, 2, 4, 0.6);
+		color: #fff;
+		font-family: 'Arial Black', 'Segoe UI', system-ui, sans-serif;
+		font-size: clamp(14px, 2.4vmin, 20px);
+		letter-spacing: 0.2em;
+		box-shadow: 0 0 18px rgba(212, 32, 42, 0.7);
+		animation: tap-pulse 1.4s ease-in-out infinite !important;
+		animation-play-state: running !important;
+	}
+	@keyframes tap-pulse {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.55;
 		}
 	}
 
