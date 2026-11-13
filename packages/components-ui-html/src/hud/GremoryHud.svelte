@@ -26,8 +26,10 @@
 		initialPanel?: Panel;
 		/** image used as the spin button (any transparent PNG/SVG; it is tinted with the theme's glyph colour). Defaults to the Gremory crest. */
 		crest?: string;
+		/** spin button art: 'arrow' (graffiti arrow, matches the BONUS tag) or 'crest' (the crest image) */
+		spinGlyph?: 'arrow' | 'crest';
 	};
-	const { adapter, info, theme = 'gremoryGold', keyboardSpin = true, initialPanel = null, crest = gremoryCrest }: Props = $props();
+	const { adapter, info, theme = 'gremoryGold', keyboardSpin = true, initialPanel = null, crest = gremoryCrest, spinGlyph = 'arrow' }: Props = $props();
 
 	const t = $derived(resolveTheme(theme));
 	const caps = $derived(adapter.capabilities());
@@ -126,23 +128,86 @@
 	let spinBurst: HTMLElement;
 	let spinSheen: HTMLElement;
 	let spinFace: HTMLElement;
+	let ghost1: HTMLElement | undefined;
+	let ghost2: HTMLElement | undefined;
+	let sprayEl: HTMLElement | undefined;
+	let idleNudge: gsap.core.Tween | undefined;
 
-	// spin animation: wind-up -> accelerate -> steady spin with a light sweeping the rim -> overshoot landing
+	// spin animation
+	//   press:   squash + wind back
+	//   spin:    whip round, accelerating; two ghost copies trail behind (motion blur) and the arrowhead sprays paint
+	//   landing: overshoot into place, stamp squash, paint-burst ring
+	//   idle:    a small nudge every few seconds
+	const TIP_ANGLE = 66; // where the arrowhead sits (degrees clockwise from 3 o'clock) when the arrow is upright
+	const TIP_RADIUS = 0.27; // as a fraction of the button size
+	let sprayTimer: ReturnType<typeof setInterval> | undefined;
+	const setGhosts = (rotation: number, speed: number) => {
+		const lag = 16 + speed * 18;
+		if (ghost1) gsap.set(ghost1, { rotation: rotation - lag, opacity: 0.4 * speed });
+		if (ghost2) gsap.set(ghost2, { rotation: rotation - lag * 2, opacity: 0.18 * speed });
+	};
+	const trackGhosts = () => {
+		if (!spinIcon) return;
+		setGhosts(Number(gsap.getProperty(spinIcon, 'rotation')) || 0, spinTween ? spinTween.timeScale() : 0);
+	};
+	const spray = () => {
+		if (!sprayEl || !spinIcon || !spinBtn) return;
+		// never pile up: skip while the tab is hidden (animations pause) or when enough paint is already in the air
+		if (document.hidden || sprayEl.childElementCount > 24) return;
+		const size = spinBtn.offsetWidth;
+		const a = ((Number(gsap.getProperty(spinIcon, 'rotation')) || 0) + TIP_ANGLE) * (Math.PI / 180);
+		const x = Math.cos(a) * size * TIP_RADIUS;
+		const y = Math.sin(a) * size * TIP_RADIUS;
+		for (let i = 0; i < 2; i++) {
+			const dot = document.createElement('i');
+			sprayEl.appendChild(dot);
+			// fly outwards and slightly behind the direction of travel
+			const out = a + (Math.random() - 0.5) * 0.9 - 0.35;
+			const dist = size * (0.16 + Math.random() * 0.2);
+			const sz = 2 + Math.random() * 3.5;
+			gsap.fromTo(
+				dot,
+				{ x, y, width: sz, height: sz, opacity: 0.95, scale: 1 },
+				{
+					x: x + Math.cos(out) * dist,
+					y: y + Math.sin(out) * dist,
+					opacity: 0,
+					scale: 0.3,
+					duration: 0.45 + Math.random() * 0.25,
+					ease: 'power2.out',
+					onComplete: () => dot.remove(),
+				},
+			);
+		}
+	};
+
 	$effect(() => {
 		const playing = !idle;
 		const turbo = adapter.turbo();
 		if (!spinIcon) return;
 		if (prefersReducedMotion()) return;
+		const graffiti = spinGlyph !== 'crest';
 		if (playing && !spinTween) {
-			const period = turbo ? 0.42 : 0.7;
+			idleNudge?.kill();
+			idleNudge = undefined;
+			const period = turbo ? 0.38 : 0.62;
 			gsap.killTweensOf(spinIcon);
-			const wind = gsap.to(spinIcon, { rotation: '-=40', duration: 0.12, ease: 'power2.in' });
+			// squash + wind back, then spring back to shape while it accelerates
+			gsap
+				.timeline()
+				.to(spinIcon, { rotation: '-=34', scaleX: 1.12, scaleY: 0.86, duration: 0.13, ease: 'power2.in' })
+				.to(spinIcon, { scaleX: 1, scaleY: 1, duration: 0.25, ease: 'back.out(3)' }, '>');
 			spinTween = gsap.to(spinIcon, { rotation: '+=360', duration: period, ease: 'none', repeat: -1, paused: true });
-			wind.eventCallback('onComplete', () => {
+			gsap.delayedCall(0.13, () => {
 				if (!spinTween) return;
-				spinTween.timeScale(0.15).play();
-				gsap.to(spinTween, { timeScale: 1, duration: 0.45, ease: 'power2.in' });
+				spinTween.timeScale(0.2).play();
+				gsap.to(spinTween, { timeScale: 1, duration: 0.4, ease: 'power2.in' });
 			});
+			if (graffiti) {
+				gsap.ticker.add(trackGhosts);
+				clearInterval(sprayTimer);
+				sprayTimer = setInterval(spray, turbo ? 30 : 45);
+			}
 			if (spinSheen) {
 				gsap.to(spinSheen, { opacity: 1, duration: 0.2 });
 				sheenTween = gsap.to(spinSheen, { rotation: '+=360', duration: period * 1.6, ease: 'none', repeat: -1 });
@@ -151,13 +216,38 @@
 			const t = spinTween;
 			spinTween = undefined;
 			t.kill();
+			clearInterval(sprayTimer);
+			sprayTimer = undefined;
 			const r = Number(gsap.getProperty(spinIcon, 'rotation')) || 0;
-			// land upright on the next whole turn (the crest has a top)
-			gsap.to(spinIcon, { rotation: Math.ceil((r + 90) / 360) * 360, duration: 0.8, ease: 'back.out(1.5)' });
-			if (spinFace) gsap.fromTo(spinFace, { scale: 0.94 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)', delay: 0.18 });
+			// overshoot into place on the next whole turn, then a stamp squash
+			gsap
+				.timeline({
+					onComplete: () => {
+						gsap.ticker.remove(trackGhosts);
+						setGhosts(Number(gsap.getProperty(spinIcon, 'rotation')) || 0, 0);
+					},
+				})
+				.to(spinIcon, { rotation: Math.ceil((r + 90) / 360) * 360, duration: 0.7, ease: 'back.out(1.8)' })
+				.to(spinIcon, { scaleX: 1.14, scaleY: 0.88, duration: 0.08, ease: 'power2.out' }, 0.42)
+				.to(spinIcon, { scaleX: 1, scaleY: 1, duration: 0.45, ease: 'elastic.out(1, 0.4)' }, 0.5);
+			if (graffiti && spinBurst)
+				gsap.fromTo(spinBurst, { scale: 0.85, opacity: 0.9 }, { scale: 1.5, opacity: 0, duration: 0.55, ease: 'power2.out', delay: 0.42 });
+			if (spinFace) gsap.fromTo(spinFace, { scale: 0.94 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.45)', delay: 0.42 });
 			sheenTween?.kill();
 			sheenTween = undefined;
 			if (spinSheen) gsap.to(spinSheen, { opacity: 0, duration: 0.35 });
+		}
+		// idle nudge (graffiti arrow only): starts after the landing has finished
+		if (graffiti && !playing && !idleNudge) {
+			idleNudge = gsap.to(spinIcon, {
+				keyframes: [
+					{ rotation: '+=18', duration: 0.18, ease: 'power2.out' },
+					{ rotation: '-=18', duration: 0.5, ease: 'elastic.out(1, 0.35)' },
+				],
+				repeat: -1,
+				repeatDelay: 3.6,
+				delay: 2.5,
+			});
 		}
 	});
 
@@ -189,6 +279,9 @@
 			spinTween?.kill();
 			sheenTween?.kill();
 			winTween?.kill();
+			idleNudge?.kill();
+			clearInterval(sprayTimer);
+			gsap.ticker.remove(trackGhosts);
 		};
 	});
 </script>
@@ -211,7 +304,7 @@
 				disabled={!idle || autoRunning}
 				onclick={(e) => open('bonus', e)}
 			>
-				<!-- graffiti-style "BONUS": tilted, bouncing letters, dark outline, raised shadow, theme-colour fill, drips -->
+				<!-- graffiti-style "BONUS": tilted, bouncing letters, dark outline, raised shadow, theme-colour fill -->
 				<svg class="tag" viewBox="0 0 168 56" aria-hidden="true">
 					<defs>
 						<linearGradient id="tag-fill-{t.name}" x1="0" y1="0" x2="0" y2="1">
@@ -220,30 +313,6 @@
 							<stop offset="1" style="stop-color: color-mix(in srgb, var(--hud-accent) 65%, #000)" />
 						</linearGradient>
 					</defs>
-					<!-- paint drips: tapered necks ending in glossy beads; slowly stretch, a drop falls now and then -->
-					<g class="drips">
-						<g class="drip d1" style="transform-origin: 37px 37px">
-							<path d="M33.8 37 C33.8 40 35.9 42 35.9 47.8 A3.04 3.04 0 1 0 38.1 47.8 C38.1 42 40.2 40 40.2 37 Z" fill="url(#tag-fill-{t.name})" />
-							<ellipse class="gloss" cx="35.9" cy="47.9" rx="0.97" ry="1.37" />
-						</g>
-						<g class="drip d2" style="transform-origin: 88px 39px">
-							<path d="M84.4 39 C84.4 42 86.7 44 86.7 53.8 A3.42 3.42 0 1 0 89.3 53.8 C89.3 44 91.6 42 91.6 39 Z" fill="url(#tag-fill-{t.name})" />
-							<ellipse class="gloss" cx="86.8" cy="53.8" rx="1.09" ry="1.54" />
-						</g>
-						<g class="drip d3" style="transform-origin: 115px 40px">
-							<path d="M112.4 40 C112.4 43 114.1 45 114.1 45.8 A2.47 2.47 0 1 0 115.9 45.8 C115.9 45 117.6 43 117.6 40 Z" fill="url(#tag-fill-{t.name})" />
-							<ellipse class="gloss" cx="114.1" cy="46.1" rx="0.79" ry="1.11" />
-						</g>
-						<g class="drip d4" style="transform-origin: 137px 38px">
-							<path d="M134.0 38 C134.0 41 135.9 43 135.9 47.8 A2.85 2.85 0 1 0 138.1 47.8 C138.1 43 140.0 41 140.0 38 Z" fill="url(#tag-fill-{t.name})" />
-							<ellipse class="gloss" cx="136.0" cy="47.9" rx="0.91" ry="1.28" />
-						</g>
-						<circle class="drop drop-a" cx="88" cy="55.5" r="2.4" fill="url(#tag-fill-{t.name})" />
-						<circle class="drop drop-b" cx="37" cy="50" r="2" fill="url(#tag-fill-{t.name})" />
-						<!-- stray splatter -->
-						<circle class="splat" cx="62" cy="47" r="1.3" fill="url(#tag-fill-{t.name})" />
-						<circle class="splat" cx="150" cy="44" r="1" fill="url(#tag-fill-{t.name})" />
-					</g>
 					<!-- raised shadow -->
 					<text class="tag-shadow" x="84" y="42" text-anchor="middle" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3">BONUS</text>
 					<!-- outline + fill -->
@@ -309,6 +378,7 @@
 				class="spin"
 				class:stopping={spinState.startsWith('stop')}
 				class:low={adapter.insufficientBalance() && idle}
+				class:graffiti={spinGlyph !== 'crest'}
 				aria-label={spinLabel}
 				aria-keyshortcuts={keyboardSpin && caps.spacebar ? 'Space' : undefined}
 				disabled={spinDisabled}
@@ -324,8 +394,41 @@
 					{/if}
 				</span>
 				{#if !autoRunning}
-					<!-- the button is the Gremory pentagram; the theme colour glows behind it -->
-					<span class="spin-icon" aria-hidden="true" bind:this={spinIcon}><span class="crest" style="--crest: url({crest})"></span></span>
+					{#if spinGlyph === 'crest'}
+						<span class="spin-icon" aria-hidden="true" bind:this={spinIcon}><span class="crest" style="--crest: url({crest})"></span></span>
+					{:else}
+						<!-- graffiti arrow (same style as the BONUS tag), drawn once and reused by two motion-trail ghosts -->
+						<svg class="g-defs" aria-hidden="true" width="0" height="0">
+							<defs>
+									<linearGradient id="spin-fill-{t.name}" x1="0" y1="0" x2="0" y2="1">
+										<stop offset="0" style="stop-color: color-mix(in srgb, var(--hud-glyph-fill) 55%, #fff)" />
+										<stop offset="0.5" style="stop-color: var(--hud-glyph-fill)" />
+										<stop offset="1" style="stop-color: color-mix(in srgb, var(--hud-glyph-fill) 62%, #000)" />
+									</linearGradient>
+								</defs>
+							<symbol id="garrow-{t.name}" viewBox="0 0 100 100" overflow="visible">
+								<g transform="rotate(-8 50 50)">
+									<g class="ga-shadow" transform="translate(2.6 3.4)">
+										<path d="M38.5 69.9 A23 23 0 1 1 66.3 66.3" />
+										<polygon points="57.1,75.5 76.2,74.0 58.5,56.4" />
+									</g>
+									<g class="ga-outline">
+										<path d="M38.5 69.9 A23 23 0 1 1 66.3 66.3" />
+										<polygon points="57.1,75.5 76.2,74.0 58.5,56.4" />
+									</g>
+									<g class="ga-fill" style="--fill: url(#spin-fill-{t.name})">
+										<path d="M38.5 69.9 A23 23 0 1 1 66.3 66.3" />
+										<polygon points="57.1,75.5 76.2,74.0 58.5,56.4" />
+									</g>
+									<path class="ga-shine" d="M37.8 64.6 A19 19 0 1 1 66.6 59.2" />
+								</g>
+							</symbol>
+						</svg>
+						<span class="ghost g2" aria-hidden="true" bind:this={ghost2}><svg viewBox="0 0 100 100" class="g-arrow"><use href="#garrow-{t.name}" /></svg></span>
+						<span class="ghost g1" aria-hidden="true" bind:this={ghost1}><svg viewBox="0 0 100 100" class="g-arrow"><use href="#garrow-{t.name}" /></svg></span>
+						<span class="spin-icon graffiti" aria-hidden="true" bind:this={spinIcon}><svg viewBox="0 0 100 100" class="g-arrow"><use href="#garrow-{t.name}" /></svg></span>
+						<span class="spray" aria-hidden="true" bind:this={sprayEl}></span>
+					{/if}
 				{/if}
 			</button>
 		</div>
@@ -497,10 +600,6 @@
 	.bonus:disabled {
 		filter: grayscale(0.85) brightness(0.55);
 	}
-	.bonus:disabled .drip,
-	.bonus:disabled .drop {
-		animation: none;
-	}
 	.tag {
 		display: block;
 		width: 100%;
@@ -530,63 +629,6 @@
 		stroke: rgba(255, 255, 255, 0.55);
 		stroke-width: 1px;
 		transform: translate(-0.6px, -0.8px);
-	}
-	.drips path,
-	.drips .drop,
-	.drips .splat {
-		stroke: #0c0a10;
-		stroke-width: 1.3px;
-		paint-order: stroke fill;
-	}
-	.drips .gloss {
-		fill: rgba(255, 255, 255, 0.75);
-	}
-	.drip {
-		animation: drip-stretch 5s ease-in-out infinite;
-	}
-	.d2 {
-		animation-duration: 6.2s;
-		animation-delay: -1.5s;
-	}
-	.d3 {
-		animation-duration: 4.4s;
-		animation-delay: -3s;
-	}
-	.d4 {
-		animation-duration: 5.6s;
-		animation-delay: -0.7s;
-	}
-	@keyframes drip-stretch {
-		0%,
-		100% {
-			transform: scaleY(1);
-		}
-		50% {
-			transform: scaleY(1.18);
-		}
-	}
-	.drop {
-		opacity: 0;
-		animation: drop-fall 6.2s ease-in infinite;
-	}
-	.drop-b {
-		animation-duration: 5s;
-		animation-delay: 2.4s;
-	}
-	@keyframes drop-fall {
-		0%,
-		62% {
-			opacity: 0;
-			transform: translateY(0) scale(0.6);
-		}
-		70% {
-			opacity: 1;
-			transform: translateY(0) scale(1);
-		}
-		100% {
-			opacity: 0;
-			transform: translateY(16px) scale(0.9);
-		}
 	}
 
 	/* ---------- icon buttons ---------- */
@@ -866,6 +908,101 @@
 		transition: color 0.18s ease;
 		pointer-events: none;
 	}
+	/* ---------- graffiti arrow ---------- */
+	.spin.graffiti {
+		--hud-glyph-fill: var(--hud-accent);
+	}
+	.spin.graffiti:active:not(:disabled),
+	.spin.graffiti.stopping {
+		--hud-glyph-fill: color-mix(in srgb, var(--hud-accent) 70%, #fff);
+	}
+	/* dark face so the coloured arrow pops, like the tag on the dock */
+	.spin.graffiti .spin-face {
+		background: radial-gradient(circle at 50% 35%, #26222e 0%, #121016 60%, #060509 100%);
+	}
+	.spin-icon.graffiti {
+		filter: drop-shadow(0 0 6px color-mix(in srgb, var(--hud-neon) 45%, transparent));
+	}
+	.g-arrow {
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.g-arrow path,
+	.g-arrow polygon {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.ga-shadow path {
+		stroke: #050407;
+		stroke-width: 19px;
+	}
+	.ga-shadow polygon {
+		fill: #050407;
+		stroke: #050407;
+		stroke-width: 8px;
+	}
+	.ga-outline path {
+		stroke: #0c0a10;
+		stroke-width: 18px;
+	}
+	.ga-outline polygon {
+		fill: #0c0a10;
+		stroke: #0c0a10;
+		stroke-width: 7px;
+	}
+	.ga-fill path {
+		stroke: var(--fill);
+		stroke-width: 11px;
+	}
+	.ga-fill polygon {
+		fill: var(--fill);
+		stroke: var(--fill);
+		stroke-width: 1px;
+	}
+	.ga-shine {
+		stroke: rgba(255, 255, 255, 0.6) !important;
+		stroke-width: 1.6px !important;
+	}
+
+	.g-defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
+	/* motion-trail ghosts: hidden at rest, faded copies trailing the arrow while it spins */
+	.ghost {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		pointer-events: none;
+		filter: blur(1.2px);
+	}
+	.ghost.g2 {
+		filter: blur(2.2px);
+	}
+	/* paint spray from the arrowhead */
+	.spray {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 0;
+		height: 0;
+		overflow: visible;
+		pointer-events: none;
+	}
+	.spray :global(i) {
+		position: absolute;
+		left: 0;
+		top: 0;
+		margin: -2px 0 0 -2px;
+		border-radius: 50%;
+		background: var(--hud-accent);
+		box-shadow: 0 0 6px var(--hud-neon);
+	}
+
 	/* the crest image, tinted with the glyph colour (the image is used as a mask) */
 	.crest {
 		display: block;
@@ -1056,10 +1193,6 @@
 		.bonus,
 		.icon-btn {
 			transition: none;
-		}
-		.drip,
-		.drop {
-			animation: none !important;
 		}
 
 		.spin .spin-face {
