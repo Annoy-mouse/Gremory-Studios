@@ -27,6 +27,7 @@
     "vite": "6.2.0",
     "utils-shared": "workspace:*",
     "pixi-svelte": "workspace:*",
+    "animations-gsap": "workspace:*",
     "@chromatic-com/storybook": "3.2.5",
     "@storybook/addon-svelte-csf": "5.0.5",
     "@storybook/addon-docs": "9.0.15",
