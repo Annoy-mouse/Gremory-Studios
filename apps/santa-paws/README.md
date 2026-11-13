@@ -88,11 +88,13 @@ When the game opens, players see:
    - A flash and shockwave reveal the white logo (`src/assets/gremory/gremory-logo.png`), which sharpens from a blur.
    - A gold shine sweeps across the logo while the circle turns and embers rise.
    - Everything fades into the game.
+   - Sound: `src/assets/gremory/gremory-ident.aac`, copied without re-encoding from the studio's ident video. It starts 0.4 s in so its big hit lands on the logo flash, and it fades out with the screen.
 3. The game's own title screen (press to continue).
 
 Notes on the ident:
 - It is plain HTML, SVG and CSS (no PixiJS), so it plays smoothly while the game's assets load behind it.
 - Players can tap to skip it after one second.
+- Browsers block sound until the player taps. If that happens, the first tap turns the sound on at the matching point rather than skipping; the next tap skips.
 - Devices set to reduce motion get a simple fade instead.
 - To change the timing, edit `TOTAL_MS` and the keyframe delays at the top of the component.
 - To change the logo, replace the PNG with any transparent image.

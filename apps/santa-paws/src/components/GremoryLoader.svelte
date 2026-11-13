@@ -12,6 +12,10 @@
 	const TOTAL_MS = 4400;
 	const OUT_MS = 650;
 	const SKIP_AFTER_MS = 1000;
+	// Audio (gremory-ident.aac, taken from the studio's ident video): its big hit is ~1.05 s in, so it starts
+	// AUDIO_DELAY_MS after the loader appears to land on the logo flash (1.45 s).
+	const AUDIO_DELAY_MS = 400;
+	const AUDIO_VOLUME = 0.8;
 
 	// deterministic pseudo-random so the runes look the same every time
 	const rand = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -72,6 +76,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import logoUrl from '../assets/gremory/gremory-logo.png';
+	import audioUrl from '../assets/gremory/gremory-ident.aac';
 
 	type Props = { oncomplete?: () => void };
 	const props: Props = $props();
@@ -81,9 +86,40 @@
 	let canSkip = false;
 	const timers: ReturnType<typeof setTimeout>[] = [];
 
+	let audio: HTMLAudioElement | undefined;
+	let startedAt = 0;
+	/** true when the browser refused to autoplay; the first tap then turns the sound on instead of skipping */
+	let audioBlocked = false;
+
+	const playAudio = () => {
+		if (!audio || leaving) return;
+		const offset = (performance.now() - startedAt - AUDIO_DELAY_MS) / 1000;
+		if (offset < 0) return;
+		audio.currentTime = offset;
+		audio
+			.play()
+			.then(() => (audioBlocked = false))
+			.catch(() => (audioBlocked = true));
+	};
+
+	const fadeOutAudio = () => {
+		if (!audio) return;
+		const a = audio;
+		const from = a.volume;
+		const t0 = performance.now();
+		const step = () => {
+			const k = Math.min(1, (performance.now() - t0) / OUT_MS);
+			a.volume = from * (1 - k);
+			if (k < 1) requestAnimationFrame(step);
+			else a.pause();
+		};
+		requestAnimationFrame(step);
+	};
+
 	const finish = () => {
 		if (leaving) return;
 		leaving = true;
+		fadeOutAudio();
 		timers.push(
 			setTimeout(() => {
 				done = true;
@@ -92,11 +128,25 @@
 		);
 	};
 
+	const onTap = () => {
+		if (audioBlocked) return playAudio(); // first tap unlocks the sound
+		if (canSkip) finish();
+	};
+
 	onMount(() => {
 		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		startedAt = performance.now();
+		audio = new Audio(audioUrl);
+		audio.preload = 'auto';
+		audio.volume = AUDIO_VOLUME;
+		timers.push(setTimeout(playAudio, AUDIO_DELAY_MS));
 		timers.push(setTimeout(() => (canSkip = true), SKIP_AFTER_MS));
 		timers.push(setTimeout(finish, (reduced ? 1800 : TOTAL_MS) - OUT_MS));
-		return () => timers.forEach(clearTimeout);
+		return () => {
+			timers.forEach(clearTimeout);
+			audio?.pause();
+			audio = undefined;
+		};
 	});
 </script>
 
@@ -107,7 +157,7 @@
 		class:leaving
 		role="img"
 		aria-label="Gremory Studios"
-		onclick={() => canSkip && finish()}
+		onclick={onTap}
 		style="--out: {OUT_MS}ms"
 	>
 		<div class="glow"></div>
