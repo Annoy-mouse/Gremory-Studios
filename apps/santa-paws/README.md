@@ -43,6 +43,7 @@ Always start Storybook through the root `storybook` script as shown. Turbo then 
 | `math/santa_paws/` | Studio-owned Santa Paws math (Python, Stake Engine Math SDK format). See [README-MATH.md](../../README-MATH.md). |
 | `math-sdk/` | Pinned Stake Engine Math SDK (git submodule). Do not edit it. |
 | `scripts/link-math.mjs` | Links `math/santa_paws` into the SDK (see [Math](#math)). |
+| `scripts/local_rgs.py` | Local Stake RGS for playing the real game with balances (see [Running the game app](#running-the-game-app)). |
 | `.storybook/` | Storybook config. `main.ts` extends the shared `config-storybook` package. |
 
 Shared engine code, such as `pixi-svelte`, `components-*`, `utils-*`, and `state-shared`, lives in the repository's `packages/` folder. Change it there in a separate engine PR, not from this game.
@@ -82,7 +83,27 @@ Santa Paws has its own HUD, pay table and rules (the shared engine in `packages/
 pnpm.cmd run dev --filter=santa-paws
 ```
 
-The SvelteKit app runs on port 3001. It authenticates against RGS or loads a replay, so it needs the RGS URL parameters that Stake Engine provides. For day-to-day work, use Storybook, which plays local sample books.
+The SvelteKit app runs on port 3001. It is the real game: it authenticates against an RGS (the address and session come in the launch link, as Stake Engine provides them), places bets, plays the rounds the RGS returns and ends them. On Stake it talks to Stake's RGS; locally, use the **local Stake RGS** below.
+
+### Play with real balances locally (local Stake RGS)
+
+`scripts/local_rgs.py` is a stand-in for Stake's RGS on your PC. It speaks the same API (`/wallet/authenticate`, `/wallet/balance`, `/wallet/play`, `/wallet/end-round`, `/bet/event`, `/bet/replay/...`, per `math-sdk/docs/rgs_docs/RGS.md`) and serves real rounds from the published math (`math/santa_paws/library/publish_files`), picked by their published weights. So the game, its balance, bets, buys and wins behave exactly as they will on Stake.
+
+```powershell
+# 1. start the local RGS (from apps/santa-paws; first start caches ~5,000 weighted rounds per mode, about 1 minute)
+.\math-sdk\env\Scripts\python.exe scripts\local_rgs.py
+# 2. in another terminal, from the repository root: start the game
+pnpm.cmd run dev --filter=santa-paws
+```
+
+Then open <http://localhost:3001/?sessionID=local&rgs_url=localhost:7080&lang=en&device=desktop>.
+
+- Each new `sessionID` starts with **$10,000** (`--balance`, `--currency`). Use a different `sessionID` for a fresh wallet; restart the server to reset all.
+- Bet ladder $0.01–$500 (Santa Paws' max-bet template), all seven modes (`BASE`, `ENHANCER`, `BUY_NORMAL`, `BUY_SUPER`, `BUY_LEGENDARY`, `MULT_DROP`, `DEGEN`) with their real costs.
+- Errors as on Stake: `ERR_IPB` (not enough balance), `ERR_BE` (a round is still open), `ERR_VAL` (bad mode or bet).
+- The server log prints every bet: mode, cost, which book was played, its payout and the balance.
+- HTTPS: Stake requires the game to call the RGS over HTTPS. In **development builds only**, `src/game/devLocalRgs.ts` sends `https://localhost` calls over plain HTTP (port 7080), so no certificate is needed. Production builds don't include it. The server also listens on `https://localhost:7443` with a self-signed certificate, for tools that need HTTPS.
+- `--sample 20000` caches more rounds per mode; `--rebuild` redraws them (also automatic after a new math run).
 
 To build: `pnpm.cmd run build --filter=santa-paws`.
 
