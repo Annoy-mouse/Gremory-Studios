@@ -64,20 +64,20 @@
 		y={props.y}
 		anchor={0.5}
 		diameter={SYMBOL_SIZE * (props.state === 'win' ? 0.9 : 0.8)}
-		backgroundColor={placeholder.color}
-		borderColor={props.state === 'win' ? 0xffe14d : placeholder.border}
+		backgroundColor={placeholder?.color}
+		borderColor={props.state === 'win' ? 0xffe14d : placeholder?.border}
 		borderWidth={SYMBOL_SIZE * 0.06}
 	/>
 	<Text
 		x={props.x}
 		y={props.y}
 		anchor={0.5}
-		text={placeholder.label}
+		text={placeholder?.label ?? ''}
 		style={{
 			fontFamily: 'Arial',
 			fontWeight: '900',
-			fontSize: SYMBOL_SIZE * (placeholder.label.length > 4 ? 0.2 : 0.24),
-			fill: placeholder.text,
+			fontSize: SYMBOL_SIZE * ((placeholder?.label.length ?? 0) > 4 ? 0.2 : 0.24),
+			fill: placeholder?.text,
 			align: 'center',
 			wordWrap: true,
 			wordWrapWidth: SYMBOL_SIZE * 0.7,

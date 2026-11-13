@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Santa Paws HUD. Reuses the engine's working buttons and labels (components-ui-pixi) so all bet / spin /
 	// autoplay / turbo / buy logic stays the engine's, but arranges them in Santa Paws' own bottom bar on desktop and
-	// landscape. Portrait and tablet use the engine's layouts; replays use the engine's replay UI.
+	// landscape and tablet. Phone portrait uses the engine's layout; replays use the engine's replay UI.
 	import type { Snippet } from 'svelte';
 
 	import { stateUi } from 'state-shared';
@@ -11,7 +11,6 @@
 	import UIReplay from 'components-ui-pixi/src/components/UIReplay.svelte';
 	import UiFadeContainer from 'components-ui-pixi/src/components/UiFadeContainer.svelte';
 	import LayoutPortrait from 'components-ui-pixi/src/components/LayoutPortrait.svelte';
-	import LayoutTablet from 'components-ui-pixi/src/components/LayoutTablet.svelte';
 	import LabelBalance from 'components-ui-pixi/src/components/LabelBalance.svelte';
 	import LabelWin from 'components-ui-pixi/src/components/LabelWin.svelte';
 	import LabelBet from 'components-ui-pixi/src/components/LabelBet.svelte';
@@ -34,7 +33,7 @@
 	const props: Props = $props();
 	const { stateLayoutDerived } = getContextLayout();
 
-	const ENGINE_LAYOUTS = { portrait: LayoutPortrait, tablet: LayoutTablet };
+	const ENGINE_LAYOUTS = { portrait: LayoutPortrait };
 	const layoutType = $derived(stateLayoutDerived.layoutType());
 	const EngineLayout = $derived(ENGINE_LAYOUTS[layoutType as keyof typeof ENGINE_LAYOUTS]);
 </script>

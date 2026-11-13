@@ -8,6 +8,7 @@ import type { Bet } from './typesBookEvent';
 import { stateXstateDerived } from './stateXstate';
 import { playBet, convertTorResumableBet } from './utils';
 import { stateGameDerived } from './stateGame.svelte';
+import { adaptBookEvent } from './santaPawsBook';
 
 const primaryMachines = createPrimaryMachines<Bet>({
 	onResumeGameActive: (betToResume) => convertTorResumableBet(betToResume),
@@ -17,7 +18,11 @@ const primaryMachines = createPrimaryMachines<Bet>({
 			(bookEvent) => bookEvent?.type === 'reveal',
 		);
 
-		if (lastRevealEvent) stateGameDerived.enhancedBoard.settle(lastRevealEvent.board);
+		// the RGS sends the round as the math wrote it (no padding rows): adapt it for this board first
+		if (lastRevealEvent) {
+			const reveal = adaptBookEvent(lastRevealEvent) as typeof lastRevealEvent;
+			stateGameDerived.enhancedBoard.settle(reveal.board);
+		}
 	},
 	onNewGameStart: async () => {
 		if ((stateBet.isTurbo && stateXstateDerived.isAutoBetting()) || stateBet.isSpaceHold) return;
