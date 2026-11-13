@@ -14,7 +14,7 @@ const primaryMachines = createPrimaryMachines<Bet>({
 	onResumeGameInactive: (betToResume) => {
 		const lastRevealEvent = _.findLast(
 			betToResume.state,
-			(emitterEvent) => emitterEvent?.type === 'reveal',
+			(bookEvent) => bookEvent?.type === 'reveal',
 		);
 
 		if (lastRevealEvent) stateGameDerived.enhancedBoard.settle(lastRevealEvent.board);

@@ -24,21 +24,28 @@
 	const BASE = 180;
 
 	const SYMBOLS_LEFT = [
-		{ name: 'L1' },
-		{ name: 'L2' },
-		{ name: 'L3' },
-		{ name: 'L4' },
-		{ name: 'L5' },
-	] as const;
+		{ name: 'S' },
+		{ name: 'W' },
+		{ name: 'M', multiplier: 2 },
+		{ name: 'M', multiplier: 5 },
+		{ name: 'M', multiplier: 25 },
+		{ name: 'M', multiplier: 200 },
+		{ name: 'M', multiplier: 1000 },
+	];
 
 	const SYMBOLS_RIGHT = [
-		{ name: 'S' },
-		{ name: 'W', multiplier: 2 },
 		{ name: 'H1' },
-		{ name: 'H3' },
 		{ name: 'H2' },
+		{ name: 'H3' },
 		{ name: 'H4' },
-	] as const;
+		{ name: 'H5' },
+		{ name: 'H6' },
+		{ name: 'H7' },
+		{ name: 'L2' },
+		{ name: 'L1' },
+		{ name: 'L4' },
+		{ name: 'L3' },
+	];
 </script>
 
 <Story name="component">

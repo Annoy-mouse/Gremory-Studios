@@ -14,12 +14,12 @@
 		templateArgs,
 	} from 'components-storybook';
 
-	import { stateGame, stateGameDerived } from '../game/stateGame.svelte';
+	import { stateGameDerived } from '../game/stateGame.svelte';
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
 	import { eventEmitter } from '../game/eventEmitter';
-	import config from '../game/config';
 
+	
 	setContext();
 </script>
 
@@ -48,9 +48,7 @@
 		skipLoadingScreen: true,
 		data: {},
 		action: async () => {
-			await stateGameDerived.enhancedBoard.preSpin({
-				paddingBoard: config.paddingReels[stateGame.gameType],
-			});
+			await stateGameDerived.enhancedBoard.preSpin({});
 		},
 	})}
 	{template}

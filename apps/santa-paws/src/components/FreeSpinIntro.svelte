@@ -51,7 +51,7 @@
 				key="freespins_{stateUrlDerived.lang()}.png"
 			/>
 
-			<SpineProvider key="fsIntroNumber" width={sizes.width * 0.3}>
+			<SpineProvider key="fsIntroNumber" width={sizes.width * 0.4}>
 				<SpineTrack
 					trackIndex={0}
 					{animationName}
@@ -66,7 +66,7 @@
 						text={freeSpinsFromEvent}
 						style={{
 							fontFamily: 'gold',
-							fontSize: sizes.width * 0.1,
+							fontSize: sizes.width * 0.15,
 							fontWeight: 'bold',
 						}}
 					/>

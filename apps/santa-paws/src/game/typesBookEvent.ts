@@ -2,7 +2,6 @@ import type { BetType } from 'rgs-requests';
 
 import type { SymbolName, RawSymbol, GameType, Position } from './types';
 
-// book events shared with scatter game
 type BookEventReveal = {
 	index: number;
 	type: 'reveal';
@@ -12,15 +11,37 @@ type BookEventReveal = {
 	gameType: GameType;
 };
 
-type BookEventSetTotalWin = {
+type BookEventWinInfo = {
 	index: number;
-	type: 'setTotalWin';
+	type: 'winInfo';
+	totalWin: number;
+	wins: {
+		symbol: SymbolName;
+		kind?: number;
+		win: number;
+		positions: Position[];
+		meta: {
+			globalMult: number;
+			clusterMult: number;
+			winWithoutMult: number;
+			overlay: Position;
+			// Santa Paws ways wins
+			ways?: number;
+			multipliers?: number[];
+			waysFactor?: number;
+		};
+	}[];
+};
+
+type BookEventSetTumbleWin = {
+	index: number;
+	type: 'updateTumbleWin';
 	amount: number;
 };
 
-type BookEventFinalWin = {
+type BookEventSetTotalWin = {
 	index: number;
-	type: 'finalWin';
+	type: 'setTotalWin';
 	amount: number;
 };
 
@@ -38,11 +59,10 @@ type BookEventUpdateFreeSpin = {
 	total: number;
 };
 
-type BookEventSetWin = {
+type BookEventUpdateGlobalMult = {
 	index: number;
-	type: 'setWin';
-	amount: number;
-	winLevel: number;
+	type: 'updateGlobalMult';
+	globalMult: number;
 };
 
 type BookEventFreeSpinEnd = {
@@ -52,23 +72,60 @@ type BookEventFreeSpinEnd = {
 	winLevel: number;
 };
 
-type BookEventWinInfo = {
+type BookEventBoardMultiplierInfo = {
 	index: number;
-	type: 'winInfo';
-	totalWin: number;
-	wins: {
-		symbol: SymbolName;
-		kind: number;
-		win: number;
-		positions: Position[];
-		meta: {
-			lineIndex: number;
-			multiplier: number;
-			winWithoutMult: number;
-			globalMult: number;
-			lineMultiplier: number;
-		};
-	}[];
+	type: 'boardMultiplierInfo';
+	multInfo: {
+		positions: (Position & { multiplier: number })[];
+	};
+	winInfo: {
+		tumbleWin: 400;
+		boardMult: 5;
+		totalWin: 2000;
+	};
+};
+
+type BookEventTumbleBoard = {
+	index: number;
+	type: 'tumbleBoard';
+	explodingSymbols: Position[];
+	newSymbols: RawSymbol[][];
+};
+
+type BookEventFinalWin = {
+	index: number;
+	type: 'finalWin';
+	amount: number;
+};
+
+type BookEventSetWin = {
+	index: number;
+	type: 'setWin';
+	amount: number;
+	winLevel: number;
+};
+
+// Santa Paws
+export type BonusTier = 'normal' | 'super' | 'legendary' | 'hidden';
+
+type BookEventBonusStart = {
+	index: number;
+	type: 'bonusStart';
+	bonus: BonusTier;
+	totalFs: number;
+};
+
+type BookEventFreeSpinRetrigger = {
+	index: number;
+	type: 'freeSpinRetrigger';
+	totalFs: number;
+	positions: Position[];
+};
+
+type BookEventWincap = {
+	index: number;
+	type: 'wincap';
+	amount: number;
 };
 
 // customised
@@ -81,13 +138,20 @@ type BookEventCreateBonusSnapshot = {
 export type BookEvent =
 	| BookEventReveal
 	| BookEventWinInfo
+	| BookEventBoardMultiplierInfo
+	| BookEventSetTumbleWin
 	| BookEventSetTotalWin
 	| BookEventFreeSpinTrigger
 	| BookEventUpdateFreeSpin
+	| BookEventUpdateGlobalMult
+	| BookEventTumbleBoard
 	| BookEventCreateBonusSnapshot
 	| BookEventFinalWin
 	| BookEventSetWin
 	| BookEventFreeSpinEnd
+	| BookEventBonusStart
+	| BookEventFreeSpinRetrigger
+	| BookEventWincap
 	// customised
 	| BookEventCreateBonusSnapshot;
 

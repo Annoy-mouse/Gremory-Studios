@@ -7,7 +7,6 @@
 	import { SYMBOL_SIZE, BOARD_DIMENSIONS } from '../game/constants';
 
 	type Props = {
-		debug?: boolean;
 		x: number;
 		y: number;
 		animating: boolean;
@@ -24,7 +23,7 @@
 	const inFrame = $derived(props.y >= top && props.y <= bottom);
 </script>
 
-{#if props.debug || (show && inFrame)}
+{#if show && inFrame}
 	<Container x={props.x} y={props.y}>
 		{@render props.children()}
 	</Container>

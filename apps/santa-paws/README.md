@@ -1,8 +1,8 @@
 # Santa Paws
 
-Santa Paws is a Gremory Studios ways slot built on the Gremory Engine. It is a 5-reel, 3-row ways game with wilds, scatters, and a free-spins bonus.
+Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 6 reels × 4 rows (4,096 ways), Multiplier Wilds (2×–1,000×) that add along a way, four bonus tiers and seven modes, all at 96.70% RTP with a 91,500× max win. The rules are in [README-MATH.md](../../README-MATH.md).
 
-> **Status: prototype.** The grid, symbols, art (Mining Mayhem placeholder assets), sample outcome books, and math (paytable, reels, RTP) all come from the engine's ways example. They are placeholders until the final Santa Paws design is in.
+> **Status:** the math is final and verified. The frontend plays it end to end in Storybook (tumbles, Multiplier Wilds, bonuses, retriggers, the cap). The art and sound are still placeholders from the SDK's scatter sample ("Mining Mayhem"): Bone and Dog Food are drawn as labelled discs, and Multiplier Wilds use the Wild art with their value written on it, until the Santa Paws art ([READMEART.md](../../READMEART.md)) arrives.
 
 ## Contents
 
@@ -33,9 +33,9 @@ Always start Storybook through the root `storybook` script as shown. Turbo then 
 
 | Path | What it holds |
 | --- | --- |
-| `src/components/` | Svelte + PixiJS components: board, reels, symbols, wins, free-spin intro/counter/outro, transitions, sound, loading screen. `Game.svelte` composes them. |
-| `src/game/` | Game logic: `config.ts` (frontend game config), `bookEventHandlerMap.ts` (how each book event is played), `typesBookEvent.ts`, state (`stateGame.svelte.ts`, `stateXstate.ts`, `stateLayout.ts`), `assets.ts`, `sound.ts`, `constants.ts`, `winLevelMap.ts`, and `context.ts`. |
-| `src/stories/` | Storybook stories and sample data (`data/base_books.ts`, `data/bonus_books.ts`, `data/*_events.ts`). |
+| `src/components/` | Svelte + PixiJS components: board, cascading reels, tumble board, symbols (`Symbol.svelte` also draws Multiplier Wild values and placeholder discs), wins, tumble-win banner, free-spin intro/counter/outro, transitions, sound, loading screen. `Game.svelte` composes them. Based on the SDK's tumbling scatter sample. |
+| `src/game/` | Game logic: `config.ts` (generated from the math's `config_fe_santa_paws.json`), `santaPawsBook.ts` (adapts the math's books to this board, see [How the game works](#how-the-game-works)), `betModeMeta.ts` (the seven modes in the bet / buy menu), `bookEventHandlerMap.ts` (how each book event is played), `typesBookEvent.ts`, state (`stateGame.svelte.ts`, `stateXstate.ts`, `stateLayout.ts`), `assets.ts`, `sound.ts`, `constants.ts` (symbol art, placeholders), `winLevelMap.ts`, and `context.ts`. |
+| `src/stories/` | Storybook stories and sample data: real rounds from the published math for every mode (`data/books_<mode>.ts`) and the eight test books (`data/test_books.ts`). |
 | `src/routes/` | SvelteKit entry (`+layout.svelte`), used for the real game build that talks to RGS. |
 | `src/i18n/` | Translations. |
 | `static/assets/` | Spine animations, sprites, bitmap fonts, and audio. |
@@ -50,9 +50,10 @@ Shared engine code, such as `pixi-svelte`, `components-*`, `utils-*`, and `state
 
 | Story | Use it to |
 | --- | --- |
-| `MODE_BASE / book / random` | Play a random base-game book end to end. |
-| `MODE_BASE / bookEvent / …` | Play one book event at a time (`reveal`, `winInfo`, `setWin`, `setTotalWin`, `freeSpinTrigger`, `updateFreeSpin`, `freeSpinEnd`, `finalWin`). |
-| `MODE_BONUS / book`, `MODE_BONUS / bookEvent` | The same for the bonus (free-spins) mode. |
+| `MODE_BASE / book / random` | Play a random base-game round end to end. |
+| `MODE_BASE / book / normal · super · legendary · hidden bonus` | A base round that triggers that bonus tier. |
+| `MODE_ENHANCER`, `MODE_BUY_NORMAL`, `MODE_BUY_SUPER`, `MODE_BUY_LEGENDARY`, `MODE_MULT_DROP`, `MODE_DEGEN` / `book / random` | A random round of that mode. |
+| `TEST_BOOKS / scenario / …` | The eight test outcomes: two Multiplier Wilds paying 0, guaranteed refill ending the chain, used Multiplier Wild clearing, 1–2 bonus Scatters (no award), 3 bonus Scatters retriggering, six Scatters entering Hidden, Hidden paying 91,500×, a round reaching the cap. |
 | `COMPONENTS / <Game>` | The loading screen and full game shell. |
 | `COMPONENTS / <Symbol>` | Every symbol in every state. |
 
@@ -72,11 +73,14 @@ To build: `pnpm.cmd run build --filter=santa-paws`.
 
 ## How the game works
 
-1. A **book** is one pre-generated round outcome produced by the math. It contains a list of **book events**.
-2. The frontend plays the events in order. `src/game/bookEventHandlerMap.ts` maps each event type (`reveal`, `winInfo`, `freeSpinTrigger`, …) to a handler that drives the components through the event emitter.
-3. In production, RGS serves books from the published math. In Storybook, books come from `src/stories/data`.
+1. A **book** is one pre-generated round outcome produced by the math. It contains a list of **book events**: `reveal`, `winInfo`, `updateTumbleWin`, `tumbleBoard`, `setWin`, `setTotalWin`, `freeSpinTrigger`, `bonusStart`, `updateFreeSpin`, `freeSpinRetrigger`, `freeSpinEnd`, `wincap`, `finalWin`.
+2. **`santaPawsBook.ts` adapts each book before it plays.** The math writes boards without the hidden padding row above and below each reel; this board (from the SDK's scatter sample) expects one. The adapter adds the padding, shifts row numbers by one, lists a cell shared by several ways wins (a Wild) once, and on every refilling reel drops the old hidden padding so the visible grid after a tumble is exactly the book's grid. The published math files are never changed.
+3. The frontend plays the events in order. `src/game/bookEventHandlerMap.ts` maps each event type to a handler that drives the components through the event emitter.
+4. In production, RGS serves books from the published math. In Storybook, books come from `src/stories/data`.
 
-When the math adds or changes an event, update `typesBookEvent.ts` and `bookEventHandlerMap.ts` together. Then add a `bookEvent` story for it.
+**Development check:** while Storybook runs (dev builds only), the board on screen is compared with the book's own board after every tumble. A mismatch logs `Santa Paws board mismatch` in the browser console, and `globalThis.__santaPawsBoardChecks` holds the tally (`ok`, `mismatches`).
+
+When the math adds or changes an event, update `typesBookEvent.ts`, `bookEventHandlerMap.ts` and (if it carries positions) `santaPawsBook.ts` together.
 
 ## Math
 
@@ -89,9 +93,9 @@ In short: 6×4 tumbling ways (4,096 ways) with Multiplier Wilds that add their v
 Do these in order once the final design is agreed.
 
 1. **Math.** ✅ Built and confirmed (see [README-MATH.md](../../README-MATH.md) and SPEC.md v1.1). Upload `math/santa_paws/library/publish_files/` to Stake.
-2. **Frontend config.** Update `src/game/config.ts` to match the math: `gameID` (still `0_0_ways`), symbols, paytables, bet modes, RTP, and max win. The math's generated config in `library/` is the source of truth.
-3. **Sample books.** Replace `src/stories/data/*` with representative base and bonus books from the new math. Then play them in Storybook and fix any event handling in `src/game`.
-4. **Art and sound.** Replace the placeholder assets in `static/assets` and update `src/game/assets.ts` and `sound.ts`. Keep the asset keys consistent with the symbol IDs.
+2. **Frontend config.** ✅ `src/game/config.ts` matches the math (`gameID: 'santa_paws'`, 6×4, symbols, paytable, seven modes); `betModeMeta.ts` puts the seven modes in the bet / buy menu.
+3. **Sample books.** ✅ `src/stories/data/` holds real rounds of every mode and the eight test books.
+4. **Art and sound.** To do: replace the placeholder assets in `static/assets` with the Santa Paws art ([READMEART.md](../../READMEART.md)): symbols H1–H7, A K Q J, the Wild (gift), the Multiplier Wild ornaments for 2×–1,000×, the Scatter (Christmas tree), the background and big-win screens. Then update `src/game/assets.ts`, `constants.ts` (`SYMBOL_INFO_MAP`; remove the `PLACEHOLDER_ART` entries) and `sound.ts`.
 
 ## Troubleshooting
 
@@ -102,3 +106,4 @@ Do these in order once the final design is agreed.
 | Port 6012 already in use | Another Storybook is still running. Stop it, or find it with `Get-NetTCPConnection -LocalPort 6012` (Windows). |
 | `math-sdk is not initialised` | Run `git submodule update --init -- apps/santa-paws/math-sdk`. |
 | Math changes don't show up in Storybook | Storybook plays the books in `src/stories/data`. Regenerate the math and copy new sample books there. |
+| A round stops mid-play in Storybook | Open the browser console. `Missing bookEventHandler` means a new event type needs a handler; `Santa Paws board mismatch` means the screen and the book disagree after a tumble (check `santaPawsBook.ts`). |

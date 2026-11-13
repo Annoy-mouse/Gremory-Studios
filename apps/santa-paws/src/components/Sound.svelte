@@ -55,7 +55,7 @@
 			sound.players.music.play({ name: 'bgm_main' });
 
 			//How to control volume per soundfile(use fade)
-			// sound.players.music.fade({ name: 'bgm_main', from: 0, to: 1, duration: 2000 });
+			// sound.players.music.fade({ name: 'bgm_main', from: 0, to: 1, duration: 3000 });
 
 			//How to control rate per soundfile
 			// sound.players.music.rate({ rate: 2, name: 'bgm_main'}); // change play back rate(1: default, 0: slow, 1+ fasterm and higher pitch )

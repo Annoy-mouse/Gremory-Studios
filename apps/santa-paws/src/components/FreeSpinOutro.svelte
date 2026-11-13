@@ -85,7 +85,7 @@
 									anchor={0.5}
 									style={{
 										fontFamily: 'gold',
-										fontSize: sizes.width * 0.08,
+										fontSize: sizes.width * 0.15,
 									}}
 									text={bookEventAmountToCurrencyString(countUpAmount)}
 									maxWidth={sizes.width}

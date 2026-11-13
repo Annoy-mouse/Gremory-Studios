@@ -20,6 +20,12 @@
 	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
 	import Anticipations from './Anticipations.svelte';
+	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
+	import TumbleBoard from './TumbleBoard.svelte';
+	import TumbleWinAmount from './TumbleWinAmount.svelte';
+	import GlobalMultiplier from './GlobalMultiplier.svelte';
+	import MultiplierBoard from './MultiplierBoard.svelte';
+	import MultiplierTotal from './MultiplierTotal.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
 	import FreeSpinCounter from './FreeSpinCounter.svelte';
@@ -64,11 +70,24 @@
 		<MainContainer>
 			<Board />
 			<Anticipations />
+			<TumbleWinAmount />
+			<GlobalMultiplier />
+		</MainContainer>
+
+		<MainContainer>
+			<TumbleBoard />
+			<!-- <TumbleAnticipations /> -->
+			<ClusterWinAmounts />
+		</MainContainer>
+
+		<MainContainer>
+			<MultiplierBoard />
+			<MultiplierTotal />
 		</MainContainer>
 
 		<UI>
 			{#snippet gameName()}
-				<UiGameName name="WAYS GAME" />
+				<UiGameName name="SCATTER GAME" />
 			{/snippet}
 			{#snippet logo()}
 				<Text

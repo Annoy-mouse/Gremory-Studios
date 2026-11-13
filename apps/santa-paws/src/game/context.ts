@@ -8,10 +8,15 @@ import { stateXstate, stateXstateDerived } from './stateXstate';
 import { stateLayout, stateLayoutDerived } from './stateLayout';
 import { stateApp } from './stateApp';
 
+import { stateMeta } from 'state-shared';
+
 import { stateGame, stateGameDerived } from './stateGame.svelte';
+import { SANTA_PAWS_BET_MODE_META } from './betModeMeta';
 import { i18nDerived } from '../i18n/i18nDerived';
 
 export const setContext = () => {
+	// Santa Paws' seven modes in the bet / buy-bonus menu (not the engine's demo modes)
+	stateMeta.betModeMeta = SANTA_PAWS_BET_MODE_META;
 	setContextEventEmitter<EmitterEvent>({ eventEmitter });
 	setContextXstate({ stateXstate, stateXstateDerived });
 	setContextLayout({ stateLayout, stateLayoutDerived });

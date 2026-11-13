@@ -2,97 +2,18 @@ import _ from 'lodash';
 
 import type { RawSymbol, SymbolState } from './types';
 
-export const SYMBOL_SIZE = 120;
+export const SYMBOL_SIZE = 100;
 
 export const REEL_PADDING = 0.53;
 
 // initial board (padded top and bottom)
 export const INITIAL_BOARD: RawSymbol[][] = [
-	[
-		{
-			name: 'H1',
-		},
-		{
-			name: 'H1',
-		},
-		{
-			name: 'L4',
-		},
-		{
-			name: 'L4',
-		},
-		{
-			name: 'L4',
-		},
-	],
-	[
-		{
-			name: 'H1',
-		},
-		{
-			name: 'H1',
-		},
-		{
-			name: 'L4',
-		},
-		{
-			name: 'L4',
-		},
-		{
-			name: 'H3',
-		},
-	],
-	[
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'H2',
-		},
-	],
-	[
-		{
-			name: 'L3',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'H5',
-		},
-		{
-			name: 'H5',
-		},
-	],
-	[
-		{
-			name: 'L3',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-	],
+	[{ name: 'L1' }, { name: 'H1' }, { name: 'H3' }, { name: 'L2' }, { name: 'H1' }, { name: 'L4' }],
+	[{ name: 'L3' }, { name: 'H2' }, { name: 'M', multiplier: 25 }, { name: 'L2' }, { name: 'S', scatter: true }, { name: 'L2' }],
+	[{ name: 'L2' }, { name: 'H1' }, { name: 'W' }, { name: 'L3' }, { name: 'H6' }, { name: 'L2' }],
+	[{ name: 'L3' }, { name: 'H4' }, { name: 'H7' }, { name: 'M', multiplier: 100 }, { name: 'H5' }, { name: 'H1' }],
+	[{ name: 'H3' }, { name: 'S', scatter: true }, { name: 'H2' }, { name: 'H1' }, { name: 'L4' }, { name: 'L2' }],
+	[{ name: 'H2' }, { name: 'L1' }, { name: 'H6' }, { name: 'L3' }, { name: 'M', multiplier: 1000 }, { name: 'L2' }],
 ];
 
 export const BOARD_DIMENSIONS = { x: INITIAL_BOARD.length, y: INITIAL_BOARD[0].length - 2 };
@@ -121,10 +42,11 @@ export const PORTRAIT_MAIN_SIZES = {
 	height: PORTRAIT_HEIGHT,
 };
 
-export const HIGH_SYMBOLS = ['H1', 'H2', 'H3', 'H4', 'H5'];
+export const HIGH_SYMBOLS = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7'];
 
 export const INITIAL_SYMBOL_STATE: SymbolState = 'static';
 
+const M_SIZE = 0.3;
 const HIGH_SYMBOL_SIZE = 0.9;
 const LOW_SYMBOL_SIZE = 0.9;
 const SPECIAL_SYMBOL_SIZE = 1;
@@ -183,18 +105,163 @@ const l1Static = { type: 'sprite', assetKey: 'l1.webp', sizeRatios: { width: 1, 
 const l2Static = { type: 'sprite', assetKey: 'l2.webp', sizeRatios: { width: 1, height: 1 } };
 const l3Static = { type: 'sprite', assetKey: 'l3.webp', sizeRatios: { width: 1, height: 1 } };
 const l4Static = { type: 'sprite', assetKey: 'l4.webp', sizeRatios: { width: 1, height: 1 } };
-const l5Static = {
-	type: 'spine',
-	assetKey: 'M',
-	animationName: 'low_multiplier_static',
-	sizeRatios: { width: 0.3, height: 0.3 },
-};
 
 const sStatic = { type: 'sprite', assetKey: 's.png', sizeRatios: { width: 1.243, height: 1.243 } };
 const wStatic = { type: 'sprite', assetKey: 'w.png', sizeRatios: { width: 1.12, height: 1.12 } };
 
+const m2Static = {
+	type: 'sprite',
+	assetKey: 'm1_2x.png',
+	sizeRatios: { width: 0.88, height: 0.88 },
+};
+const m4Static = {
+	type: 'sprite',
+	assetKey: 'm1_4x.png',
+	sizeRatios: { width: 0.88, height: 0.88 },
+};
+const m5Static = { type: 'sprite', assetKey: 'm2_5x.png', sizeRatios: { width: 1, height: 1 } };
+const m7Static = { type: 'sprite', assetKey: 'm2_7x.png', sizeRatios: { width: 1, height: 1 } };
+const m10Static = { type: 'sprite', assetKey: 'm3_10x.png', sizeRatios: { width: 1, height: 1 } };
+
 const wSizeRatios = { width: 1.5 * 0.9, height: SPECIAL_SYMBOL_SIZE * 1.15 };
 const sSizeRatios = { width: 2.5, height: SPECIAL_SYMBOL_SIZE * 2.3 };
+
+const backgroundLowStatic = {
+	type: 'spine',
+	assetKey: 'M',
+	animationName: 'low_multiplier_static',
+	sizeRatios: { width: M_SIZE, height: M_SIZE },
+};
+const backgroundMidStatic = {
+	type: 'spine',
+	assetKey: 'M',
+	animationName: 'mid_multiplier_static',
+	sizeRatios: { width: M_SIZE, height: M_SIZE },
+};
+const backgroundHighStatic = {
+	type: 'spine',
+	assetKey: 'M',
+	animationName: 'high_multiplier_static',
+	sizeRatios: { width: M_SIZE, height: M_SIZE },
+};
+
+const backgroundLow = {
+	explosion,
+	win: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'low_multiplier_pay',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+	postWinStatic: backgroundLowStatic,
+	static: backgroundLowStatic,
+	spin: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'low_multiplier_static',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+	land: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'low_multiplier_land',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+};
+
+const backgroundMid = {
+	explosion,
+	win: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'mid_multiplier_pay',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+	postWinStatic: backgroundMidStatic,
+	static: backgroundMidStatic,
+	spin: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'mid_multiplier_static',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+	land: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'mid_multiplier_land',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+};
+
+const backgroundHigh = {
+	explosion,
+	win: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'high_multiplier_pay',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+	postWinStatic: backgroundHighStatic,
+	static: backgroundHighStatic,
+	spin: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'high_multiplier_static',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+	land: {
+		type: 'spine',
+		assetKey: 'M',
+		animationName: 'high_multiplier_land',
+		sizeRatios: { width: M_SIZE, height: M_SIZE },
+	},
+};
+
+const SYMBOL_W = {
+	explosion,
+	postWinStatic: {
+		type: 'sprite',
+		assetKey: 'explodedW.png',
+		sizeRatios: { width: 0.85, height: 0.85 },
+	},
+	static: wStatic,
+	spin: wStatic,
+	win: { type: 'spine', assetKey: 'W', animationName: 'wild_dynamite', sizeRatios: wSizeRatios },
+	land: {
+		type: 'spine',
+		assetKey: 'W',
+		animationName: 'wild_dynamite_land',
+		sizeRatios: wSizeRatios,
+	},
+};
+
+const SYMBOL_H4 = {
+	explosion,
+	win: {
+		type: 'spine',
+		assetKey: 'H4',
+		animationName: 'h4',
+		sizeRatios: { width: 0.5 * 0.9, height: HIGH_SYMBOL_SIZE * 0.53 },
+	},
+	postWinStatic: h4Static,
+	static: h4Static,
+	spin: h4Static,
+	land: h4Static,
+};
+
+const SYMBOL_H5 = {
+	explosion,
+	win: {
+		type: 'spine',
+		assetKey: 'H5',
+		animationName: 'h5',
+		sizeRatios: { width: 0.5 * 0.9, height: HIGH_SYMBOL_SIZE * 0.53 },
+	},
+	postWinStatic: h5Static,
+	static: h5Static,
+	spin: h5Static,
+	land: h5Static,
+};
 
 export const SYMBOL_INFO_MAP = {
 	H1: {
@@ -236,32 +303,10 @@ export const SYMBOL_INFO_MAP = {
 		spin: h3Static,
 		land: h3Static,
 	},
-	H4: {
-		explosion,
-		win: {
-			type: 'spine',
-			assetKey: 'H4',
-			animationName: 'h4',
-			sizeRatios: { width: 0.5 * 0.9, height: HIGH_SYMBOL_SIZE * 0.53 },
-		},
-		postWinStatic: h4Static,
-		static: h4Static,
-		spin: h4Static,
-		land: h4Static,
-	},
-	H5: {
-		explosion,
-		win: {
-			type: 'spine',
-			assetKey: 'H5',
-			animationName: 'h5',
-			sizeRatios: { width: 0.5 * 0.9, height: HIGH_SYMBOL_SIZE * 0.53 },
-		},
-		postWinStatic: h5Static,
-		static: h5Static,
-		spin: h5Static,
-		land: h5Static,
-	},
+	H4: SYMBOL_H4,
+	H5: SYMBOL_H5,
+	H6: SYMBOL_H4, // explosion only; drawn from PLACEHOLDER_ART until the Bone art arrives
+	H7: SYMBOL_H5, // explosion only; drawn from PLACEHOLDER_ART until the Dog Food art arrives
 	L1: {
 		explosion,
 		win: {
@@ -314,36 +359,7 @@ export const SYMBOL_INFO_MAP = {
 		spin: l4Static,
 		land: l4Static,
 	},
-	L5: {
-		explosion,
-		win: {
-			type: 'spine',
-			assetKey: 'M',
-			animationName: 'low_multiplier_pay',
-			sizeRatios: { width: 0.3, height: 0.3 },
-		},
-		postWinStatic: l5Static,
-		static: l5Static,
-		spin: l5Static,
-		land: l5Static,
-	},
-	W: {
-		explosion,
-		postWinStatic: {
-			type: 'sprite',
-			assetKey: 'explodedW.png',
-			sizeRatios: { width: 0.85, height: 0.85 },
-		},
-		static: wStatic,
-		spin: wStatic,
-		win: { type: 'spine', assetKey: 'W', animationName: 'wild_dynamite', sizeRatios: wSizeRatios },
-		land: {
-			type: 'spine',
-			assetKey: 'W',
-			animationName: 'wild_dynamite_land',
-			sizeRatios: wSizeRatios,
-		},
-	},
+	W: SYMBOL_W,
 	S: {
 		explosion,
 		postWinStatic: sStatic,
@@ -362,7 +378,44 @@ export const SYMBOL_INFO_MAP = {
 			sizeRatios: sSizeRatios,
 		},
 	},
+	M_2: SYMBOL_W,
+	M_3: SYMBOL_W,
+	M_4: SYMBOL_W,
+	M_5: SYMBOL_W,
+	M_10: SYMBOL_W,
+	M_25: SYMBOL_W,
+	M_50: SYMBOL_W,
+	M_100: SYMBOL_W,
+	M_200: SYMBOL_W,
+	M_500: SYMBOL_W,
+	M_1000: SYMBOL_W,
+	M_TAKEN_2: backgroundLow,
+	M_TAKEN_3: backgroundLow,
+	M_TAKEN_4: backgroundLow,
+	M_TAKEN_5: backgroundLow,
+	M_TAKEN_10: backgroundMid,
+	M_TAKEN_25: backgroundMid,
+	M_TAKEN_50: backgroundMid,
+	M_TAKEN_100: backgroundHigh,
+	M_TAKEN_200: backgroundHigh,
+	M_TAKEN_500: backgroundHigh,
+	M_TAKEN_1000: backgroundHigh,
+	// placeholders until the Santa Paws art (READMEART.md): Bone and Dog Food reuse H4 / H5 art with a label
 } as const;
+
+export const MULTIPLIER_BACKGROUND_INFO_MAP = {
+	M_2: backgroundLow,
+	M_3: backgroundLow,
+	M_4: backgroundLow,
+	M_5: backgroundLow,
+	M_10: backgroundMid,
+	M_25: backgroundMid,
+	M_50: backgroundMid,
+	M_100: backgroundHigh,
+	M_200: backgroundHigh,
+	M_500: backgroundHigh,
+	M_1000: backgroundHigh,
+};
 
 export const SCATTER_LAND_SOUND_MAP = {
 	1: 'sfx_scatter_stop_1',
@@ -371,3 +424,10 @@ export const SCATTER_LAND_SOUND_MAP = {
 	4: 'sfx_scatter_stop_4',
 	5: 'sfx_scatter_stop_5',
 } as const;
+
+// Symbols with no final Santa Paws art yet (READMEART.md): drawn as a coloured disc with their name (Symbol.svelte),
+// so they never look like another symbol. Remove an entry when its art arrives.
+export const PLACEHOLDER_ART: Record<string, { label: string; color: number; border: number; text: number }> = {
+	H6: { label: 'BONE', color: 0xf3ead2, border: 0x8a6d3b, text: 0x5a3d1a },
+	H7: { label: 'DOG FOOD', color: 0xb5562b, border: 0x5e2a10, text: 0xffffff },
+};

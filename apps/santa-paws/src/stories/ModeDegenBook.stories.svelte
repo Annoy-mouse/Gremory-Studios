@@ -2,7 +2,7 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 
 	const { Story } = defineMeta({
-		title: 'MODE_BONUS/book',
+		title: 'MODE_DEGEN/book',
 	});
 </script>
 
@@ -18,7 +18,14 @@
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
 	import { playBet } from '../game/utils';
-	import books from './data/bonus_books';
+	import books from './data/books_degen';
+
+	const play = async (book: (typeof books)[number]) => {
+		console.log('Playing book', book.id, 'paying', book.payoutMultiplier, 'x');
+		await playBet({ ...book, state: book.events } as any);
+	};
+	const withBonus = (tier: string) =>
+		books.find((b) => b.events.some((e: any) => e.type === 'bonusStart' && e.bonus === tier));
 
 	setContext();
 </script>
@@ -41,12 +48,7 @@
 	args={templateArgs({
 		skipLoadingScreen: true,
 		data: {},
-		action: async () => {
-			const index = randomInteger({ min: 0, max: books.length - 1 });
-			const data = books[index];
-			console.log('Running a book at index', index);
-			await playBet({ ...data, state: data.events });
-		},
+		action: async () => play(books[randomInteger({ min: 0, max: books.length - 1 })]),
 	})}
 	{template}
 />

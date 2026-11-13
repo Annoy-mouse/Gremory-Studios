@@ -6,6 +6,7 @@ import { createEnhanceBoard, createReelForCascading } from 'utils-slots';
 import { createGetWinLevelDataByWinLevelAlias } from 'utils-shared/winLevel';
 
 import type { GameType, RawSymbol, SymbolState } from './types';
+import type { BonusTier } from './typesBookEvent';
 import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
@@ -29,7 +30,7 @@ const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
 		});
 	}
 
-	if (rawSymbol.name === 'W') {
+	if (rawSymbol.name === 'M') {
 		eventEmitter.broadcast({
 			type: 'soundOnce',
 			name: 'sfx_multiplier_landing',
@@ -62,6 +63,13 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 export type Reel = (typeof board)[number];
 export type ReelSymbol = Reel['reelState']['symbols'][number];
 
+export type TumbleSymbol = {
+	symbolY: Tween<number>;
+	rawSymbol: RawSymbol;
+	symbolState: SymbolState;
+	oncomplete: () => void;
+};
+
 export type MultiplierSymbol = {
 	initX: number;
 	initY: number;
@@ -75,8 +83,11 @@ export type MultiplierSymbol = {
 export const stateGame = $state({
 	board,
 	gameType: 'basegame' as GameType,
+	tumbleBoardAdding: [] as TumbleSymbol[][],
+	tumbleBoardBase: [] as TumbleSymbol[][],
 	multiplierBoard: [] as (MultiplierSymbol | undefined)[][],
 	scatterCounter: 0,
+	bonusTier: undefined as BonusTier | undefined,
 });
 
 const boardLayout = () => ({
@@ -90,6 +101,15 @@ const boardLayout = () => ({
 const boardRaw = () =>
 	board.map((reel) => reel.reelState.symbols.map((reelSymbol) => reelSymbol.rawSymbol));
 
+const tumbleBoardCombined = () => {
+	const tumbleBoardCombined = stateGame.tumbleBoardBase.map((tumbleReelBase, reelIndex) => {
+		const tumbleReelAdding = stateGame.tumbleBoardAdding[reelIndex] ?? [];
+		return [...tumbleReelAdding, ...tumbleReelBase];
+	});
+
+	return tumbleBoardCombined;
+};
+
 const scatterLandIndex = () => {
 	if (stateGame.scatterCounter > 5) return 5;
 	if (stateGame.scatterCounter < 1) return 1;
@@ -99,6 +119,8 @@ const scatterLandIndex = () => {
 const { enhanceBoard } = createEnhanceBoard();
 const enhancedBoard = enhanceBoard({ board: stateGame.board });
 
+// win levels
+
 export const { getWinLevelDataByWinLevelAlias } = createGetWinLevelDataByWinLevelAlias({
 	winLevelMap,
 });
@@ -107,6 +129,7 @@ export const stateGameDerived = {
 	onSymbolLand,
 	boardLayout,
 	boardRaw,
+	tumbleBoardCombined,
 	scatterLandIndex,
 	enhancedBoard,
 	getWinLevelDataByWinLevelAlias,

@@ -2,7 +2,6 @@ import _ from 'lodash';
 
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
 import { stateBet } from 'state-shared';
-import { sequence } from 'utils-shared/sequence';
 
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent } from './utils';
@@ -26,7 +25,7 @@ const winLevelSoundsPlay = ({ winLevelData }: { winLevelData: WinLevelData }) =>
 
 const winLevelSoundsStop = () => {
 	eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bigwin_coinloop' });
-	if (stateBet.activeBetModeKey === 'SUPERSPIN' || stateGame.gameType === 'freegame') {
+	if (stateBet.activeBetModeKey === 'SUPERSPIN' || stateGame.gameType === 'freeSpins') {
 		// check if SUPERSPIN, when finishing a bet.
 		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_freespin' });
 	} else {
@@ -45,6 +44,7 @@ const animateSymbols = async ({ positions }: { positions: Position[] }) => {
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
+		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
 		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
 		if (isBonusGame) {
 			eventEmitter.broadcast({ type: 'stopButtonEnable' });
@@ -56,10 +56,44 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
-		await sequence(bookEvent.wins, async (win) => {
-			await animateSymbols({ positions: win.positions });
-		});
+		const promise1 = async () => {
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
+			// ways wins share cells (a Wild can pay for several symbols): animate each cell once, or the
+			// second animation request overwrites the first one's completion callback and the round never ends
+			await animateSymbols({
+				positions: _.uniqBy(
+					_.flatten(bookEvent.wins.map((win) => win.positions)),
+					(p) => `${p.reel}:${p.row}`,
+				),
+			});
+		};
+
+		const promise2 = async () => {
+			await eventEmitter.broadcastAsync({
+				type: 'showClusterWinAmounts',
+				wins: bookEvent.wins.map((win) => {
+					return {
+						win: win.meta.winWithoutMult,
+						mult: win.meta.globalMult,
+						result: win.meta.winWithoutMult * win.meta.globalMult,
+						reel: win.meta.overlay.reel,
+						row: win.meta.overlay.row,
+					};
+				}),
+			});
+		};
+
+		await Promise.all([promise1(), promise2()]);
+	},
+	updateTumbleWin: async (bookEvent: BookEventOfType<'updateTumbleWin'>) => {
+		if (bookEvent.amount > 0) {
+			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
+			eventEmitter.broadcast({
+				type: 'tumbleWinAmountUpdate',
+				amount: bookEvent.amount,
+				animate: false,
+			});
+		}
 	},
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
@@ -79,7 +113,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'freeSpinIntroUpdate',
 			totalFreeSpins: bookEvent.totalFs,
 		});
-		stateGame.gameType = 'freegame';
+		stateGame.gameType = 'freeSpins';
 		eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
 		eventEmitter.broadcast({ type: 'boardFrameGlowShow' });
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
@@ -100,12 +134,23 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			total: bookEvent.total,
 		});
 	},
+	updateGlobalMult: async (bookEvent: BookEventOfType<'updateGlobalMult'>) => {
+		eventEmitter.broadcast({ type: 'globalMultiplierShow' });
+		if (bookEvent.globalMult === 1) {
+			eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
+		}
+		await eventEmitter.broadcastAsync({
+			type: 'globalMultiplierUpdate',
+			multiplier: bookEvent.globalMult, // resets when multiplier === 1
+		});
+	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
 		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
 
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
 		stateGame.gameType = 'basegame';
 		eventEmitter.broadcast({ type: 'boardFrameGlowHide' });
+		eventEmitter.broadcast({ type: 'globalMultiplierHide' });
 		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_youwon_panel' });
 		winLevelSoundsPlay({ winLevelData });
@@ -117,10 +162,83 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		winLevelSoundsStop();
 		eventEmitter.broadcast({ type: 'freeSpinOutroHide' });
 		eventEmitter.broadcast({ type: 'freeSpinCounterHide' });
+		eventEmitter.broadcast({ type: 'globalMultiplierHide' });
+		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 		await eventEmitter.broadcastAsync({ type: 'transition' });
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
 		eventEmitter.broadcast({ type: 'drawerButtonHide' });
+	},
+	boardMultiplierInfo: async (bookEvent: BookEventOfType<'boardMultiplierInfo'>) => {
+		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
+		await eventEmitter.broadcastAsync({
+			type: 'tumbleWinAmountUpdate',
+			amount: bookEvent.winInfo.tumbleWin,
+			animate: false,
+		});
+		eventEmitter.broadcast({ type: 'multiplierBoardShow' });
+		eventEmitter.broadcast({ type: 'multiplierBoardInit' });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'tumble_win_4' });
+		await eventEmitter.broadcastAsync({ type: 'multiplierBoardAnimate' });
+		eventEmitter.broadcast({ type: 'boardWithMovingMultiplierTexts' });
+		await eventEmitter.broadcastAsync({ type: 'multiplierBoardMove' });
+		eventEmitter.broadcast({ type: 'multiplierBoardReset' });
+		eventEmitter.broadcast({ type: 'multiplierBoardHide' });
+		eventEmitter.broadcast({ type: 'multiplierTotalShow' });
+		eventEmitter.broadcast({
+			type: 'multiplierTotalUpdate',
+			totalMultiplier: bookEvent.winInfo.boardMult,
+		});
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_win' });
+		await eventEmitter.broadcastAsync({ type: 'multiplierTotalAnimate' });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_a' });
+		eventEmitter.broadcast({ type: 'multiplierTotalHide' });
+		await eventEmitter.broadcastAsync({
+			type: 'tumbleWinAmountUpdate',
+			amount: bookEvent.winInfo.totalWin,
+			animate: true,
+		});
+	},
+	tumbleBoard: async (bookEvent: BookEventOfType<'tumbleBoard'>) => {
+		eventEmitter.broadcast({ type: 'boardHide' });
+		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
+		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
+		await eventEmitter.broadcastAsync({
+			type: 'tumbleBoardExplode',
+			explodingPositions: bookEvent.explodingSymbols,
+		});
+		// Santa Paws books: drop the old hidden top padding on refilling reels (santaPawsBook.ts explains why)
+		((bookEvent as any).dropPaddingReels as number[] | undefined)?.forEach((reel) => {
+			const padding = stateGame.tumbleBoardBase[reel]?.[0];
+			if (padding) padding.symbolState = 'explosion';
+		});
+		eventEmitter.broadcast({ type: 'tumbleBoardRemoveExploded' });
+		await eventEmitter.broadcastAsync({ type: 'tumbleBoardSlideDown' });
+		eventEmitter.broadcast({
+			type: 'boardSettle',
+			board: stateGameDerived
+				.tumbleBoardCombined()
+				.map((tumbleReel) => tumbleReel.map((tumbleSymbol) => tumbleSymbol.rawSymbol)),
+		});
+		eventEmitter.broadcast({ type: 'tumbleBoardReset' });
+		eventEmitter.broadcast({ type: 'tumbleBoardHide' });
+		eventEmitter.broadcast({ type: 'boardShow' });
+		// development check: the grid on screen must be exactly the math book's grid after every tumble
+		const expected = (bookEvent as any).__expectedBoard as { name: string; multiplier?: number }[][] | undefined;
+		if (import.meta.env.DEV && expected) {
+			const shown = stateGameDerived.boardRaw().map((reel) => reel.slice(1, reel.length - 1));
+			const key = (s: { name: string; multiplier?: number }) => `${s.name}${s.multiplier ?? ''}`;
+			const same = shown.every((reel, r) => reel.map(key).join() === expected[r].map(key).join());
+			const tally = ((globalThis as any).__santaPawsBoardChecks ??= { ok: 0, mismatches: [] as unknown[] });
+			if (same) {
+				tally.ok += 1;
+				console.debug('Santa Paws board check: OK after tumble', bookEvent.index);
+			} else {
+				tally.mismatches.push({ event: bookEvent.index, shown, expected });
+				console.error('Santa Paws board mismatch after tumble', bookEvent.index, { shown, expected });
+			}
+		}
 	},
 	setWin: async (bookEvent: BookEventOfType<'setWin'>) => {
 		const winLevelData = winLevelMap[bookEvent.winLevel as WinLevel];
@@ -136,7 +254,28 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'winHide' });
 	},
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
-		// Do nothing
+		eventEmitter.broadcast({ type: 'globalMultiplierHide' });
+		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+	},
+	// Santa Paws
+	bonusStart: async (bookEvent: BookEventOfType<'bonusStart'>) => {
+		// which tier is playing (normal / super / legendary / hidden); the tier intro art comes with the Santa Paws art
+		stateGame.bonusTier = bookEvent.bonus;
+	},
+	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
+		// exactly three Scatters in a free spin: +5 spins in the same tier
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
+		await animateSymbols({ positions: bookEvent.positions });
+		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
+		eventEmitter.broadcast({
+			type: 'freeSpinCounterUpdate',
+			current: undefined,
+			total: bookEvent.totalFs,
+		});
+	},
+	wincap: async (bookEvent: BookEventOfType<'wincap'>) => {
+		// the round reached 91,500x: play stops; setWin / freeSpinEnd show the max-win celebration
+		stateBet.winBookEventAmount = bookEvent.amount;
 	},
 	// customised
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
@@ -148,11 +287,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				| undefined;
 		}
 
+		const lastBonusStartEvent = findLastBookEvent('bonusStart' as const);
 		const lastFreeSpinTriggerEvent = findLastBookEvent('freeSpinTrigger' as const);
 		const lastUpdateFreeSpinEvent = findLastBookEvent('updateFreeSpin' as const);
 		const lastSetTotalWinEvent = findLastBookEvent('setTotalWin' as const);
 		const lastUpdateGlobalMultEvent = findLastBookEvent('updateGlobalMult' as const);
 
+		if (lastBonusStartEvent) await playBookEvent(lastBonusStartEvent, { bookEvents });
 		if (lastFreeSpinTriggerEvent) await playBookEvent(lastFreeSpinTriggerEvent, { bookEvents });
 		if (lastUpdateFreeSpinEvent) playBookEvent(lastUpdateFreeSpinEvent, { bookEvents });
 		if (lastSetTotalWinEvent) playBookEvent(lastSetTotalWinEvent, { bookEvents });
