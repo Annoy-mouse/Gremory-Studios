@@ -83,6 +83,15 @@ for tier, size in TIERS.items():
     meta['tiers'][tier] = {'file': file, 'tile': size, 'frames': frames}
     print(tier, file, os.path.getsize(os.path.join(OUT, file)) // 1024, 'KB')
 
+# paytable picture for the HUD's Info panel (src/assets/paytable/<game id>.png, 200 px like the other symbols)
+PAYTABLE = {'A': 'L1', 'K': 'L2', 'Q': 'L3', 'J': 'L4'}
+if SYMBOL in PAYTABLE:
+    ref = Image.open(os.path.join(MASTERS, '_reference.png')).convert('RGBa')
+    pic = ref.resize((200, 200), Image.LANCZOS).convert('RGBA')
+    pic_path = os.path.join(HERE, '..', '..', 'src', 'assets', 'paytable', f'{PAYTABLE[SYMBOL]}.png')
+    pic.save(pic_path, optimize=True)
+    print('paytable', os.path.normpath(pic_path))
+
 with open(os.path.join(OUT, f'{SYMBOL}.json'), 'w', encoding='utf-8') as f:
     json.dump(meta, f, indent=1)
 print('ok')
