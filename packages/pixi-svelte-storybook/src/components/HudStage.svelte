@@ -58,7 +58,7 @@
 
 	type Panel = 'menu' | 'autoplay' | 'bet' | 'bonus' | 'info' | 'history' | null;
 	type Props = { options?: DemoHudOptions; theme?: HudThemeName; panel?: Panel };
-	const { options = {}, theme = 'gremoryGold', panel = null }: Props = $props();
+	const { options = {}, theme = 'gremory', panel = null }: Props = $props();
 
 	const adapter = createDemoHudAdapter({ history: 24, ...options });
 	onDestroy(() => adapter.destroy());

@@ -17,7 +17,6 @@ demo game, so all the controls work:
 | --- | --- |
 | Bar states | Default, Spinning, Autoplay running, Turbo on, Insufficient balance, Disabled by jurisdiction, Large values |
 | Panels | Menu, Autoplay, Bet, Bonus, Bonus with low balance, Game info, History |
-| Themes | white and crimson (`gremory`), ember, frost, jade. The default is `gremoryGold`: gold neon, with a white pentagram that turns gold when pressed |
 
 ## Add it to a game
 
@@ -35,7 +34,7 @@ In the game's root component (the one that renders `<App>` and `<Modals>`), put 
 	};
 </script>
 
-<EngineHud {info} theme="gremory" historyKey="santa-paws-history" />
+<EngineHud {info} historyKey="santa-paws-history" />
 <Modals>…</Modals>
 ```
 
@@ -82,7 +81,7 @@ two sets of controls.
 | `HudChips.svelte` | Radio-group chips. |
 | `HudSwitch.svelte` | On/off switch. |
 | `HudIcon.svelte` | The icon set (24px grid). |
-| `themes.ts` | Themes. Add one by copying an entry; `neon` is the backlight colour. |
+| `themes.ts` | The Gremory house theme (white and crimson). A title can pass its own `HudTheme` object with the same fields; `neon` is the backlight colour, `glyph` / `glyphActive` colour the spin arrow. |
 | `assets/gremory-crest.png` | The Gremory crest used as the spin button. It is a transparent shape tinted with each theme's `glyph` colour (and `glyphActive` while pressed or spinning). Pass `crest="…"` to `GremoryHud` to use a different image. Keep the crest's centre in the exact middle of the image, or it will wobble when it spins. |
 | `motion.ts` | GSAP helpers: reduced motion, press pop, count-up, fit-to-width text. |
 | `adapters/engine.svelte.ts`, `adapters/demo.svelte.ts` | Engine and demo data. |

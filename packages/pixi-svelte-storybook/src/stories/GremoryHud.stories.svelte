@@ -10,7 +10,6 @@
 
 <script lang="ts">
 	import HudStage from '../components/HudStage.svelte';
-	import HudThemeGallery from '../components/HudThemeGallery.svelte';
 </script>
 
 <!-- bar states -->
@@ -31,16 +30,3 @@
 <Story name="Game info"><HudStage panel="info" /></Story>
 <Story name="History"><HudStage panel="history" /></Story>
 
-<!-- themes -->
-<Story name="All themes"><HudThemeGallery /></Story>
-<Story name="Theme: amethyst"><HudStage theme="amethyst" /></Story>
-<Story name="Theme: blood moon"><HudStage theme="bloodMoon" /></Story>
-<Story name="Theme: abyss"><HudStage theme="abyss" /></Story>
-<Story name="Theme: venom"><HudStage theme="venom" /></Story>
-<Story name="Theme: rose gold"><HudStage theme="roseGold" /></Story>
-<Story name="Theme: platinum"><HudStage theme="platinum" /></Story>
-<Story name="Theme: inferno"><HudStage theme="inferno" /></Story>
-<Story name="Theme: white and crimson"><HudStage theme="gremory" /></Story>
-<Story name="Theme: ember"><HudStage theme="ember" /></Story>
-<Story name="Theme: frost"><HudStage theme="frost" /></Story>
-<Story name="Theme: jade"><HudStage theme="jade" /></Story>

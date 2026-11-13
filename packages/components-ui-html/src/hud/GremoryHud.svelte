@@ -29,7 +29,7 @@
 		/** spin button art: 'arrow' (graffiti arrow, matches the BONUS tag) or 'crest' (the crest image) */
 		spinGlyph?: 'arrow' | 'crest';
 	};
-	const { adapter, info, theme = 'gremoryGold', keyboardSpin = true, initialPanel = null, crest = gremoryCrest, spinGlyph = 'arrow' }: Props = $props();
+	const { adapter, info, theme = 'gremory', keyboardSpin = true, initialPanel = null, crest = gremoryCrest, spinGlyph = 'arrow' }: Props = $props();
 
 	const t = $derived(resolveTheme(theme));
 	const caps = $derived(adapter.capabilities());
@@ -909,11 +909,11 @@
 	}
 	/* ---------- graffiti arrow ---------- */
 	.spin.graffiti {
-		--hud-glyph-fill: var(--hud-accent);
+		--hud-glyph-fill: var(--hud-glyph);
 	}
 	.spin.graffiti:active:not(:disabled),
 	.spin.graffiti.stopping {
-		--hud-glyph-fill: color-mix(in srgb, var(--hud-accent) 70%, #fff);
+		--hud-glyph-fill: var(--hud-glyph-active);
 	}
 	/* dark face so the coloured arrow pops, like the tag on the dock */
 	.spin.graffiti .spin-face {
@@ -998,8 +998,8 @@
 		top: 0;
 		margin: -2px 0 0 -2px;
 		border-radius: 50%;
-		background: var(--hud-accent);
-		box-shadow: 0 0 6px var(--hud-neon);
+		background: var(--hud-glyph);
+		box-shadow: 0 0 6px var(--hud-glyph);
 	}
 
 	/* the crest image, tinted with the glyph colour (the image is used as a mask) */
