@@ -3,6 +3,7 @@
 	import type { MultiplierSymbol } from '../game/stateGame.svelte';
 	import SymbolSpineMain from './SymbolSpineMain.svelte';
 	import SymbolSpineBackground from './SymbolSpineBackground.svelte';
+	import BaubleCell from './BaubleCell.svelte';
 
 	type Props = {
 		reelIndex: number;
@@ -26,6 +27,17 @@
 	);
 </script>
 
+{#if props.multiplierSymbol.rawSymbol.name === 'M'}
+	<!-- the bauble pulses as the game collects it, then falls off the tree -->
+	<BaubleCell
+		mode="overlay"
+		multiplier={props.multiplierSymbol.rawSymbol.multiplier}
+		state={props.multiplierSymbol.symbolState}
+		x={props.multiplierSymbol.symbolX.current}
+		y={props.multiplierSymbol.symbolY.current}
+		oncomplete={() => props.multiplierSymbol.oncomplete()}
+	/>
+{:else}
 <SymbolSpineBackground
 	{symbolBackgroundInfo}
 	x={props.multiplierSymbol.initX}
@@ -40,3 +52,4 @@
 		complete: props.multiplierSymbol.oncomplete,
 	}}
 />
+{/if}

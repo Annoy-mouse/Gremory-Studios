@@ -5,6 +5,7 @@
 	import SymbolSpine from './SymbolSpine.svelte';
 	import SymbolSprite from './SymbolSprite.svelte';
 	import FrostCell from './FrostCell.svelte';
+	import BaubleCell from './BaubleCell.svelte';
 	import { FROST_SYMBOLS } from '../frost/game';
 	import { getSymbolBackgroundInfo, getSymbolInfo } from '../game/utils';
 	import type { SymbolState, RawSymbol } from '../game/types';
@@ -26,6 +27,8 @@
 	const isSprite = $derived(symbolInfo.type === 'sprite');
 	// layered frost art (src/frost) replaces the sample art for these symbols
 	const frostId = $derived(FROST_SYMBOLS[props.rawSymbol.name]);
+	// Multiplier Wilds are Christmas baubles (src/baubles); M_TAKEN = already collected by the game
+	const isBauble = $derived(props.rawSymbol.name === 'M' || (props.rawSymbol.name as string) === 'M_TAKEN');
 
 	// Symbols without final Santa Paws art (READMEART.md) are drawn as a coloured disc with their name, so they can
 	// never be mistaken for another symbol. Their explosion still uses the normal animation.
@@ -46,7 +49,16 @@
 	});
 </script>
 
-{#if frostId}
+{#if isBauble}
+	<BaubleCell
+		multiplier={props.rawSymbol.multiplier}
+		taken={(props.rawSymbol.name as string) === 'M_TAKEN'}
+		state={props.state}
+		x={props.x}
+		y={props.y}
+		oncomplete={props.oncomplete}
+	/>
+{:else if frostId}
 	<FrostCell id={frostId} state={props.state} x={props.x} y={props.y} oncomplete={props.oncomplete} />
 {:else}
 {#if props.state !== 'explosion'}

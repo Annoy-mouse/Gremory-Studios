@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { newBaubleRound } from '../baubles/game';
 	import { onMount } from 'svelte';
 
 	import { EnablePixiExtension } from 'components-pixi';
@@ -50,6 +51,8 @@
 		},
 		// free spins starting: stops autoplay if the player chose "stop on feature"
 		freeSpinIntroShow: () => hud?.notifyFeature(),
+		// every spin starts with this: bauble colours are chosen afresh for the new spin
+		tumbleWinAmountReset: () => newBaubleRound(),
 	});
 </script>
 

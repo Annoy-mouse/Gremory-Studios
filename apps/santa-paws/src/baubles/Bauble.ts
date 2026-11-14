@@ -8,7 +8,7 @@
 // The value and colour are given by the caller (the game result picks the value; colour is decoration only).
 // Every state returns a GSAP timeline or promise the game can await. Nothing here changes any game outcome.
 import { gsap } from 'gsap';
-import { Container, Mesh, MeshGeometry, Sprite, type Shader } from 'pixi.js';
+import { Container, Mesh, MeshGeometry, Rectangle, Sprite, Texture, type Shader } from 'pixi.js';
 
 import type { BaubleAtlas, BaubleColour, BaubleValue } from './assets';
 import { BAUBLE } from './config';
@@ -25,6 +25,9 @@ export type BaubleOptions = {
 	colour: BaubleColour;
 	value: BaubleValue;
 	seed?: number;
+	/** y (relative to the cell centre) where the string starts; it is cut off above this and the swing pivots here.
+	 *  Default: the top of the art frame. */
+	stringTop?: number;
 };
 
 const TWO_PI = Math.PI * 2;
@@ -52,7 +55,7 @@ export class Bauble extends Container {
 		this.label = 'bauble';
 		const a = o.atlas;
 		const W = o.size * a.geometry.view;
-		this.topY = -W / 2;
+		this.topY = Math.max(-W / 2, o.stringTop ?? -W / 2);
 		// the hang container's origin is the top of the string; children are drawn relative to the frame centre
 		this.hang.position.set(0, this.topY);
 		const frame = new Container();
@@ -65,6 +68,15 @@ export class Bauble extends Container {
 			return s;
 		};
 		this.string = sprite(a.string);
+		// cut the string off above stringTop (keeps it inside its own cell)
+		const cut = (this.topY + W / 2) / W; // fraction of the frame above the string top
+		if (cut > 0) {
+			const f = a.string.frame;
+			this.string.texture = new Texture({ source: a.string.source, frame: new Rectangle(f.x, f.y + f.height * cut, f.width, f.height * (1 - cut)) });
+			this.string.anchor.set(0.5, 0);
+			this.string.setSize(W, W * (1 - cut));
+			this.string.position.set(0, this.topY);
+		}
 		this.cap = sprite(a.cap);
 		this.spec = sprite(a.spec, true);
 		this.spec.alpha = BAUBLE.sheen; // the paint render already has its highlights; this is a light extra sheen

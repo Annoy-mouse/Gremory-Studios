@@ -52,3 +52,14 @@
 	})}
 	{template}
 />
+
+<!-- two bauble multipliers land (25x, 10x); the 25x is used in a win and falls off the tree, the 10x keeps hanging -->
+<Story
+	name="bauble multipliers"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => play(books.find((b) => b.id === 2951)!),
+	})}
+	{template}
+/>

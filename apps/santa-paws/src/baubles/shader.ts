@@ -4,8 +4,9 @@
 // that point lies on the sphere (longitude / latitude), adds the spin angle, and looks up the gold pattern and the
 // lettering there. So decoration and number travel around the ball while highlights and shading stay put, which
 // is what a real ornament does when it turns on its string. The number is hidden on the back while spinning and
-// rotates into view as the spin slows. WebGL (PixiJS 8 GlProgram).
-import { GlProgram, Shader, type Texture } from 'pixi.js';
+// rotates into view as the spin slows. Written twice, same maths: GLSL for WebGL and WGSL for WebGPU (the game
+// prefers WebGPU; phones without it fall back to WebGL).
+import { GlProgram, GpuProgram, Shader, type Texture } from 'pixi.js';
 
 const vertex = /* glsl */ `
 in vec2 aPosition;
@@ -67,18 +68,88 @@ void main() {
 	gl_FragColor = col * uAlpha;
 }`;
 
+// WebGPU version: identical maths. Groups 0/1 are PixiJS's global and local mesh uniforms; ours are group 2.
+// textureSampleLevel is used because sampling happens inside per-pixel branches (WGSL uniformity rules).
+const wgsl = /* wgsl */ `
+struct GlobalUniforms { uProjectionMatrix: mat3x3<f32>, uWorldTransformMatrix: mat3x3<f32>, uWorldColorAlpha: vec4<f32>, uResolution: vec2<f32> };
+struct LocalUniforms { uTransformMatrix: mat3x3<f32>, uColor: vec4<f32>, uRound: f32 };
+struct BaubleUniforms {
+	uPaintRect: vec4<f32>, uGoldRect: vec4<f32>, uPatRect: vec4<f32>, uTextRect: vec4<f32>,
+	uSphere: vec3<f32>, uTextSpan: vec2<f32>, uRot: f32, uTextScale: f32, uShine: f32, uGlow: f32, uAlpha: f32,
+};
+@group(0) @binding(0) var<uniform> globalUniforms: GlobalUniforms;
+@group(1) @binding(0) var<uniform> localUniforms: LocalUniforms;
+@group(2) @binding(0) var<uniform> baubleUniforms: BaubleUniforms;
+@group(2) @binding(1) var uBody: texture_2d<f32>;
+@group(2) @binding(2) var uBodySampler: sampler;
+@group(2) @binding(3) var uPattern: texture_2d<f32>;
+@group(2) @binding(4) var uPatternSampler: sampler;
+@group(2) @binding(5) var uText: texture_2d<f32>;
+@group(2) @binding(6) var uTextSampler: sampler;
+
+struct VSOutput { @builtin(position) position: vec4<f32>, @location(0) uv: vec2<f32> };
+
+@vertex
+fn mainVert(
+	@location(0) aPosition : vec2<f32>,
+	@location(1) aUV : vec2<f32>,
+) -> VSOutput {
+	let mvp = globalUniforms.uProjectionMatrix * globalUniforms.uWorldTransformMatrix * localUniforms.uTransformMatrix;
+	return VSOutput(vec4<f32>((mvp * vec3<f32>(aPosition, 1.0)).xy, 0.0, 1.0), aUV);
+}
+
+const PI: f32 = 3.14159265;
+
+@fragment
+fn mainFrag(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
+	let b = baubleUniforms;
+	var col = textureSampleLevel(uBody, uBodySampler, b.uPaintRect.xy + uv * b.uPaintRect.zw, 0.0);
+	let q = (uv - b.uSphere.xy) / b.uSphere.z;
+	let d2 = dot(q, q);
+	if (d2 < 1.0 && col.a > 0.0) {
+		let z = sqrt(1.0 - d2);
+		let lon = atan2(q.x, z) + b.uRot;
+		let lat = asin(clamp(-q.y, -1.0, 1.0));
+		let u = fract(lon / (2.0 * PI) + 0.5);
+		let v = 0.5 - lat / PI;
+		let pa = textureSampleLevel(uPattern, uPatternSampler, b.uPatRect.xy + vec2<f32>(u, v) * b.uPatRect.zw, 0.0).a;
+		let gold = textureSampleLevel(uBody, uBodySampler, b.uGoldRect.xy + uv * b.uGoldRect.zw, 0.0);
+		col = mix(col, gold, pa * col.a);
+		let lw = (lon + PI) - (2.0 * PI) * floor((lon + PI) / (2.0 * PI)) - PI;
+		let t = vec2<f32>(lw / (2.0 * b.uTextSpan.x), -lat / (2.0 * b.uTextSpan.y)) / b.uTextScale + 0.5;
+		if (t.x > 0.0 && t.x < 1.0 && t.y > 0.0 && t.y < 1.0) {
+			var tx = textureSampleLevel(uText, uTextSampler, b.uTextRect.xy + t * b.uTextRect.zw, 0.0);
+			let light = mix(0.5, 1.0, smoothstep(0.0, 0.8, z));
+			let band = smoothstep(0.1, 0.0, abs(t.x - b.uShine + (t.y - 0.5) * 0.45));
+			tx = vec4<f32>(tx.rgb * light + (band * 0.55 + b.uGlow) * tx.a, tx.a);
+			col = tx + col * (1.0 - tx.a);
+		}
+	}
+	return col * b.uAlpha;
+}`;
+
 let program: GlProgram | undefined;
+let gpuProgram: GpuProgram | undefined;
 
 export type BaubleShaderTextures = { body: Texture; pattern: Texture; text: Texture };
 
 export const createBaubleShader = (tex: BaubleShaderTextures) => {
 	program ??= GlProgram.from({ vertex, fragment, name: 'gremory-bauble' });
+	gpuProgram ??= GpuProgram.from({
+		vertex: { source: wgsl, entryPoint: 'mainVert' },
+		fragment: { source: wgsl, entryPoint: 'mainFrag' },
+		name: 'gremory-bauble',
+	});
 	return new Shader({
 		glProgram: program,
+		gpuProgram,
 		resources: {
 			uBody: tex.body.source,
+			uBodySampler: tex.body.source.style,
 			uPattern: tex.pattern.source,
+			uPatternSampler: tex.pattern.source.style,
 			uText: tex.text.source,
+			uTextSampler: tex.text.source.style,
 			baubleUniforms: {
 				uPaintRect: { value: new Float32Array(4), type: 'vec4<f32>' },
 				uGoldRect: { value: new Float32Array(4), type: 'vec4<f32>' },
