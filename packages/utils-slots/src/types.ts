@@ -41,7 +41,9 @@ type ReelCreateOptions<TRawSymbol extends object, TSymbolState extends string> =
 	reelIndex: number;
 	symbolHeight: number;
 	onReelStopping: () => void;
-	onSymbolLand: (args: { rawSymbol: TRawSymbol }) => void;
+	/** symbolIndexOfBoard: the row it landed in (0 = top visible row; -1 and the row count are hidden padding).
+	 * Cascading reels send it; spinning reels may not. */
+	onSymbolLand: (args: { rawSymbol: TRawSymbol; symbolIndexOfBoard?: number }) => void;
 };
 
 export type SpinningReelCreateOptions<

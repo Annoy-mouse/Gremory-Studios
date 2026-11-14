@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { OnMount } from 'components-shared';
-	import { SECOND } from 'constants-shared/time';
 
 	import { getContext } from '../game/context';
-	import Anticipation from './Anticipation.svelte';
+	import SnowAnticipation from './SnowAnticipation.svelte';
+	import { scatterGame } from '../scatter/game';
 
 	const context = getContext();
 	const hasAnticipation = $derived(
@@ -14,24 +14,16 @@
 {#if hasAnticipation}
 	<OnMount
 		onmount={() => {
-			context.eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_anticipation' });
-			context.eventEmitter.broadcast({
-				type: 'soundFade',
-				name: 'sfx_anticipation',
-				from: 0,
-				to: 1,
-				duration: SECOND,
-			});
-
-			return () => {
-				context.eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_anticipation' });
-			};
+			// Santa Paws anticipates only for Scatters: the Christmas trees light up and their own music plays
+			scatterGame.anticipationStart();
+			return () => scatterGame.anticipationEnd();
 		}}
 	/>
 {/if}
 
 {#each context.stateGame.board as reel}
 	{#if reel.reelState.anticipating}
-		<Anticipation {reel} oncomplete={() => (reel.reelState.anticipating = false)} />
+		<!-- a snowstorm down the anticipating reel (replaces the light-beam Spine, Anticipation.svelte) -->
+		<SnowAnticipation {reel} oncomplete={() => (reel.reelState.anticipating = false)} />
 	{/if}
 {/each}

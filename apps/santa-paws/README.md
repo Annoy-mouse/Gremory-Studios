@@ -173,6 +173,14 @@ To use one in a Santa Paws component:
 
 Every animation returns a GSAP timeline (`pause`, `restart`, `kill`, or `await` it). Options, the full list of animations, and how to add your own are in [packages/animations-gsap/README.md](../../packages/animations-gsap/README.md).
 
+### Christmas symbol art
+
+Three symbol families have their own layered art and animation systems (Blender renders + PixiJS + GSAP), each with a Storybook lab:
+
+- **A K Q J** (L1–L4): candy-cane letters in snowy ice cubes that shatter on a win. [src/frost](src/frost/README.md), Storybook **FROST SYMBOLS**.
+- **Multiplier Wilds** (M): Christmas baubles that spin, reveal their value, and fall off the tree when used. `src/baubles`, Storybook **BAUBLE MULTIPLIERS**.
+- **Scatter** (S): a Christmas tree with a golden S. It lands, anticipates, and celebrates the bonus with its own synthesised Christmas sounds. [src/scatter](src/scatter/README.md), Storybook **SCATTER**.
+
 ## Running the game app
 
 ```powershell
@@ -213,6 +221,8 @@ To build: `pnpm.cmd run build --filter=santa-paws`.
 4. In production, RGS serves books from the published math. In Storybook, books come from `src/stories/data`.
 
 **Development check:** while Storybook runs (dev builds only), the board on screen is compared with the book's own board after every tumble. A mismatch logs `Santa Paws board mismatch` in the browser console, and `globalThis.__santaPawsBoardChecks` holds the tally (`ok`, `mismatches`).
+
+**Board size on screen:** `BOARD_ZOOM` in `src/game/constants.ts` sets how much larger the board is drawn per layout (currently 1.12× on desktop, landscape and tablet, 1.15× on phones in portrait, roughly matching Waylanders Forge), and `shiftY` lifts it on desktop so the frame clears the HUD bar. `BoardZoom.svelte` applies it to the frame, reels, tumble board and multiplier board together around the board's centre. Board coordinates and `SYMBOL_SIZE` don't change, so symbol and effect maths is unaffected.
 
 When the math adds or changes an event, update `typesBookEvent.ts`, `bookEventHandlerMap.ts` and (if it carries positions) `santaPawsBook.ts` together.
 

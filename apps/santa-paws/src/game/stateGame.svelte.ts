@@ -10,6 +10,7 @@ import type { BonusTier } from './typesBookEvent';
 import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
+import { scatterGame } from '../scatter/game';
 import {
 	SYMBOL_SIZE,
 	BOARD_SIZES,
@@ -18,16 +19,15 @@ import {
 	SPIN_OPTIONS_DEFAULT,
 	SPIN_OPTIONS_FAST,
 	INITIAL_SYMBOL_STATE,
-	SCATTER_LAND_SOUND_MAP,
+	DROP_IN_MODE,
+	ANTICIPATION,
 } from './constants';
 
 const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
 	if (rawSymbol.name === 'S') {
 		eventEmitter.broadcast({ type: 'soundScatterCounterIncrease' });
-		eventEmitter.broadcast({
-			type: 'soundOnce',
-			name: SCATTER_LAND_SOUND_MAP[scatterLandIndex()],
-		});
+		// the Christmas tree's own chime, by landing order this spin (src/scatter)
+		scatterGame.landSound(stateGame.scatterCounter);
 	}
 
 	if (rawSymbol.name === 'M') {
@@ -38,6 +38,15 @@ const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
 	}
 };
 
+// Landing sound. Row-by-row drop-in: one thunk per row, as the row's first (leftmost) symbol lands, rising from
+// the bottom row (stop 1) to the top row (stop 4). Otherwise (classic / one-by-one, and turbo): one thunk per reel.
+const ROW_STOP_SOUNDS = ['sfx_reel_stop_4', 'sfx_reel_stop_3', 'sfx_reel_stop_2', 'sfx_reel_stop_1'] as const;
+const rowLandingSound = (reelIndex: number) => DROP_IN_MODE === 'rows' && !stateBet.isTurbo && board[reelIndex]?.reelState.spinType !== 'fast';
+
+// this spin's anticipation per reel (the reveal's anticipation values, 0 = none), set before the reels spin
+let anticipationLevels: number[] = [];
+export const setAnticipationLevels = (levels: number[] | undefined) => (anticipationLevels = levels ?? []);
+
 const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 	const reel = createReelForCascading({
 		reelIndex,
@@ -45,17 +54,36 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 		initialSymbols: INITIAL_BOARD[reelIndex],
 		initialSymbolState: INITIAL_SYMBOL_STATE,
 		onReelStopping: () => {
+			if (rowLandingSound(reelIndex)) return;
 			eventEmitter.broadcast({
 				type: 'soundOnce',
 				name: 'sfx_reel_stop_1',
 				forcePlay: !stateBet.isTurbo,
 			});
 		},
-		onSymbolLand,
+		onSymbolLand: (args) => {
+			onSymbolLand(args);
+			const row = args.symbolIndexOfBoard ?? -1;
+			if (reelIndex === 0 && row >= 0 && row < ROW_STOP_SOUNDS.length && rowLandingSound(reelIndex)) {
+				eventEmitter.broadcast({ type: 'soundOnce', name: ROW_STOP_SOUNDS[row], forcePlay: true });
+			}
+		},
 	});
 
-	reel.reelState.spinOptions = () =>
-		reel.reelState.spinType === 'fast' ? SPIN_OPTIONS_FAST : SPIN_OPTIONS_DEFAULT;
+	reel.reelState.spinOptions = () => {
+		if (reel.reelState.spinType === 'fast') return SPIN_OPTIONS_FAST;
+		// anticipated reels hold longer the further the anticipation has gone (ANTICIPATION in constants.ts)
+		const level = anticipationLevels[reelIndex] ?? 0;
+		if (level > 0) {
+			return {
+				...SPIN_OPTIONS_DEFAULT,
+				reelPaddingMultiplierAnticipated: ANTICIPATION.first + ANTICIPATION.step * (level - 1),
+				// one symbol at a time, so the Scatter's arrival builds
+				symbolFallInInterval: ANTICIPATION.symbolGap,
+			};
+		}
+		return SPIN_OPTIONS_DEFAULT;
+	};
 
 	return reel;
 });

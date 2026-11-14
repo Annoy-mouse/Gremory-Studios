@@ -40,6 +40,25 @@ export const isUnpaddedBoard = (board: RawSymbol[][]) => board.length > 0 && boa
 
 const ADAPTED = '__santaPawsAdapted';
 
+/**
+ * Scatter anticipation, worked out from the book's own reveal grid (the math leaves it at 0). Presentation only: it
+ * reads the outcome, never changes it. Once two Scatters have landed (reels drop left to right), every later reel
+ * anticipates while another Scatter can still land: up to 6 in the base game (each extra Scatter is a bigger bonus),
+ * at most 3 in free spins. Values count up (1, 2, ...) like the SDK's. The book's own values win if it has any.
+ */
+const MAX_SCATTERS: Record<string, number> = { basegame: 6, freegame: 3 };
+export const anticipationFor = (board: RawSymbol[][], gameType: string, own?: number[]): number[] => {
+	if (own?.some(Boolean)) return own;
+	const max = MAX_SCATTERS[gameType] ?? 6;
+	let landed = 0;
+	let level = 0;
+	return board.map((reel) => {
+		const a = landed >= 2 && landed < max ? ++level : 0;
+		landed += reel.filter((s) => s.name === 'S').length;
+		return a;
+	});
+};
+
 /** Adapt one event (idempotent: an adapted event is marked and never shifted twice). */
 export const adaptBookEvent = (bookEvent: BookEvent): BookEvent => {
 	const e = bookEvent as AnyEvent;
@@ -56,7 +75,7 @@ const adaptOnce = (e: AnyEvent): BookEvent => {
 				...reel,
 				paddingSymbol(e.gameType, reelIndex, e.index + 1),
 			]);
-			return { ...e, board } as BookEvent;
+			return { ...e, board, anticipation: anticipationFor(e.board, e.gameType, e.anticipation) } as BookEvent;
 		}
 		case 'winInfo':
 			return {

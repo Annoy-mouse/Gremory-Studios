@@ -4,9 +4,10 @@ import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap 
 import { stateBet } from 'state-shared';
 
 import { eventEmitter } from './eventEmitter';
+import { scatterGame } from '../scatter/game';
 import { playBookEvent } from './utils';
 import { winLevelMap, type WinLevel, type WinLevelData } from './winLevelMap';
-import { stateGame, stateGameDerived } from './stateGame.svelte';
+import { stateGame, stateGameDerived, setAnticipationLevels } from './stateGame.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
 
@@ -52,7 +53,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 
 		stateGame.gameType = bookEvent.gameType;
+		setAnticipationLevels(bookEvent.anticipation);
 		await stateGameDerived.enhancedBoard.spin({ revealEvent: bookEvent });
+		// the Christmas trees learn how the grid ended (Scatters on the visible rows of the real board)
+		scatterGame.spinSettled(_.sumBy(bookEvent.board, (reel) => reel.slice(1, -1).filter((s) => s.name === 'S').length));
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
@@ -99,8 +103,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
-		// animate scatters
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
+		// animate scatters: the Christmas trees celebrate with their own bonus flourish (src/scatter)
 		await animateSymbols({ positions: bookEvent.positions });
 		// show free spin intro
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_superfreespin' });
@@ -263,8 +266,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.bonusTier = bookEvent.bonus;
 	},
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
-		// exactly three Scatters in a free spin: +5 spins in the same tier
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
+		// exactly three Scatters in a free spin: +5 spins in the same tier (the trees celebrate, src/scatter)
 		await animateSymbols({ positions: bookEvent.positions });
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
 		eventEmitter.broadcast({

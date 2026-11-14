@@ -1,0 +1,46 @@
+{
+ "sprite": {
+  "scatter_land_1": [
+   0.0,
+   500.0
+  ],
+  "scatter_land_2": [
+   1000.0,
+   700.0
+  ],
+  "scatter_land_3": [
+   2200.0,
+   1000.0
+  ],
+  "scatter_anticipation_start": [
+   3700.0,
+   1500.0
+  ],
+  "scatter_anticipation_loop": [
+   5700.0,
+   3200.0,
+   true
+  ],
+  "scatter_bonus_trigger": [
+   9400.0,
+   2400.0
+  ],
+  "scatter_tree_magic": [
+   12300.0,
+   700.0
+  ],
+  "scatter_anticipation_resolve": [
+   13500.0,
+   1000.0
+  ],
+  "scatter_sleigh_swell": [
+   15000.0,
+   1092.9
+  ],
+  "scatter_sleigh_loop": [
+   16592.8,
+   3200.0,
+   true
+  ]
+ }
+}

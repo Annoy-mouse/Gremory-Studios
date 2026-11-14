@@ -20,6 +20,8 @@
 	import LoadingScreen from './LoadingScreen.svelte';
 	import SantaPawsTitle from './SantaPawsTitle.svelte';
 	import BoardFrame from './BoardFrame.svelte';
+	import BoardZoom from './BoardZoom.svelte';
+	import ScatterOverlay from './ScatterOverlay.svelte';
 	import Board from './Board.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
@@ -75,26 +77,42 @@
 		-->
 		<Sound />
 
+		<!-- BoardZoom: the board is drawn a little larger (BOARD_ZOOM in game/constants.ts) -->
 		<MainContainer>
-			<BoardFrame />
+			<BoardZoom>
+				<BoardFrame />
+			</BoardZoom>
 		</MainContainer>
 
 		<MainContainer>
-			<Board />
-			<Anticipations />
-			<TumbleWinAmount />
-			<GlobalMultiplier />
+			<BoardZoom>
+				<Board />
+				<Anticipations />
+				<TumbleWinAmount />
+				<GlobalMultiplier />
+			</BoardZoom>
 		</MainContainer>
 
 		<MainContainer>
-			<TumbleBoard />
-			<!-- <TumbleAnticipations /> -->
-			<ClusterWinAmounts />
+			<BoardZoom>
+				<TumbleBoard />
+				<!-- <TumbleAnticipations /> -->
+				<ClusterWinAmounts />
+			</BoardZoom>
 		</MainContainer>
 
 		<MainContainer>
-			<MultiplierBoard />
-			<MultiplierTotal />
+			<BoardZoom>
+				<MultiplierBoard />
+				<MultiplierTotal />
+			</BoardZoom>
+		</MainContainer>
+
+		<!-- landed Christmas tree Scatters, on top of the board and outside its mask (stars may rise over the frame) -->
+		<MainContainer>
+			<BoardZoom>
+				<ScatterOverlay />
+			</BoardZoom>
 		</MainContainer>
 
 		<Win />

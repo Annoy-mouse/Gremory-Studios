@@ -23,6 +23,18 @@ export const BOARD_SIZES = {
 	height: SYMBOL_SIZE * BOARD_DIMENSIONS.y,
 };
 
+/**
+ * How much larger the board (frame, reels and board effects) is drawn per layout, sized to roughly match
+ * Waylanders Forge. shiftY moves the board up (negative) or down as a fraction of the main area's height, so the
+ * larger frame stays clear of the HUD bar on desktop.
+ */
+export const BOARD_ZOOM = {
+	desktop: { scale: 1.12, shiftY: -0.035 },
+	landscape: { scale: 1.12, shiftY: -0.035 },
+	tablet: { scale: 1.12, shiftY: 0 },
+	portrait: { scale: 1.15, shiftY: 0 },
+} as const;
+
 export const BACKGROUND_RATIO = 2039 / 1000;
 export const PORTRAIT_BACKGROUND_RATIO = 1242 / 2208;
 const PORTRAIT_RATIO = 800 / 1422;
@@ -54,14 +66,48 @@ const SPECIAL_SYMBOL_SIZE = 1;
 const SPIN_OPTIONS_SHARED = {
 	reelFallInDelay: 80,
 	reelPaddingMultiplierNormal: 1.25,
-	reelPaddingMultiplierAnticipated: 18,
+	/** fallback hold for an anticipated reel; Santa Paws uses ANTICIPATION below (each reel longer than the last) */
+	reelPaddingMultiplierAnticipated: 12,
 	reelFallOutDelay: 145,
+};
+
+/**
+ * How a spin's symbols drop in (normal speed; turbo always drops everything at once):
+ *   'rows'    - row by row: the whole bottom row, then the second row, up to the top, each row rippling left to right
+ *   'single'  - one symbol at a time, each reel bottom to top, reels left to right
+ *   'classic' - the original drop: whole reels falling about 100 ms apart
+ *
+ * How it works with the shared reel code: inside a reel each symbol starts symbolFallInInterval x (4 - row) ms in,
+ * so the interval is the gap between ROWS. Reels start reelFallInDelay x 1.25 ms apart (1.25 = the normal padding
+ * multiplier), so that sets the gap between REELS. Anticipated reels still wait longer, as before.
+ */
+export const DROP_IN_MODE: 'rows' | 'single' | 'classic' = 'classic';
+const DROP_IN_TIMING = {
+	/** gap between rows, gap between reels (ms), fall speed (px per ms) */
+	rows: { rowGap: 165, reelGap: 36, speed: 3.6 },
+	single: { rowGap: 85, reelGap: 85 * 4, speed: 6.5 },
+	classic: { rowGap: 30, reelGap: 100, speed: 3.5 },
+}[DROP_IN_MODE];
+const DROP_IN = {
+	symbolFallInInterval: DROP_IN_TIMING.rowGap,
+	reelFallInDelay: DROP_IN_TIMING.reelGap / SPIN_OPTIONS_SHARED.reelPaddingMultiplierNormal,
+	symbolFallInSpeed: DROP_IN_TIMING.speed,
+};
+
+/**
+ * Scatter anticipation: each anticipating reel holds longer than the one before. Hold = (first + step x (level - 1))
+ * x reelFallInDelay (80 ms in the classic drop): 1st ~0.9 s, 2nd ~1.2 s, 3rd ~1.5 s, 4th ~1.8 s.
+ */
+export const ANTICIPATION = {
+	first: 11,
+	step: 4,
+	/** on an anticipating reel the symbols drop in one by one, bottom to top, this many ms apart */
+	symbolGap: 170,
 };
 
 export const SPIN_OPTIONS_DEFAULT = {
 	...SPIN_OPTIONS_SHARED,
-	symbolFallInSpeed: 3.5,
-	symbolFallInInterval: 30,
+	...DROP_IN,
 	symbolFallInBounceSpeed: 0.15,
 	symbolFallInBounceSizeMulti: 0.5,
 	symbolFallOutSpeed: 3.5,

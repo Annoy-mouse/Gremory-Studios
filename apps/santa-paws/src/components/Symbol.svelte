@@ -6,6 +6,7 @@
 	import SymbolSprite from './SymbolSprite.svelte';
 	import FrostCell from './FrostCell.svelte';
 	import BaubleCell from './BaubleCell.svelte';
+	import ScatterCell from './ScatterCell.svelte';
 	import { FROST_SYMBOLS } from '../frost/game';
 	import { getSymbolBackgroundInfo, getSymbolInfo } from '../game/utils';
 	import type { SymbolState, RawSymbol } from '../game/types';
@@ -49,7 +50,10 @@
 	});
 </script>
 
-{#if isBauble}
+{#if props.rawSymbol.name === 'S'}
+	<!-- the Scatter is the Christmas tree (src/scatter) -->
+	<ScatterCell state={props.state} x={props.x} y={props.y} oncomplete={props.oncomplete} />
+{:else if isBauble}
 	<BaubleCell
 		multiplier={props.rawSymbol.multiplier}
 		taken={(props.rawSymbol.name as string) === 'M_TAKEN'}
