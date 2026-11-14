@@ -21,7 +21,11 @@ export type ScatterSound =
 	| 'scatter_tree_magic'
 	| 'scatter_anticipation_resolve'
 	| 'scatter_sleigh_swell'
-	| 'scatter_sleigh_loop';
+	| 'scatter_sleigh_loop'
+	| 'bauble_land'
+	| 'bauble_reveal'
+	| 'bauble_fall'
+	| 'bauble_fall_group';
 
 type Sprite = Record<ScatterSound, [number, number] | [number, number, boolean]>;
 

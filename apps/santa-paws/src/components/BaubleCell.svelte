@@ -1,5 +1,6 @@
 <script lang="ts">
-	// A Multiplier Wild drawn as a Christmas bauble (src/baubles). Maps the game's symbol states onto bauble states:
+	// A Multiplier Wild or a Wild drawn as a Christmas bauble (src/baubles) - the same bauble; a Wild shows WILD.
+	// Landing, heartbeat and falling go through the director, so baubles acting together share one master timeline. Maps the game's symbol states onto bauble states:
 	//   spin / static / postWinStatic -> hanging, value readable     land -> land, globe spin, reveal, heartbeat
 	//   win -> heartbeat (the game is using it)                      explosion -> falls off the tree (never breaks)
 	// mode 'overlay' is the copy the game shows over the board while it collects multipliers: it pulses, then falls
@@ -9,7 +10,7 @@
 	import { Container } from 'pixi.js';
 	import { getContextApp, getContextParent } from 'pixi-svelte';
 
-	import { Bauble, loadBaubleAtlas } from '../baubles';
+	import { Bauble, baubleDirector, loadBaubleAtlas, type BaubleFace } from '../baubles';
 	import { BAUBLE_SCALE, baubleColourAt, rememberBaubleColour, toBaubleValue } from '../baubles/game';
 	import { defaultQuality, getGameFrostFx } from '../frost/game';
 	import { QUALITY } from '../frost';
@@ -19,6 +20,8 @@
 
 	type Props = {
 		multiplier?: number;
+		/** a Wild (W): the bauble shows WILD */
+		wild?: boolean;
 		state: SymbolState;
 		taken?: boolean;
 		mode?: 'board' | 'overlay';
@@ -53,6 +56,7 @@
 	gsap.ticker.add(tracker);
 
 	const done = () => props.oncomplete?.();
+	const face = (): BaubleFace => (props.wild ? 'WILD' : toBaubleValue(props.multiplier));
 
 	$effect(() => {
 		holder.position.set(props.x ?? 0, props.y ?? 0);
@@ -73,7 +77,7 @@
 				// the string stops at the top of its own cell, so it never draws over the symbol above
 				stringTop: -SYMBOL_SIZE / 2,
 				colour: baubleColourAt(cell.reel, cell.row),
-				value: toBaubleValue(props.multiplier),
+				value: face(),
 			});
 			holder.addChild(b);
 			b.showSettled();
@@ -83,10 +87,10 @@
 
 	// the value always follows the game result
 	$effect(() => {
-		bauble?.setLook(bauble.colour, toBaubleValue(props.multiplier));
+		bauble?.setLook(bauble.colour, face());
 	});
 
-	const fall = (b: Bauble) => (falling ??= b.release());
+	const fall = (b: Bauble) => (falling ??= baubleDirector.fall(b));
 	// act once per real state change (the game refreshes symbol data often; that must not replay animations)
 	let handled: { state: SymbolState; bauble: Bauble | undefined } | undefined;
 
@@ -105,15 +109,15 @@
 		if (handled && handled.state === state && handled.bauble === b) return;
 		handled = { state, bauble: b };
 		if (props.mode === 'overlay') {
-			if (state === 'win') b.heartbeat().then(done);
+			if (state === 'win') baubleDirector.heartbeat(b).then(done);
 			return;
 		}
 		switch (state) {
 			case 'land':
-				b.land().then(done);
+				baubleDirector.land(b).then(done);
 				break;
 			case 'win':
-				b.heartbeat().then(done);
+				baubleDirector.heartbeat(b).then(done);
 				break;
 			case 'explosion':
 				fall(b).then(done);

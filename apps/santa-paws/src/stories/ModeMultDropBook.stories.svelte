@@ -63,3 +63,14 @@
 	})}
 	{template}
 />
+
+<!-- a WILD bauble and two multiplier baubles on one grid: the Wild wins, beats with the multipliers and falls with them -->
+<Story
+	name="wild and multiplier baubles"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => play(books.find((b) => b.id === 2825)!),
+	})}
+	{template}
+/>

@@ -12,6 +12,9 @@ export const BAUBLE_COLOURS = ['ruby', 'emerald', 'sapphire', 'amethyst', 'champ
 export type BaubleColour = (typeof BAUBLE_COLOURS)[number];
 export const BAUBLE_VALUES = [2, 3, 4, 5, 10, 25, 50, 100, 200, 500, 1000] as const;
 export type BaubleValue = (typeof BAUBLE_VALUES)[number];
+/** what a bauble shows: a multiplier value, or WILD (the Wild symbol is the same bauble with WILD lettering) */
+export type BaubleFace = BaubleValue | 'WILD';
+export const BAUBLE_FACES: readonly BaubleFace[] = [...BAUBLE_VALUES, 'WILD'];
 
 type Frames = Record<string, number[]>;
 type Sheet = { file: string; size: [number, number]; frames: Frames };

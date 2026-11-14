@@ -19,7 +19,7 @@ OUT = os.path.join(HERE, '..', '..', 'src', 'baubles', 'assets')
 os.makedirs(OUT, exist_ok=True)
 
 COLOURS = ['ruby', 'emerald', 'sapphire', 'amethyst', 'champagne', 'cyan', 'rose', 'pearl', 'copper', 'teal']
-VALUES = ['2', '3', '4', '5', '10', '25', '50', '100', '200', '500', '1000']
+VALUES = ['2', '3', '4', '5', '10', '25', '50', '100', '200', '500', '1000', 'WILD']  # WILD: the Wild bauble
 GEOM = {'view': 1.15, 'radius': 0.62, 'centreY': -0.08, 'textLon': 70.0, 'textLat': 35.0}
 TIERS = {'hd': {'body': 384, 'pattern': (1024, 512), 'text': (512, 256), 'gutter': 8},
          'sd': {'body': 192, 'pattern': (512, 256), 'text': (256, 128), 'gutter': 4}}
@@ -106,4 +106,8 @@ with open(os.path.join(OUT, 'baubles.json'), 'w', encoding='utf-8') as f:
 ref = Image.open(os.path.join(M, 'preview_ruby_25.png')).convert('RGBa')
 pic = ref.crop((110, 70, 914, 874)).resize((200, 200), Image.LANCZOS).convert('RGBA')
 pic.save(os.path.join(HERE, '..', '..', 'src', 'assets', 'paytable', 'M.png'), optimize=True)
+# paytable picture for the Wild (W): the ruby bauble showing WILD
+ref = Image.open(os.path.join(M, 'preview_ruby_WILD.png')).convert('RGBa')
+pic = ref.crop((110, 70, 914, 874)).resize((200, 200), Image.LANCZOS).convert('RGBA')
+pic.save(os.path.join(HERE, '..', '..', 'src', 'assets', 'paytable', 'W.png'), optimize=True)
 print('ok')

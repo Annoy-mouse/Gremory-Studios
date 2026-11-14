@@ -1,7 +1,8 @@
 <script lang="ts" module>
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 
-	// Christmas bauble multipliers (src/baubles): globe spin, reveal, heartbeat, hold and the fall.
+	// Christmas baubles (src/baubles): Wilds and Multiplier Wilds - one renderer, synchronised spin, reveal,
+	// heartbeat and fall, and the bauble sounds mixed under the symbol shatter.
 	const { Story } = defineMeta({
 		title: 'BAUBLE MULTIPLIERS/Baubles',
 		parameters: { layout: 'fullscreen' },
@@ -16,6 +17,14 @@
 	<BaubleLab view="single" />
 </Story>
 
+<Story name="WILD and 25x together">
+	<BaubleLab view="pair" />
+</Story>
+
+<Story name="Five mixed">
+	<BaubleLab view="mixed" />
+</Story>
+
 <Story name="All colours">
 	<BaubleLab view="row" />
 </Story>
@@ -25,5 +34,5 @@
 </Story>
 
 <Story name="Mobile quality">
-	<BaubleLab view="row" quality="sd" />
+	<BaubleLab view="mixed" quality="mobile" />
 </Story>

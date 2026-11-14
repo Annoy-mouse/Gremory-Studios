@@ -407,9 +407,28 @@ def text_obj(name, body, font, layer, extrude, bevel, offset, z, mat):
 def build_text(value, layer):
     """'<value>x' in Luckiest Guy: puffy bevelled gold letters on a thick dark outline, fitted into the 2:1 area."""
     font = bpy.data.fonts.load(FONT, check_existing=True)
-    body = f'{value}×'
+    body = f'{value}×' if str(value).isdigit() else str(value)  # multipliers get the ×; WILD is written as is
     front = text_obj(f'{layer}_gold', body, font, layer, extrude=0.05, bevel=0.028, offset=0.0, z=0.0, mat=lettering_gold)
-    back = text_obj(f'{layer}_outline', body, font, layer, extrude=0.03, bevel=0.02, offset=0.095, z=-0.09, mat=lettering_outline)
+    if str(value).isdigit():
+        back = text_obj(f'{layer}_outline', body, font, layer, extrude=0.03, bevel=0.02, offset=0.095, z=-0.09, mat=lettering_outline)
+    else:
+        # words (WILD): the curve offset spikes on W / I corners, so the outline is the letters rounded outwards by a
+        # thick bevel instead - same thickness and soft look as the numbers' outline, no spikes; slightly tighter
+        # spacing so the word fills the same area as '1000x'
+        # words (WILD): Blender's curve offset / bevel spike on the W's sharp corners, so only the gold letters are
+        # rendered here and outline_words.py adds the dark outline in 2D (same colour and thickness, no spikes)
+        # readable on a small ball: generous spacing so the thin I never touches the W or L, and a narrower word that
+        # stays on the flatter front of the sphere (the sides squash letters as they curve away)
+        front.data.space_character = 1.12
+        bpy.context.view_layer.update()
+        bb = [Vector(c) for c in front.bound_box]
+        x0, x1 = min(c.x for c in bb), max(c.x for c in bb)
+        y0, y1 = min(c.y for c in bb), max(c.y for c in bb)
+        k = min(1.36 / (x1 - x0), 0.62 / (y1 - y0))
+        front.scale = (k, k, k)
+        front.location.x = -(x0 + x1) / 2 * k
+        front.location.y = -(y0 + y1) / 2 * k
+        return
     bpy.context.view_layer.update()
     # centre on the real outline (the font's own vertical centring is off), then fill the 2.0 x 1.0 area
     bb = [Vector(c) for c in back.bound_box]

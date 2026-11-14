@@ -1,4 +1,4 @@
-// A Christmas bauble multiplier: hangs on its string, lands, spins like a globe, reveals its value, pulses,
+// A Christmas bauble (Multiplier Wild or Wild - the same bauble, only the lettering differs): hangs on its string, lands, spins like a globe, reveals its value, pulses,
 // holds until the game is done with it, then falls off the bottom of the screen. It never breaks.
 //
 //   Bauble (cell centre)
@@ -10,7 +10,7 @@
 import { gsap } from 'gsap';
 import { Container, Mesh, MeshGeometry, Rectangle, Sprite, Texture, type Shader } from 'pixi.js';
 
-import type { BaubleAtlas, BaubleColour, BaubleValue } from './assets';
+import type { BaubleAtlas, BaubleColour, BaubleFace } from './assets';
 import { BAUBLE } from './config';
 import { createBaubleShader, uniformsOf, type BaubleUniforms } from './shader';
 import type { FrostFx } from '../frost';
@@ -23,7 +23,8 @@ export type BaubleOptions = {
 	/** cell size in pixels */
 	size: number;
 	colour: BaubleColour;
-	value: BaubleValue;
+	/** a multiplier value, or 'WILD' */
+	value: BaubleFace;
 	seed?: number;
 	/** y (relative to the cell centre) where the string starts; it is cut off above this and the swing pivots here.
 	 *  Default: the top of the art frame. */
@@ -44,7 +45,7 @@ export class Bauble extends Container {
 	private active?: gsap.core.Timeline;
 	private swing?: gsap.core.Tween;
 	private _colour: BaubleColour;
-	private _value: BaubleValue;
+	private _value: BaubleFace;
 	private _state: 'hidden' | 'landing' | 'held' | 'falling' | 'gone' = 'held';
 	private topY: number;
 
@@ -110,9 +111,13 @@ export class Bauble extends Container {
 	get state() {
 		return this._state;
 	}
+	/** 'wild' or 'multiplier' (gameplay function; the art and animation are identical) */
+	get kind() {
+		return this._value === 'WILD' ? ('wild' as const) : ('multiplier' as const);
+	}
 
 	/** change the colour (decoration) and/or the value shown (from the game result) */
-	setLook(colour: BaubleColour, value: BaubleValue) {
+	setLook(colour: BaubleColour, value: BaubleFace) {
 		this._colour = colour;
 		this._value = value;
 		this.applyLook();
@@ -198,18 +203,28 @@ export class Bauble extends Container {
 	 * Resolves settled and readable; the bauble then holds (sways) until `release()`.
 	 */
 	land(): gsap.core.Timeline {
+		const tl = this.landTimeline();
+		tl.play();
+		return tl;
+	}
+
+	/**
+	 * The landing sequence as a paused timeline, identical for every bauble (WILD or multiplier): same turns, same
+	 * direction, same easing - no random offsets. The director (director.ts) adds several to one master timeline so
+	 * baubles in the same group spin, slow, reveal and beat together.
+	 */
+	landTimeline(): gsap.core.Timeline {
 		this.kill();
 		this.visible = true;
 		this.hang.alpha = 1;
 		this._state = 'landing';
 		const S = this.size;
 		const T = BAUBLE.time;
-		const r = this.rng;
-		const turns = BAUBLE.spinTurns + Math.floor(r() * 2);
-		const dir = r() < 0.5 ? -1 : 1;
+		const turns = BAUBLE.spinTurns;
+		const dir = 1;
 		this.faceFront();
 		this.u.uRot = dir * (turns * TWO_PI + Math.PI); // start with the value on the far side
-		const tl = gsap.timeline({ onComplete: () => this.hold() });
+		const tl = gsap.timeline({ paused: true, onComplete: () => this.hold() });
 		tl.addLabel('land', 0).addLabel('spin', T.spin).addLabel('slow', T.slow).addLabel('reveal', T.reveal).addLabel('heartbeat', T.heartbeat);
 
 		// 1. landing: drop in, the string takes the weight (a small stretch), a playful bounce
@@ -234,7 +249,7 @@ export class Bauble extends Container {
 		return tl;
 	}
 
-	private heartbeatTimeline() {
+	heartbeatTimeline() {
 		const tl = gsap.timeline();
 		const H = BAUBLE.heartbeat;
 		tl.to(this.u, { uTextScale: H.first, duration: 0.07, ease: 'power2.out' })
@@ -271,7 +286,26 @@ export class Bauble extends Container {
 	 * clipped at its cell or the board mask. Resolves once it is off-screen and cleaned up. Never breaks.
 	 */
 	release(): Promise<void> {
-		if (this._state === 'falling' || this._state === 'gone') return Promise.resolve();
+		const tl = this.fallTimeline();
+		if (!tl) return Promise.resolve();
+		return new Promise((resolve) => {
+			tl.eventCallback('onComplete', () => {
+				this.finishFall();
+				resolve();
+			});
+			tl.play();
+		});
+	}
+
+	/**
+	 * The fall as a paused timeline (undefined if it is already falling or gone). Every bauble uses the same gravity
+	 * (BAUBLE.fall.gravity, constant acceleration from rest), so baubles released together start on the same frame and
+	 * accelerate identically; one higher up simply travels further. `side` (+1 / -1) is the tilt direction; the
+	 * director alternates it so a group doesn't all lean the same way. Call finishFall() when it completes
+	 * (release() and the director do).
+	 */
+	fallTimeline(side: 1 | -1 = 1): gsap.core.Timeline | undefined {
+		if (this._state === 'falling' || this._state === 'gone') return undefined;
 		this.kill();
 		this._state = 'falling';
 		const fx = this.o.fx;
@@ -287,16 +321,10 @@ export class Bauble extends Container {
 		this.hang.rotation = rot;
 		const screenBottom = fx.layer.toLocal({ x: 0, y: fx.renderer.screen.height }).y;
 		const distance = screenBottom - p.y + S * k * 0.5;
-		const t = Math.min(BAUBLE.fall.max, Math.max(BAUBLE.fall.min, Math.sqrt((2 * distance) / (BAUBLE.fall.gravity * S * k))));
-		const r = this.rng;
-		const side = r() < 0.5 ? -1 : 1;
-		return new Promise((resolve) => {
-			const tl = gsap.timeline({
-				onComplete: () => {
-					this.finishFall();
-					resolve();
-				},
-			});
+		// same gravity for every bauble: the time follows from the distance (no per-bauble clamping)
+		const t = Math.min(BAUBLE.fall.max, Math.sqrt((2 * distance) / (BAUBLE.fall.gravity * S * k)));
+		{
+			const tl = gsap.timeline({ paused: true });
 			// release: the string lets go, a small tilt and a sparkle
 			tl.to(this.hang, { rotation: rot + side * 0.14, duration: BAUBLE.fall.release, ease: 'power1.out' }, 0)
 				.call(() => this.sparkle(3, 0.15, -0.35), [], 0)
@@ -305,10 +333,11 @@ export class Bauble extends Container {
 				.to(this.hang, { x: p.x + side * S * k * 0.12, rotation: rot + side * 0.55, duration: t, ease: 'power1.in' }, BAUBLE.fall.release * 0.6)
 				.to(this.u, { uRot: side * 0.9, duration: t, ease: 'power1.in' }, BAUBLE.fall.release * 0.6);
 			this.active = tl;
-		});
+			return tl;
+		}
 	}
 
-	private finishFall() {
+	finishFall() {
 		this.active = undefined;
 		this.hang.parent?.removeChild(this.hang);
 		this.addChild(this.hang);

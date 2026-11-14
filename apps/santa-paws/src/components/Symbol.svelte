@@ -29,7 +29,9 @@
 	// layered frost art (src/frost) replaces the sample art for these symbols
 	const frostId = $derived(FROST_SYMBOLS[props.rawSymbol.name]);
 	// Multiplier Wilds are Christmas baubles (src/baubles); M_TAKEN = already collected by the game
-	const isBauble = $derived(props.rawSymbol.name === 'M' || (props.rawSymbol.name as string) === 'M_TAKEN');
+	// Wilds (W) are the same bauble showing WILD (they never crack: they fall when the game releases them)
+	const isWild = $derived(props.rawSymbol.name === 'W');
+	const isBauble = $derived(props.rawSymbol.name === 'M' || (props.rawSymbol.name as string) === 'M_TAKEN' || isWild);
 
 	// Symbols without final Santa Paws art (READMEART.md) are drawn as a coloured disc with their name, so they can
 	// never be mistaken for another symbol. Their explosion still uses the normal animation.
@@ -55,6 +57,7 @@
 	<ScatterCell state={props.state} x={props.x} y={props.y} oncomplete={props.oncomplete} />
 {:else if isBauble}
 	<BaubleCell
+		wild={isWild}
 		multiplier={props.rawSymbol.multiplier}
 		taken={(props.rawSymbol.name as string) === 'M_TAKEN'}
 		state={props.state}

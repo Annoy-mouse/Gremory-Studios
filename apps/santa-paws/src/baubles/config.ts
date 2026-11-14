@@ -27,7 +27,7 @@ export const BAUBLE = {
 		release: 0.1,
 		/** cell sizes per second squared */
 		gravity: 26,
-		min: 0.3,
-		max: 0.55,
+		/** safety cap only (a very tall screen); every bauble uses the same gravity */
+		max: 1.2,
 	},
 };

@@ -5,6 +5,7 @@ import { stateBet } from 'state-shared';
 
 import { eventEmitter } from './eventEmitter';
 import { scatterGame } from '../scatter/game';
+import { baubleAudio } from '../baubles/audio';
 import { playBookEvent } from './utils';
 import { winLevelMap, type WinLevel, type WinLevelData } from './winLevelMap';
 import { stateGame, stateGameDerived, setAnticipationLevels } from './stateGame.svelte';
@@ -207,6 +208,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
 		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
+		// the symbol shatter leads the mix: falling baubles' sounds duck under it
+		baubleAudio.noteShatter();
 		await eventEmitter.broadcastAsync({
 			type: 'tumbleBoardExplode',
 			explodingPositions: bookEvent.explodingSymbols,

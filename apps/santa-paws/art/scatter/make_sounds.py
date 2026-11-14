@@ -361,6 +361,80 @@ def sleigh_loop():
     return s * (0.45 / np.max(np.abs(s)))
 
 
+def bandpass(x, lo, hi):
+    return hp_fast(lp_fast(x, hi), lo)
+
+
+def whoosh(dur, start=0.0):
+    """a soft airy whoosh that falls in pitch: noise bands fading from high to low"""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal(n)
+    out = np.zeros(n)
+    bands = [(3200, 7000, 0.0), (1800, 3600, 0.3), (900, 2000, 0.55), (400, 1100, 0.8)]
+    for lo, hi, centre in bands:
+        e = np.exp(-((t / dur - centre) ** 2) / 0.05)
+        out += bandpass(noise, lo, hi) * e
+    out *= np.clip(t / 0.012, 0, 1) * np.clip((dur - t) / 0.08, 0, 1)
+    return out * 0.5
+
+
+def cap_jingle(n=2):
+    """the ornament's little metal cap jingling: a couple of tiny, quiet bells"""
+    out = np.zeros(int(0.3 * SR))
+    for k in range(n):
+        j = jingle(0.12)
+        p = int(k * rng.uniform(0.025, 0.05) * SR)
+        out[p:p + len(j)] += j[:len(out) - p] * rng.uniform(0.6, 1.0)
+    return lp_fast(out, 8000)
+
+
+def glide(f0, f1, dur, decay=0.18):
+    """a gentle glassy tone gliding down (the festive resonance as the ornament drops away)"""
+    t = t_axis(dur)
+    f = f0 * (f1 / f0) ** (t / dur)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) + 0.3 * np.sin(2.76 * ph)) * np.exp(-t / decay) * np.clip(t / 0.004, 0, 1)
+
+
+def bauble_land():
+    """a bauble lands on its string: a tiny glassy tink and a whisper of the cap (~0.25 s, soft)"""
+    b = buf(0.4)
+    place(b, chime(note('E7'), 0.3) * 0.6, 0.0, 0.6, 0.1)
+    place(b, cap_jingle(1), 0.01, 0.35, -0.1)
+    return finish(b, 0.35, 0.1)
+
+
+def bauble_reveal():
+    """the value or WILD turns to the front: a small sparkling accent (~0.3 s)"""
+    b = buf(0.5)
+    place(b, sparkle(0.25, 'A6', 3, gap=0.04), 0.0, 0.7, 0.2)
+    return finish(b, 0.3, 0.15)
+
+
+def bauble_fall():
+    """an ornament drops off the tree: soft release, cap jingle, airy downward whoosh, a falling glint (~0.45 s).
+    No impact - it leaves the screen, it doesn't hit anything."""
+    b = buf(0.6)
+    place(b, cap_jingle(2), 0.0, 0.55, -0.1)
+    place(b, whoosh(0.42), 0.02, 0.9, 0.0)
+    place(b, glide(note('A6'), note('D6'), 0.35), 0.03, 0.18, 0.15)
+    place(b, sparkle(0.2, 'D7', 3, up=False, gap=0.05), 0.06, 0.25, 0.25)
+    return finish(b, 0.42, 0.15)
+
+
+def bauble_fall_group():
+    """several ornaments let go together: one coordinated sound (not stacked copies), a little fuller (~0.55 s)"""
+    b = buf(0.7)
+    place(b, cap_jingle(4), 0.0, 0.6, 0.0)
+    place(b, whoosh(0.48), 0.0, 0.8, -0.25)
+    place(b, whoosh(0.44), 0.05, 0.6, 0.25)
+    place(b, glide(note('B6'), note('E6'), 0.4), 0.03, 0.15, -0.1)
+    place(b, glide(note('F#6'), note('B5'), 0.4), 0.06, 0.13, 0.15)
+    place(b, sparkle(0.3, 'E7', 5, up=False, gap=0.045), 0.05, 0.28, 0.3)
+    return finish(b, 0.48, 0.18)
+
+
 CUES = {
     'scatter_land_1': land_1,
     'scatter_land_2': land_2,
@@ -372,6 +446,10 @@ CUES = {
     'scatter_anticipation_resolve': anticipation_resolve,
     'scatter_sleigh_swell': sleigh_swell,
     'scatter_sleigh_loop': sleigh_loop,
+    'bauble_land': bauble_land,
+    'bauble_reveal': bauble_reveal,
+    'bauble_fall': bauble_fall,
+    'bauble_fall_group': bauble_fall_group,
 }
 
 

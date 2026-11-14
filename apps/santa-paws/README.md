@@ -178,7 +178,7 @@ Every animation returns a GSAP timeline (`pause`, `restart`, `kill`, or `await` 
 Three symbol families have their own layered art and animation systems (Blender renders + PixiJS + GSAP), each with a Storybook lab:
 
 - **A K Q J** (L1–L4): candy-cane letters in snowy ice cubes that shatter on a win. [src/frost](src/frost/README.md), Storybook **FROST SYMBOLS**.
-- **Multiplier Wilds** (M): Christmas baubles that spin, reveal their value, and fall off the tree when used. `src/baubles`, Storybook **BAUBLE MULTIPLIERS**.
+- **Multiplier Wilds** (M) and **Wilds** (W): the same Christmas bauble. A Wild shows WILD instead of a value, in any of the ten colours. They land, globe-spin, reveal, heartbeat, and fall off the tree when the game releases them. They never crack. Baubles acting together share one master GSAP timeline (`src/baubles/director.ts`), so they spin, beat and fall in exact sync, and their soft ornament-drop sound sits under the symbol shatter (`src/baubles/audio.ts`). `src/baubles`, Storybook **BAUBLE MULTIPLIERS**.
 - **Scatter** (S): a Christmas tree with a golden S. It lands, anticipates, and celebrates the bonus with its own synthesised Christmas sounds. [src/scatter](src/scatter/README.md), Storybook **SCATTER**.
 
 ## Running the game app
