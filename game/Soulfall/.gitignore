@@ -1,0 +1,34 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Node
+node_modules/
+frontend/dist/
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Rust optimizer build output
+math/optimizer/target/
+
+# Math outputs (large; regenerate or store via LFS releases)
+math/library/
+math/optimization_files/
+math/publish_files/*
+!math/publish_files/.gitkeep
+!math/publish_files/README.md
+
+# Books copied into the client
+frontend/public/books/
+
+# Local env
+.env
+.env.*
