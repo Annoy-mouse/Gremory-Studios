@@ -5,7 +5,7 @@
 
 	import GremoryHud from './GremoryHud.svelte';
 	import { createEngineHudAdapter } from './adapters/engine.svelte';
-	import type { HudGameInfo, HudTheme } from './types';
+	import type { HudGameInfo, HudResume, HudTheme } from './types';
 	import type { HudThemeName } from './themes';
 
 	type Props = {
@@ -19,6 +19,8 @@
 		keyboardSpin?: boolean;
 		/** receives the adapter, e.g. to call notifyFeature() from the game */
 		onadapter?: (adapter: ReturnType<typeof createEngineHudAdapter>) => void;
+		/** a round left open when the game reloaded: the HUD asks Resume / Skip to result (see PanelResume) */
+		resume?: HudResume | null;
 	};
 	const props: Props = $props();
 
@@ -31,5 +33,5 @@
 </script>
 
 {#if stateUi.config.mode !== 'replay'}
-	<GremoryHud {adapter} info={props.info} theme={props.theme} keyboardSpin={props.keyboardSpin ?? true} />
+	<GremoryHud {adapter} info={props.info} theme={props.theme} keyboardSpin={props.keyboardSpin ?? true} resume={props.resume} />
 {/if}

@@ -12,7 +12,7 @@ import sys
 from PIL import Image, ImageChops, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-files = sys.argv[1:] or [os.path.join(HERE, 'masters', 'text_WILD.png')]
+files = sys.argv[1:] or [os.path.join(HERE, 'masters', f'text_{v}.png') for v in ('2', '3', '4', '5', '10', '25', '50', '100', '200', '500', '1000', 'WILD')]
 for path in files:
     gold = Image.open(path).convert('RGBA')
     W, H = gold.size

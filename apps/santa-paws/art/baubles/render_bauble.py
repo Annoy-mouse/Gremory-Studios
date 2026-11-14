@@ -409,7 +409,7 @@ def build_text(value, layer):
     font = bpy.data.fonts.load(FONT, check_existing=True)
     body = f'{value}×' if str(value).isdigit() else str(value)  # multipliers get the ×; WILD is written as is
     front = text_obj(f'{layer}_gold', body, font, layer, extrude=0.05, bevel=0.028, offset=0.0, z=0.0, mat=lettering_gold)
-    if str(value).isdigit():
+    if False:  # every value now uses the clean 2D outline (outline_words.py); the 3D offset outline stepped badly
         back = text_obj(f'{layer}_outline', body, font, layer, extrude=0.03, bevel=0.02, offset=0.095, z=-0.09, mat=lettering_outline)
     else:
         # words (WILD): the curve offset spikes on W / I corners, so the outline is the letters rounded outwards by a
@@ -419,12 +419,13 @@ def build_text(value, layer):
         # rendered here and outline_words.py adds the dark outline in 2D (same colour and thickness, no spikes)
         # readable on a small ball: generous spacing so the thin I never touches the W or L, and a narrower word that
         # stays on the flatter front of the sphere (the sides squash letters as they curve away)
-        front.data.space_character = 1.12
+        word = not str(value).isdigit()
+        front.data.space_character = 1.12 if word else 0.96
         bpy.context.view_layer.update()
         bb = [Vector(c) for c in front.bound_box]
         x0, x1 = min(c.x for c in bb), max(c.x for c in bb)
         y0, y1 = min(c.y for c in bb), max(c.y for c in bb)
-        k = min(1.36 / (x1 - x0), 0.62 / (y1 - y0))
+        k = min((1.36 if word else 1.6) / (x1 - x0), (0.62 if word else 0.66) / (y1 - y0))
         front.scale = (k, k, k)
         front.location.x = -(x0 + x1) / 2 * k
         front.location.y = -(y0 + y1) / 2 * k

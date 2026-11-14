@@ -41,6 +41,17 @@ export type FrostSymbolOptions = {
 	seed?: number;
 };
 
+/** the Christmas Star's own look: warm candy-heart glow, sugar sparkles, gingerbread / icing / candy crumbs */
+/** the Bone's motion: the bell's idle sway and the happy wag (radians) */
+const BONE_LOOK = { bellSway: 0.09, wag: 0.05 };
+
+const STAR_LOOK = {
+	heartTint: 0xffa040,
+	breathe: 0.22,
+	sparkleTints: [0xffffff, 0xffe9b0, 0xffd27a] as number[],
+	crumbTints: [0x8a4a1c, 0xa65a24, 0x6e3812, 0xfff6ec, 0xd8202a] as number[],
+};
+
 export class FrostSymbol extends Container {
 	readonly size: number;
 	readonly layers = {} as Record<FrostLayer, Sprite>;
@@ -105,7 +116,14 @@ export class FrostSymbol extends Container {
 		this.sweepMask.setSize(W, W);
 		this.sweepBox.addChild(this.sweepBand, this.sweepMask);
 		this.sweepBox.visible = false;
-		this.letterGroup.addChild(sprite('shadow'), sprite('letter'), sprite('spec'), sprite('glow'), this.sweepBox);
+		this.letterGroup.addChild(sprite('shadow'), sprite('letter'), sprite('core'), sprite('deco'), sprite('spec'), sprite('glow'), this.sweepBox);
+		// layers that swing or bounce on their own pivot (the Bone's bow and bell)
+		for (const [layer, [ax, ay]] of Object.entries(o.atlas.anchors)) {
+			const sp = this.layers[layer as FrostLayer];
+			if (!sp) continue;
+			sp.anchor.set(ax, ay);
+			sp.position.set((ax - 0.5) * W, (ay - 0.5) * W);
+		}
 		this.layers.spec.blendMode = 'add';
 		this.layers.glow.blendMode = 'add';
 		this.layers.glow.alpha = 0;
@@ -134,6 +152,16 @@ export class FrostSymbol extends Container {
 		this.pieces.visible = false;
 		this.addChild(this.art, this.pieces);
 		this.buildFlakes();
+	}
+
+	/** the Christmas Star (H4): gingerbread cookie with a glowing candy heart */
+	get isStar() {
+		return this.o.atlas.id === 'STAR';
+	}
+
+	/** the Christmas Dog Bone (H6): gingerbread bone with a bow and a bell that swing on their own */
+	get isBone() {
+		return this.o.atlas.id === 'BONE';
 	}
 
 	/** true after a win has destroyed the symbol (the cell is empty until reset / spawn) */
@@ -222,6 +250,13 @@ export class FrostSymbol extends Container {
 		T.push(gsap.to(this.back, { x: S * 0.006, y: S * 0.004, duration: pick(r, [4, 6]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 4 }));
 		T.push(gsap.to(this.letterGroup, { y: -S * 0.006, duration: pick(r, [2.6, 3.6]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 3 }));
 		T.push(gsap.to(this.layers.spec, { alpha: 0.65, duration: pick(r, [2.2, 3.4]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 3 }));
+		if (this.isStar) {
+			// the Star's candy heart breathes: its glow swells and settles, warm light washing over the cookie
+			const glow = this.layers.glow;
+			glow.tint = STAR_LOOK.heartTint;
+			T.push(gsap.fromTo(glow, { alpha: 0 }, { alpha: STAR_LOOK.breathe, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 1.6 }));
+			T.push(gsap.fromTo(this.layers.core, { alpha: 0.85 }, { alpha: 1, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+		}
 		// occasional events at random intervals
 		const every = (min: number, max: number, fn: () => void) => {
 			const next = () => {
@@ -235,6 +270,16 @@ export class FrostSymbol extends Container {
 			};
 			next();
 		};
+		if (this.isBone) {
+			// the bell sways on its bow; now and then the bone gives a happy little wag
+			const bell = this.layers.deco;
+			T.push(gsap.fromTo(bell, { rotation: -BONE_LOOK.bellSway }, { rotation: BONE_LOOK.bellSway, duration: 1.3, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			T.push(gsap.to(this.layers.core.scale, { x: this.layers.core.scale.x * 1.03, y: this.layers.core.scale.y * 1.03, duration: 1.1, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			every(3.5, 7, () => {
+				const g = this.letterGroup;
+				T.push(gsap.timeline().to(g, { rotation: -BONE_LOOK.wag, duration: 0.1, ease: 'sine.out' }).to(g, { rotation: BONE_LOOK.wag, duration: 0.14, ease: 'sine.inOut' }).to(g, { rotation: 0, duration: 0.3, ease: 'elastic.out(1, 0.4)' }));
+			});
+		}
 		if (this.q.idleSweep) every(4, 9, () => this.sweep());
 		if (this.q.idleSparkle) {
 			every(1.6, 4, () => this.glint(this.frostPoint(), 0.16));
@@ -353,7 +398,7 @@ export class FrostSymbol extends Container {
 			.to(a.scale, { x: 1.05, y: LOOK.landSquash, duration: 0.06, ease: 'power1.out', onUpdate: keepBottom })
 			.to(a.scale, { x: 1, y: 1, duration: 0.34, ease: 'elastic.out(1.1, 0.45)', onUpdate: keepBottom })
 			.fromTo(this.layers.snow, { y: -S * 0.018 }, { y: 0, duration: 0.4, ease: 'back.out(3)' }, 0.12)
-			.fromTo(this.layers.glow, { alpha: 0 }, { alpha: 0.18, duration: 0.05, yoyo: true, repeat: 1 }, 0.1)
+			.fromTo(this.layers.glow, { alpha: 0 }, { alpha: this.isStar ? 0.45 : 0.18, duration: 0.05, yoyo: true, repeat: 1 }, 0.1)
 			.call(
 				() =>
 					this.burst(0, S * 0.47, {
@@ -378,6 +423,82 @@ export class FrostSymbol extends Container {
 	}
 
 	// ------------------------------------------------------------------ win
+
+	/**
+	 * The Bone's own 'connected' moment (~0.9 s): the cookie pops forward and wags like a happy tail, the bow bounces,
+	 * and the bell rings - swinging hard on its bow and settling - with golden sparkles. Ends settled, ready to shatter.
+	 */
+	boneConnect(): gsap.core.Timeline {
+		this.killActive();
+		const S = this.S;
+		const g = this.letterGroup;
+		const bell = this.layers.deco;
+		const bow = this.layers.core;
+		const bs = { x: bow.scale.x, y: bow.scale.y };
+		const t = this.o.fx.tex;
+		const tl = gsap.timeline();
+		tl.addLabel('pop', 0)
+			.to(g.scale, { x: 1.12, y: 1.12, duration: 0.14, ease: 'back.out(3)' }, 'pop')
+			.to(g.scale, { x: 1, y: 1, duration: 0.45, ease: 'elastic.out(1, 0.45)' }, 0.5)
+			// wag, wag, wag
+			.to(g, { rotation: -0.11, duration: 0.09, ease: 'sine.out' }, 'pop')
+			.to(g, { rotation: 0.11, duration: 0.12, ease: 'sine.inOut', yoyo: true, repeat: 3 }, '>')
+			.to(g, { rotation: 0, duration: 0.3, ease: 'elastic.out(1, 0.4)' }, '>')
+			// the bow bounces
+			.to(bow.scale, { x: bs.x * 1.25, y: bs.y * 0.85, duration: 0.09, ease: 'power2.out' }, 0.05)
+			.to(bow.scale, { x: bs.x, y: bs.y, duration: 0.5, ease: 'elastic.out(1.2, 0.35)' }, 0.14)
+			// ding-a-ling: the bell swings hard and rings down
+			.to(bell, { rotation: 0.65, duration: 0.08, ease: 'power2.out' }, 0.04);
+		[-0.55, 0.45, -0.35, 0.25, -0.14, 0.06, 0].forEach((rot) => tl.to(bell, { rotation: rot, duration: 0.09, ease: 'sine.inOut' }, '>'));
+		tl.to(this.frontGlow, { alpha: 0.4, duration: 0.15, yoyo: true, repeat: 1 }, 'pop')
+			.call(() => this.sweep(), [], 0.08)
+			.call(
+				() => {
+					const bx = (bell.x / this.S) * this.S;
+					this.burst(bx, bell.y + S * 0.06, { texture: t.sparkle, count: 9, spreadX: S * 0.06, spreadY: S * 0.05, speed: [S * 0.4, S * 0.9], drag: 2.2, life: [0.4, 0.75], scale: [S * 0.0014, S * 0.0028], blend: 'add', spin: [90, 260], tint: STAR_LOOK.sparkleTints });
+				},
+				[],
+				0.06,
+			);
+		this.active = tl;
+		return tl;
+	}
+
+
+	/**
+	 * The Star's own 'connected' moment (~0.9 s): the cookie pops forward and does a happy wobble, its candy heart
+	 * flares, light glides over the icing, sugar sparkles and crumbs fly. Ends settled, ready to shatter.
+	 */
+	starConnect(): gsap.core.Timeline {
+		this.killActive();
+		const S = this.S;
+		const g = this.letterGroup;
+		const glow = this.layers.glow;
+		const t = this.o.fx.tex;
+		const tl = gsap.timeline();
+		glow.tint = STAR_LOOK.heartTint;
+		tl.addLabel('pop', 0)
+			.to(g.scale, { x: 1.16, y: 1.16, duration: 0.16, ease: 'back.out(3)' }, 'pop')
+			.to(g, { rotation: -0.16, duration: 0.12, ease: 'power2.out' }, 'pop')
+			.to(g, { rotation: 0.12, duration: 0.14, ease: 'sine.inOut' }, '>')
+			.to(g, { rotation: 0, duration: 0.42, ease: 'elastic.out(1.2, 0.35)' }, '>')
+			.to(g.scale, { x: 1, y: 1, duration: 0.4, ease: 'elastic.out(1, 0.45)' }, 0.42)
+			.fromTo(glow, { alpha: 0.2 }, { alpha: 0.5, duration: 0.12, ease: 'power2.out' }, 'pop')
+			.to(glow, { alpha: 0.25, duration: 0.55, ease: 'sine.inOut' }, 0.3)
+			.to(this.frontGlow, { alpha: 0.45, duration: 0.15, yoyo: true, repeat: 1 }, 'pop')
+			.call(() => this.sweep(), [], 0.08)
+			.call(
+				() => {
+					this.burst(0, -S * 0.08, { texture: t.sparkle, count: 10, spreadX: S * 0.32, spreadY: S * 0.32, speed: [S * 0.4, S * 1.0], drag: 2.2, life: [0.4, 0.8], scale: [S * 0.0016, S * 0.003], blend: 'add', spin: [90, 260], tint: STAR_LOOK.sparkleTints });
+					this.burst(0, -S * 0.08, { texture: t.dot, count: 8, spreadX: S * 0.25, spreadY: S * 0.25, speed: [S * 0.3, S * 0.7], gravity: S * 2.2, drag: 1, life: [0.4, 0.7], scale: [S * 0.0007, S * 0.0013], alpha: [0.85, 1], tint: STAR_LOOK.crumbTints });
+				},
+				[],
+				0.06,
+			);
+		this.active = tl;
+		return tl;
+	}
+
 
 	/** the recognition pulse alone, looping (for near-wins / previews) */
 	anticipate() {
@@ -628,6 +749,8 @@ export class FrostSymbol extends Container {
 		const t = this.o.fx.tex;
 		// tiny glass-like ice glints
 		this.burst(0, 0, { texture: t.shard, count: 26, spreadX: S * 0.3, spreadY: S * 0.3, speed: [S * 1.5, S * 4], gravity: S * 6, drag: 0.6, life: [0.4, 0.75], scale: [S * 0.0009, S * 0.0019], spin: [400, 1100], blend: 'add', tint: [0xffffff, 0xd6f0ff, 0xbfe3ff] });
+		// the Star also breaks into gingerbread crumbs, icing chips and candy shards
+		if (this.isStar || this.isBone) this.burst(0, -S * 0.05, { texture: t.shard, count: 22, spreadX: S * 0.3, spreadY: S * 0.3, speed: [S * 1.2, S * 3.2], gravity: S * 7, drag: 0.5, life: [0.45, 0.8], scale: [S * 0.0011, S * 0.0022], spin: [300, 900], tint: STAR_LOOK.crumbTints });
 		// fine snow powder, soft and slow
 		this.burst(0, 0, { texture: t.dot, count: 20, spreadX: S * 0.35, spreadY: S * 0.35, speed: [S * 0.4, S * 1.3], drag: 2.2, gravity: S * 0.6, life: [0.6, 1.0], scale: [S * 0.0015, S * 0.003], scaleEnd: 2.2, alpha: [0.35, 0.6], tint: 0xf2f8ff });
 		// sparkles
@@ -696,6 +819,10 @@ export class FrostSymbol extends Container {
 		const wasIdle = this.idleOn;
 		this.killActive();
 		this.stopIdle();
+		gsap.killTweensOf([this.letterGroup, this.letterGroup.scale, this.layers.deco, this.layers.core.scale]);
+		this.letterGroup.rotation = 0;
+		this.letterGroup.scale.set(1);
+		this.layers.deco.rotation = 0;
 		this.clearPieces();
 		this.particles.clearOwner(this);
 		this.resetVisual();

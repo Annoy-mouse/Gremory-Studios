@@ -23,8 +23,10 @@ import {
 	ANTICIPATION,
 } from './constants';
 
-const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
-	if (rawSymbol.name === 'S') {
+/** `tumble`: a symbol settling after a tumble slide (not a new landing) */
+const onSymbolLand = ({ rawSymbol, tumble }: { rawSymbol: RawSymbol; tumble?: boolean }) => {
+	// Scatters never arrive in refills: one sliding down after a tumble is not a new landing (no chime, no count)
+	if (rawSymbol.name === 'S' && !tumble) {
 		eventEmitter.broadcast({ type: 'soundScatterCounterIncrease' });
 		// the Christmas tree's own chime, by landing order this spin (src/scatter)
 		scatterGame.landSound(stateGame.scatterCounter);

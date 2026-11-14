@@ -25,7 +25,13 @@ export type ScatterSound =
 	| 'bauble_land'
 	| 'bauble_reveal'
 	| 'bauble_fall'
-	| 'bauble_fall_group';
+	| 'bauble_fall_group'
+	| 'ice_crack'
+	| 'ice_shatter_1'
+	| 'ice_shatter_2'
+	| 'ice_shatter_3'
+	| 'ice_shatter_group'
+	| 'bone_bell';
 
 type Sprite = Record<ScatterSound, [number, number] | [number, number, boolean]>;
 

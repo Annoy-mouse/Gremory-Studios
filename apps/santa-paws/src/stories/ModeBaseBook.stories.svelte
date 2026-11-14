@@ -114,3 +114,25 @@
 	})}
 	{template}
 />
+
+<!-- a Christmas Star (H4) win: the gingerbread stars connect, then shatter like the A K Q J -->
+<Story
+	name="christmas star win"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => play(books.find((b) => b.id === 3669)!),
+	})}
+	{template}
+/>
+
+<!-- a Christmas Bone (H6) win: the bone wags, its bell rings, then it shatters like the A K Q J -->
+<Story
+	name="christmas bone win"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => play(books.find((b) => b.id === 3900)!),
+	})}
+	{template}
+/>

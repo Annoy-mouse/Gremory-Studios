@@ -178,6 +178,7 @@ Every animation returns a GSAP timeline (`pause`, `restart`, `kill`, or `await` 
 Three symbol families have their own layered art and animation systems (Blender renders + PixiJS + GSAP), each with a Storybook lab:
 
 - **A K Q J** (L1–L4): candy-cane letters in snowy ice cubes that shatter on a win. [src/frost](src/frost/README.md), Storybook **FROST SYMBOLS**.
+- **Christmas Star** (H4): a gingerbread star cookie with piped royal icing, candy pearls and a glowing stained-glass candy heart, in a gold frame wrapped in tinsel. It uses the same frost renderer, and its Blender build is `build_star()` / `tinsel_frame()` in `art/frost/render_symbol.py`. Its idle has the candy heart breathing. When it connects in a win it pops, wobbles and flares, then it shatters like the A/K/Q/J (same ice sound) into real gingerbread pieces and crumbs. Storybook **FROST SYMBOLS → Christmas Star**.
 - **Multiplier Wilds** (M) and **Wilds** (W): the same Christmas bauble. A Wild shows WILD instead of a value, in any of the ten colours. They land, globe-spin, reveal, heartbeat, and fall off the tree when the game releases them. They never crack. Baubles acting together share one master GSAP timeline (`src/baubles/director.ts`), so they spin, beat and fall in exact sync, and their soft ornament-drop sound sits under the symbol shatter (`src/baubles/audio.ts`). `src/baubles`, Storybook **BAUBLE MULTIPLIERS**.
 - **Scatter** (S): a Christmas tree with a golden S. It lands, anticipates, and celebrates the bonus with its own synthesised Christmas sounds. [src/scatter](src/scatter/README.md), Storybook **SCATTER**.
 
@@ -221,6 +222,14 @@ To build: `pnpm.cmd run build --filter=santa-paws`.
 4. In production, RGS serves books from the published math. In Storybook, books come from `src/stories/data`.
 
 **Development check:** while Storybook runs (dev builds only), the board on screen is compared with the book's own board after every tumble. A mismatch logs `Santa Paws board mismatch` in the browser console, and `globalThis.__santaPawsBoardChecks` holds the tally (`ok`, `mismatches`).
+
+**Reloading during a round (Stake rule):** if the RGS still has the player's round open, the HUD asks **Unfinished round: Resume or Skip to result** before anything plays. Skip is offered for bonus rounds only.
+- **Resume** rebuilds the bonus and plays on from the last recorded event.
+- **Skip** settles the bonus's final grid and plays only its ending: the free-spins outro counts up the real total.
+
+Either way the round closes through the RGS with the book's own payout. See `src/components/ResumeBet.svelte` and `src/game/resume.svelte.ts`. To test it, open a round on the local RGS without ending it, then load the game with that `sessionID`.
+
+**A K Q J shatter sounds:** the frost symbols crackle as the ice splits and shatter as it breaks (`src/frost/audio.ts`), with three variations plus a fuller group shatter. They are batched and step down in level so a reel-by-reel ripple never clips. The game's explosion sound now plays only when other symbols explode.
 
 **Board size on screen:** `BOARD_ZOOM` in `src/game/constants.ts` sets how much larger the board is drawn per layout (currently 1.12× on desktop, landscape and tablet, 1.15× on phones in portrait, roughly matching Waylanders Forge), and `shiftY` lifts it on desktop so the frame clears the HUD bar. `BoardZoom.svelte` applies it to the frame, reels, tumble board and multiplier board together around the board's centre. Board coordinates and `SYMBOL_SIZE` don't change, so symbol and effect maths is unaffected.
 

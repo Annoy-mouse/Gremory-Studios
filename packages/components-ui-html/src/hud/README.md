@@ -43,6 +43,10 @@ two sets of controls.
 
 - **Spacebar:** if the game already binds the spacebar to spin (for example through `EnableSpaceHold`), pass
   `keyboardSpin={false}`, or remove the game's binding.
+- **Unfinished round on reload (Stake):** pass `resume={...}` (a `HudResume`: `title`, `bet`, `onresume`, optional
+  `onskip`) while the game holds a round that is still open on the RGS. The HUD shows **Unfinished round** with
+  **Resume** and, when `onskip` is given (bonus rounds), **Skip to result**. The player must choose; Esc means Resume.
+  The game decides what each choice plays. Santa Paws: `apps/santa-paws/src/components/ResumeBet.svelte`.
 - **Stop on feature:** to enable it, pass `stopOnFeature` and `onadapter={(a) => (hud = a)}`, then call
   `hud.notifyFeature()` when free spins or a bonus triggers.
 
@@ -77,6 +81,7 @@ two sets of controls.
 | --- | --- |
 | `GremoryHud.svelte` | The bar and its responsive layout; opens the panels. |
 | `HudPanel.svelte` | The shared panel shell: dialog role, focus trap, Esc, focus return, GSAP open and close. |
+| `PanelResume.svelte` | The Unfinished round prompt (Resume or Skip to result). |
 | `PanelMenu.svelte`, `PanelAutoplay.svelte`, `PanelBet.svelte`, `PanelBonus.svelte`, `PanelInfo.svelte`, `PanelHistory.svelte` | The panels. |
 | `HudChips.svelte` | Radio-group chips. |
 | `HudSwitch.svelte` | On/off switch. |

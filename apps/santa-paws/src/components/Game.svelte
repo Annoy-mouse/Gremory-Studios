@@ -22,6 +22,7 @@
 	import BoardFrame from './BoardFrame.svelte';
 	import BoardZoom from './BoardZoom.svelte';
 	import ScatterOverlay from './ScatterOverlay.svelte';
+	import { resumeState } from '../game/resume.svelte';
 	import Board from './Board.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
@@ -142,6 +143,7 @@
 		historyKey="santa-paws-history"
 		stopOnFeature
 		onadapter={(a) => (hud = a)}
+		resume={resumeState.prompt}
 	/>
 {/if}
 

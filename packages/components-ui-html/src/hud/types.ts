@@ -29,6 +29,18 @@ export type HudRound = {
 	win: number;
 };
 
+/** A round left open on the RGS when the game was reloaded (Stake: it must be restorable). */
+export type HudResume = {
+	/** what kind of round it is, e.g. 'Normal Bonus' */
+	title: string;
+	/** the bet (currency major unit) */
+	bet: number;
+	/** continue the round where it stopped */
+	onresume: () => void;
+	/** jump to the result (offered for bonus rounds); omit to offer Resume only */
+	onskip?: () => void;
+};
+
 /** Values in the currency's major unit (e.g. dollars). */
 export type HudLimit = number | null;
 

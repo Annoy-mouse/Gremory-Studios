@@ -435,6 +435,74 @@ def bauble_fall_group():
     return finish(b, 0.48, 0.18)
 
 
+def ping(f, dur=0.12, decay=0.035):
+    """one ice shard: a short glassy ping with a couple of inharmonic partials"""
+    t = t_axis(dur)
+    s = np.sin(2 * np.pi * f * t) + 0.45 * np.sin(2 * np.pi * f * 2.31 * t) + 0.2 * np.sin(2 * np.pi * f * 3.87 * t)
+    return s * np.exp(-t / decay) * np.clip(t / 0.0007, 0, 1)
+
+
+def crack_transient(dur=0.03, bright=1.0):
+    """the sharp snap of ice splitting: a very short, bright noise click (no low boom)"""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    x = hp_fast(rng.standard_normal(n), 1800) * np.exp(-t / 0.006)
+    return x * bright
+
+
+def ice_shatter(seed=0, size=1.0):
+    """ice shattering: snap, a crunchy burst of glass-like shards, then tinkling debris settling (~0.7 s).
+    Bright and crisp but rolled off at the very top; no explosion, no bass boom."""
+    global rng
+    keep = rng
+    rng = np.random.default_rng(100 + seed)
+    b = buf(1.0)
+    # 1. the snap
+    place(b, crack_transient(0.03, 1.0), 0.0, 0.9, 0)
+    place(b, crack_transient(0.02, 0.7), 0.012, 0.6, 0.3)
+    # 2. crunch: a short body of cracking ice
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    crunch = bandpass(rng.standard_normal(n), 700, 4500) * np.exp(-t / 0.035)
+    place(b, crunch, 0.004, 0.55 * size, -0.1)
+    # 3. shards: a dense burst of glassy pings, thinning out
+    for k in range(int(46 * size)):
+        at = rng.exponential(0.06)
+        f = rng.uniform(2200, 7200)
+        place(b, ping(f, 0.12, rng.uniform(0.02, 0.05)), 0.008 + at, rng.uniform(0.08, 0.2) * np.exp(-at / 0.18), rng.uniform(-0.7, 0.7))
+    # 4. debris: a few small pieces tinkling down afterwards
+    for k in range(int(10 * size)):
+        at = 0.18 + rng.uniform(0, 0.45)
+        place(b, ping(rng.uniform(3000, 6500), 0.08, 0.025), at, rng.uniform(0.04, 0.09), rng.uniform(-0.8, 0.8))
+    # 5. a whisper of frosty shimmer
+    m = int(0.5 * SR)
+    sh = hp_fast(rng.standard_normal(m), 6000) * np.exp(-np.arange(m) / SR / 0.15) * 0.03
+    place(b, sh, 0.02, 1.0, 0)
+    out = lp_fast(b[:, 0], 11000), lp_fast(b[:, 1], 11000)
+    b = np.stack(out, axis=1)
+    rng = keep
+    return finish(b, 0.72, 0.2)
+
+
+def ice_crack():
+    """the ice starting to split (before the shatter): a dry little crackle"""
+    b = buf(0.35)
+    for k in range(6):
+        place(b, crack_transient(0.012, rng.uniform(0.4, 1.0)), k * rng.uniform(0.015, 0.03), 0.5, rng.uniform(-0.4, 0.4))
+    n = int(0.15 * SR)
+    place(b, bandpass(rng.standard_normal(n), 1500, 5000) * np.exp(-np.arange(n) / SR / 0.03), 0.0, 0.25, 0)
+    return finish(b, 0.4, 0.1)
+
+
+def bone_bell():
+    """the Bone's little gold bell: a bright jingle-bell ring, struck a few times as it swings (~0.7 s)"""
+    b = buf(1.0)
+    for i, at in enumerate((0.0, 0.11, 0.22, 0.36)):
+        place(b, bell(note('A6'), 0.7, 0.35) * (1.0 - 0.18 * i), at, 0.5, -0.2 + 0.13 * i)
+        place(b, jingle(0.12), at + 0.005, 0.35 * (1 - 0.2 * i), 0.1)
+    return finish(b, 0.5, 0.25)
+
+
 CUES = {
     'scatter_land_1': land_1,
     'scatter_land_2': land_2,
@@ -450,6 +518,12 @@ CUES = {
     'bauble_reveal': bauble_reveal,
     'bauble_fall': bauble_fall,
     'bauble_fall_group': bauble_fall_group,
+    'ice_crack': ice_crack,
+    'ice_shatter_1': lambda: ice_shatter(1),
+    'ice_shatter_2': lambda: ice_shatter(2),
+    'ice_shatter_3': lambda: ice_shatter(3),
+    'ice_shatter_group': lambda: ice_shatter(4, size=1.6),
+    'bone_bell': bone_bell,
 }
 
 

@@ -68,6 +68,8 @@ LETTERS = {
         'canes': [{'loop': (0.0, 0.06, 0.8, 0.72), 'fillet': 0.0},
                   {'path': [(0.08, -0.36), (0.66, -0.86)], 'fillet': 0.0, 'z': 0.05}],
     },
+    'STAR': {'canes': []},  # the Christmas Star (H4): built by build_star(), not from canes
+    'BONE': {'canes': []},  # the Christmas Dog Bone (H6): built by build_bone()
     'J': {
         'scale': 0.876,
         'dy': -0.09,
@@ -93,6 +95,8 @@ CANDY = {
     'K': ((0.02, 0.48, 0.12), (0.35, 1.0, 0.5)),      # green and white
     'Q': ((0.05, 0.32, 0.85), (0.5, 0.8, 1.0)),       # blue and white
     'J': ((0.80, 0.45, 0.02), (1.0, 0.8, 0.3)),       # gold and white
+    'STAR': ((0.9, 0.55, 0.05), (1.0, 0.78, 0.32)),   # gold glow
+    'BONE': ((0.82, 0.02, 0.05), (1.0, 0.82, 0.5)),   # warm biscuit glow
 }
 CANE_R = 0.115      # cane tube radius (cell units, after fitting)
 FIT = 0.76          # the letter's half-size inside the opening (opening half-size is FRAME_IN = 0.86)
@@ -216,6 +220,25 @@ def add_bump(nodes, links, bsdf, scale=18.0, strength=0.12, detail=6.0):
     links.new(tex.outputs['Fac'], bump.inputs['Height'])
     links.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
     return tex
+
+
+def toon_gold(name, core, mid, deep, emit=0.35, metal=0.3, rough=0.32):
+    """cartoon gold: bright champagne where it faces you, deep amber at the turning edges, clear-coated (like the
+    bauble paint and lettering), with a little self-light so it stays warm in the winter light"""
+    m, n, l, b = material(name)
+    lw = n.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.42
+    rp = n.new('ShaderNodeValToRGB')
+    rp.color_ramp.interpolation = 'EASE'
+    rp.color_ramp.elements[0].color = (*core, 1)
+    rp.color_ramp.elements[1].position = 0.88
+    rp.color_ramp.elements[1].color = (*deep, 1)
+    rp.color_ramp.elements.new(0.45).color = (*mid, 1)
+    l.new(lw.outputs['Facing'], rp.inputs['Fac'])
+    l.new(rp.outputs['Color'], b.inputs['Base Color'])
+    l.new(rp.outputs['Color'], b.inputs['Emission Color'])
+    setp(b, metal=metal, rough=rough, coat=1.0, coat_rough=0.04, emit_k=emit)
+    return m
 
 
 # ---------------------------------------------------------------- materials
@@ -402,6 +425,7 @@ for name, loc, size, energy, colour in [
     ('rim', (0.5, 4.5, -0.6), (3.0, 0.6), 600, (0.85, 0.92, 1.0)),
     ('under', (0.0, -4.0, 2.0), (3.0, 1.0), 160, (1.0, 0.8, 0.6)),
 ]:
+    # the warm-coloured Bone would wash out under the ice symbols' bright key: it gets softer lights
     look_at(area_light(name, loc, (0, 0, 0), size, energy, colour))
 
 # softboxes seen only in reflections: give the crystal facets something to reflect
@@ -664,7 +688,8 @@ def pine(name, x, base_y, z, height, seed):
 
 # back to front: farther trees are smaller and hazier; nearer ones bigger
 for i, (x, h, dz) in enumerate([(0.2, 0.55, 0.0), (-0.42, 0.66, 0.04), (0.74, 0.64, 0.05), (-0.68, 0.92, 0.1), (0.58, 1.0, 0.12)]):
-    pine(f'pine{i}', x, -0.9, -DEPTH + 0.12 + dz, h, 40 + i)
+    if SYMBOL not in ('STAR', 'BONE'):  # the Star's and Bone's windows show only sky and snow
+        pine(f'pine{i}', x, -0.9, -DEPTH + 0.12 + dz, h, 40 + i)
 ENV_DRIFTS = [(-0.86, -0.1, -0.86, 0.17, -DEPTH + 0.2), (-0.3, 0.5, -0.86, 0.12, -DEPTH + 0.26), (0.25, 0.86, -0.86, 0.2, -DEPTH + 0.16)]
 
 # rear border: the cube's inner ice walls
@@ -681,15 +706,25 @@ me = bpy.data.meshes.new('walls')
 bm.to_mesh(me)
 walls = bpy.data.objects.new('walls', me)
 scene.collection.objects.link(walls)
-me.materials.append(ice_wall)
+me.materials.append(ice_wall if SYMBOL not in ('STAR', 'BONE') else toon_gold('wall_gold', core=(0.75, 0.48, 0.12), mid=(0.5, 0.28, 0.05), deep=(0.22, 0.09, 0.0), emit=0.12))
 link(walls, 'rear')
-box_ring('back_rim', FRAME_IN + 0.01, FRAME_IN - 0.03, -DEPTH - 0.02, -DEPTH + 0.02, ice, 'rear', bevel=0.012)
+back_rim = box_ring('back_rim', FRAME_IN + 0.01, FRAME_IN - 0.03, -DEPTH - 0.02, -DEPTH + 0.02, ice, 'rear', bevel=0.012)
+if SYMBOL in ('STAR', 'BONE'):
+    # the Star's frame is a picture frame, not an ice box: no inner walls (they read as a second, broken border);
+    # the sky backdrop is enlarged so it fills the window right up to the gold frame
+    walls.hide_render = True
+    back_rim.hide_render = True
+    for o in list(collections['bg'].objects):
+        if o.type == 'MESH' and o.data.materials and o.data.materials[0] == bgm:
+            o.scale = (1.25, 1.25, 1)
 
 # internal frost surface
 bpy.ops.mesh.primitive_plane_add(size=2 * FRAME_IN, location=(0, 0, 0.02))
 p = bpy.context.object
 p.data.materials.append(frost)
 link(p, 'frost')
+if SYMBOL in ('STAR', 'BONE'):
+    p.hide_render = True  # the Star's window has no frosted glass
 
 # the crystal letter, its silver rim and its highlight twin
 # chisel cut: a deep single-step bevel pulled inside the outline meets along the middle of each stroke, so every
@@ -827,34 +862,608 @@ def candy_material(stripe):
     return m
 
 
-stripe, glow_c = CANDY.get(SYMBOL, CANDY['A'])
-candy = candy_material(stripe)
+def star_outline(r_out, r_in, cy, tip_round, valley_round):
+    """a five-point star with rounded tips and valleys (closed loop of points, y up)"""
+    key = []
+    for k in range(10):
+        a = math.pi / 2 + k * math.pi / 5
+        r = r_out if k % 2 == 0 else r_in
+        key.append((math.cos(a) * r, math.sin(a) * r + cy))
+    loop = []
+    for k in range(10):
+        a, b_, c = key[k - 1], key[k], key[(k + 1) % 10]
+        rad = tip_round if k % 2 == 0 else valley_round
+        seg = fillet_path([a, b_, c], rad, steps=10)
+        loop.extend([(v.x, v.y) for v in seg[1:-1]])
+    return key, loop
 
-# fit: scale the designed centre lines so the letter (with its tube thickness) sits centred in the opening
-pts = [q for c in spec['canes'] for q in cane_points(c)]
-minx, maxx = min(q[0] for q in pts), max(q[0] for q in pts)
-miny, maxy = min(q[1] for q in pts), max(q[1] for q in pts)
-half = max(maxx - minx, maxy - miny) / 2 + CANE_R
-fit_k = FIT / half * spec.get('scale', 1.0)  # optical size: straight letters look bigger than the A
-cx_, cy_ = (minx + maxx) / 2, (miny + maxy) / 2 + 0.03  # a touch low: the snow cap adds height on top
-canes = []
-cane_paths = []
-letter_top = 0.0
-for i, c in enumerate(spec['canes']):
-    path = [((x - cx_) * fit_k, (y - cy_) * fit_k + spec.get('dy', 0.0)) for x, y in cane_points(c)]
-    curve_pts = fillet_path(path, c['fillet'] * fit_k)
-    letter_top = max(letter_top, max(v.y for v in curve_pts) + CANE_R)
-    canes.append(cane_mesh(f'cane{i}', curve_pts, CANE_R, candy, 'letter', z=c.get('z', 0.0), phase=i * 0.37))
-    cane_paths.append(resample(curve_pts, 0.02))
-letter = canes[0]
-# silver rim: a thin rounded band just outside the outline, behind the crystal
-for c in canes:
-    hl = c.copy()
-    hl.data = c.data.copy()
+
+def build_star():
+    """The Christmas Star (H4): a gingerbread star cookie - golden-brown baked dough with a fine crumb, glossy white
+    royal icing piped in scallops around its edge, an iced inner star and dots, red and green candy pearls at the
+    points, and a stained-glass window of glowing ruby boiled sweet at its heart (own layer 'core'). No snow."""
+    R_OUT, R_IN, CY_ = 0.735, 0.318, -0.095
+    K_ = R_OUT / 0.66
+    key, loop = star_outline(R_OUT, R_IN, CY_, 0.06, 0.04)
+    WIN_R = 0.14 * K_  # the candy window
+
+    # baked dough: lighter golden centre, deeper brown towards the edges, a fine crumb and tiny pores
+    dough, n, l, b = material('gingerbread')
+    lw = n.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.45
+    rp = n.new('ShaderNodeValToRGB')
+    rp.color_ramp.interpolation = 'EASE'
+    rp.color_ramp.elements[0].color = (0.4, 0.165, 0.05, 1)
+    rp.color_ramp.elements[1].position = 0.9
+    rp.color_ramp.elements[1].color = (0.13, 0.04, 0.01, 1)
+    rp.color_ramp.elements.new(0.5).color = (0.25, 0.085, 0.02, 1)
+    l.new(lw.outputs['Facing'], rp.inputs['Fac'])
+    spots = n.new('ShaderNodeTexNoise')
+    spots.inputs['Scale'].default_value = 18.0
+    spots.inputs['Detail'].default_value = 6.0
+    tint = n.new('ShaderNodeMix')
+    tint.data_type = 'RGBA'
+    tint.blend_type = 'MULTIPLY'
+    tint.inputs['Factor'].default_value = 0.25
+    l.new(rp.outputs['Color'], tint.inputs['A'])
+    l.new(spots.outputs['Color'], tint.inputs['B'])
+    l.new(tint.outputs['Result'], b.inputs['Base Color'])
+    l.new(tint.outputs['Result'], b.inputs['Emission Color'])
+    setp(b, rough=0.68, sss=0.06, coat=0.18, coat_rough=0.35, emit_k=0.03)
+    crumb = n.new('ShaderNodeTexNoise')
+    crumb.inputs['Scale'].default_value = 140.0
+    crumb.inputs['Detail'].default_value = 8.0
+    pores = n.new('ShaderNodeTexVoronoi')
+    pores.inputs['Scale'].default_value = 55.0
+    hmix = n.new('ShaderNodeMath')
+    hmix.operation = 'MULTIPLY_ADD'
+    hmix.inputs[1].default_value = 0.6
+    l.new(pores.outputs['Distance'], hmix.inputs[0])
+    l.new(crumb.outputs['Fac'], hmix.inputs[2])
+    bump = n.new('ShaderNodeBump')
+    bump.inputs['Strength'].default_value = 0.7
+    bump.inputs['Distance'].default_value = 0.006
+    l.new(hmix.outputs[0], bump.inputs['Height'])
+    l.new(bump.outputs['Normal'], b.inputs['Normal'])
+
+    icing, n, l, b = material('royal_icing')
+    setp(b, base=(0.97, 0.95, 0.92), rough=0.3, sss=0.25, coat=0.5, coat_rough=0.12, emit=(1.0, 0.98, 0.95), emit_k=0.12)
+    ib = n.new('ShaderNodeTexNoise')
+    ib.inputs['Scale'].default_value = 90.0
+    ibump = n.new('ShaderNodeBump')
+    ibump.inputs['Strength'].default_value = 0.08
+    l.new(ib.outputs['Fac'], ibump.inputs['Height'])
+    l.new(ibump.outputs['Normal'], b.inputs['Normal'])
+
+    # the cookie: puffy baked body with a round window cut through the middle
+    window = [(math.cos(2 * math.pi * k / 48) * WIN_R, CY_ + math.sin(2 * math.pi * k / 48) * WIN_R) for k in range(48)]
+    body = poly_curve('star', loop, [window], extrude=0.06, bevel=0.07, z=0.0, mat=dough, layer='letter')
+    body.data.bevel_resolution = 8
+    front_z = 0.06 + 0.07
+    out = poly_curve('star_outline', loop, [], extrude=0.02, bevel=0.035, offset=0.03, z=-0.09,
+                     mat=toon_gold('cookie_edge', core=(0.3, 0.11, 0.03), mid=(0.2, 0.07, 0.02), deep=(0.1, 0.03, 0.0), emit=0.05, metal=0.0, rough=0.7),
+                     layer='letter')
+    out.data.bevel_resolution = 4
+    hl = body.copy()
+    hl.data = body.data.copy()
     hl.data.materials.clear()
     hl.data.materials.append(spec_only)
     scene.collection.objects.link(hl)
     link(hl, 'spec')
+
+    def piping(name, pts2d, z, radius, wobble=0.0, freq=0.0, closed=True):
+        cd = bpy.data.curves.new(name, 'CURVE')
+        cd.dimensions = '3D'
+        cd.bevel_depth = radius
+        cd.bevel_resolution = 5
+        sp = cd.splines.new('POLY')
+        pts3 = []
+        total = len(pts2d)
+        for i, (x, y) in enumerate(pts2d):
+            dx, dy = x, y - CY_
+            rr = math.hypot(dx, dy) or 1
+            w = wobble * math.sin(i / total * 2 * math.pi * freq) if freq else 0.0
+            pts3.append((x + dx / rr * w, y + dy / rr * w, z + abs(w) * 0.6))
+        sp.points.add(len(pts3) - 1)
+        for p_, v in zip(sp.points, pts3):
+            p_.co = (*v, 1)
+        sp.use_cyclic_u = closed
+        cd.materials.append(icing)
+        o = bpy.data.objects.new(name, cd)
+        scene.collection.objects.link(o)
+        return link(o, 'letter')
+
+    def resample_loop(pts, n_):
+        P = [Vector((x, y, 0)) for x, y in pts] + [Vector((pts[0][0], pts[0][1], 0))]
+        seg = [(P[i + 1] - P[i]).length for i in range(len(P) - 1)]
+        tot = sum(seg)
+        out_, d, i = [], 0.0, 0
+        for k in range(n_):
+            target = tot * k / n_
+            while i < len(seg) - 1 and d + seg[i] < target:
+                d += seg[i]
+                i += 1
+            f = (target - d) / seg[i] if seg[i] else 0
+            q = P[i].lerp(P[i + 1], f)
+            out_.append((q.x, q.y))
+        return out_
+
+    # scalloped icing border just inside the edge
+    _, edge_in = star_outline(R_OUT * 0.86, R_IN * 0.88, CY_, 0.05, 0.03)
+    piping('icing_border', resample_loop(edge_in, 420), front_z + 0.004, 0.017, wobble=0.012, freq=70)
+    # iced inner star
+    _, inner = star_outline(R_OUT * 0.56, R_IN * 0.7, CY_, 0.025, 0.02)
+    piping('icing_inner', resample_loop(inner, 260), front_z + 0.004, 0.012)
+    # iced ring around the candy window
+    ring = [(math.cos(2 * math.pi * k / 64) * (WIN_R + 0.025), CY_ + math.sin(2 * math.pi * k / 64) * (WIN_R + 0.025)) for k in range(64)]
+    piping('icing_ring', ring, front_z + 0.004, 0.016, wobble=0.006, freq=16)
+    # icing dots between the inner star's points
+    for k in range(1, 10, 2):
+        x, y = key[k]
+        dx, dy = x * 0.86, CY_ + (y - CY_) * 0.86
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=0.022, location=(dx, dy, front_z + 0.004))
+        d_ = bpy.context.object
+        d_.scale = (1, 1, 0.55)
+        d_.data.materials.append(icing)
+        bpy.ops.object.shade_smooth()
+        link(d_, 'letter')
+    # candy pearls at the points: red and green, glossy
+    pearls = []
+    for i, c in enumerate([(0.85, 0.02, 0.05), (0.05, 0.55, 0.15)]):
+        pm, n, l, b = material(f'pearl{i}')
+        setp(b, base=c, rough=0.08, coat=1.0, coat_rough=0.02, sss=0.2, emit=c, emit_k=0.15)
+        pearls.append(pm)
+    for j, k in enumerate(range(0, 10, 2)):
+        x, y = key[k]
+        for t, rad in ((0.7, 0.03), (0.6, 0.02)):
+            px, py = x * t, CY_ + (y - CY_) * t
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=rad * K_, location=(px, py, front_z + rad * 0.5))
+            pr = bpy.context.object
+            pr.data.materials.append(pearls[(j + (t < 0.65)) % 2])
+            bpy.ops.object.shade_smooth()
+            link(pr, 'letter')
+
+    # the stained-glass heart: melted ruby boiled sweet filling the window, lit from within
+    candy, n, l, b = material('stained_glass')
+    setp(b, base=(0.95, 0.12, 0.08), rough=0.05, ior=1.5, trans=0.6, coat=1.0, coat_rough=0.0, spec=0.9,
+         emit=(1.0, 0.22, 0.06), emit_k=0.9)
+    swirl = n.new('ShaderNodeTexWave')
+    swirl.wave_type = 'RINGS'
+    swirl.inputs['Scale'].default_value = 6.0
+    swirl.inputs['Distortion'].default_value = 4.0
+    sramp = n.new('ShaderNodeValToRGB')
+    sramp.color_ramp.elements[0].color = (1.0, 0.45, 0.12, 1)
+    sramp.color_ramp.elements[1].color = (0.75, 0.02, 0.04, 1)
+    l.new(swirl.outputs['Fac'], sramp.inputs['Fac'])
+    l.new(sramp.outputs['Color'], b.inputs['Base Color'])
+    l.new(sramp.outputs['Color'], b.inputs['Emission Color'])
+    disc = [(math.cos(2 * math.pi * k / 48) * (WIN_R + 0.004), CY_ + math.sin(2 * math.pi * k / 48) * (WIN_R + 0.004)) for k in range(48)]
+    cand = poly_curve('candy_window', disc, [], extrude=0.012, bevel=0.012, z=front_z * 0.45, mat=candy, layer='core')
+    cand.data.bevel_resolution = 4
+    return body
+
+
+def blob_body(name, elements, mat, layer, res=0.012):
+    """one smooth plump shape from overlapping metaballs (capsules and balls merge like dough), as a mesh"""
+    mb = bpy.data.metaballs.new(name)
+    mb.resolution = res
+    mb.render_resolution = res * 0.6
+    mb.threshold = 0.6
+    for kind, co, size, rot in elements:
+        el = mb.elements.new(type=kind)
+        el.co = co
+        el.radius = 1.0
+        el.stiffness = 2.0
+        if kind == 'ELLIPSOID':
+            el.size_x, el.size_y, el.size_z = size
+        elif kind == 'CAPSULE':
+            el.size_x = size[0]
+            el.radius = size[1]
+        if rot:
+            el.rotation = rot
+    o = bpy.data.objects.new(name, mb)
+    scene.collection.objects.link(o)
+    bpy.context.view_layer.objects.active = o
+    for other in bpy.context.selected_objects:
+        other.select_set(False)
+    o.select_set(True)
+    bpy.ops.object.convert(target='MESH')
+    o = bpy.context.object
+    bpy.ops.object.shade_smooth()
+    o.data.materials.append(mat)
+    return link(o, layer)
+
+
+def baked_mat(name, core, mid, deep, crumb=0.55):
+    """baked biscuit: golden where it faces you, deeper brown at the turning edges, fine crumb and tiny pores"""
+    m, n, l, b = material(name)
+    lw = n.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.45
+    rp = n.new('ShaderNodeValToRGB')
+    rp.color_ramp.interpolation = 'EASE'
+    rp.color_ramp.elements[0].color = (*core, 1)
+    rp.color_ramp.elements[1].position = 0.9
+    rp.color_ramp.elements[1].color = (*deep, 1)
+    rp.color_ramp.elements.new(0.5).color = (*mid, 1)
+    l.new(lw.outputs['Facing'], rp.inputs['Fac'])
+    spots = n.new('ShaderNodeTexNoise')
+    spots.inputs['Scale'].default_value = 14.0
+    spots.inputs['Detail'].default_value = 6.0
+    tint = n.new('ShaderNodeMix')
+    tint.data_type = 'RGBA'
+    tint.blend_type = 'MULTIPLY'
+    tint.inputs['Factor'].default_value = 0.22
+    l.new(rp.outputs['Color'], tint.inputs['A'])
+    l.new(spots.outputs['Color'], tint.inputs['B'])
+    l.new(tint.outputs['Result'], b.inputs['Base Color'])
+    l.new(tint.outputs['Result'], b.inputs['Emission Color'])
+    setp(b, rough=0.66, sss=0.06, coat=0.2, coat_rough=0.35, emit_k=0.04)
+    cr = n.new('ShaderNodeTexNoise')
+    cr.inputs['Scale'].default_value = 150.0
+    cr.inputs['Detail'].default_value = 8.0
+    po = n.new('ShaderNodeTexVoronoi')
+    po.inputs['Scale'].default_value = 60.0
+    hm = n.new('ShaderNodeMath')
+    hm.operation = 'MULTIPLY_ADD'
+    hm.inputs[1].default_value = 0.6
+    l.new(po.outputs['Distance'], hm.inputs[0])
+    l.new(cr.outputs['Fac'], hm.inputs[2])
+    bp = n.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = crumb
+    bp.inputs['Distance'].default_value = 0.006
+    l.new(hm.outputs[0], bp.inputs['Height'])
+    l.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def icing_mat(name='bone_icing'):
+    m, n, l, b = material(name)
+    setp(b, base=(0.98, 0.96, 0.93), rough=0.22, sss=0.3, coat=0.7, coat_rough=0.08, emit=(1.0, 0.98, 0.95), emit_k=0.1)
+    # sugar crystals: tiny bright facets in the icing
+    vor = n.new('ShaderNodeTexVoronoi')
+    vor.inputs['Scale'].default_value = 260.0
+    bp = n.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = 0.12
+    l.new(vor.outputs['Distance'], bp.inputs['Height'])
+    l.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m
+
+
+def holly(prefix, cx, cy, z, scale, angle, layer, leaves=2):
+    """glossy holly leaves (spiky edge) and three red berries"""
+    hm, *_ = toon_gold(f'{prefix}_leaf_m', core=(0.02, 0.24, 0.06), mid=(0.005, 0.13, 0.03), deep=(0.0, 0.035, 0.01), emit=0.0, metal=0.0, rough=0.3), None
+    bm_, *_ = toon_gold(f'{prefix}_berry_m', core=(1.0, 0.2, 0.12), mid=(0.82, 0.02, 0.04), deep=(0.3, 0.0, 0.02), emit=0.2, metal=0.0, rough=0.1), None
+    for i in range(leaves):
+        a = angle + (i - (leaves - 1) / 2) * 1.1
+        b_ = bmesh.new()
+        top, bot = [], []
+        for j in range(17):
+            t = j / 16
+            w = math.sin(math.pi * t) * 0.05 * scale * (1 + 0.35 * abs(math.sin(t * math.pi * 3)))
+            top.append((t * 0.19 * scale, w))
+            bot.append((t * 0.19 * scale, -w))
+        ring = [b_.verts.new((x, y, 0.012 * math.sin(math.pi * x / (0.19 * scale)))) for x, y in top]
+        ring += [b_.verts.new((x, y, 0.012 * math.sin(math.pi * x / (0.19 * scale)))) for x, y in bot[1:-1][::-1]]
+        b_.faces.new(ring)
+        me = bpy.data.meshes.new(f'{prefix}_leaf{i}')
+        b_.to_mesh(me)
+        b_.free()
+        lf = bpy.data.objects.new(f'{prefix}_leaf{i}', me)
+        scene.collection.objects.link(lf)
+        lf.location = (cx, cy, z)
+        lf.rotation_euler = (0.2, 0.0, a)
+        lf.modifiers.new('sol', 'SOLIDIFY').thickness = 0.012
+        lf.modifiers.new('sub', 'SUBSURF').levels = 1
+        me.materials.append(hm)
+        for p in me.polygons:
+            p.use_smooth = True
+        link(lf, layer)
+    for i, (dx, dy) in enumerate(((0.0, 0.0), (0.03, 0.02), (0.028, -0.025))):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=0.024 * scale, location=(cx + dx * scale, cy + dy * scale, z + 0.025))
+        be = bpy.context.object
+        be.data.materials.append(bm_)
+        bpy.ops.object.shade_smooth()
+        link(be, layer)
+
+
+def satin_mat(name, colour, sheen=0.6):
+    m, n, l, b = material(name)
+    lw = n.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.35
+    rp = n.new('ShaderNodeValToRGB')
+    rp.color_ramp.interpolation = 'EASE'
+    rp.color_ramp.elements[0].color = (min(1, colour[0] * 1.15 + 0.05), min(1, colour[1] * 1.2 + 0.03), min(1, colour[2] * 1.2 + 0.03), 1)
+    rp.color_ramp.elements[1].color = (colour[0] * 0.3, colour[1] * 0.3, colour[2] * 0.3, 1)
+    l.new(lw.outputs['Facing'], rp.inputs['Fac'])
+    l.new(rp.outputs['Color'], b.inputs['Base Color'])
+    setp(b, rough=0.32, sheen=sheen, coat=0.35, coat_rough=0.15, emit=colour, emit_k=0.08)
+    b.inputs['Anisotropic'].default_value = 0.6
+    return m
+
+
+def ribbon_band(name, centre_pts, width, thick, mat, layer):
+    """a flat ribbon following a 3D path (a strip with thickness), smooth"""
+    bm_ = bmesh.new()
+    rows = []
+    for i, p in enumerate(centre_pts):
+        a = centre_pts[min(i + 1, len(centre_pts) - 1)] - centre_pts[max(i - 1, 0)]
+        a.normalize()
+        side = a.cross(Vector((0, 0, 1)))
+        if side.length < 1e-4:
+            side = Vector((1, 0, 0))
+        side.normalize()
+        rows.append((bm_.verts.new(p - side * width / 2), bm_.verts.new(p + side * width / 2)))
+    for i in range(len(rows) - 1):
+        bm_.faces.new((rows[i][0], rows[i + 1][0], rows[i + 1][1], rows[i][1]))
+    me = bpy.data.meshes.new(name)
+    bm_.to_mesh(me)
+    bm_.free()
+    o = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(o)
+    o.modifiers.new('sol', 'SOLIDIFY').thickness = thick
+    o.modifiers.new('sub', 'SUBSURF').levels = 2
+    for p in me.polygons:
+        p.use_smooth = True
+    me.materials.append(mat)
+    return link(o, layer)
+
+
+def bone_outline(inflate=0.0, n_=None):
+    """the dog-bone silhouette as a closed loop (counter-clockwise): straight shaft edges joined to arcs around the
+    two knobs at each end, meeting in a soft notch. inflate < 0 gives the inset line for the icing."""
+    HALF, KNOB, SHAFT, CY_ = 0.56, 0.205, 0.135, -0.03
+    K, S, d = KNOB + inflate, SHAFT + inflate, KNOB * 0.8
+    w = math.sqrt(max(1e-6, K * K - (d - S) ** 2))
+    a_notch = math.atan2(d, math.sqrt(max(1e-6, K * K - d * d)))
+
+    def arc(cx, cy, a0, a1, step=0.012):
+        n = max(2, int(abs(a1 - a0) * K / step))
+        return [(cx + K * math.cos(a0 + (a1 - a0) * i / n), cy + K * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+
+    # right end: bottom knob from where it meets the shaft, round the bottom to the notch; top knob from the notch,
+    # over the top, back to the shaft
+    right = arc(HALF, CY_ - d, math.atan2(d - S, -w), a_notch + 2 * math.pi)
+    right += arc(HALF, CY_ + d, -a_notch, math.atan2(S - d, -w) + 2 * math.pi)[1:]
+    left = [(-x, y) for x, y in reversed(right)]
+    pts = right + left
+    # soften the corners where the knobs meet the shaft
+    for _ in range(3):
+        m = len(pts)
+        pts = [tuple(sum(pts[(i + j) % m][c] for j in range(-2, 3)) / 5 for c in (0, 1)) for i in range(m)]
+    return pts, (HALF, KNOB, SHAFT, CY_)
+
+
+def build_bone():
+    """The Christmas Dog Bone (H6): a frosted gingerbread dog-bone cookie - baked dough, a piped white icing outline,
+    icing paw prints on both ends, holly with red berries on top (own layer 'core') and a red satin bow with a gold
+    bell at the front (own layer 'deco'), so the holly and the bell can animate on their own."""
+    outline, (HALF, KNOB, SHAFT, CY_) = bone_outline()
+    dough = bpy.data.materials.get('gingerbread') or None
+    # same baked gingerbread as the Star
+    dough, n, l, b = material('bone_gingerbread')
+    lw = n.new('ShaderNodeLayerWeight')
+    lw.inputs['Blend'].default_value = 0.45
+    rp = n.new('ShaderNodeValToRGB')
+    rp.color_ramp.interpolation = 'EASE'
+    rp.color_ramp.elements[0].color = (0.48, 0.2, 0.06, 1)
+    rp.color_ramp.elements[1].position = 0.9
+    rp.color_ramp.elements[1].color = (0.12, 0.035, 0.01, 1)
+    rp.color_ramp.elements.new(0.5).color = (0.3, 0.11, 0.03, 1)
+    l.new(lw.outputs['Facing'], rp.inputs['Fac'])
+    l.new(rp.outputs['Color'], b.inputs['Base Color'])
+    l.new(rp.outputs['Color'], b.inputs['Emission Color'])
+    setp(b, rough=0.68, sss=0.06, coat=0.18, coat_rough=0.35, emit_k=0.03)
+    crumb = n.new('ShaderNodeTexNoise')
+    crumb.inputs['Scale'].default_value = 140.0
+    crumb.inputs['Detail'].default_value = 8.0
+    pores = n.new('ShaderNodeTexVoronoi')
+    pores.inputs['Scale'].default_value = 55.0
+    hm = n.new('ShaderNodeMath')
+    hm.operation = 'MULTIPLY_ADD'
+    hm.inputs[1].default_value = 0.6
+    l.new(pores.outputs['Distance'], hm.inputs[0])
+    l.new(crumb.outputs['Fac'], hm.inputs[2])
+    bp = n.new('ShaderNodeBump')
+    bp.inputs['Strength'].default_value = 0.6
+    bp.inputs['Distance'].default_value = 0.006
+    l.new(hm.outputs[0], bp.inputs['Height'])
+    l.new(bp.outputs['Normal'], b.inputs['Normal'])
+
+    icing, n, l, b = material('bone_royal_icing')
+    setp(b, base=(0.97, 0.95, 0.92), rough=0.3, sss=0.25, coat=0.5, coat_rough=0.12, emit=(1.0, 0.98, 0.95), emit_k=0.12)
+
+    body = poly_curve('bone', outline, [], extrude=0.06, bevel=0.05, z=0.0, mat=dough, layer='letter')
+    body.data.bevel_resolution = 8
+    front_z = 0.11
+    edge = poly_curve('bone_outline', outline, [], extrude=0.02, bevel=0.035, offset=0.03, z=-0.09,
+                      mat=toon_gold('bone_edge', core=(0.3, 0.11, 0.03), mid=(0.2, 0.07, 0.02), deep=(0.1, 0.03, 0.0), emit=0.05, metal=0.0, rough=0.7),
+                      layer='letter')
+    edge.data.bevel_resolution = 4
+    hl = body.copy()
+    hl.data = body.data.copy()
+    hl.data.materials.clear()
+    hl.data.materials.append(spec_only)
+    scene.collection.objects.link(hl)
+    link(hl, 'spec')
+
+    # piped icing outline, a little inside the edge
+    inner, _ = bone_outline(-0.05)
+    cd = bpy.data.curves.new('bone_icing', 'CURVE')
+    cd.dimensions = '3D'
+    cd.bevel_depth = 0.018
+    cd.bevel_resolution = 5
+    sp = cd.splines.new('POLY')
+    sp.points.add(len(inner) - 1)
+    for p_, (x, y) in zip(sp.points, inner):
+        p_.co = (x, y, front_z + 0.004, 1)
+    sp.use_cyclic_u = True
+    cd.materials.append(icing)
+    io = bpy.data.objects.new('bone_icing', cd)
+    scene.collection.objects.link(io)
+    link(io, 'letter')
+
+    # icing paw prints on both ends
+    for side in (-1, 1):
+        px, py = side * (HALF - 0.005), CY_
+        for (dx, dy, r_) in ((0, -0.035, 0.058), (-0.064, 0.04, 0.025), (-0.023, 0.078, 0.025), (0.023, 0.078, 0.025), (0.064, 0.04, 0.025)):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=r_, location=(px + dx, py + dy, front_z + 0.006))
+            d_ = bpy.context.object
+            d_.scale = (1, 1 if r_ < 0.03 else 0.8, 0.35)
+            d_.data.materials.append(icing)
+            bpy.ops.object.shade_smooth()
+            link(d_, 'letter')
+
+    # holly with three berries on top of the shaft (own layer: it animates on its own)
+    holly('boneholly', -0.01, CY_ + SHAFT + 0.05, front_z + 0.02, 1.7, math.radians(90), 'core', leaves=2)
+
+    # red satin bow with a gold bell at the front centre (own layer 'deco')
+    red = satin_mat('bone_bow', (0.62, 0.0, 0.02))
+    bx, by, bz = 0.0, CY_ - 0.02, front_z + 0.04
+    for side in (-1, 1):
+        lobe = blob_body(f'bowloop{side}', [('ELLIPSOID', (bx + side * 0.13, by + 0.035, bz), (0.14, 0.095, 0.055), None),
+                                           ('ELLIPSOID', (bx + side * 0.065, by + 0.015, bz), (0.08, 0.065, 0.05), None)], red, 'deco', res=0.008)
+        lobe.rotation_euler = (0, 0, side * 0.2)
+        tail = [Vector((bx + side * (0.02 + 0.07 * t), by - 0.03 - 0.13 * t, bz - 0.01 - 0.01 * t)) for t in [k / 10 for k in range(11)]]
+        ribbon_band(f'bowtail{side}', tail, 0.055, 0.01, red, 'deco')
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=0.055, location=(bx, by + 0.02, bz + 0.04))
+    knot = bpy.context.object
+    knot.scale = (1.1, 0.9, 0.7)
+    knot.data.materials.append(red)
+    bpy.ops.object.shade_smooth()
+    link(knot, 'deco')
+    # the bell: a lathed gold bell with a clapper ball, hanging just under the knot
+    gold = toon_gold('bell_gold', core=(1.0, 0.86, 0.42), mid=(0.95, 0.6, 0.1), deep=(0.45, 0.17, 0.0), emit=0.12, metal=0.75, rough=0.18)
+    prof = [(0.0, 0.0), (0.02, 0.0), (0.03, -0.01), (0.04, -0.035), (0.05, -0.065), (0.068, -0.09), (0.072, -0.1), (0.0, -0.1)]
+    bm_ = bmesh.new()
+    rings = []
+    for (r_, y_) in prof:
+        rings.append([bm_.verts.new((math.cos(2 * math.pi * k / 32) * r_, y_, math.sin(2 * math.pi * k / 32) * r_)) for k in range(32)])
+    for ra, rb in zip(rings, rings[1:]):
+        for k in range(32):
+            bm_.faces.new((ra[k], ra[(k + 1) % 32], rb[(k + 1) % 32], rb[k]))
+    me = bpy.data.meshes.new('bell')
+    bm_.to_mesh(me)
+    bm_.free()
+    bell = bpy.data.objects.new('bell', me)
+    scene.collection.objects.link(bell)
+    bell.location = (bx, by - 0.005, bz + 0.045)
+    bell.scale = (1.6, 1.6, 1.6)
+    bell.modifiers.new('sub', 'SUBSURF').levels = 2
+    me.materials.append(gold)
+    for p in me.polygons:
+        p.use_smooth = True
+    link(bell, 'deco')
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=0.028, location=(bx, by - 0.165, bz + 0.07))
+    cl = bpy.context.object
+    cl.data.materials.append(gold)
+    bpy.ops.object.shade_smooth()
+    link(cl, 'deco')
+    return body
+
+
+def bone_frame():
+    """The Bone's frame: a rounded square of sparkling red glitter with a gold inner trim."""
+    glitter, n, l, b = material('red_glitter')
+    vor = n.new('ShaderNodeTexVoronoi')
+    vor.inputs['Scale'].default_value = 420.0
+    rp = n.new('ShaderNodeValToRGB')
+    rp.color_ramp.elements[0].color = (1.0, 0.45, 0.4, 1)
+    rp.color_ramp.elements[0].position = 0.0
+    rp.color_ramp.elements[1].color = (0.55, 0.0, 0.02, 1)
+    rp.color_ramp.elements[1].position = 0.35
+    l.new(vor.outputs['Distance'], rp.inputs['Fac'])
+    l.new(rp.outputs['Color'], b.inputs['Base Color'])
+    setp(b, metal=0.85, rough=0.28, coat=0.6, coat_rough=0.1)
+    nb = n.new('ShaderNodeBump')
+    nb.inputs['Strength'].default_value = 0.45
+    l.new(vor.outputs['Distance'], nb.inputs['Height'])
+    l.new(nb.outputs['Normal'], b.inputs['Normal'])
+    box_ring('rim_front', FRAME_OUT, FRAME_IN + 0.03, -0.05, 0.11, glitter, 'front', bevel=0.06)
+    gold = toon_gold('trim_gold', core=(1.0, 0.86, 0.42), mid=(0.92, 0.58, 0.1), deep=(0.42, 0.15, 0.0), emit=0.1, metal=0.75, rough=0.2)
+    box_ring('rim_gold', FRAME_IN + 0.035, FRAME_IN - 0.005, -0.04, 0.12, gold, 'front', bevel=0.012)
+
+
+def tinsel_frame(main=(0.9, 0.05, 0.07), accent=(1.0, 0.75, 0.2)):
+    """The Star's frame (and the Bone's, in yellow): polished gold, wrapped in shimmering tinsel (fine metallic strands),
+    snow on top. main / accent = the two tinsel colours."""
+    frame_gold = toon_gold('frame_gold', core=(1.0, 0.82, 0.38), mid=(0.85, 0.5, 0.06), deep=(0.38, 0.13, 0.0), emit=0.1, metal=0.7, rough=0.22)
+    box_ring('rim_front', FRAME_OUT, FRAME_IN, -0.05, 0.1, frame_gold, 'front', bevel=0.045)
+    # tinsel: a fluffy garland wound along the frame - thousands of short flat metallic strips around a thin core,
+    # each strip flat-shaded so it glints like real foil
+    mid_ = (FRAME_OUT + FRAME_IN) / 2
+    corners = [(-mid_, -mid_), (mid_, -mid_), (mid_, mid_), (-mid_, mid_)]
+    seg_len = [math.hypot(corners[(i + 1) % 4][0] - corners[i][0], corners[(i + 1) % 4][1] - corners[i][1]) for i in range(4)]
+    total = sum(seg_len)
+    tr = random.Random(9)
+
+    def along(u):
+        d = u * total
+        for i in range(4):
+            if d <= seg_len[i] or i == 3:
+                (ax, ay), (bx, by) = corners[i], corners[(i + 1) % 4]
+                f = min(1.0, d / seg_len[i])
+                return Vector((ax + (bx - ax) * f, ay + (by - ay) * f, 0.12)), Vector((bx - ax, by - ay, 0)).normalized()
+            d -= seg_len[i]
+
+    for name_, colour, count, length in (('tinsel_main', main, 9000, 0.05), ('tinsel_accent', accent, 2200, 0.045)):
+        mat_, n, l, b = material(name_)
+        setp(b, base=colour, metal=1.0, rough=0.12, coat=0.4)
+        bm = bmesh.new()
+        for k in range(count):
+            c, tdir = along(tr.random())
+            side = Vector((-tdir.y, tdir.x, 0))
+            up = Vector((0, 0, 1))
+            ang = tr.uniform(0, 2 * math.pi)
+            radial = side * math.cos(ang) + up * math.sin(ang)          # out from the core, all around it
+            d = (radial + tdir * tr.uniform(-0.45, 0.45)).normalized()   # a little slant along the garland
+            L = length * tr.uniform(0.55, 1.1)
+            w = 0.0045 * tr.uniform(0.7, 1.2)
+            base_ = c + radial * 0.012
+            across = d.cross(Vector((tr.uniform(-1, 1), tr.uniform(-1, 1), tr.uniform(-1, 1)))).normalized() * w
+            v1 = bm.verts.new(base_ - across)
+            v2 = bm.verts.new(base_ + across)
+            v3 = bm.verts.new(base_ + d * L + across * 0.7)
+            v4 = bm.verts.new(base_ + d * L - across * 0.7)
+            bm.faces.new((v1, v2, v3, v4))
+        me = bpy.data.meshes.new(name_)
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new(name_, me)
+        scene.collection.objects.link(o)
+        me.materials.append(mat_)
+        link(o, 'front')
+
+
+if SYMBOL not in ('STAR', 'BONE'):
+    stripe, glow_c = CANDY.get(SYMBOL, CANDY['A'])
+    candy = candy_material(stripe)
+
+    # fit: scale the designed centre lines so the letter (with its tube thickness) sits centred in the opening
+    pts = [q for c in spec['canes'] for q in cane_points(c)]
+    minx, maxx = min(q[0] for q in pts), max(q[0] for q in pts)
+    miny, maxy = min(q[1] for q in pts), max(q[1] for q in pts)
+    half = max(maxx - minx, maxy - miny) / 2 + CANE_R
+    fit_k = FIT / half * spec.get('scale', 1.0)  # optical size: straight letters look bigger than the A
+    cx_, cy_ = (minx + maxx) / 2, (miny + maxy) / 2 + 0.03  # a touch low: the snow cap adds height on top
+    canes = []
+    cane_paths = []
+    letter_top = 0.0
+    for i, c in enumerate(spec['canes']):
+        path = [((x - cx_) * fit_k, (y - cy_) * fit_k + spec.get('dy', 0.0)) for x, y in cane_points(c)]
+        curve_pts = fillet_path(path, c['fillet'] * fit_k)
+        letter_top = max(letter_top, max(v.y for v in curve_pts) + CANE_R)
+        canes.append(cane_mesh(f'cane{i}', curve_pts, CANE_R, candy, 'letter', z=c.get('z', 0.0), phase=i * 0.37))
+        cane_paths.append(resample(curve_pts, 0.02))
+    letter = canes[0]
+    # silver rim: a thin rounded band just outside the outline, behind the crystal
+    for c in canes:
+        hl = c.copy()
+        hl.data = c.data.copy()
+        hl.data.materials.clear()
+        hl.data.materials.append(spec_only)
+        scene.collection.objects.link(hl)
+        link(hl, 'spec')
+
 
 # front snow on the letter and the frame
 def snow_mass(name, blobs, layer='snow', grain=0.012):
@@ -951,23 +1560,28 @@ def snow_cap(name, path, top, reach, height, seed):
     return snow_mass(name, blobs, 'snow', grain=0.008) if blobs else None
 
 
-# snow on the letter: thick on the highest bends, a dusting on flat canes, a small dome on upright cane tops
-for i, path in enumerate(cane_paths):
-    top_i = max(v.y for v in path)
-    flat = top_i - min(v.y for v in path) < 0.03
-    highest = top_i > letter_top - CANE_R - 0.06
-    if flat:
-        snow_cap(f'lsnow{i}', path, top_i, 0.01, 0.06 if highest else 0.045, 5 + i)
-    else:
-        snow_cap(f'lsnow{i}', path, top_i, 0.3, 0.11 if highest else 0.07, 5 + i)
-    for end, nxt in ((path[0], path[1]), (path[-1], path[-2])):
-        t = (end - nxt).normalized()
-        if t.y > 0.8 and end.y > top_i - 0.01:
-            rr = random.Random(40 + i)
-            snow_mass(f'ldome{i}_{round(end.x, 2)}', [
-                (end.x + rr.uniform(-0.02, 0.02) + dx, end.y + CANE_R * 0.95 + dy, 0.03, w, h, CANE_R * 0.9)
-                for dx, dy, w, h in ((0, 0, CANE_R * 1.05, 0.06), (-CANE_R * 0.55, -0.025, CANE_R * 0.6, 0.045), (CANE_R * 0.6, -0.03, CANE_R * 0.55, 0.04))
-            ], 'snow', grain=0.008)
+if SYMBOL == 'STAR':
+    build_star()
+elif SYMBOL == 'BONE':
+    pass  # painted bone, bow and bell layers come from art/frost/source/BONE (build_atlas.py)
+else:
+    # snow on the letter: thick on the highest bends, a dusting on flat canes, a small dome on upright cane tops
+    for i, path in enumerate(cane_paths):
+        top_i = max(v.y for v in path)
+        flat = top_i - min(v.y for v in path) < 0.03
+        highest = top_i > letter_top - CANE_R - 0.06
+        if flat:
+            snow_cap(f'lsnow{i}', path, top_i, 0.01, 0.06 if highest else 0.045, 5 + i)
+        else:
+            snow_cap(f'lsnow{i}', path, top_i, 0.3, 0.11 if highest else 0.07, 5 + i)
+        for end, nxt in ((path[0], path[1]), (path[-1], path[-2])):
+            t = (end - nxt).normalized()
+            if t.y > 0.8 and end.y > top_i - 0.01:
+                rr = random.Random(40 + i)
+                snow_mass(f'ldome{i}_{round(end.x, 2)}', [
+                    (end.x + rr.uniform(-0.02, 0.02) + dx, end.y + CANE_R * 0.95 + dy, 0.03, w, h, CANE_R * 0.9)
+                    for dx, dy, w, h in ((0, 0, CANE_R * 1.05, 0.06), (-CANE_R * 0.55, -0.025, CANE_R * 0.6, 0.045), (CANE_R * 0.6, -0.03, CANE_R * 0.55, 0.04))
+                ], 'snow', grain=0.008)
 for i, (x0, x1, y, h, z) in enumerate(ENV_DRIFTS):
     drift(f'drift{i}', x0, x1, y, h, z, 7, 30 + i, layer='env', depth=0.16)
 drift('topsnow', -0.98, 0.12, FRAME_OUT - 0.03, 0.095, 0.13, 12, 11)
@@ -975,18 +1589,23 @@ drift('topsnow2', 0.38, 0.8, FRAME_OUT - 0.03, 0.05, 0.13, 5, 12)
 drift('cornersnow', -1.0, -0.62, -FRAME_OUT + 0.02, 0.09, 0.14, 6, 13)
 drift('cornersnow2', 0.72, 0.99, -FRAME_OUT + 0.02, 0.06, 0.14, 4, 14)
 
-# front rim of the cube with corner crystals and icicles
-box_ring('rim_front', FRAME_OUT, FRAME_IN, -0.05, 0.1, ice, 'front', bevel=0.035)
-for cx, cy in cs:
-    for k in range(3):
-        ang = math.atan2(cy, cx) + rng.uniform(-0.5, 0.5)
-        crystal_spike(f'cc{cx}{cy}{k}', (cx * 0.93, cy * 0.93, 0.08), (math.cos(ang), math.sin(ang), 0.35),
-                      rng.uniform(0.09, 0.17), rng.uniform(0.018, 0.03), ice, 'front')
-for x in (-0.66, -0.5, 0.42, 0.62, 0.7):
-    crystal_spike(f'icicle{x}', (x, FRAME_IN + 0.01, 0.06), (0, -1, 0.05), rng.uniform(0.06, 0.13), rng.uniform(0.012, 0.02), ice, 'front')
+if SYMBOL == 'STAR':
+    tinsel_frame()
+elif SYMBOL == 'BONE':
+    tinsel_frame(main=(1.0, 0.78, 0.06), accent=(1.0, 0.95, 0.65))
+else:
+    # front rim of the cube with corner crystals and icicles
+    box_ring('rim_front', FRAME_OUT, FRAME_IN, -0.05, 0.1, ice, 'front', bevel=0.035)
+    for cx, cy in cs:
+        for k in range(3):
+            ang = math.atan2(cy, cx) + rng.uniform(-0.5, 0.5)
+            crystal_spike(f'cc{cx}{cy}{k}', (cx * 0.93, cy * 0.93, 0.08), (math.cos(ang), math.sin(ang), 0.35),
+                          rng.uniform(0.09, 0.17), rng.uniform(0.018, 0.03), ice, 'front')
+    for x in (-0.66, -0.5, 0.42, 0.62, 0.7):
+        crystal_spike(f'icicle{x}', (x, FRAME_IN + 0.01, 0.06), (0, -1, 0.05), rng.uniform(0.06, 0.13), rng.uniform(0.012, 0.02), ice, 'front')
 
 # ---------------------------------------------------------------- render each layer
-LAYERS = ['bg', 'env', 'rear', 'frost', 'letter', 'spec', 'snow', 'front']
+LAYERS = ['bg', 'env', 'rear', 'frost', 'letter', 'core', 'spec', 'snow', 'front'] if SYMBOL == 'STAR' else ['bg', 'env', 'rear', 'frost', 'letter', 'spec', 'snow', 'front']
 for name in LAYERS:
     if ONLY and name not in ONLY:
         continue

@@ -8,8 +8,9 @@
 	import { Container } from 'pixi.js';
 	import { getContextApp, getContextParent } from 'pixi-svelte';
 
-	import { FrostSymbol, loadFrostAtlas, QUALITY, WIN, type FrostSymbolId } from '../frost';
+	import { FrostSymbol, loadFrostAtlas, peekFrostAtlas, QUALITY, WIN, type FrostSymbolId } from '../frost';
 	import { getGameFrostFx } from '../frost/game';
+	import { frostAudio } from '../frost/audio';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import type { SymbolState } from '../game/types';
 
@@ -43,14 +44,21 @@
 		const pixi = app.stateApp.pixiApplication;
 		if (!pixi || sym) return;
 		const fx = getGameFrostFx(pixi);
-		loadFrostAtlas(props.id, QUALITY[fx.quality].tier).then((atlas) => {
-			if (!alive) return;
+		const build = (atlas: NonNullable<ReturnType<typeof peekFrostAtlas>>) => {
+			if (!alive || sym) return;
 			sym = new FrostSymbol({ atlas, fx, size: SYMBOL_SIZE * 0.97, seed: Math.floor(Math.random() * 1e9) });
 			holder.addChild(sym);
-		});
+		};
+		// cells are rebuilt whenever the board is shown again (after a tumble): with the art already loaded, build it
+		// on this frame so the cell can play its win straight away
+		const cached = peekFrostAtlas(props.id, QUALITY[fx.quality].tier);
+		if (cached) build(cached);
+		else loadFrostAtlas(props.id, QUALITY[fx.quality].tier).then(build);
 	});
 
 	const done = () => props.oncomplete?.();
+	/** a zero-delay GSAP call created mid-frame can complete without firing: run it directly when there's no delay */
+	const later = (d: number, fn: () => void) => (d > 0 ? gsap.delayedCall(d, fn) : (fn(), pending));
 
 	$effect(() => {
 		const state = props.state;
@@ -81,7 +89,16 @@
 				break;
 			case 'win':
 				s.stopIdle();
-				pending = gsap.delayedCall(reelDelay(), () => {
+				pending = later(reelDelay(), () => {
+					if (s.isStar || s.isBone) {
+						// the Star's / Bone's own connected moment, then it waits to shatter like the A K Q J
+						if (s.isBone) frostAudio.bell();
+						(s.isBone ? s.boneConnect() : s.starConnect()).then(() => {
+							s.stopIdle();
+							done();
+						});
+						return;
+					}
 					const a = s.anticipate();
 					pending = gsap.delayedCall(0.9, () => {
 						a.kill();
@@ -91,12 +108,17 @@
 					});
 				});
 				break;
-			case 'explosion':
+			case 'explosion': {
 				s.stopIdle();
-				pending = gsap.delayedCall(reelDelay(), () => {
+				// the ice sounds follow the picture: a crackle as it splits, the shatter as it breaks apart
+				const d = reelDelay();
+				gsap.delayedCall(d + WIN.crack, () => frostAudio.crack());
+				gsap.delayedCall(d + WIN.break, () => frostAudio.shatter());
+				pending = later(d, () => {
 					s.win().then(done);
 				});
 				break;
+			}
 			default:
 				s.startIdle();
 		}

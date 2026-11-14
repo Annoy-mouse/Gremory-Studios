@@ -20,6 +20,18 @@
 	<FrostLab view="single" />
 </Story>
 
+<Story name="Christmas Star">
+	<FrostLab view="single" symbol="STAR" />
+</Story>
+
+<Story name="Christmas Star layers">
+	<FrostLab view="layers" symbol="STAR" />
+</Story>
+
+<Story name="Christmas Bone">
+	<FrostLab view="single" symbol="BONE" />
+</Story>
+
 <Story name="Layer inspector">
 	<FrostLab view="layers" />
 </Story>

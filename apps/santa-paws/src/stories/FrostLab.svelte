@@ -19,12 +19,12 @@
 	} from '../frost';
 
 	type View = 'board' | 'single' | 'layers';
-	type Props = { view?: View; quality?: Quality };
+	type Props = { view?: View; quality?: Quality; symbol?: FrostSymbolId };
 	const props: Props = $props();
 
 	let view = $state<View>(props.view ?? 'board');
 	let quality = $state<Quality>(props.quality ?? 'ultra');
-	let letter = $state<FrostSymbolId>('A');
+	let letter = $state<FrostSymbolId>(props.symbol ?? 'A');
 	let idle = $state(true);
 	let slow = $state(false);
 	let fps = $state(0);
@@ -98,7 +98,7 @@
 				grid[reel] = [];
 				for (let row = 0; row < ROWS; row++) {
 					// a mixed board; each winning path below uses one letter, like a real win
-					const pick = FROST_SYMBOL_IDS[(reel * 7 + row * 3) % 4];
+					const pick = FROST_SYMBOL_IDS[(reel * 7 + row * 3) % FROST_SYMBOL_IDS.length];
 					const s = new FrostSymbol({ atlas: atlases[pick], fx, size: cell, seed: seed++ * 977 });
 					s.position.set(cell * (reel + 0.5), cell * (row + 0.5));
 					board.addChild(s);
@@ -165,7 +165,20 @@
 
 	const anticipate = () => {
 		const targets = single ? [single] : PATHS.five[0].map(([r, w]) => grid[r][w]);
-		for (const s of targets) s.anticipate();
+		// the Star plays its own connected moment; the letters pulse
+		for (const s of targets) (s.isBone ? s.boneConnect() : s.isStar ? s.starConnect() : s.anticipate());
+	};
+
+	/** what the game does with a winning symbol: the connect moment, then the shatter */
+	const connectThenShatter = async () => {
+		const s = single ?? grid[2][1];
+		s.reset();
+		status = 'Connect…';
+		await (s.isBone ? s.boneConnect() : s.isStar ? s.starConnect() : s.anticipate().repeat(1));
+		status = 'Shatter…';
+		await s.win();
+		status = 'Done — the cell is clear';
+		respawnLater([s]);
 	};
 
 	const crackOnly = () => {
@@ -287,6 +300,7 @@
 			<button onclick={anticipate}>Anticipation</button>
 			<button onclick={crackOnly}>Cracks only</button>
 			<button onclick={shatter}>Full shatter</button>
+			<button onclick={connectThenShatter}>Connect → shatter</button>
 		</div>
 
 		<span class="label">Connected wins</span>

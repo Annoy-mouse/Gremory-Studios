@@ -114,7 +114,7 @@
 
 								if (symbolIndex > 0 && symbolIndex < tumbleReel.length - 1) {
 									tumbleSymbol.symbolState = 'land';
-									context.stateGameDerived.onSymbolLand({ rawSymbol: tumbleSymbol.rawSymbol });
+									context.stateGameDerived.onSymbolLand({ rawSymbol: tumbleSymbol.rawSymbol, tumble: true });
 									await waitForResolve((resolve) => {
 										tumbleSymbol.oncomplete = () => {
 											tumbleSymbol.symbolState = 'static';

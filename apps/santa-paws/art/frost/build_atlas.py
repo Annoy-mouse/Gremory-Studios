@@ -36,6 +36,41 @@ def load(name):
 layers = {n: load(n) for n in ['bg', 'env', 'rear', 'frost', 'letter', 'spec', 'snow', 'front']}
 S = layers['letter'].size[0]
 alpha = layers['letter'].getchannel('A')
+ANCHORS = {}
+# painted layers from the studio (art/frost/source/<SYMBOL>): bone.png -> letter, bow.png -> core, bell.png -> deco.
+# They share one 512 canvas; the whole group is scaled to fill the window and centred.
+SOURCE = os.path.join(HERE, 'source', SYMBOL)
+if os.path.isdir(SOURCE):
+    src = {n: Image.open(os.path.join(SOURCE, f'{f}.png')).convert('RGBA') for n, f in (('letter', 'bone'), ('core', 'bow'), ('deco', 'bell'))}
+    box = src['letter'].getchannel('A').getbbox()
+    for im in src.values():
+        bb = im.getchannel('A').getbbox()
+        box = (min(box[0], bb[0]), min(box[1], bb[1]), max(box[2], bb[2]), max(box[3], bb[3]))
+    window = S * 0.86 / VIEW              # the window inside the frame, in master pixels
+    k = window * 0.9 / (src['letter'].getchannel('A').getbbox()[2] - src['letter'].getchannel('A').getbbox()[0])
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    def place(im):
+        big = im.convert('RGBa').resize((round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS).convert('RGBA')
+        out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        out.paste(big, (round(S / 2 - cx * k), round(S / 2 - cy * k + S * 0.01)), big)
+        return out
+    for name, im in src.items():
+        layers[name] = place(im)
+    # the bell swings from its hanging ring: the top centre of the bell, as a fraction of the tile
+    bb = layers['deco'].getchannel('A').getbbox()
+    ANCHORS['deco'] = [round((bb[0] + bb[2]) / 2 / S, 4), round(bb[1] / S, 4)]
+    bb = layers['core'].getchannel('A').getbbox()
+    ANCHORS['core'] = [round((bb[0] + bb[2]) / 2 / S, 4), round((bb[1] + bb[3]) / 2 / S, 4)]
+    alpha = layers['letter'].getchannel('A')
+    # no rendered highlights for painted art (the paint has its own)
+    layers['spec'] = Image.new('RGBA', (S, S), (0, 0, 0, 255))
+# extra animated layers: 'core' (Star: candy heart; Bone: bow) and 'deco' (Bone: bell)
+for extra in ('core', 'deco'):
+    if extra not in layers and os.path.exists(os.path.join(MASTERS, f'{extra}.png')):
+        layers[extra] = load(extra)
+    if extra in layers:
+        ORDER.insert(ORDER.index('letter') + (1 if extra == 'core' else 2), extra)
+        alpha = ImageChops.lighter(alpha, layers[extra].getchannel('A'))
 
 # drop shadow: down-right, soft, cool navy (light comes from the top left)
 off = (round(S * 0.012), round(S * 0.022))
@@ -68,7 +103,7 @@ spec = Image.new('RGBA', (S, S))
 spec.putdata(list(zip(out_r, out_g, out_b, px_a)))
 layers['spec'] = spec
 
-meta = {'symbol': SYMBOL, 'view': VIEW, 'cols': COLS, 'order': ORDER, 'tiers': {}}
+meta = {'symbol': SYMBOL, 'view': VIEW, 'cols': COLS, 'order': ORDER, 'anchors': ANCHORS, 'tiers': {}}
 rows = (len(ORDER) + COLS - 1) // COLS
 for tier, size in TIERS.items():
     atlas = Image.new('RGBA', (COLS * size, rows * size), (0, 0, 0, 0))
@@ -84,9 +119,17 @@ for tier, size in TIERS.items():
     print(tier, file, os.path.getsize(os.path.join(OUT, file)) // 1024, 'KB')
 
 # paytable picture for the HUD's Info panel (src/assets/paytable/<game id>.png, 200 px like the other symbols)
-PAYTABLE = {'A': 'L1', 'K': 'L2', 'Q': 'L3', 'J': 'L4'}
+PAYTABLE = {'A': 'L1', 'K': 'L2', 'Q': 'L3', 'J': 'L4', 'STAR': 'H4', 'BONE': 'H6'}
 if SYMBOL in PAYTABLE:
-    ref = Image.open(os.path.join(MASTERS, '_reference.png')).convert('RGBa')
+    ref = Image.open(os.path.join(MASTERS, '_reference.png')).convert('RGBA')
+    if os.path.isdir(SOURCE):
+        # painted layers: the reference is the composite of every layer (Blender only rendered the frame)
+        ref = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        for name in ORDER:
+            if name not in ('glow', 'spec'):
+                ref = Image.alpha_composite(ref, layers[name])
+        ref.save(os.path.join(MASTERS, '_composite.png'))
+    ref = ref.convert('RGBa')
     pic = ref.resize((200, 200), Image.LANCZOS).convert('RGBA')
     pic_path = os.path.join(HERE, '..', '..', 'src', 'assets', 'paytable', f'{PAYTABLE[SYMBOL]}.png')
     pic.save(pic_path, optimize=True)

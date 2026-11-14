@@ -3,7 +3,7 @@
 	// game info. It is an HTML overlay that sits above the game canvas; only its controls take pointer events.
 	import { onMount } from 'svelte';
 
-	import type { HudAdapter, HudGameInfo, HudTheme } from './types';
+	import type { HudAdapter, HudGameInfo, HudTheme, HudResume } from './types';
 	import { resolveTheme, themeStyle, type HudThemeName } from './themes';
 	import { gsap, dur, pressPop, countTo, prefersReducedMotion, fitText } from './motion';
 	import HudIcon from './HudIcon.svelte';
@@ -13,6 +13,7 @@
 	import PanelBonus from './PanelBonus.svelte';
 	import PanelInfo from './PanelInfo.svelte';
 	import PanelHistory from './PanelHistory.svelte';
+	import PanelResume from './PanelResume.svelte';
 	import gremoryCrest from './assets/gremory-crest.png';
 
 	type Panel = 'menu' | 'autoplay' | 'bet' | 'bonus' | 'info' | 'history' | null;
@@ -28,8 +29,10 @@
 		crest?: string;
 		/** spin button art: 'arrow' (graffiti arrow, matches the BONUS tag) or 'crest' (the crest image) */
 		spinGlyph?: 'arrow' | 'crest';
+		/** a round left open when the game reloaded: shows the Resume / Skip prompt until the player chooses */
+		resume?: HudResume | null;
 	};
-	const { adapter, info, theme = 'gremory', keyboardSpin = true, initialPanel = null, crest = gremoryCrest, spinGlyph = 'arrow' }: Props = $props();
+	const { adapter, info, theme = 'gremory', keyboardSpin = true, initialPanel = null, crest = gremoryCrest, spinGlyph = 'arrow', resume = null }: Props = $props();
 
 	const t = $derived(resolveTheme(theme));
 	const caps = $derived(adapter.capabilities());
@@ -493,7 +496,9 @@
 		{/if}
 	</div>
 
-	{#if panel === 'menu'}
+	{#if resume}
+		<PanelResume {adapter} {resume} />
+	{:else if panel === 'menu'}
 		<PanelMenu {adapter} hasInfo={!!info} onclose={close} returnFocus={opener} onopen={(p) => (panel = p)} />
 	{:else if panel === 'autoplay'}
 		<PanelAutoplay {adapter} onclose={close} returnFocus={opener} />

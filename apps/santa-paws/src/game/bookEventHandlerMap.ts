@@ -6,6 +6,7 @@ import { stateBet } from 'state-shared';
 import { eventEmitter } from './eventEmitter';
 import { scatterGame } from '../scatter/game';
 import { baubleAudio } from '../baubles/audio';
+import { FROST_SYMBOLS } from '../frost/game';
 import { playBookEvent } from './utils';
 import { winLevelMap, type WinLevel, type WinLevelData } from './winLevelMap';
 import { stateGame, stateGameDerived, setAnticipationLevels } from './stateGame.svelte';
@@ -207,9 +208,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'boardHide' });
 		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
 		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
-		// the symbol shatter leads the mix: falling baubles' sounds duck under it
-		baubleAudio.noteShatter();
+		// A K Q J shatter with their own ice sounds (FrostCell, src/frost/audio.ts) and baubles fall with theirs;
+		// the explosion sound plays only if other symbols explode too
+		const exploding = bookEvent.explodingSymbols.map((p) => stateGameDerived.boardRaw()[p.reel]?.[p.row]?.name as string | undefined);
+		if (exploding.some((n) => n && !(n in FROST_SYMBOLS) && n !== 'M' && n !== 'W' && n !== 'M_TAKEN')) {
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
+			baubleAudio.noteShatter();
+		}
 		await eventEmitter.broadcastAsync({
 			type: 'tumbleBoardExplode',
 			explodingPositions: bookEvent.explodingSymbols,
