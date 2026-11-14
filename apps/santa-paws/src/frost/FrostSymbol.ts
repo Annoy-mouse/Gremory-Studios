@@ -9,8 +9,10 @@
 //
 // States: spawn, idle, land, anticipate, win (recognise -> crack -> break -> shatter -> aftermath), reset.
 // Every state returns a GSAP timeline the reel system can await. Nothing here reads or changes game results.
+import { releaseSnapshot, takeSnapshot } from './snapshots';
+import { AkitaRig } from './akitaRig';
 import { gsap } from 'gsap';
-import { Container, Graphics, MeshSimple, Rectangle, Sprite, type Renderer, type Texture } from 'pixi.js';
+import { Container, Graphics, MeshSimple, Rectangle, Sprite, type RenderTexture, type Renderer, type Texture } from 'pixi.js';
 
 import type { FrostAtlas, FrostLayer } from './assets';
 import { LOOK, QUALITY, WIN, type Quality, type QualityProfile } from './config';
@@ -44,6 +46,12 @@ export type FrostSymbolOptions = {
 /** the Christmas Star's own look: warm candy-heart glow, sugar sparkles, gingerbread / icing / candy crumbs */
 /** the Bone's motion: the bell's idle sway and the happy wag (radians) */
 const BONE_LOOK = { bellSway: 0.09, wag: 0.05 };
+
+/** the Bell's idle rock (radians) and the gold of its shards */
+/** colours of the Akita house's debris: red wood, deep blue tinsel, snow, gold trim */
+const AKITA_LOOK = { debris: [0xb3221c, 0x8a1712, 0x1c3cc8, 0x2a52ff, 0xf2f6ff, 0xffc94a] as number[] };
+
+const BELL_LOOK = { rock: 0.035, shardTints: [0xfff1a8, 0xffd23a, 0xffb000, 0xd88a00] as number[] };
 
 const STAR_LOOK = {
 	heartTint: 0xffa040,
@@ -116,13 +124,69 @@ export class FrostSymbol extends Container {
 		this.sweepMask.setSize(W, W);
 		this.sweepBox.addChild(this.sweepBand, this.sweepMask);
 		this.sweepBox.visible = false;
-		this.letterGroup.addChild(sprite('shadow'), sprite('letter'), sprite('core'), sprite('deco'), sprite('spec'), sprite('glow'), this.sweepBox);
+		this.letterGroup.addChild(sprite('shadow'), sprite('letter'), sprite('core'), sprite('deco'), sprite('trim'), sprite('spec'), sprite('glow'), this.sweepBox);
 		// layers that swing or bounce on their own pivot (the Bone's bow and bell)
+		if (o.atlas.id === 'AKITA') {
+			this.doorLight.texture = o.fx.tex.dot;
+			this.doorLight.anchor.set(0.5);
+			this.doorLight.setSize(W * 0.55, W * 0.55);
+			this.doorLight.position.set(0, W * 0.08);
+			this.doorLight.tint = 0xffc25a;
+			this.doorLight.blendMode = 'add';
+			this.doorLight.alpha = 0.2;
+			this.letterGroup.addChildAt(this.doorLight, this.letterGroup.getChildIndex(this.layers.core));
+		}
+		// the Bell swings as a whole from the top of its ring
+		const swing = o.atlas.anchors.swing;
+		if (swing) {
+			this.letterHome = { x: (swing[0] - 0.5) * W, y: (swing[1] - 0.5) * W };
+			this.letterGroup.pivot.set(this.letterHome.x, this.letterHome.y);
+			this.letterGroup.position.set(this.letterHome.x, this.letterHome.y);
+		if (this.akitaHome) {
+			const d = this.layers.core;
+			gsap.killTweensOf([d, d.scale, this.doorLight, this.layers.trim]);
+			d.position.set(this.akitaHome.x, this.akitaHome.y);
+			d.scale.set(this.akitaHome.sx, this.akitaHome.sy);
+			d.rotation = 0;
+			d.mask = null;
+			if (this.akitaIndex >= 0) {
+				this.letterGroup.removeChild(d);
+				this.letterGroup.addChildAt(d, this.akitaIndex);
+				this.akitaIndex = -1;
+			}
+			d.tint = 0xffffff;
+			d.alpha = 1;
+			d.visible = true;
+			this.doorLight.alpha = 0.2;
+			this.akitaHome = undefined;
+		}
+		if (this.rig) {
+			gsap.killTweensOf(this.rig.p);
+			this.rig.reset();
+		}
+		}
 		for (const [layer, [ax, ay]] of Object.entries(o.atlas.anchors)) {
 			const sp = this.layers[layer as FrostLayer];
 			if (!sp) continue;
 			sp.anchor.set(ax, ay);
 			sp.position.set((ax - 0.5) * W, (ay - 0.5) * W);
+		}
+		// the Santa Akita: his picture becomes a bendable mesh (akitaRig.ts) in a box that takes the sprite's place
+		if (o.atlas.id === 'AKITA' && o.atlas.rig) {
+			const sp = this.layers.core;
+			const rig = new AkitaRig(t.core, o.atlas.rig, o.atlas.tier);
+			const box = new Container();
+			box.position.copyFrom(sp.position);
+			rig.mesh.scale.set(W / rig.tilePx);
+			rig.mesh.position.set(-W / 2 + rig.crop[0] * W - sp.x, -W / 2 + rig.crop[1] * W - sp.y);
+			box.addChild(rig.mesh);
+			this.letterGroup.addChildAt(box, this.letterGroup.getChildIndex(sp));
+			this.letterGroup.removeChild(sp);
+			sp.destroy();
+			this.layers.core = box as unknown as Sprite;
+			this.rig = rig;
+			this.rigTick = () => rig.update();
+			gsap.ticker.add(this.rigTick);
 		}
 		this.layers.spec.blendMode = 'add';
 		this.layers.glow.blendMode = 'add';
@@ -163,6 +227,29 @@ export class FrostSymbol extends Container {
 	get isBone() {
 		return this.o.atlas.id === 'BONE';
 	}
+
+	/** the Christmas Bell (H3): a gold bell that swings from its ring, with a bow and holly */
+	get isBell() {
+		return this.o.atlas.id === 'BELL';
+	}
+
+	/** the Santa Akita (H1, top symbol): retreats into his doghouse before it shatters - never shattered himself */
+	get isAkita() {
+		return this.o.atlas.id === 'AKITA';
+	}
+
+	/** warm light in the Akita's doorway */
+	private doorLight = new Sprite();
+	private akitaHome?: { x: number; y: number; sx: number; sy: number };
+	/** the Akita's bendable picture and its pose */
+	private rig?: AkitaRig;
+	/** the Akita's walk-off clip (the symbol's window) and where he sits among the layers */
+	private akitaMask?: Graphics;
+	private akitaIndex = -1;
+	private rigTick?: () => void;
+
+	/** where the letter group sits at rest (the Bell's group is pivoted at its ring) */
+	private letterHome = { x: 0, y: 0 };
 
 	/** true after a win has destroyed the symbol (the cell is empty until reset / spawn) */
 	get cleared() {
@@ -248,7 +335,7 @@ export class FrostSymbol extends Container {
 		gsap.ticker.add(this.flakeTick);
 		// parallax: the inside drifts against the letter, so the cube feels deep
 		T.push(gsap.to(this.back, { x: S * 0.006, y: S * 0.004, duration: pick(r, [4, 6]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 4 }));
-		T.push(gsap.to(this.letterGroup, { y: -S * 0.006, duration: pick(r, [2.6, 3.6]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 3 }));
+		if (!this.isBell) T.push(gsap.to(this.letterGroup, { y: this.letterHome.y - S * 0.006, duration: pick(r, [2.6, 3.6]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 3 }));
 		T.push(gsap.to(this.layers.spec, { alpha: 0.65, duration: pick(r, [2.2, 3.4]), ease: 'sine.inOut', yoyo: true, repeat: -1, delay: -r() * 3 }));
 		if (this.isStar) {
 			// the Star's candy heart breathes: its glow swells and settles, warm light washing over the cookie
@@ -270,6 +357,42 @@ export class FrostSymbol extends Container {
 			};
 			next();
 		};
+		if (this.isAkita && this.rig) {
+			// the Akita is alive: he breathes and pants, blinks, flicks an ear, sways his tail and wags it in happy bursts,
+			// and now and then cocks his head at the player; the lantern light flickers
+			const P = this.rig.p;
+			T.push(gsap.fromTo(P, { breathe: -1 }, { breathe: 1, duration: 1.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			T.push(gsap.fromTo(P, { pant: 0 }, { pant: 1, duration: 0.3, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			T.push(gsap.fromTo(P, { tail: -0.06 }, { tail: 0.06, duration: 1.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			T.push(gsap.fromTo(this.doorLight, { alpha: 0.18 }, { alpha: 0.3, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			const blink = () => gsap.timeline().to(P, { blink: 1, duration: 0.06, ease: 'power2.in' }).to(P, { blink: 1, duration: 0.05 }).to(P, { blink: 0, duration: 0.1, ease: 'power2.out' });
+			every(2.2, 4.6, () => {
+				const tl = blink();
+				if (r() < 0.25) tl.add(blink(), '+=0.1');
+				T.push(tl);
+			});
+			every(3.5, 6.5, () =>
+				T.push(gsap.timeline().to(P, { wag: 0.3, duration: 0.08, ease: 'sine.out' }).to(P, { wag: -0.3, duration: 0.11, ease: 'sine.inOut', yoyo: true, repeat: 5 }).to(P, { wag: 0, duration: 0.2, ease: 'sine.out' })),
+			);
+			every(4, 8, () => {
+				const dir = r() < 0.5 ? -1 : 1;
+				T.push(gsap.timeline().to(P, { tilt: 0.14 * dir, nod: -0.025, duration: 0.42, ease: 'back.out(2)' }).to(P, { tilt: 0, nod: 0, duration: 0.5, ease: 'sine.inOut' }, '+=0.8'));
+			});
+			every(2.8, 6, () => {
+				const k = r() < 0.5 ? 'earL' : 'earR';
+				T.push(gsap.timeline().to(P, { [k]: 0.32, duration: 0.05, ease: 'power2.out' }).to(P, { [k]: 0, duration: 0.45, ease: 'elastic.out(1.2, 0.3)' }));
+			});
+		}
+		if (this.isBell) {
+			// the bell rocks gently from its ring; the holly on its bow breathes; now and then sparkles drift from its mouth
+			const g = this.letterGroup;
+			T.push(gsap.fromTo(g, { rotation: -BELL_LOOK.rock }, { rotation: BELL_LOOK.rock, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			T.push(gsap.to(this.layers.deco.scale, { x: this.layers.deco.scale.x * 1.04, y: this.layers.deco.scale.y * 1.04, duration: 1.2, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+			every(4, 8, () => {
+				const m = this.bellMouth();
+				this.burst(m.x, m.y, { texture: this.o.fx.tex.sparkle, count: 3, spreadX: this.S * 0.12, spreadY: this.S * 0.03, speed: [this.S * 0.1, this.S * 0.3], angle: [60, 120], drag: 1.5, life: [0.5, 0.9], scale: [this.S * 0.0012, this.S * 0.002], blend: 'add', spin: [60, 160], tint: STAR_LOOK.sparkleTints });
+			});
+		}
 		if (this.isBone) {
 			// the bell sways on its bow; now and then the bone gives a happy little wag
 			const bell = this.layers.deco;
@@ -311,7 +434,8 @@ export class FrostSymbol extends Container {
 		this.idleTweens = [];
 		if (this.flakeTick) gsap.ticker.remove(this.flakeTick);
 		this.flakeTick = undefined;
-		gsap.set([this.back, this.letterGroup], { x: 0, y: 0 });
+		gsap.set(this.back, { x: 0, y: 0 });
+		gsap.set(this.letterGroup, { x: this.letterHome.x, y: this.letterHome.y });
 		this.layers.spec.alpha = 1;
 		this.sweepBox.visible = false;
 		this.sweepBox.mask = null;
@@ -418,11 +542,120 @@ export class FrostSymbol extends Container {
 				[],
 				0.1,
 			);
+		if (this.rig) {
+			// the Akita: his head bobs with the landing, ears perk, a quick happy wag
+			const P = this.rig.p;
+			tl.to(P, { nod: 0.06, duration: 0.08, ease: 'power2.in' }, 0.1)
+				.to(P, { nod: 0, duration: 0.45, ease: 'elastic.out(1, 0.4)' }, 0.18)
+				.to(P, { earL: -0.28, earR: -0.28, duration: 0.07, ease: 'power2.out' }, 0.12)
+				.to(P, { earL: 0, earR: 0, duration: 0.45, ease: 'elastic.out(1, 0.35)' }, 0.2)
+				.to(P, { wag: 0.3, duration: 0.06 }, 0.14)
+				.to(P, { wag: -0.3, duration: 0.09, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 0.2)
+				.to(P, { wag: 0, duration: 0.15 }, 0.56);
+		}
 		this.active = tl;
 		return tl;
 	}
 
 	// ------------------------------------------------------------------ win
+
+	/**
+	 * The Santa Akita's win (the top symbol), ~1.25 s, then the game shatters the house (`win()`):
+	 *   recognition (0-0.35)  the house lights up warm, he does a happy little wiggle, the bell jingles
+	 *   retreat (0.35-0.9)    he lowers, shuffles back and disappears into the dark of his doghouse
+	 *   build-up (0.9-1.25)   light pours from the empty doorway, the house trembles, snow shakes loose
+	 * He is fully hidden before anything breaks, and never becomes a fragment (the shatter snapshot is taken with him
+	 * hidden). reset() brings him back for the next spin.
+	 */
+	akitaConnect(): gsap.core.Timeline {
+		// the Santa Akita's win moment (~0.85 s): ears shoot up, a happy blink, he cocks his head at the player, a little
+		// hop and frantic wagging, the house lights up - then the game shatters the whole symbol like the others
+		this.killActive();
+		const S = this.S;
+		const dog = this.layers.core;
+		const home = { x: dog.x, y: dog.y, sx: dog.scale.x, sy: dog.scale.y };
+		this.akitaHome = home;
+		const P = this.rig?.p ?? { tilt: 0, nod: 0, blink: 0, earL: 0, earR: 0, wag: 0 };
+		const t = this.o.fx.tex;
+		const tl = gsap.timeline();
+		tl.to(P, { earL: -0.32, earR: -0.32, duration: 0.07, ease: 'power2.out' }, 0)
+			.to(P, { blink: 1, duration: 0.06, ease: 'power2.in' }, 0.05)
+			.to(P, { blink: 0, duration: 0.1, ease: 'power2.out' }, 0.16)
+			.to(P, { blink: 0.55, duration: 0.1, ease: 'sine.out' }, 0.4)
+			.to(P, { blink: 0, duration: 0.15, ease: 'sine.in' }, 0.65)
+			.to(P, { tilt: 0.14, nod: -0.035, duration: 0.14, ease: 'back.out(3)' }, 0)
+			.to(P, { tilt: -0.07, duration: 0.14, ease: 'sine.inOut' }, 0.17)
+			.to(P, { tilt: 0, nod: 0, duration: 0.2, ease: 'sine.inOut' }, 0.33)
+			.to(P, { wag: 0.38, duration: 0.05 }, 0)
+			.to(P, { wag: -0.38, duration: 0.065, ease: 'sine.inOut', yoyo: true, repeat: 9 }, 0.05)
+			.to(P, { wag: 0, duration: 0.1 }, 0.72)
+			.to(P, { earL: 0, earR: 0, duration: 0.3, ease: 'elastic.out(1, 0.4)' }, 0.55)
+			.to(dog, { y: home.y - S * 0.035, duration: 0.1, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.05)
+			.to(dog.scale, { x: home.sx * 1.03, y: home.sy * 0.95, duration: 0.06, yoyo: true, repeat: 1 }, 0.25)
+			.to(this.frontGlow, { alpha: 0.5, duration: 0.15, yoyo: true, repeat: 1 }, 0)
+			.fromTo(this.doorLight, { alpha: 0.25 }, { alpha: 0.6, duration: 0.2, yoyo: true, repeat: 1 }, 0)
+			.call(() => this.burst(0, -S * 0.1, { texture: t.sparkle, count: 7, spreadX: S * 0.3, spreadY: S * 0.2, speed: [S * 0.3, S * 0.7], drag: 2, life: [0.4, 0.7], scale: [S * 0.0014, S * 0.0026], blend: 'add', spin: [90, 240], tint: STAR_LOOK.sparkleTints }), [], 0.05)
+			.set({}, {}, 0.85);
+		this.active = tl;
+		return tl;
+	}
+
+	/** where the bell's mouth is (symbol pixels), for sparkles shaken out of it */
+	private bellMouth() {
+		const g = this.letterGroup;
+		const p = g.toGlobal({ x: g.pivot.x, y: g.pivot.y + this.S * 0.55 });
+		return this.toLocal(p);
+	}
+
+	/**
+	 * The Bell's own 'connected' moment (~1 s): it rings - swinging hard from its ring and swinging back smaller each
+	 * time, each swing throwing golden sparkles out of its mouth; the bow flutters and the holly shivers. Ends at rest.
+	 */
+	bellConnect(): gsap.core.Timeline {
+		this.killActive();
+		const S = this.S;
+		const g = this.letterGroup;
+		const holly = this.layers.deco;
+		const bow = this.layers.core;
+		const hs = { x: holly.scale.x, y: holly.scale.y };
+		const bs = { x: bow.scale.x, y: bow.scale.y };
+		const t = this.o.fx.tex;
+		const tl = gsap.timeline();
+		tl.to(g.scale, { x: 1.08, y: 1.08, duration: 0.12, ease: 'back.out(3)' }, 0).to(g.scale, { x: 1, y: 1, duration: 0.5, ease: 'elastic.out(1, 0.45)' }, 0.75);
+		let at = 0;
+		[0.34, -0.3, 0.24, -0.17, 0.1, -0.05, 0].forEach((rot, i) => {
+			const d = 0.11 + i * 0.012;
+			tl.to(g, { rotation: rot, duration: d, ease: 'sine.inOut' }, at);
+			if (i < 4) {
+				tl.call(
+					() => {
+						const m = this.bellMouth();
+						this.burst(m.x, m.y, { texture: t.sparkle, count: 5 - i, spreadX: S * 0.12, spreadY: S * 0.03, speed: [S * 0.5, S * 1.0], angle: rot > 0 ? [140, 200] : [-20, 40], drag: 2.2, life: [0.35, 0.65], scale: [S * 0.0014, S * 0.0026], blend: 'add', spin: [90, 260], tint: STAR_LOOK.sparkleTints });
+					},
+					[],
+					at + d,
+				);
+			}
+			at += d;
+		});
+		tl.to(bow.scale, { x: bs.x * 1.12, y: bs.y * 0.9, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 3 }, 0.04)
+			.to(holly, { rotation: 0.12, duration: 0.06, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0.06)
+			.to(holly.scale, { x: hs.x * 1.1, y: hs.y * 1.1, duration: 0.1, yoyo: true, repeat: 1 }, 0.06)
+			.to(this.frontGlow, { alpha: 0.35, duration: 0.15, yoyo: true, repeat: 1 }, 0)
+			.call(() => this.sweep(), [], 0.1);
+		this.active = tl;
+		return tl;
+	}
+
+	/** the symbol's own connected moment (Star, Bone, Bell); undefined for symbols that just pulse */
+	connect(): gsap.core.Timeline | undefined {
+		if (this.isAkita) return this.akitaConnect();
+		if (this.isBell) return this.bellConnect();
+		if (this.isBone) return this.boneConnect();
+		if (this.isStar) return this.starConnect();
+		return undefined;
+	}
+
 
 	/**
 	 * The Bone's own 'connected' moment (~0.9 s): the cookie pops forward and wags like a happy tail, the bow bounces,
@@ -604,13 +837,14 @@ export class FrostSymbol extends Container {
 		const S = this.S;
 		const W = S * this.o.atlas.view;
 		const h = W / 2;
-		const res = Math.min(2, this.o.atlas.tile / W);
+		// the pieces are small and fly apart fast: 1.25x is plenty, and renders far quicker than 2x on high-DPI screens
+		const res = Math.min(1.25, this.o.atlas.tile / W);
 		const renderer = this.o.fx.renderer;
 		const frame = new Rectangle(-h, -h, W, W);
 		this.clearPieces(); // last win's pieces and snapshots
 		this.art.scale.set(1);
 		this.art.position.set(0, 0);
-		const snap = () => renderer.generateTexture({ target: this.art, frame, resolution: res, antialias: true });
+		const snap = () => takeSnapshot(renderer, this.art, frame, res);
 		// the cube without the letter, then the letter alone
 		this.letterGroup.visible = false;
 		const caseTex = snap();
@@ -750,6 +984,13 @@ export class FrostSymbol extends Container {
 		// tiny glass-like ice glints
 		this.burst(0, 0, { texture: t.shard, count: 26, spreadX: S * 0.3, spreadY: S * 0.3, speed: [S * 1.5, S * 4], gravity: S * 6, drag: 0.6, life: [0.4, 0.75], scale: [S * 0.0009, S * 0.0019], spin: [400, 1100], blend: 'add', tint: [0xffffff, 0xd6f0ff, 0xbfe3ff] });
 		// the Star also breaks into gingerbread crumbs, icing chips and candy shards
+		// the Akita's house is the game's biggest shatter: red wood, blue tinsel, snow and gold
+		if (this.isAkita) {
+			this.burst(0, 0, { texture: t.shard, count: 34, spreadX: S * 0.35, spreadY: S * 0.35, speed: [S * 1.4, S * 3.8], gravity: S * 7, drag: 0.5, life: [0.5, 0.9], scale: [S * 0.0013, S * 0.0026], spin: [300, 900], tint: AKITA_LOOK.debris });
+			this.burst(0, 0, { texture: t.sparkle, count: 16, spreadX: S * 0.2, spreadY: S * 0.2, speed: [S * 0.8, S * 1.8], drag: 1.8, life: [0.5, 0.9], scale: [S * 0.0018, S * 0.0034], blend: 'add', spin: [90, 300], tint: STAR_LOOK.sparkleTints });
+		}
+		// the Bell also breaks into gold shards
+		if (this.isBell) this.burst(0, 0, { texture: t.shard, count: 22, spreadX: S * 0.3, spreadY: S * 0.3, speed: [S * 1.2, S * 3.4], gravity: S * 7, drag: 0.5, life: [0.45, 0.8], scale: [S * 0.0011, S * 0.0022], spin: [300, 900], blend: 'add', tint: BELL_LOOK.shardTints });
 		if (this.isStar || this.isBone) this.burst(0, -S * 0.05, { texture: t.shard, count: 22, spreadX: S * 0.3, spreadY: S * 0.3, speed: [S * 1.2, S * 3.2], gravity: S * 7, drag: 0.5, life: [0.45, 0.8], scale: [S * 0.0011, S * 0.0022], spin: [300, 900], tint: STAR_LOOK.crumbTints });
 		// fine snow powder, soft and slow
 		this.burst(0, 0, { texture: t.dot, count: 20, spreadX: S * 0.35, spreadY: S * 0.35, speed: [S * 0.4, S * 1.3], drag: 2.2, gravity: S * 0.6, life: [0.6, 1.0], scale: [S * 0.0015, S * 0.003], scaleEnd: 2.2, alpha: [0.35, 0.6], tint: 0xf2f8ff });
@@ -794,8 +1035,8 @@ export class FrostSymbol extends Container {
 			p.mesh.destroy();
 		}
 		this.pieceList = [];
-		// snapshots are this symbol's own temporary textures; the atlas textures are shared and stay
-		for (const t of this.snapshots) t.destroy(true);
+		// snapshots go back to the pool (never destroyed: see snapshots.ts); the atlas textures are shared and stay
+		for (const t of this.snapshots) releaseSnapshot(t as RenderTexture);
 		this.snapshots = [];
 	}
 
@@ -822,6 +1063,7 @@ export class FrostSymbol extends Container {
 		gsap.killTweensOf([this.letterGroup, this.letterGroup.scale, this.layers.deco, this.layers.core.scale]);
 		this.letterGroup.rotation = 0;
 		this.letterGroup.scale.set(1);
+		this.letterGroup.position.set(this.letterHome.x, this.letterHome.y);
 		this.layers.deco.rotation = 0;
 		this.clearPieces();
 		this.particles.clearOwner(this);
@@ -831,6 +1073,8 @@ export class FrostSymbol extends Container {
 	}
 
 	override destroy(options?: Parameters<Container['destroy']>[0]) {
+		if (this.rigTick) gsap.ticker.remove(this.rigTick);
+		if (this.rig) gsap.killTweensOf(this.rig.p);
 		this.killActive();
 		this.stopIdle();
 		this.clearPieces();

@@ -1,0 +1,27 @@
+{
+ "_comment": "positions in window units (the window inside the frame is 1 wide, centre 0,0, y down); width as a fraction of the window. 'swing' = the pivot the whole bell group swings from (top of its ring). Order back to front: bell (letter), bow (core), holly on the bow (deco).",
+ "layers": {
+  "letter": {
+   "file": "bell.png",
+   "x": 0.0,
+   "y": 0.08,
+   "w": 0.6
+  },
+  "core": {
+   "file": "bow.png",
+   "x": 0.0,
+   "y": -0.15,
+   "w": 0.5
+  },
+  "deco": {
+   "file": "holly.png",
+   "x": 0.0,
+   "y": -0.25,
+   "w": 0.3
+  }
+ },
+ "swing": [
+  0.0,
+  -0.27
+ ]
+}

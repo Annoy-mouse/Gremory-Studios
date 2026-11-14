@@ -28,6 +28,8 @@ let lastShatter = -1e9;
 let stack = 0;
 let lastCrack = -1e9;
 let lastBell = -1e9;
+let lastRing = -1e9;
+let lastBark = -1e9;
 
 const flush = () => {
 	const count = batch;
@@ -51,6 +53,21 @@ export const frostAudio = {
 		if (now - lastBell < 150) return;
 		lastBell = now;
 		scatterAudio.play('bone_bell', 0.6);
+	},
+	/** the Bell symbol rings when it connects */
+	bellRing() {
+		const now = performance.now();
+		if (now - lastRing < 150) return;
+		lastRing = now;
+		scatterAudio.play('bell_ring', 0.7);
+	},
+	/** the Akita's win: a happy bark and a jingle */
+	akita() {
+		const now = performance.now();
+		if (now - lastBark < 200) return;
+		lastBark = now;
+		// a real recorded bark can replace this: drop it in like the sleigh bells (audio.ts)
+		scatterAudio.play('bone_bell', 0.55);
 	},
 	/** the ice starts to split */
 	crack() {

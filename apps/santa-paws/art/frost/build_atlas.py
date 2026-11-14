@@ -37,10 +37,49 @@ layers = {n: load(n) for n in ['bg', 'env', 'rear', 'frost', 'letter', 'spec', '
 S = layers['letter'].size[0]
 alpha = layers['letter'].getchannel('A')
 ANCHORS = {}
+RIG = None
 # painted layers from the studio (art/frost/source/<SYMBOL>): bone.png -> letter, bow.png -> core, bell.png -> deco.
 # They share one 512 canvas; the whole group is scaled to fill the window and centred.
 SOURCE = os.path.join(HERE, 'source', SYMBOL)
-if os.path.isdir(SOURCE):
+if os.path.exists(os.path.join(SOURCE, 'layout.json')):
+    # laid out by hand (layout.json): each layer placed in window units, a pivot for the swing
+    lay = json.load(open(os.path.join(SOURCE, 'layout.json')))
+    window = S * 0.86 / VIEW
+    for name, parts in lay['layers'].items():
+        out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        for L in (parts if isinstance(parts, list) else [parts]):
+            im = Image.open(os.path.join(SOURCE, L['file'])).convert('RGBA')
+            k = window * L['w'] / im.size[0]
+            big = im.convert('RGBa').resize((round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS).convert('RGBA')
+            cx, cy = S / 2 + L['x'] * window, S / 2 + L['y'] * window
+            part = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+            part.paste(big, (round(cx - big.size[0] / 2), round(cy - big.size[1] / 2)), big)
+            out = Image.alpha_composite(out, part)
+        layers[name] = out
+        # the layer's own pivot: its first part's centre, or 'pivot' (window units) if given
+        P = parts[0] if isinstance(parts, list) else parts
+        px, py = lay.get('pivots', {}).get(name, [P['x'], P['y']])
+        ANCHORS[name] = [round((S / 2 + px * window) / S, 4), round((S / 2 + py * window) / S, 4)]
+    if 'rig' in lay:
+        # the dog's rig points, from fractions of his picture to tile fractions (layers.core[0] places the picture)
+        P0 = lay['layers']['core'][0] if isinstance(lay['layers']['core'], list) else lay['layers']['core']
+        pim = Image.open(os.path.join(SOURCE, P0['file']))
+        pw = window * P0['w']
+        ph = pw * pim.size[1] / pim.size[0]
+        x0 = S / 2 + P0['x'] * window - pw / 2
+        y0 = S / 2 + P0['y'] * window - ph / 2
+        bb = layers['core'].getchannel('A').getbbox()
+        pad = S * 0.02
+        crop = [max(0, bb[0] - pad) / S, max(0, bb[1] - pad) / S, (min(S, bb[2] + pad) - max(0, bb[0] - pad)) / S, (min(S, bb[3] + pad) - max(0, bb[1] - pad)) / S]
+        RIG = {'crop': [round(v, 4) for v in crop],
+               'points': {k: [round((x0 + fx * pw) / S, 4), round((y0 + fy * ph) / S, 4)] for k, (fx, fy) in lay['rig']['points'].items()},
+               'radii': {k: round(v * pw / S, 4) for k, v in lay['rig']['radii'].items()}}
+    if 'swing' in lay:
+        ANCHORS['swing'] = [round((S / 2 + lay['swing'][0] * window) / S, 4), round((S / 2 + lay['swing'][1] * window) / S, 4)]
+    ANCHORS.pop('letter', None)
+    alpha = layers['letter'].getchannel('A')
+    layers['spec'] = Image.new('RGBA', (S, S), (0, 0, 0, 255))
+elif os.path.isdir(SOURCE):
     src = {n: Image.open(os.path.join(SOURCE, f'{f}.png')).convert('RGBA') for n, f in (('letter', 'bone'), ('core', 'bow'), ('deco', 'bell'))}
     box = src['letter'].getchannel('A').getbbox()
     for im in src.values():
@@ -65,11 +104,11 @@ if os.path.isdir(SOURCE):
     # no rendered highlights for painted art (the paint has its own)
     layers['spec'] = Image.new('RGBA', (S, S), (0, 0, 0, 255))
 # extra animated layers: 'core' (Star: candy heart; Bone: bow) and 'deco' (Bone: bell)
-for extra in ('core', 'deco'):
+for extra in ('core', 'deco', 'trim'):
     if extra not in layers and os.path.exists(os.path.join(MASTERS, f'{extra}.png')):
         layers[extra] = load(extra)
     if extra in layers:
-        ORDER.insert(ORDER.index('letter') + (1 if extra == 'core' else 2), extra)
+        ORDER.insert(ORDER.index('letter') + {'core': 1, 'deco': 2, 'trim': 3}[extra], extra)
         alpha = ImageChops.lighter(alpha, layers[extra].getchannel('A'))
 
 # drop shadow: down-right, soft, cool navy (light comes from the top left)
@@ -104,6 +143,8 @@ spec.putdata(list(zip(out_r, out_g, out_b, px_a)))
 layers['spec'] = spec
 
 meta = {'symbol': SYMBOL, 'view': VIEW, 'cols': COLS, 'order': ORDER, 'anchors': ANCHORS, 'tiers': {}}
+if RIG:
+    meta['rig'] = RIG
 rows = (len(ORDER) + COLS - 1) // COLS
 for tier, size in TIERS.items():
     atlas = Image.new('RGBA', (COLS * size, rows * size), (0, 0, 0, 0))
@@ -119,7 +160,7 @@ for tier, size in TIERS.items():
     print(tier, file, os.path.getsize(os.path.join(OUT, file)) // 1024, 'KB')
 
 # paytable picture for the HUD's Info panel (src/assets/paytable/<game id>.png, 200 px like the other symbols)
-PAYTABLE = {'A': 'L1', 'K': 'L2', 'Q': 'L3', 'J': 'L4', 'STAR': 'H4', 'BONE': 'H6'}
+PAYTABLE = {'A': 'L1', 'K': 'L2', 'Q': 'L3', 'J': 'L4', 'STAR': 'H4', 'BONE': 'H6', 'BELL': 'H3', 'AKITA': 'H1'}
 if SYMBOL in PAYTABLE:
     ref = Image.open(os.path.join(MASTERS, '_reference.png')).convert('RGBA')
     if os.path.isdir(SOURCE):

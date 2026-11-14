@@ -166,7 +166,7 @@
 	const anticipate = () => {
 		const targets = single ? [single] : PATHS.five[0].map(([r, w]) => grid[r][w]);
 		// the Star plays its own connected moment; the letters pulse
-		for (const s of targets) (s.isBone ? s.boneConnect() : s.isStar ? s.starConnect() : s.anticipate());
+		for (const s of targets) (s.connect() ?? s.anticipate());
 	};
 
 	/** what the game does with a winning symbol: the connect moment, then the shatter */
@@ -174,7 +174,7 @@
 		const s = single ?? grid[2][1];
 		s.reset();
 		status = 'Connect…';
-		await (s.isBone ? s.boneConnect() : s.isStar ? s.starConnect() : s.anticipate().repeat(1));
+		await (s.connect() ?? s.anticipate().repeat(1));
 		status = 'Shatter…';
 		await s.win();
 		status = 'Done — the cell is clear';
@@ -252,7 +252,7 @@
 			resizeTimer = setTimeout(build, 200);
 		}).observe(host);
 		// dev hook for automated checks
-		(globalThis as Record<string, unknown>).__frostLab = { all, grid: () => grid, groupWin, shatter, land, crackOnly, resetAll, fx: () => fx };
+		(globalThis as Record<string, unknown>).__frostLab = { all, single: () => single, grid: () => grid, groupWin, shatter, land, crackOnly, resetAll, fx: () => fx };
 	});
 
 	onDestroy(() => {

@@ -69,7 +69,9 @@ LETTERS = {
                   {'path': [(0.08, -0.36), (0.66, -0.86)], 'fillet': 0.0, 'z': 0.05}],
     },
     'STAR': {'canes': []},  # the Christmas Star (H4): built by build_star(), not from canes
-    'BONE': {'canes': []},  # the Christmas Dog Bone (H6): built by build_bone()
+    'BONE': {'canes': []},
+    'BELL': {'canes': []},
+    'AKITA': {'canes': []},  # the Santa Akita (H1, top symbol): painted layers from art/frost/source/AKITA  # the Christmas Bell (H3): painted layers from art/frost/source/BELL  # the Christmas Dog Bone (H6): built by build_bone()
     'J': {
         'scale': 0.876,
         'dy': -0.09,
@@ -96,7 +98,9 @@ CANDY = {
     'Q': ((0.05, 0.32, 0.85), (0.5, 0.8, 1.0)),       # blue and white
     'J': ((0.80, 0.45, 0.02), (1.0, 0.8, 0.3)),       # gold and white
     'STAR': ((0.9, 0.55, 0.05), (1.0, 0.78, 0.32)),   # gold glow
-    'BONE': ((0.82, 0.02, 0.05), (1.0, 0.82, 0.5)),   # warm biscuit glow
+    'BONE': ((0.82, 0.02, 0.05), (1.0, 0.82, 0.5)),
+    'BELL': ((0.9, 0.6, 0.05), (1.0, 0.85, 0.4)),
+    'AKITA': ((0.9, 0.6, 0.05), (1.0, 0.85, 0.4)),   # warm biscuit glow
 }
 CANE_R = 0.115      # cane tube radius (cell units, after fitting)
 FIT = 0.76          # the letter's half-size inside the opening (opening half-size is FRAME_IN = 0.86)
@@ -688,7 +692,7 @@ def pine(name, x, base_y, z, height, seed):
 
 # back to front: farther trees are smaller and hazier; nearer ones bigger
 for i, (x, h, dz) in enumerate([(0.2, 0.55, 0.0), (-0.42, 0.66, 0.04), (0.74, 0.64, 0.05), (-0.68, 0.92, 0.1), (0.58, 1.0, 0.12)]):
-    if SYMBOL not in ('STAR', 'BONE'):  # the Star's and Bone's windows show only sky and snow
+    if SYMBOL not in ('STAR', 'BONE', 'BELL', 'AKITA'):  # the Star's and Bone's windows show only sky and snow
         pine(f'pine{i}', x, -0.9, -DEPTH + 0.12 + dz, h, 40 + i)
 ENV_DRIFTS = [(-0.86, -0.1, -0.86, 0.17, -DEPTH + 0.2), (-0.3, 0.5, -0.86, 0.12, -DEPTH + 0.26), (0.25, 0.86, -0.86, 0.2, -DEPTH + 0.16)]
 
@@ -706,10 +710,10 @@ me = bpy.data.meshes.new('walls')
 bm.to_mesh(me)
 walls = bpy.data.objects.new('walls', me)
 scene.collection.objects.link(walls)
-me.materials.append(ice_wall if SYMBOL not in ('STAR', 'BONE') else toon_gold('wall_gold', core=(0.75, 0.48, 0.12), mid=(0.5, 0.28, 0.05), deep=(0.22, 0.09, 0.0), emit=0.12))
+me.materials.append(ice_wall if SYMBOL not in ('STAR', 'BONE', 'BELL', 'AKITA') else toon_gold('wall_gold', core=(0.75, 0.48, 0.12), mid=(0.5, 0.28, 0.05), deep=(0.22, 0.09, 0.0), emit=0.12))
 link(walls, 'rear')
 back_rim = box_ring('back_rim', FRAME_IN + 0.01, FRAME_IN - 0.03, -DEPTH - 0.02, -DEPTH + 0.02, ice, 'rear', bevel=0.012)
-if SYMBOL in ('STAR', 'BONE'):
+if SYMBOL in ('STAR', 'BONE', 'BELL', 'AKITA'):
     # the Star's frame is a picture frame, not an ice box: no inner walls (they read as a second, broken border);
     # the sky backdrop is enlarged so it fills the window right up to the gold frame
     walls.hide_render = True
@@ -723,7 +727,7 @@ bpy.ops.mesh.primitive_plane_add(size=2 * FRAME_IN, location=(0, 0, 0.02))
 p = bpy.context.object
 p.data.materials.append(frost)
 link(p, 'frost')
-if SYMBOL in ('STAR', 'BONE'):
+if SYMBOL in ('STAR', 'BONE', 'BELL', 'AKITA'):
     p.hide_render = True  # the Star's window has no frosted glass
 
 # the crystal letter, its silver rim and its highlight twin
@@ -1434,7 +1438,7 @@ def tinsel_frame(main=(0.9, 0.05, 0.07), accent=(1.0, 0.75, 0.2)):
         link(o, 'front')
 
 
-if SYMBOL not in ('STAR', 'BONE'):
+if SYMBOL not in ('STAR', 'BONE', 'BELL', 'AKITA'):
     stripe, glow_c = CANDY.get(SYMBOL, CANDY['A'])
     candy = candy_material(stripe)
 
@@ -1562,7 +1566,7 @@ def snow_cap(name, path, top, reach, height, seed):
 
 if SYMBOL == 'STAR':
     build_star()
-elif SYMBOL == 'BONE':
+elif SYMBOL in ('BONE', 'BELL', 'AKITA'):
     pass  # painted bone, bow and bell layers come from art/frost/source/BONE (build_atlas.py)
 else:
     # snow on the letter: thick on the highest bends, a dusting on flat canes, a small dome on upright cane tops
@@ -1593,6 +1597,10 @@ if SYMBOL == 'STAR':
     tinsel_frame()
 elif SYMBOL == 'BONE':
     tinsel_frame(main=(1.0, 0.78, 0.06), accent=(1.0, 0.95, 0.65))
+elif SYMBOL == 'BELL':
+    tinsel_frame(main=(0.06, 0.55, 0.12), accent=(1.0, 0.8, 0.25))
+elif SYMBOL == 'AKITA':
+    tinsel_frame(main=(0.06, 0.22, 1.0), accent=(0.45, 0.65, 1.0))  # bright sapphire blue with lighter blue glints
 else:
     # front rim of the cube with corner crystals and icicles
     box_ring('rim_front', FRAME_OUT, FRAME_IN, -0.05, 0.1, ice, 'front', bevel=0.035)

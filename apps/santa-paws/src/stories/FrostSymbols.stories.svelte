@@ -32,6 +32,14 @@
 	<FrostLab view="single" symbol="BONE" />
 </Story>
 
+<Story name="Christmas Bell">
+	<FrostLab view="single" symbol="BELL" />
+</Story>
+
+<Story name="Santa Akita">
+	<FrostLab view="single" symbol="AKITA" />
+</Story>
+
 <Story name="Layer inspector">
 	<FrostLab view="layers" />
 </Story>

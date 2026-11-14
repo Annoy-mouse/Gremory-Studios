@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { newBaubleRound } from '../baubles/game';
 	import { onMount } from 'svelte';
+	import { FROST_SYMBOL_IDS, QUALITY, loadFrostAtlas } from '../frost';
+	import { defaultQuality } from '../frost/game';
+	import { loadBaubleAtlas } from '../baubles';
+	import { loadScatterAtlas } from '../scatter';
 
 	import { EnablePixiExtension } from 'components-pixi';
 	import { EnableHotkey } from 'components-shared';
@@ -40,7 +44,14 @@
 
 	const context = getContext();
 
-	onMount(() => (context.stateLayout.showLoadingScreen = true));
+	onMount(() => {
+		context.stateLayout.showLoadingScreen = true;
+		// load every symbol atlas while the loading screen shows, so none decodes mid-spin the first time it lands
+		const tier = QUALITY[defaultQuality()].tier;
+		for (const id of FROST_SYMBOL_IDS) void loadFrostAtlas(id, tier);
+		void loadBaubleAtlas(tier);
+		void loadScatterAtlas(tier);
+	});
 
 	// title screen (HTML, over the canvas) -> transition -> game
 	let titlePressed = $state(false);

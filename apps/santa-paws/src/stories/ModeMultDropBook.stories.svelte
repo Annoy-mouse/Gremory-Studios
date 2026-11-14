@@ -74,3 +74,14 @@
 	})}
 	{template}
 />
+
+<!-- a Christmas Bell (H3) win: the bell rings, then shatters like the A K Q J -->
+<Story
+	name="christmas bell win"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => play(books.find((b) => b.id === 2722)!),
+	})}
+	{template}
+/>

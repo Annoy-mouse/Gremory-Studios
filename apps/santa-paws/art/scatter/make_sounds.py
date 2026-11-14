@@ -503,6 +503,39 @@ def bone_bell():
     return finish(b, 0.5, 0.25)
 
 
+def bell_ring():
+    """the Bell symbol: a warm golden church-style bell rung by the swing - ding-dong-ding, decaying (~1.2 s)"""
+    b = buf(1.5)
+    for i, (n, at) in enumerate((('D5', 0.0), ('A4', 0.15), ('D5', 0.3), ('A4', 0.46))):
+        place(b, bell(note(n), 1.2, 0.55) * (1.0 - 0.2 * i), at, 0.6, -0.25 if i % 2 else 0.25)
+        place(b, chime(note(n) * 2, 0.4) * 0.25 * (1 - 0.2 * i), at, 0.4, 0)
+    place(b, sparkle(0.25, 'D7', 4, up=False, gap=0.05), 0.05, 0.18, 0.3)
+    return finish(b, 0.55, 0.3)
+
+
+def arf(dur=0.16, f0=520.0, f1=330.0):
+    """one happy 'arf': a voiced burst whose pitch drops, shaped by two mouth formants, with a breathy onset"""
+    n = int(dur * SR); t = np.arange(n) / SR
+    f = f0 * (f1 / f0) ** (t / dur) * (1 + 0.06 * np.sin(2 * np.pi * 30 * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    src = sum(np.sin(k * ph) / k ** 0.9 for k in range(1, 14))
+    voiced = bandpass(src, 500, 1500) * 1.0 + bandpass(src, 2000, 3400) * 0.45
+    env = np.clip(t / 0.008, 0, 1) * np.exp(-t / (dur * 0.42))
+    breath = bandpass(rng.standard_normal(n), 1200, 5000) * np.exp(-t / 0.02) * 0.35
+    return (voiced * env + breath) * 0.8
+
+
+def akita_bark():
+    """the Santa Akita's win: a happy double 'arf-arf' and his collar bell jingling (~0.6 s)"""
+    b = buf(0.8)
+    place(b, arf(0.15, 560, 360), 0.0, 0.9, -0.05)
+    place(b, arf(0.17, 600, 380), 0.2, 1.0, 0.05)
+    for k in range(3):
+        place(b, jingle(0.12), 0.04 + k * 0.09, 0.3, 0.2)
+    place(b, room(np.zeros(10)), 0, 0, 0) if False else None
+    return finish(b, 0.6, 0.15)
+
+
 CUES = {
     'scatter_land_1': land_1,
     'scatter_land_2': land_2,
@@ -524,6 +557,8 @@ CUES = {
     'ice_shatter_3': lambda: ice_shatter(3),
     'ice_shatter_group': lambda: ice_shatter(4, size=1.6),
     'bone_bell': bone_bell,
+    'bell_ring': bell_ring,
+    'akita_bark': akita_bark,
 }
 
 

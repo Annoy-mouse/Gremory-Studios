@@ -11,7 +11,7 @@
 	import { FrostSymbol, loadFrostAtlas, peekFrostAtlas, QUALITY, WIN, type FrostSymbolId } from '../frost';
 	import { getGameFrostFx } from '../frost/game';
 	import { frostAudio } from '../frost/audio';
-	import { SYMBOL_SIZE } from '../game/constants';
+	import { REEL_PADDING, SYMBOL_SIZE } from '../game/constants';
 	import type { SymbolState } from '../game/types';
 
 	type Props = {
@@ -33,7 +33,13 @@
 	let alive = true;
 	let pending: gsap.core.Animation | undefined;
 
-	const reelDelay = () => Math.max(0, Math.floor((holder.parent?.x ?? 0) / SYMBOL_SIZE)) * WIN.pulseStagger;
+	// the reel this cell is on, from its position on the board (the symbol's own x plus its reel's x), so winning
+	// symbols ripple left to right - and their shatter snapshots are spread over frames instead of one big spike
+	const reelIndex = () => {
+		const x = (holder.parent?.x ?? 0) + holder.x + (holder.parent?.parent?.x ?? 0);
+		return Math.max(0, Math.min(5, Math.round(x / SYMBOL_SIZE - REEL_PADDING)));
+	};
+	const reelDelay = () => reelIndex() * WIN.pulseStagger;
 
 	$effect(() => {
 		holder.position.set(props.x ?? 0, props.y ?? 0);
@@ -90,10 +96,13 @@
 			case 'win':
 				s.stopIdle();
 				pending = later(reelDelay(), () => {
-					if (s.isStar || s.isBone) {
-						// the Star's / Bone's own connected moment, then it waits to shatter like the A K Q J
+					const own = s.connect();
+					if (own) {
+						// the Star's / Bone's / Bell's own connected moment, then it waits to shatter like the A K Q J
 						if (s.isBone) frostAudio.bell();
-						(s.isBone ? s.boneConnect() : s.starConnect()).then(() => {
+						if (s.isBell) frostAudio.bellRing();
+						if (s.isAkita) frostAudio.akita();
+						own.then(() => {
 							s.stopIdle();
 							done();
 						});

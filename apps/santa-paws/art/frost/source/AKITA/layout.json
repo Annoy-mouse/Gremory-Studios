@@ -1,0 +1,134 @@
+{
+ "_comment": "window units (window inside the tinsel frame is 1 wide, centre 0,0, y down); w = width as fraction of window. letter = house back (interior + bed), core = the Akita + his hat (animated alone, never shattered), deco = house front and decorations. Source art: original_v2 (full resolution).",
+ "layers": {
+  "letter": [
+   {
+    "file": "v2_interior.png",
+    "x": 0.0,
+    "y": 0.03,
+    "w": 0.84
+   },
+   {
+    "file": "v2_bed.png",
+    "x": 0.0,
+    "y": 0.33,
+    "w": 0.5
+   }
+  ],
+  "core": [
+   {
+    "file": "v2_akita.png",
+    "x": -0.01,
+    "y": 0.19,
+    "w": 0.5
+   }
+  ],
+  "deco": [
+   {
+    "file": "v2_front.png",
+    "x": 0.0,
+    "y": 0.03,
+    "w": 0.92
+   },
+   {
+    "file": "v2_roofsnow_fit.png",
+    "x": 0.0,
+    "y": -0.202,
+    "w": 1.05
+   },
+   {
+    "file": "v2_crest.png",
+    "x": 0.0,
+    "y": -0.17,
+    "w": 0.15
+   },
+   {
+    "file": "v2_snowbase_trim.png",
+    "x": 0.0,
+    "y": 0.47,
+    "w": 0.98
+   }
+  ]
+ },
+ "pivots": {
+  "core": [
+   0.0,
+   0.42
+  ]
+ },
+ "rig": {
+  "_comment": "feature points and radii as fractions of the dog picture (layers.core[0]); radii are fractions of its width",
+  "points": {
+   "neck": [
+    0.66,
+    0.6
+   ],
+   "head": [
+    0.66,
+    0.3
+   ],
+   "eyeL": [
+    0.57,
+    0.255
+   ],
+   "eyeR": [
+    0.745,
+    0.248
+   ],
+   "earL": [
+    0.41,
+    0.06
+   ],
+   "earLBase": [
+    0.46,
+    0.16
+   ],
+   "earR": [
+    0.875,
+    0.05
+   ],
+   "earRBase": [
+    0.82,
+    0.15
+   ],
+   "tailBase": [
+    0.36,
+    0.55
+   ],
+   "tail": [
+    0.15,
+    0.38
+   ],
+   "chest": [
+    0.62,
+    0.76
+   ],
+   "mouth": [
+    0.68,
+    0.45
+   ],
+   "pawL": [
+    0.47,
+    0.9
+   ],
+   "pawR": [
+    0.82,
+    0.9
+   ],
+   "hip": [
+    0.2,
+    0.78
+   ]
+  },
+  "radii": {
+   "head": 0.36,
+   "eye": 0.06,
+   "ear": 0.09,
+   "tail": 0.27,
+   "chest": 0.3,
+   "mouth": 0.075,
+   "paw": 0.13,
+   "hip": 0.2
+  }
+ }
+}
