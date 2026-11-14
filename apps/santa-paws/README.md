@@ -231,7 +231,16 @@ Either way the round closes through the RGS with the book's own payout. See `src
 
 **A K Q J shatter sounds:** the frost symbols crackle as the ice splits and shatter as it breaks (`src/frost/audio.ts`), with three variations plus a fuller group shatter. They are batched and step down in level so a reel-by-reel ripple never clips. The game's explosion sound now plays only when other symbols explode.
 
-**Board size on screen:** `BOARD_ZOOM` in `src/game/constants.ts` sets how much larger the board is drawn per layout (currently 1.12× on desktop, landscape and tablet, 1.15× on phones in portrait, roughly matching Waylanders Forge), and `shiftY` lifts it on desktop so the frame clears the HUD bar. `BoardZoom.svelte` applies it to the frame, reels, tumble board and multiplier board together around the board's centre. Board coordinates and `SYMBOL_SIZE` don't change, so symbol and effect maths is unaffected.
+**Board size on screen:** `BOARD_ZOOM` in `src/game/constants.ts` sets how large the board is drawn per layout (0.93× on desktop and landscape, 1.25× on tablet, 0.76× on phones in portrait), sized so the whole wooden doghouse frame (roof peak, posts, rail) fits above the HUD. `shiftY` moves it up (negative) or down as a fraction of the main area's height. `BoardZoom.svelte` applies it to the frame, reels, tumble board and multiplier board together around the board's centre. Board coordinates and `SYMBOL_SIZE` don't change, so symbol and effect maths is unaffected.
+
+**Board frame (wooden doghouse):** `src/components/BoardArt.svelte`. `part="back"` (in `BoardFrame.svelte`) draws a dark panel, the frame and the grid lines behind the reels; `part="front"` (in `Game.svelte`) draws the snow and the fairy lights in front of them, with a soft, twinkling additive glow on each bulb (GSAP). The art is built by `art/board/build_board.py` from the supplied layers in `art/board/original/` (`frame.webp`, `snow.png`, `grid.png`, `lights.png`):
+- the posts are lengthened (not squashed) so the window is exactly 6:4, and the grid is redrawn to land on the cells;
+- the roof snow is thickened along a smooth, lumpy outline (the supplied snow was cut flat over the ridge);
+- the light string is redrawn over the paw medallion (`MEDAL`, `MEDAL_GAP`) and the bulb positions are found and written to `board.json`;
+- everything is output at 2× with sharpening (`SCALE`) to `src/assets/board/` (`frame`, `snow`, `grid`, `lights` .webp and `board.json`: size, the window, the bulbs).
+Rebuild with `python art/board/build_board.py` (needs Pillow). A higher-resolution original frame would look sharper on large screens.
+
+**Background:** the old mine background was removed; `Background.svelte` is a plain navy placeholder (slightly purple in free spins) until the Santa Paws background arrives.
 
 When the math adds or changes an event, update `typesBookEvent.ts`, `bookEventHandlerMap.ts` and (if it carries positions) `santaPawsBook.ts` together.
 

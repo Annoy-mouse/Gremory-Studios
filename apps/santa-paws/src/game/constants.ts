@@ -24,15 +24,15 @@ export const BOARD_SIZES = {
 };
 
 /**
- * How much larger the board (frame, reels and board effects) is drawn per layout, sized to roughly match
- * Waylanders Forge. shiftY moves the board up (negative) or down as a fraction of the main area's height, so the
- * larger frame stays clear of the HUD bar on desktop.
+ * How large the board (frame, reels and board effects) is drawn per layout. Sized so the whole wooden doghouse frame
+ * (roof peak, posts and rail; art/board) fits on screen above the HUD. shiftY moves the board up (negative) or down
+ * as a fraction of the main area's height.
  */
 export const BOARD_ZOOM = {
-	desktop: { scale: 1.12, shiftY: -0.035 },
-	landscape: { scale: 1.12, shiftY: -0.035 },
-	tablet: { scale: 1.12, shiftY: 0 },
-	portrait: { scale: 1.15, shiftY: 0 },
+	desktop: { scale: 0.93, shiftY: 0.01 },
+	landscape: { scale: 0.93, shiftY: 0.01 },
+	tablet: { scale: 1.25, shiftY: 0 },
+	portrait: { scale: 0.76, shiftY: 0.1 },
 } as const;
 
 export const BACKGROUND_RATIO = 2039 / 1000;

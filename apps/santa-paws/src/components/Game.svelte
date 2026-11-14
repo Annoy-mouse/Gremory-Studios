@@ -26,6 +26,7 @@
 	import BoardFrame from './BoardFrame.svelte';
 	import BoardZoom from './BoardZoom.svelte';
 	import ScatterOverlay from './ScatterOverlay.svelte';
+	import BoardArt from './BoardArt.svelte';
 	import { resumeState } from '../game/resume.svelte';
 	import Board from './Board.svelte';
 	import Anticipations from './Anticipations.svelte';
@@ -123,6 +124,8 @@
 		<!-- landed Christmas tree Scatters, on top of the board and outside its mask (stars may rise over the frame) -->
 		<MainContainer>
 			<BoardZoom>
+				<!-- snow on the board frame, in front of the reels -->
+				<BoardArt part="front" />
 				<ScatterOverlay />
 			</BoardZoom>
 		</MainContainer>
