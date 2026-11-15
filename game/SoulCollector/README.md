@@ -1,4 +1,4 @@
-# Soulfall
+# Soul Collector
 
 Cascade (cluster-pays) slot game. Math built on the Stake Engine math SDK, front end in PixiJS.
 
@@ -7,7 +7,7 @@ Everything in this repo follows the engine review document in `docs/engine-revie
 ## Repo layout
 
 ```
-soulfall/
+soul_collector/
 ├── docs/            Design, rules text, math status, event schema, to-do
 ├── math/            Stake math-SDK game folder, tools, tests, optimizer patch
 ├── frontend/        PixiJS + TypeScript + Vite client
@@ -32,16 +32,16 @@ All payout amounts in books are integers ×100.
 ### Math (Windows, Python 3.15, numpy 2.5.4, cargo 1.100)
 
 1. Clone the Stake math SDK next to this repo.
-2. Copy `math/game/` into the SDK's `games/soulfall/` (or symlink it).
+2. Copy `math/game/` into the SDK's `games/soul_collector/` (or symlink it).
 3. From the SDK root, run in order:
    ```
-   python games/soulfall/run.py              # generate books
-   python games/soulfall/make_configs.py     # generate_configs (after OptimizationSetup)
-   python games/soulfall/run_optimizer.py
-   python games/soulfall/tools/check_books.py
-   python games/soulfall/tools/report.py
-   python games/soulfall/tools/pacing.py
-   python games/soulfall/tools/scatter_stats.py
+   python games/soul_collector/run.py              # generate books
+   python games/soul_collector/make_configs.py     # generate_configs (after OptimizationSetup)
+   python games/soul_collector/run_optimizer.py
+   python games/soul_collector/tools/check_books.py
+   python games/soul_collector/tools/report.py
+   python games/soul_collector/tools/pacing.py
+   python games/soul_collector/tools/scatter_stats.py
    ```
 4. Sanity check: tests print `Ran 148 tests`; `run.py` contains `FEATURE_SCATTER_RATE` and `soul_quota`.
 

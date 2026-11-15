@@ -1,6 +1,6 @@
 ---
 name: Task
-about: Work item for Soulfall
+about: Work item for Soul Collector
 labels: task
 ---
 

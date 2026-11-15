@@ -1,6 +1,6 @@
 # Math
 
-Stake Engine math-SDK game folder for Soulfall (rev 4).
+Stake Engine math-SDK game folder for Soul Collector (rev 4).
 
 ```
 math/

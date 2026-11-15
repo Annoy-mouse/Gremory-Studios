@@ -1,4 +1,4 @@
-# Soulfall – running to-do
+# Soul Collector – running to-do
 
 ## Math
 - [x] Rev 4 books generated and optimized; all five modes at RTP 0.96000; `check_books` ALL MODES OK
