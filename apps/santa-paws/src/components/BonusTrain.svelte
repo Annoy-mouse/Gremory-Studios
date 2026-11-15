@@ -41,7 +41,12 @@
 		scene.root.position.set(width / 2 - (DESIGN.width / 2) * k, height / 2 - (DESIGN.height / 2) * k);
 	};
 
-	Promise.all([atlasUrl, villageUrl, foregroundUrl].map((url) => Assets.load<Texture>(url)))
+	// mipmaps: the atlas is drawn at about a quarter of its size, and shrinks smoothly with them (sharp, not rough)
+	Promise.all([
+		Assets.load<Texture>({ src: atlasUrl, data: { autoGenerateMipmaps: true } }),
+		Assets.load<Texture>(villageUrl),
+		Assets.load<Texture>({ src: foregroundUrl, data: { autoGenerateMipmaps: true } }),
+	])
 		.then(([atlas, village, front]) => {
 			if (!alive) return;
 			picture = { width: village.width, height: village.height };

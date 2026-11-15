@@ -49,6 +49,9 @@
 		root.scale.set(k);
 	};
 
+	/** the art is drawn about a third of its size: with mipmaps it shrinks smoothly (no rough, shimmering edges) */
+	const smooth = (src: string) => ({ src, data: { autoGenerateMipmaps: true } });
+
 	const fullSize = (t: Texture) => {
 		const s = new Sprite(t);
 		s.setSize(W, H);
@@ -151,12 +154,12 @@
 		panel.rect(x0, y0, x1 - x0, y1 - y0).fill({ color: 0x0c1428, alpha: 0.9 });
 		root.addChild(panel);
 		// no grid lines over the cells: just the see-through panel and the frame
-		Assets.load<Texture>(frameUrl).then((frame) => {
+		Assets.load<Texture>(smooth(frameUrl)).then((frame) => {
 			if (!alive) return;
 			root.addChild(fullSize(frame));
 		});
 	} else {
-		Promise.all([lightsUrl, iceUrl, driftUrl].map((u) => Assets.load<Texture>(u))).then(([lights, ice, drift]) => {
+		Promise.all([lightsUrl, iceUrl, driftUrl].map((u) => Assets.load<Texture>(smooth(u)))).then(([lights, ice, drift]) => {
 			if (!alive) return;
 			root.addChild(fullSize(lights));
 			addBulbGlows();

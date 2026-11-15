@@ -12,7 +12,7 @@
 	const TOTAL_MS = 4400;
 	const OUT_MS = 650;
 	const SKIP_AFTER_MS = 1000;
-	// Audio (gremory-ident.aac, taken from the studio's ident video): its big hit is ~1.05 s in, so it starts
+	// Audio (gremory-ident.mp3, taken from the studio's ident video): its big hit is ~1.05 s in, so it starts
 	// AUDIO_DELAY_MS after the loader appears to land on the logo flash (1.45 s).
 	const AUDIO_DELAY_MS = 400;
 	const AUDIO_VOLUME = 0.8;
@@ -76,7 +76,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import logoUrl from '../assets/gremory/gremory-logo.png';
-	import audioUrl from '../assets/gremory/gremory-ident.aac';
+	import audioUrl from '../assets/gremory/gremory-ident.mp3';
+	import { assetBytes } from '../game/assetBytes';
 
 	type Props = { oncomplete?: () => void };
 	const props: Props = $props();
@@ -86,20 +87,30 @@
 	let canSkip = false;
 	const timers: ReturnType<typeof setTimeout>[] = [];
 
-	let audio: HTMLAudioElement | undefined;
+	// The sound plays through Web Audio, decoded from the file's bytes: the build inlines it as a data: URL, and
+	// Stake's Content Security Policy blocks data: media for <audio> (media-src), but not decoding bytes.
+	let ctx: AudioContext | undefined;
+	let gain: GainNode | undefined;
+	let buffer: AudioBuffer | undefined;
+	let source: AudioBufferSourceNode | undefined;
 	let startedAt = 0;
 	/** the intro is playing (animations run, timers started) */
 	let running = $state(false);
 	/** the browser blocks sound until the player taps: hold on the first frame and ask for a tap */
 	let waiting = $state(false);
 	let reduced = false;
+	let soundDue = false;
 
+	/** start the sound in step with the intro (late if it was still decoding: it joins at the right point) */
 	const playAudio = () => {
-		if (!audio || leaving) return;
+		soundDue = true;
+		if (!ctx || !gain || !buffer || source || leaving || ctx.state !== 'running') return;
 		const offset = (performance.now() - startedAt - AUDIO_DELAY_MS) / 1000;
-		if (offset < 0) return;
-		audio.currentTime = offset;
-		audio.play().catch(() => {});
+		if (offset < 0 || offset >= buffer.duration) return;
+		source = ctx.createBufferSource();
+		source.buffer = buffer;
+		source.connect(gain);
+		source.start(0, offset);
 	};
 
 	/** start the intro from its first frame (sound in sync) */
@@ -115,33 +126,16 @@
 
 	/** a tap (or key) while waiting unlocks sound for this page, then the intro plays */
 	const unlockAndStart = () => {
-		if (!audio) return start();
-		audio.volume = 0;
-		audio
-			.play()
-			.then(() => {
-				audio?.pause();
-				if (audio) {
-					audio.currentTime = 0;
-					audio.volume = AUDIO_VOLUME;
-				}
-			})
-			.catch(() => {})
-			.finally(start);
+		if (!ctx) return start();
+		ctx.resume().catch(() => {}).finally(start);
 	};
 
 	const fadeOutAudio = () => {
-		if (!audio) return;
-		const a = audio;
-		const from = a.volume;
-		const t0 = performance.now();
-		const step = () => {
-			const k = Math.min(1, (performance.now() - t0) / OUT_MS);
-			a.volume = from * (1 - k);
-			if (k < 1) requestAnimationFrame(step);
-			else a.pause();
-		};
-		requestAnimationFrame(step);
+		if (!ctx || !gain) return;
+		const t = ctx.currentTime;
+		gain.gain.cancelScheduledValues(t);
+		gain.gain.setValueAtTime(gain.gain.value, t);
+		gain.gain.linearRampToValueAtTime(0, t + OUT_MS / 1000);
 	};
 
 	const finish = () => {
@@ -163,24 +157,24 @@
 
 	onMount(() => {
 		reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		audio = new Audio(audioUrl);
-		audio.preload = 'auto';
-		// silent check: may this page play sound yet? (volume 0 still counts as sound for the browser)
-		audio.volume = 0;
-		audio
-			.play()
-			.then(() => {
-				audio?.pause();
-				if (audio) {
-					audio.currentTime = 0;
-					audio.volume = AUDIO_VOLUME;
-				}
-				start();
-			})
-			.catch(() => {
-				if (audio) audio.volume = AUDIO_VOLUME;
-				waiting = true;
-			});
+		try {
+			ctx = new AudioContext();
+			gain = ctx.createGain();
+			gain.gain.value = AUDIO_VOLUME;
+			gain.connect(ctx.destination);
+			assetBytes(audioUrl)
+				.then((bytes) => ctx!.decodeAudioData(bytes))
+				.then((b) => {
+					buffer = b;
+					if (soundDue) playAudio();
+				})
+				.catch(() => {});
+		} catch {
+			ctx = undefined;
+		}
+		// may this page play sound yet? Without a tap the browser keeps a new audio context suspended
+		if (!ctx || ctx.state === 'running') start();
+		else waiting = true;
 		const onKey = (e: KeyboardEvent) => {
 			if (waiting && (e.code === 'Space' || e.code === 'Enter')) {
 				e.preventDefault();
@@ -191,8 +185,11 @@
 		return () => {
 			window.removeEventListener('keydown', onKey);
 			timers.forEach(clearTimeout);
-			audio?.pause();
-			audio = undefined;
+			try {
+				source?.stop();
+			} catch {}
+			void ctx?.close().catch(() => {});
+			ctx = undefined;
 		};
 	});
 </script>

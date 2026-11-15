@@ -26,7 +26,10 @@
 			multiView: false,
 			antialias: true,
 			clearBeforeRender: true,
-			preference: 'webgpu',
+			// WebGL, not WebGPU: on Stake, PixiJS 8.8's WebGPU renderer could get a depth-stencil texture one pixel off the
+			// canvas (e.g. 1320x744 vs 1320x743 at a fractional size), which invalidates every frame: a black game until
+			// the window was resized. WebGL has no such check.
+			preference: 'webgl',
 			powerPreference: 'high-performance',
 			resolution: devicePixelRatio.current,
 			resizeTo: window,

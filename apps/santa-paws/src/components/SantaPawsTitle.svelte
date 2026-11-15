@@ -36,6 +36,7 @@
 	import tMultiplierUrl from '../assets/title/t_multiplier.webp?url';
 	import tMaxwinUrl from '../assets/title/t_maxwin.webp?url';
 	import lilitaUrl from '../assets/fonts/lilita-one-latin-400-normal.woff?url';
+	import { assetBytes } from '../game/assetBytes';
 
 	type Props = {
 		/** 0-100 */
@@ -57,8 +58,12 @@
 	};
 
 	onMount(() => {
-		const font = new FontFace('SantaPawsLilita', `url(${lilitaUrl})`);
-		font.load().then((f) => document.fonts.add(f)).catch(() => {});
+		// from the bytes, not a url(): the build inlines the font as a data: URL, and Stake's Content Security Policy
+		// blocks data: fonts (font-src). A FontFace made from an ArrayBuffer is not a font load, so it is allowed.
+		assetBytes(lilitaUrl)
+			.then((bytes) => new FontFace('SantaPawsLilita', bytes).load())
+			.then((f) => document.fonts.add(f))
+			.catch(() => {});
 
 		let raf = 0;
 		let last = performance.now();

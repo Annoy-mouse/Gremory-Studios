@@ -26,13 +26,19 @@ import { scatterAudio } from '../scatter/audio';
 export const DESIGN = { width: 2048, height: 1104 };
 /** the texture area: only the bottom of the design space is ever drawn into */
 const TOP = 704;
-const STOP_X = 783;
+/** the train is drawn this much larger than the approved reference (its art has room to spare: the engine's 865 px
+ * of atlas is drawn about 200 px wide), with every length along the train scaled with it */
+const TRAIN_SCALE = 1.2;
+/** car offsets along the track (engine, wagon, wagon): 6 px between the cars' chassis (reference units) */
+const OFFSETS = [0, 206, 347].map((o) => o * TRAIN_SCALE);
+const WIDTHS = [200, 135, 135];
+/** the whole train, engine nose to the last wagon's tail (reference units) */
+const TRAIN_LENGTH = 347 + 135;
+/** where the engine stops: the train comes to rest centred on the screen */
+const STOP_X = Math.round(1024 - (TRAIN_LENGTH * TRAIN_SCALE) / 2);
 const IDLE_X = 1556;
 const BASELINE = 990;
 const DURATION = 3.6;
-/** car offsets along the track (engine, wagon, wagon): 6 px between the cars' chassis */
-const OFFSETS = [0, 206, 347];
-const WIDTHS = [200, 135, 135];
 
 type Frame = [number, number, number, number];
 const ATLAS: Record<string, Frame> = {
@@ -253,6 +259,7 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 			car.addChild(w);
 			return w;
 		});
+		car.scale.set(TRAIN_SCALE);
 		cars[i] = { root: car, body, wheels, bodyY, width };
 		consist.addChild(car);
 	}
@@ -328,10 +335,10 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 			const car = cars[d.car].root;
 			const s = new Sprite(d.tex);
 			s.anchor.set(0.5);
-			s.width = d.w;
-			s.height = d.h;
-			const hx = car.x + d.cx;
-			const hy = car.y + d.cy;
+			s.width = d.w * TRAIN_SCALE;
+			s.height = d.h * TRAIN_SCALE;
+			const hx = car.x + d.cx * TRAIN_SCALE;
+			const hy = car.y + d.cy * TRAIN_SCALE;
 			s.position.set(hx, hy);
 			pieceLayer.addChild(s);
 			return { s, hx, hy };
@@ -341,9 +348,9 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 		cracks.clear();
 		for (let i = 0; i < 3; i++) {
 			const car = cars[i];
-			const w = car.width;
-			const top = car.bodyY + 6;
-			const bottom = -4;
+			const w = car.width * TRAIN_SCALE;
+			const top = (car.bodyY + 6) * TRAIN_SCALE;
+			const bottom = -4 * TRAIN_SCALE;
 			for (let n = 0; n < (i ? 3 : 5); n++) {
 				let x = car.root.x + rnd(0.1, 0.9) * w;
 				let y = car.root.y + rnd(top, bottom);
@@ -372,7 +379,7 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 		const poses = OFFSETS.map((offset, i) => {
 			const dist = travelled - offset;
 			const p = along(dist);
-			const back = along(dist - (i ? 135 : 200));
+			const back = along(dist - (i ? 135 : 200) * TRAIN_SCALE);
 			const angle = Math.atan2(p.y - back.y, p.x - back.x) - Math.PI;
 			return { ...p, angle, dist };
 		});
@@ -397,10 +404,10 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 		for (let i = 0; i < 2; i++) {
 			const a = poses[i];
 			const b = poses[i + 1];
-			const p = point(a.x, a.y, a.angle, WIDTHS[i] - 16, -22);
-			const q = point(b.x, b.y, b.angle, 16, -22);
-			couplings.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 10, color: 0x724912, cap: 'round' });
-			couplings.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 5, color: 0xf6cb63, cap: 'round' });
+			const p = point(a.x, a.y, a.angle, (WIDTHS[i] - 16) * TRAIN_SCALE, -22 * TRAIN_SCALE);
+			const q = point(b.x, b.y, b.angle, 16 * TRAIN_SCALE, -22 * TRAIN_SCALE);
+			couplings.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 10 * TRAIN_SCALE, color: 0x724912, cap: 'round' });
+			couplings.moveTo(p.x, p.y).lineTo(q.x, q.y).stroke({ width: 5 * TRAIN_SCALE, color: 0xf6cb63, cap: 'round' });
 		}
 		// steam: an occasional idle puff, and a burst as the train stops
 		const stopAge = elapsed - DURATION;
@@ -413,9 +420,12 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 				s.visible = false;
 				return;
 			}
-			const radius = 8 + age * (12 + i * 0.7);
+			const radius = (8 + age * (12 + i * 0.7)) * TRAIN_SCALE;
 			s.visible = true;
-			s.position.set(poses[0].x + 55 + Math.sin(i * 2.4) * 18 * age, BASELINE - 112 - age * (45 + i * 2));
+			s.position.set(
+				poses[0].x + (55 + Math.sin(i * 2.4) * 18 * age) * TRAIN_SCALE,
+				BASELINE - (112 + age * (45 + i * 2)) * TRAIN_SCALE,
+			);
 			s.scale.set((radius * 2) / 128);
 			s.alpha = Math.max(0, 1 - age / 2.1) * 0.45 * consist.alpha;
 		});
@@ -532,7 +542,7 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 							sh.blendMode = 'add';
 							const sc = rnd(0.25, 0.6);
 							sh.scale.set(sc);
-							const x0 = rnd(cars[0].root.x, cars[2].root.x + 135);
+							const x0 = rnd(cars[0].root.x, cars[2].root.x + 135 * TRAIN_SCALE);
 							const y0 = BASELINE - rnd(10, 90);
 							sh.position.set(x0, y0);
 							pieceLayer.addChild(sh);
@@ -569,7 +579,7 @@ export const createTrainScene = (atlas: Texture, foreground: TrainForeground) =>
 							const sp = new Sprite(fx.sparkle);
 							sp.anchor.set(0.5);
 							sp.blendMode = 'add';
-							sp.position.set(rnd(cars[0].root.x, cars[0].root.x + 200), BASELINE - rnd(10, 110));
+							sp.position.set(rnd(cars[0].root.x, cars[0].root.x + 200 * TRAIN_SCALE), BASELINE - rnd(10, 110) * TRAIN_SCALE);
 							sp.scale.set(0);
 							pieceLayer.addChild(sp);
 							shards.push(sp);
