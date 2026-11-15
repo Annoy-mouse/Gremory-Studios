@@ -62,5 +62,5 @@
 	</SpineProvider>
 {/if}
 
-<!-- the wooden doghouse frame, backing and grid (the snow is drawn in front of the reels: BoardArt part="front") -->
+<!-- the frost doghouse frame, backing and grid (the ice and ornaments are drawn in front of the reels: BoardArt part="front") -->
 <BoardArt part="back" />

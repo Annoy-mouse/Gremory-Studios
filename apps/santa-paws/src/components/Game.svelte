@@ -21,6 +21,7 @@
 	import ResumeBet from './ResumeBet.svelte';
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
+	import SceneSnow from './SceneSnow.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import SantaPawsTitle from './SantaPawsTitle.svelte';
 	import BoardFrame from './BoardFrame.svelte';
@@ -38,7 +39,7 @@
 	import MultiplierTotal from './MultiplierTotal.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
-	import FreeSpinCounter from './FreeSpinCounter.svelte';
+	import SnowSign from './SnowSign.svelte';
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
 	import Transition from './Transition.svelte';
 	import SantaPawsInfo from './SantaPawsInfo.svelte';
@@ -58,7 +59,7 @@
 	let titlePressed = $state(false);
 
 	// Gremory HUD (components-ui-html/src/hud): its adapter, so the game can tell it when a feature triggers
-	let hud: ReturnType<typeof createEngineHudAdapter> | undefined;
+	let hud = $state<ReturnType<typeof createEngineHudAdapter> | undefined>();
 
 	context.eventEmitter.subscribeOnMount({
 		buyBonusConfirm: () => {
@@ -78,6 +79,8 @@
 	<EnablePixiExtension />
 
 	<Background />
+	<!-- snow falling over the scene, behind the board -->
+	<SceneSnow layer="back" />
 
 	{#if context.stateLayout.showLoadingScreen}
 		<LoadingScreen started={titlePressed} onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
@@ -93,6 +96,11 @@
 		<!-- BoardZoom: the board is drawn a little larger (BOARD_ZOOM in game/constants.ts) -->
 		<MainContainer>
 			<BoardZoom>
+				<!-- the snow sign, planted at an angle behind the frame's left post: free spins left, or the Bonus Enhancer
+				     switch (desktop / landscape) -->
+				{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
+					<SnowSign {hud} />
+				{/if}
 				<BoardFrame />
 			</BoardZoom>
 		</MainContainer>
@@ -124,17 +132,17 @@
 		<!-- landed Christmas tree Scatters, on top of the board and outside its mask (stars may rise over the frame) -->
 		<MainContainer>
 			<BoardZoom>
-				<!-- snow on the board frame, in front of the reels -->
+				<!-- fairy lights, ice and icicles and the snowdrift on the board frame, in front of the reels -->
 				<BoardArt part="front" />
 				<ScatterOverlay />
 			</BoardZoom>
 		</MainContainer>
 
+		<!-- a light dusting of snow over the board (kept sparse and faint so the reels stay clear) -->
+		<SceneSnow layer="front" />
+
 		<Win />
 		<FreeSpinIntro />
-		{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
-			<FreeSpinCounter />
-		{/if}
 		<FreeSpinOutro />
 		<Transition />
 

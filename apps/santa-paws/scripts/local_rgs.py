@@ -15,9 +15,10 @@ The game always calls the RGS over HTTPS (Stake requires it). In development bui
 https://localhost RGS calls into http://localhost (src/game/devLocalRgs.ts), so the plain-HTTP port needs no
 certificate. An HTTPS port with a self-signed localhost certificate also runs, for tools that need HTTPS.
 
-Options:  --port 7080 (HTTP)  --tls-port 7443 (HTTPS, 0 = off)  --balance 10000  --currency USD
+Options:  --port 7080 (HTTP)  --tls-port 7443 (HTTPS, 0 = off)  --balance 1000  --currency USD
           --sample 5000 (rounds cached per mode)  --rebuild
-State (balances, open rounds) is per sessionID and lives in memory; restart the server to reset it.
+State is per sessionID and lives in memory. Every page load (authenticate) resets the balance to --balance, unless
+a round is still open: then balance and round are kept, so the game can offer Resume / Skip to result.
 """
 
 import argparse
@@ -180,6 +181,11 @@ def make_handler(books, sessions):
                     s = sessions.get(sid)
                     path = self.path.split("?")[0]
                     if path == "/wallet/authenticate":
+                        # demo wallet: every page load starts again from the opening balance, unless a round is
+                        # still open (then it is kept, so the game can offer Resume / Skip to result as on Stake)
+                        if not (s["round"] and s["round"]["active"]):
+                            s["balance"] = sessions.start_balance
+                            s["round"] = None
                         return self.reply(200, {
                             "balance": money(s["balance"], sessions.currency),
                             "config": {
@@ -264,7 +270,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=7080, help="plain HTTP port (development builds use this)")
     ap.add_argument("--tls-port", type=int, default=7443, help="HTTPS port, self-signed localhost certificate (0 = off)")
-    ap.add_argument("--balance", type=float, default=10_000)
+    ap.add_argument("--balance", type=float, default=1_000)
     ap.add_argument("--currency", default="USD")
     ap.add_argument("--sample", type=int, default=5000, help="rounds drawn by weight and cached per mode")
     ap.add_argument("--rebuild", action="store_true", help="redraw the cached rounds")

@@ -11,7 +11,7 @@ Resizing is done on premultiplied pixels (no dark fringes).
 import json
 import os
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 M = os.path.join(HERE, 'masters')
@@ -20,7 +20,7 @@ os.makedirs(OUT, exist_ok=True)
 
 COLOURS = ['ruby', 'emerald', 'sapphire', 'amethyst', 'champagne', 'cyan', 'rose', 'pearl', 'copper', 'teal']
 VALUES = ['2', '3', '4', '5', '10', '25', '50', '100', '200', '500', '1000', 'WILD']  # WILD: the Wild bauble
-GEOM = {'view': 1.15, 'radius': 0.62, 'centreY': -0.08, 'textLon': 70.0, 'textLat': 35.0}
+GEOM = {'view': 1.15, 'radius': 0.62, 'centreY': -0.08, 'textLon': 77.0, 'textLat': 38.5}
 TIERS = {'hd': {'body': 384, 'pattern': (1024, 512), 'text': (512, 256), 'gutter': 8},
          'sd': {'body': 192, 'pattern': (512, 256), 'text': (256, 128), 'gutter': 4}}
 
@@ -50,7 +50,36 @@ body_src['spec'] = additive(load('spec'))
 body_src['cap'] = load('cap')
 body_src['string'] = load('string')
 patterns = {c: load(f'pattern_{c}') for c in COLOURS}
-texts = {v: load(f'text_{v}') for v in VALUES}
+def legible(im):
+    """Readability on every bauble colour, in the lettering's own style: the gold letters' maroon outline (made by
+    outline_words.py / the 3D render) is too thin to separate them from the light paints (teal, cyan, pearl, champagne).
+    Round it goes a second, deeper outline in the same maroon family (lit a touch along its top edge, like the first),
+    and a soft drop shadow down and to the right lifts the lettering off the glass. Sizes are for the 512 x 256 masters."""
+    from PIL import ImageEnhance
+    W, H = im.size
+    a = im.getchannel('A')
+    ring = a.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(0.9))         # ~4 px, smooth
+    ring = ring.point(lambda v: 255 if v > 110 else int(v * 255 / 110))
+    body = Image.new('RGBA', (W, H))
+    for y in range(H):                                                                       # deep maroon, lit at the top
+        t = y / H
+        body.paste((int(58 - 34 * t), int(6 - 4 * t), int(20 - 10 * t), 255), (0, y, W, y + 1))
+    body.putalpha(ring)
+    lit = ImageChops.subtract(ring, ring.transform(ring.size, Image.AFFINE, (1, 0, 0, 0, 1, -2))).filter(ImageFilter.GaussianBlur(0.8))
+    hl = Image.new('RGBA', (W, H), (255, 190, 170, 0))
+    hl.putalpha(lit.point(lambda v: int(v * 0.35)))
+    sh = Image.new('RGBA', (W, H), (12, 2, 8, 0))
+    sh.putalpha(ring.transform(ring.size, Image.AFFINE, (1, 0, -3, 0, 1, -6)).filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * 0.6)))
+    # a touch more depth in the gold itself (contrast), so its light and dark faces read at small sizes
+    rgb = ImageEnhance.Contrast(im.convert('RGB')).enhance(1.12)
+    gold = rgb.convert('RGBA'); gold.putalpha(a)
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    for layer in (sh, body, hl, gold):
+        out = Image.alpha_composite(out, layer)
+    return out
+
+
+texts = {v: legible(load(f'text_{v}')) for v in VALUES}
 
 meta = {'geometry': GEOM, 'colours': COLOURS, 'values': VALUES, 'tiers': {}}
 for tier, t in TIERS.items():
