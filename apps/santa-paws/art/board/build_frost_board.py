@@ -94,6 +94,74 @@ def finish(im):
     return out.filter(ImageFilter.UnsharpMask(radius=1.6, percent=70, threshold=2))
 
 
+def finish_clean(im):
+    """as finish(), but for the soft snow and ice: upscaled premultiplied (no dark fringe), with the ragged hairline of
+    the source's edge rebuilt as one clean anti-aliased outline, the pixel grain calmed, and no sharpening (which made
+    the edge and the sparkle look jagged)"""
+    W, H = im.size
+    out = Image.new('RGBA', (W, H + PAD + BOTTOM), (0, 0, 0, 0)); out.paste(im, (0, PAD))
+    a = np.array(out, np.float32) / 255
+    rgb = a[..., :3] * a[..., 3:4]                                   # premultiply
+    big = (W * SCALE, out.size[1] * SCALE)
+    up = lambda ch: np.array(Image.fromarray(ch).resize(big, Image.BICUBIC), np.float32)
+    al = up((a[..., 3] * 255).astype(np.uint8)) / 255
+    pm = np.dstack([up((rgb[..., i] * 255).astype(np.uint8)) / 255 for i in range(3)])
+    # the outline: smooth the coverage, then pull it back to a crisp ~1.5 px ramp around the half-way line
+    soft = np.array(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2 * SCALE / 2)), np.float32) / 255
+    edge = np.clip((soft - 0.5) * 3.2 + 0.5, 0, 1)
+    edge = edge * edge * (3 - 2 * edge)
+    alpha = np.where(al > 0.98, al, edge)                            # solid inside keeps its own coverage
+    col = pm / np.maximum(al[..., None], 1e-3)                       # un-premultiply
+    # fill colour out to the new edge (a blurred, coverage-weighted colour) where the source had little coverage
+    wsum = np.array(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4 * SCALE)), np.float32) / 255
+    blur_pm = np.dstack([np.array(Image.fromarray((pm[..., i] * 255).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4 * SCALE)), np.float32) / 255 for i in range(3)])
+    fill = blur_pm / np.maximum(wsum[..., None], 1e-3)
+    t = np.clip(al[..., None] / 0.6, 0, 1)
+    col = col * t + fill * (1 - t)
+    # calm the grain: a light blur mixed back in, so the sparkle reads as soft glints instead of pixel noise
+    c8 = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8))
+    calm = np.array(c8.filter(ImageFilter.GaussianBlur(1.1 * SCALE / 2)), np.float32) / 255
+    col = np.clip(col, 0, 1) * 0.45 + calm * 0.55
+    return Image.fromarray(np.dstack([col * 255, alpha * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+RAIL_END = 388                         # the bottom rail's snow stops against the inside of each post (source x)
+RAIL_ROWS = (760, 941)                 # the bottom rail's snow (source rows)
+
+
+def trim_rail_ends(im):
+    """take off the lumps of snow and icicles hanging over the frame's bottom corners: the rail's snow now ends in a
+    rounded cap against each post"""
+    a = np.array(im)
+    al = a[..., 3].astype(np.float32)
+    H, W = al.shape
+    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+    keep = np.ones((H, W), np.float32)
+    # the band's centre and half-height just inside the end, to shape the cap
+    probe = RAIL_END + 30
+    rows = np.where(al[RAIL_ROWS[0]:RAIL_ROWS[1], probe] > 128)[0] + RAIL_ROWS[0]
+    cy, hh = (rows.min() + rows.max()) / 2, (rows.max() - rows.min()) / 2
+    R = hh * 1.1
+    for end, sign in ((RAIL_END, 1), (2 * MIRROR_X - RAIL_END, -1)):
+        d = (xs - end) * sign                                        # px inside the rail from its end
+        inside = np.clip(1 - (R - d) / R, 0, 1)                      # 0 at the end .. 1 one radius in
+        allowed = hh * 1.15 * np.sqrt(np.clip(1 - (1 - inside) ** 2, 0, 1))
+        cap = np.clip((allowed - np.abs(ys - cy)) / 1.5 + 0.5, 0, 1)
+        cap = np.where(d >= R, 1.0, np.where(d <= 0, 0.0, cap))
+        region = (ys >= RAIL_ROWS[0]) & ((xs - end) * sign < R)
+        keep = np.where(region, np.minimum(keep, cap), keep)
+    a[..., 3] = (al * keep).astype(np.uint8)
+    return Image.fromarray(a, 'RGBA')
+
+
+def no_rail_snow(im):
+    """the bottom rail is left bare: everything in the ice layer below the window (the rail's snow and the lumps on the
+    bottom corners) is taken out; the roof's snow and icicles stay"""
+    a = np.array(im)
+    a[ICE_SPLIT:, :, 3] = 0
+    return Image.fromarray(a, 'RGBA')
+
+
 def load(name, size):
     im = Image.open(os.path.join(SRC, name)).convert('RGBA')
     if im.size != size:                # the layers are 1670 x 941 / 942: crop or pad to the frame's canvas
@@ -108,8 +176,8 @@ orn = load('ornaments.png', SIZE)
 orn.paste((0, 0, 0, 0), (0, 0, SIZE[0], SWIRLS_FROM))
 frame_long = Image.alpha_composite(lengthen(frame_src), shift_below(orn, SWIRLS_FROM))
 frame = finish(frame_long)
-ice_long = shift_below(load('ice.png', SIZE), ICE_SPLIT)
-ice = finish(ice_long)
+ice_long = shift_below(no_rail_snow(load('ice.png', SIZE)), ICE_SPLIT)
+ice = finish_clean(ice_long)
 OW, OH = frame.size
 
 # ---- fairy lights ---------------------------------------------------------------------------------------------------
@@ -165,45 +233,63 @@ frame_bottom = max(y for y in range(fa.shape[0]) if (fa[y] > 128).sum() > 600)  
 
 
 def drift_top(x):
-    """the drift's upper outline (lengthened source rows): mounded over the post feet, lower under the medallion,
-    sloping away beyond the frame, with gentle lumps"""
+    """the drift's upper outline (lengthened source rows): soft mounds over the post feet, a gentle dip under the
+    bottom medallion, long slow swells, sloping away beyond the frame; no small wiggles"""
     feet = [323, 2 * MIRROR_X - 323]
-    mound = sum(20 * math.exp(-((x - f) / 80) ** 2) for f in feet)
-    rail = 10 * math.exp(-((x - MIRROR_X) / 120) ** 2)              # dips under the bottom medallion
+    mound = sum(18 * math.exp(-((x - f) / 95) ** 2) for f in feet)
+    rail = 8 * math.exp(-((x - MIRROR_X) / 140) ** 2)
     edge = min(x - DRIFT_X[0], DRIFT_X[1] - x)
-    slope = max(0.0, 1 - edge / 170) * 26                           # the ends sink away
-    lumps = 3 * math.sin(x / 37.0) * math.sin(x / 91.0 + 0.7) + 1.5 * math.sin(x / 13.0 + 1.1)
-    return frame_bottom - 9 - mound + rail + slope - lumps
+    slope = (max(0.0, 1 - edge / 220) ** 2) * 34                     # the ends ease away
+    swell = 4 * math.sin(x / 61.0 + 0.4) + 2.5 * math.sin(x / 151.0 + 2.1)
+    return frame_bottom - 9 - mound + rail + slope - swell
 
 
-ys, xs = np.mgrid[0:OH, 0:OW].astype(np.float32)
-sx = xs / SCALE                                                     # lengthened source x for each output column
-top = np.array([drift_top(x) for x in sx[0]], dtype=np.float32)
-top_out = (top + PAD) * SCALE
-depth = ys - top_out[None, :]                                       # px below the outline (output px)
-alpha = np.clip(depth + 0.5, 0, 1)                                  # anti-aliased top edge
-edge = np.minimum(sx[0] - DRIFT_X[0], DRIFT_X[1] - sx[0])
-alpha *= np.clip(edge / 60, 0, 1)[None, :]                          # fade out at the ends
-alpha *= np.clip((OH - ys) / (BOTTOM * SCALE * 0.9), 0, 1)          # and towards the bottom of the canvas
-t1 = np.clip(depth / (9 * SCALE), 0, 1)[..., None]
-t2 = np.clip((depth - 9 * SCALE) / (60 * SCALE), 0, 1)[..., None]
-col = np.array(SNOW_TOP) * (1 - t1) + np.array(SNOW_MID) * t1
-col = col * (1 - t2) + np.array(SNOW_LOW) * t2
-# soft shading: the outline's slope lights one side of each lump and shades the other, and a little mottling
-slope = np.gradient(top)[None, :, None]
-col = col - np.clip(slope, -1, 1) * 10 * (1 - t2)
+SS_D = 2                                                            # supersampled, for a perfectly smooth edge
+DW, DH = OW * SS_D, OH * SS_D
+ys, xs = np.mgrid[0:DH, 0:DW].astype(np.float32)
+sx = (xs[0] + 0.5) / (SCALE * SS_D)                                 # lengthened source x for each column
+top = np.array([drift_top(x) for x in sx], dtype=np.float32)
+top_out = (top + PAD) * SCALE * SS_D
+depth = (ys - top_out[None, :]) / SS_D                              # px below the outline (output px)
+alpha = np.clip(depth / 1.2 + 0.5, 0, 1)
+edge = np.minimum(sx - DRIFT_X[0], DRIFT_X[1] - sx)
+fade = np.clip(edge / 110, 0, 1); alpha *= (fade * fade * (3 - 2 * fade))[None, :]
+yb = np.clip((DH - ys) / (BOTTOM * SCALE * SS_D * 1.4), 0, 1); alpha *= yb * yb * (3 - 2 * yb)
+# colour: a bright crest catching the light, a pale body, a cool blue shade lower down
+t1 = np.clip(depth / (14 * SCALE), 0, 1)[..., None]
+t2 = np.clip((depth - 10 * SCALE) / (70 * SCALE), 0, 1)[..., None]
+t1 = t1 * t1 * (3 - 2 * t1); t2 = t2 * t2 * (3 - 2 * t2)
+col = np.array(SNOW_TOP, np.float32) * (1 - t1) + np.array(SNOW_MID, np.float32) * t1
+col = col * (1 - t2) + np.array(SNOW_LOW, np.float32) * t2
+# soft form: the outline's slope (smoothed) lights the left of each swell and shades the right, fading with depth
+sl = np.gradient(top) * SS_D
+sl = np.convolve(sl, np.ones(31) / 31, mode='same')
+col = col - (np.clip(sl, -1.5, 1.5) * 9)[None, :, None] * (1 - t2)
+# a thin bright rim right on the crest
+rim = np.exp(-((depth - 1.5 * SCALE) / (1.6 * SCALE)) ** 2)[..., None]
+col = col * (1 - 0.6 * rim) + np.array((255, 255, 255), np.float32) * 0.6 * rim
+# very broad, faint variation (no blotches)
 rng = np.random.default_rng(7)
-mott = np.array(Image.fromarray((rng.random((OH // 8, OW // 8)) * 255).astype(np.uint8)).resize((OW, OH), Image.BICUBIC), dtype=np.float32)
-col = col + ((mott - 128) / 128 * 4)[..., None]
-drift = np.dstack([np.clip(col, 0, 255), alpha * 255]).astype(np.uint8)
-# glitter: a few bright specks in the snow
-gl = (rng.random((OH, OW)) > 0.9985) & (depth > 4) & (alpha > 0.9)
-drift[gl, :3] = 255
-drift_im = Image.fromarray(drift, 'RGBA')
+broad = np.array(Image.fromarray((rng.random((DH // 64 + 2, DW // 64 + 2)) * 255).astype(np.uint8)).resize((DW, DH), Image.BICUBIC), np.float32)
+col = col + ((broad - 128) / 128 * 2.5)[..., None]
+d_hi = Image.fromarray(np.dstack([np.clip(col, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA')
+drift_im = d_hi.resize((OW, OH), Image.LANCZOS)
+# glints: a few small soft sparkles, mostly near the crest
+dd = depth[::SS_D, ::SS_D]
+pts = np.zeros((OH, OW), np.float32)
+cand = np.argwhere((dd > 3 * SCALE) & (dd < 40 * SCALE) & (alpha[::SS_D, ::SS_D] > 0.95))
+for k in rng.choice(len(cand), size=min(140, len(cand)), replace=False):
+    y, x = cand[k]
+    pts[y, x] = rng.uniform(0.5, 1.0) * (1 - dd[y, x] / (40 * SCALE)) ** 0.5
+soft_pts = np.array(Image.fromarray((pts * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1 * SCALE / 2)), np.float32)
+soft_pts = np.clip(soft_pts / max(soft_pts.max(), 1) * 255, 0, 255)
+gl = np.zeros((OH, OW, 4), np.uint8); gl[..., :3] = 255; gl[..., 3] = soft_pts.astype(np.uint8)
+drift_im = Image.alpha_composite(drift_im, Image.fromarray(gl, 'RGBA'))
+depth = dd
 # a soft blue contact shadow on the wood just above the snow line (only where the frame is)
 fr_out = np.array(frame)[..., 3].astype(np.float32) / 255
 above = -depth
-shadow_a = np.where((above > 0) & (above < 14 * SCALE), (1 - above / (14 * SCALE)) ** 2 * 0.45, 0) * fr_out
+shadow_a = np.where((above > 0) & (above < 16 * SCALE), (1 - above / (16 * SCALE)) ** 2 * 0.4, 0) * fr_out
 shadow = np.zeros((OH, OW, 4), np.uint8)
 shadow[..., 0], shadow[..., 1], shadow[..., 2] = 34, 58, 110
 shadow[..., 3] = (shadow_a * 255).astype(np.uint8)

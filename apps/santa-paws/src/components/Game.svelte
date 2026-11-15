@@ -148,9 +148,12 @@
 		<Win />
 		<FreeSpinIntro />
 		<FreeSpinOutro />
-		<Transition />
 
 	{/if}
+
+	<!-- the blizzard transition (into the game from the title screen, and into and out of free spins): always mounted,
+	     on top of everything in the canvas -->
+	<Transition />
 </App>
 
 {#if context.stateLayout.showLoadingScreen && !titlePressed}
@@ -163,6 +166,8 @@
 
 <!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
 {#if !context.stateLayout.showLoadingScreen}
+	<!-- a slimmer bar sitting low, so the bonus train's track stays clear above it (see the style below) -->
+	<div class="sp-hud">
 	<EngineHud
 		info={SANTA_PAWS_HUD_INFO}
 		bonusExtras={SANTA_PAWS_BONUS_EXTRAS}
@@ -171,6 +176,7 @@
 		onadapter={(a) => (hud = a)}
 		resume={resumeState.prompt}
 	/>
+	</div>
 {/if}
 
 <Modals>
@@ -179,3 +185,46 @@
 		<GameVersion version="1.0.0" />
 	{/snippet}
 </Modals>
+
+<style>
+	/* Santa Paws runs the shared Gremory HUD slimmer and lower than its default on desktop and landscape, so the bar
+	   sits under the bonus train's track instead of over it (in the Stake 1200x675 frame the train's wheels sit
+	   about 70px above the bottom). Phones held upright keep the HUD's own two-row layout. */
+	/* the canvas laid out inline left a 5px text-baseline gap under it: the page grew past the window, scrollbars
+	   appeared in the Stake viewer and the HUD (pinned to the visible area) sat above them */
+	:global(#storybook-root canvas),
+	:global(body > div canvas) {
+		display: block;
+	}
+	/* and, as the live build's page does (app.html), the game never scrolls: no scrollbars in the Storybook viewer */
+	:global(body.sb-show-main) {
+		overflow: hidden;
+	}
+	.sp-hud {
+		display: contents;
+	}
+	/* a little more see-through than the HUD's default (0.8, 16px blur), so the candy-cane track shows behind it */
+	.sp-hud :global(.dock) {
+		background: rgba(10, 9, 14, 0.62);
+		backdrop-filter: blur(6px) saturate(1.2);
+		-webkit-backdrop-filter: blur(6px) saturate(1.2);
+	}
+	@container hud (min-width: 600px) {
+		.sp-hud :global(.frame) {
+			--hud-bar-h: 60px;
+			--hud-ctl: 42px;
+			--hud-spin: 76px;
+			--hud-gap: 4px;
+		}
+		/* as low as it goes: the bar sits 4px off the bottom, and the Spin button rises out of the top of the bar only
+		   (the default breaks out evenly above and below, which held the bar up) */
+		.sp-hud :global(.dock) {
+			bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+		}
+		.sp-hud :global(.spin) {
+			top: auto;
+			bottom: 0;
+			translate: -50% 0;
+		}
+	}
+</style>

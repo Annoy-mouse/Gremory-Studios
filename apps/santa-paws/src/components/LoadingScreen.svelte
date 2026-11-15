@@ -1,9 +1,9 @@
 <script lang="ts">
 	// The title screen itself (logo, loading bar, "press anywhere") is HTML: SantaPawsTitle.svelte, rendered by
-	// Game.svelte over the canvas. This component only plays the transition into the game once the player presses.
-	import { FadeContainer } from 'components-pixi';
-
-	import TransitionAnimation from './TransitionAnimation.svelte';
+	// Game.svelte over the canvas. Once the player presses, the blizzard transition (Transition.svelte) whites out the
+	// screen, the game appears underneath at the white-out, and the storm clears over it (it used to be the sample
+	// game's falling rocks).
+	import { getContext } from '../game/context';
 
 	type Props = {
 		/** true once the player has pressed "continue" on the title screen */
@@ -12,9 +12,12 @@
 	};
 
 	const props: Props = $props();
-</script>
+	const context = getContext();
+	let begun = false;
 
-<!-- transition between the title screen and the game -->
-<FadeContainer show={props.started}>
-	<TransitionAnimation oncomplete={props.onloaded} />
-</FadeContainer>
+	$effect(() => {
+		if (!props.started || begun) return;
+		begun = true;
+		void context.eventEmitter.broadcastAsync({ type: 'transition' }).then(() => props.onloaded());
+	});
+</script>
