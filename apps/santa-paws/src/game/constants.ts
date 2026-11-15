@@ -95,15 +95,18 @@ const DROP_IN = {
 };
 
 /**
- * Scatter anticipation: each anticipating reel holds longer than the one before. Hold = (first + step x (level - 1))
- * x reelFallInDelay (80 ms in the classic drop): 1st ~0.9 s, 2nd ~1.2 s, 3rd ~1.5 s, 4th ~1.8 s.
+ * Scatter anticipation: each anticipating reel holds a little longer than the one before. The holds are in ms (not a
+ * multiple of the reel gap, so the drop mode's timing cannot stretch them): 1st 0.6 s, 2nd 0.85 s, 3rd 1.1 s ...
  */
 export const ANTICIPATION = {
-	first: 11,
-	step: 4,
+	firstMs: 600,
+	stepMs: 250,
 	/** on an anticipating reel the symbols drop in one by one, bottom to top, this many ms apart */
-	symbolGap: 170,
+	symbolGap: 120,
 };
+/** the reel code's hold is reelFallInDelay x (multiplier - 1): the multiplier that gives an anticipated reel its hold */
+export const anticipationMultiplier = (level: number) =>
+	1 + (ANTICIPATION.firstMs + ANTICIPATION.stepMs * (level - 1)) / DROP_IN.reelFallInDelay;
 
 /** the drop's ease: it falls in at speed (from out of view) and decelerates smoothly into place with a soft,
  * small overshoot - one continuous motion, no stop-and-bounce (back-out with a gentle overshoot) */

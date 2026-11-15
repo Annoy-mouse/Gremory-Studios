@@ -11,6 +11,7 @@ import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
 import { scatterGame } from '../scatter/game';
+import { trainGame } from '../train/game';
 import {
 	SYMBOL_SIZE,
 	BOARD_SIZES,
@@ -21,10 +22,23 @@ import {
 	INITIAL_SYMBOL_STATE,
 	DROP_IN_MODE,
 	ANTICIPATION,
+	anticipationMultiplier,
 } from './constants';
 
-/** `tumble`: a symbol settling after a tumble slide (not a new landing) */
-const onSymbolLand = ({ rawSymbol, tumble }: { rawSymbol: RawSymbol; tumble?: boolean }) => {
+/** `tumble`: a symbol settling after a tumble slide (not a new landing); `symbolIndexOfBoard`: its row (-1 and 4 are
+ * the hidden padding rows above and below the grid) */
+const onSymbolLand = ({
+	rawSymbol,
+	tumble,
+	symbolIndexOfBoard,
+}: {
+	rawSymbol: RawSymbol;
+	tumble?: boolean;
+	symbolIndexOfBoard?: number;
+}) => {
+	// the bonus train: the third Scatter landing on the visible grid this reveal sends it to the centre (src/train)
+	const visible = symbolIndexOfBoard === undefined || (symbolIndexOfBoard >= 0 && symbolIndexOfBoard < BOARD_DIMENSIONS.y);
+	if (visible) trainGame.land(rawSymbol.name === 'S', tumble);
 	// Scatters never arrive in refills: one sliding down after a tumble is not a new landing (no chime, no count)
 	if (rawSymbol.name === 'S' && !tumble) {
 		eventEmitter.broadcast({ type: 'soundScatterCounterIncrease' });
@@ -79,7 +93,7 @@ const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 		if (level > 0) {
 			return {
 				...SPIN_OPTIONS_DEFAULT,
-				reelPaddingMultiplierAnticipated: ANTICIPATION.first + ANTICIPATION.step * (level - 1),
+				reelPaddingMultiplierAnticipated: anticipationMultiplier(level),
 				// one symbol at a time, so the Scatter's arrival builds
 				symbolFallInInterval: ANTICIPATION.symbolGap,
 			};

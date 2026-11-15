@@ -5,6 +5,7 @@ import { stateBet } from 'state-shared';
 
 import { eventEmitter } from './eventEmitter';
 import { scatterGame } from '../scatter/game';
+import { trainGame } from '../train/game';
 import { baubleAudio } from '../baubles/audio';
 import { FROST_SYMBOLS } from '../frost/game';
 import { playBookEvent } from './utils';
@@ -49,6 +50,9 @@ const animateSymbols = async ({ positions }: { positions: Position[] }) => {
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
+		// a new reveal: the bonus train counts Scatters afresh; in the base game it goes back to its idle spot, in free
+		// spins it stays at the centre (src/train)
+		trainGame.reset(bookEvent.gameType !== 'basegame');
 		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
 		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
 		if (isBonusGame) {
@@ -109,6 +113,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
 		// animate scatters: the Christmas trees celebrate with their own bonus flourish (src/scatter)
 		await animateSymbols({ positions: bookEvent.positions });
+		// the bonus train finishes pulling in before the bonus introduction
+		await trainGame.wait();
 		// show free spin intro
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_superfreespin' });
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
@@ -124,9 +130,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
 		eventEmitter.broadcast({ type: 'boardFrameGlowShow' });
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
+		// a new bonus: none played yet (not the last bonus's count) until the first spin's updateFreeSpin
 		eventEmitter.broadcast({
 			type: 'freeSpinCounterUpdate',
-			current: undefined,
+			current: 0,
 			total: bookEvent.totalFs,
 		});
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
@@ -135,9 +142,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
+		// the book's amount is the spins already PLAYED (0 before the first), sent just before each spin: the sign shows
+		// the spin being played, 1 / 10 .. 10 / 10
 		eventEmitter.broadcast({
 			type: 'freeSpinCounterUpdate',
-			current: bookEvent.amount,
+			current: Math.min(bookEvent.amount + 1, bookEvent.total),
 			total: bookEvent.total,
 		});
 	},
@@ -172,6 +181,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'globalMultiplierHide' });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 		await eventEmitter.broadcastAsync({ type: 'transition' });
+		// the bonus is over: as the blizzard clears, the train shatters and rebuilds at its idle spot (src/train)
+		trainGame.endBonus();
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
 		eventEmitter.broadcast({ type: 'drawerButtonHide' });
@@ -278,6 +289,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
 		// exactly three Scatters in a free spin: +5 spins in the same tier (the trees celebrate, src/scatter)
 		await animateSymbols({ positions: bookEvent.positions });
+		// the bonus train finishes pulling in before the retrigger shows
+		await trainGame.wait();
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
 		eventEmitter.broadcast({
 			type: 'freeSpinCounterUpdate',

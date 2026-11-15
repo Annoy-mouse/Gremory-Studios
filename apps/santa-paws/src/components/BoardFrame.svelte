@@ -5,62 +5,11 @@
 </script>
 
 <script lang="ts">
-	import { SpineProvider, SpineTrack } from 'pixi-svelte';
-
-	import { getContext } from '../game/context';
+	// The board frame. The free spins glow (boardFrameGlowShow / Hide) was the sample game's purple reel-house glow
+	// spine: sized for the old reel house, it showed as a pink band flashing under the frost frame's snow, so it is no
+	// longer drawn (the events are still sent; nothing listens).
 	import BoardArt from './BoardArt.svelte';
-
-	const context = getContext();
-	const SPINE_SCALE = { width: 0.59, height: 0.62 };
-	const POSITION_ADJUSTMENT = 1.01;
-
-	type AnimationName = 'reelhouse_glow_start' | 'reelhouse_glow_idle' | 'reelhouse_glow_exit';
-
-	let animationName = $state<AnimationName | undefined>(undefined);
-	let loop = $state(false);
-
-	context.eventEmitter.subscribeOnMount({
-		boardFrameGlowShow: () => {
-			animationName = 'reelhouse_glow_start';
-			loop = false;
-		},
-		boardFrameGlowHide: () => {
-			if (animationName) animationName = 'reelhouse_glow_exit';
-		},
-	});
 </script>
-
-{#if animationName}
-	<SpineProvider
-		zIndex={-1}
-		key="reelhouse"
-		x={context.stateGameDerived.boardLayout().x * POSITION_ADJUSTMENT}
-		y={context.stateGameDerived.boardLayout().y * POSITION_ADJUSTMENT}
-		width={context.stateGameDerived.boardLayout().width * SPINE_SCALE.width}
-		height={context.stateGameDerived.boardLayout().height * SPINE_SCALE.height}
-	>
-		<SpineTrack
-			trackIndex={0}
-			{animationName}
-			{loop}
-			listener={{
-				complete: (entry) => {
-					if (entry.animation) {
-						if (entry.animation.name === 'reelhouse_glow_start') {
-							animationName = 'reelhouse_glow_idle';
-							loop = true;
-						}
-
-						if (entry.animation.name === 'reelhouse_glow_exit') {
-							animationName = undefined;
-							loop = false;
-						}
-					}
-				},
-			}}
-		/>
-	</SpineProvider>
-{/if}
 
 <!-- the frost doghouse frame, backing and grid (the ice and ornaments are drawn in front of the reels: BoardArt part="front") -->
 <BoardArt part="back" />

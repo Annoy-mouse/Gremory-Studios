@@ -22,6 +22,7 @@
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
 	import SceneSnow from './SceneSnow.svelte';
+	import BonusTrain from './BonusTrain.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import SantaPawsTitle from './SantaPawsTitle.svelte';
 	import BoardFrame from './BoardFrame.svelte';
@@ -136,6 +137,10 @@
 				<ScatterOverlay />
 			</BoardZoom>
 		</MainContainer>
+
+		<!-- the bonus train on the snowfield (full-canvas, fitted to the background like Background): parked by the gifts,
+		     it pulls in to the centre when the third Scatter lands (src/train) -->
+		<BonusTrain />
 
 		<!-- a light dusting of snow over the board (kept sparse and faint so the reels stay clear) -->
 		<SceneSnow layer="front" />
