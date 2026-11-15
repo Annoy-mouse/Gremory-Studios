@@ -66,6 +66,5 @@ export const LOOK = {
 	chunkSpeed: [1.2, 2.4] as [number, number],
 	shardSpeed: [2.4, 4.6] as [number, number],
 	gravity: 9,
-	landDrop: 0.05,
-	landSquash: 0.93,
+	landSquash: 0.97,
 };

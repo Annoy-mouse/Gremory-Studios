@@ -1,0 +1,92 @@
+{
+ "_comment": "Christmas Snow Globe (H5). Built by build_layers.py from the five pieces, fitted on one shared canvas so every piece is placed identically. Window units: the window inside the frame is 1 wide, centre 0,0, y down; w = the canvas width as a fraction of the window, so the globe fills 0.9 of the window's height. letter = the assembled globe (shadow, glow, light sweep and the paytable picture; hidden at runtime, the pieces are drawn instead). parts, back to front: pedestal, platform, tree, glass, and the snowflake (the particles' texture, never drawn as a layer). pivots: the tree sways from its trunk in the snow; the others at the pedestal's base. points: base (the globe shakes from the bottom of the pedestal), domeC / domeEdge (the dome's inner circle: the interior and the snow are clipped to it), cut (the clip's flat bottom, just above the glass's base ring), star (the top of the tree), floor (the snow's surface).",
+ "layers": {
+  "letter": {
+   "file": "globe.png",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.5036
+  }
+ },
+ "parts": {
+  "pedestal": {
+   "file": "pedestal.png",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.5036
+  },
+  "platform": {
+   "file": "platform.png",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.5036
+  },
+  "tree": {
+   "file": "tree.png",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.5036
+  },
+  "glass": {
+   "file": "glass.png",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.5036
+  },
+  "flake": {
+   "file": "flake.png",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 1.5036
+  }
+ },
+ "pivots": {
+  "pedestal": [
+   0.0,
+   0.45
+  ],
+  "platform": [
+   0.0,
+   0.45
+  ],
+  "tree": [
+   0.0,
+   0.2119
+  ],
+  "glass": [
+   0.0,
+   0.45
+  ],
+  "flake": [
+   0.0,
+   0.0
+  ]
+ },
+ "points": {
+  "base": [
+   0.0,
+   0.45
+  ],
+  "domeC": [
+   0.0,
+   -0.0752
+  ],
+  "domeEdge": [
+   0.3613,
+   -0.0752
+  ],
+  "cut": [
+   0.0,
+   0.2462
+  ],
+  "star": [
+   0.0,
+   -0.29
+  ],
+  "floor": [
+   0.0,
+   0.175
+  ]
+ },
+ "flake_px": 0.3308
+}

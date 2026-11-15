@@ -33,7 +33,6 @@
 	import Anticipations from './Anticipations.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
-	import TumbleWinAmount from './TumbleWinAmount.svelte';
 	import GlobalMultiplier from './GlobalMultiplier.svelte';
 	import MultiplierBoard from './MultiplierBoard.svelte';
 	import MultiplierTotal from './MultiplierTotal.svelte';
@@ -109,7 +108,7 @@
 			<BoardZoom>
 				<Board />
 				<Anticipations />
-				<TumbleWinAmount />
+				<!-- no tumble win banner: each win's amount already rises off the winning symbols (ClusterWinAmounts) -->
 				<GlobalMultiplier />
 			</BoardZoom>
 		</MainContainer>

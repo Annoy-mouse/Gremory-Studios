@@ -40,6 +40,34 @@
 	<FrostLab view="single" symbol="AKITA" />
 </Story>
 
+<Story name="Teddy Bear">
+	<FrostLab view="single" symbol="TEDDY" />
+</Story>
+
+<Story name="Teddy Bear layers">
+	<FrostLab view="layers" symbol="TEDDY" />
+</Story>
+
+<Story name="Christmas Gift">
+	<FrostLab view="single" symbol="GIFT" />
+</Story>
+
+<Story name="Christmas Gift layers">
+	<FrostLab view="layers" symbol="GIFT" />
+</Story>
+
+<Story name="Snow Globe">
+	<FrostLab view="single" symbol="GLOBE" />
+</Story>
+
+<Story name="Snow Globe layers">
+	<FrostLab view="layers" symbol="GLOBE" />
+</Story>
+
+<Story name="Snow Globe (mobile)">
+	<FrostLab view="board" symbol="GLOBE" quality="mobile" />
+</Story>
+
 <Story name="Layer inspector">
 	<FrostLab view="layers" />
 </Story>

@@ -9,7 +9,7 @@
 	const img = (id: string) => pictures[`../assets/paytable/${id}.png`];
 
 	const NAMES: Record<string, string> = {
-		H1: 'Santa Dog', H2: 'Teddy Bear', H3: 'Bell', H4: 'Star', H5: 'Bow', H6: 'Bone', H7: 'Dog Food',
+		H1: 'Santa Dog', H2: 'Teddy Bear', H3: 'Bell', H4: 'Star', H5: 'Snow Globe', H6: 'Bone', H7: 'Gift',
 		L1: 'A', L2: 'K', L3: 'Q', L4: 'J',
 	};
 	const paying = Object.entries(config.symbols)

@@ -26,9 +26,9 @@ Everything about the Santa Paws math lives here. The game itself is described in
 | H2 | Teddy Bear | 0.4 / 1.2 / 3 / 7.5 |
 | H3 | Bell | 0.3 / 1 / 2.5 / 6 |
 | H4 | Star | 0.3 / 0.8 / 2 / 5 |
-| H5 | Bow | 0.2 / 0.6 / 1.5 / 4 |
+| H5 | Snow Globe | 0.2 / 0.6 / 1.5 / 4 |
 | H6 | Bone | 0.2 / 0.5 / 1.2 / 3 |
-| H7 | Dog Food | 0.1 / 0.4 / 1 / 2.5 |
+| H7 | Gift | 0.1 / 0.4 / 1 / 2.5 |
 | L1–L4 | A, K, Q, J | A 0.1 / 0.3 / 0.6 / 1.5 · K 0.1 / 0.2 / 0.5 / 1.2 · Q 0.1 / 0.2 / 0.4 / 1 · J 0.1 / 0.1 / 0.3 / 0.8 |
 | W | Wild (Christmas gift) | Substitutes for every paying symbol; reels 2–6 only |
 | M | Multiplier Wild (ornament) | A Wild showing **2, 3, 4, 5, 10, 25, 50, 100, 200, 500 or 1,000×**; reels 2–6 only |

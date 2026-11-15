@@ -137,6 +137,11 @@ export default {
 		type: 'font',
 		src: new URL('../../assets/fonts/goldFont/mm_gold.xml', import.meta.url).href,
 	},
+	// the win amounts' icy Christmas lettering (fontFamily 'ice'): built by art/fonts/build_ice_font.py
+	iceFont: {
+		type: 'font',
+		src: new URL('../../assets/fonts/iceFont/ice.xml', import.meta.url).href,
+	},
 	goldBlur: {
 		type: 'font',
 		src: new URL('../../assets/fonts/goldBlur/miningfont_gold_blur.xml', import.meta.url).href,
@@ -148,14 +153,6 @@ export default {
 	purpleFont: {
 		type: 'font',
 		src: new URL('../../assets/fonts/purpleFont/mm_purple.xml', import.meta.url).href,
-	},
-	bigwin: {
-		type: 'spine',
-		src: {
-			atlas: new URL('../../assets/spines/bigwin/big_wins.atlas', import.meta.url).href,
-			skeleton: new URL('../../assets/spines/bigwin/mm_bigwin.json', import.meta.url).href,
-			scale: 2,
-		},
 	},
 	globalMultiplier: {
 		type: 'spine',
@@ -263,10 +260,6 @@ export default {
 	symbolsStatic: {
 		type: 'sprites',
 		src: new URL('../../assets/sprites/symbolsStatic/symbolsStatic.json', import.meta.url).href,
-	},
-	coins: {
-		type: 'spriteSheet',
-		src: new URL('../../assets/sprites/coin/SD2_Coin.json', import.meta.url).href,
 	},
 	sound: {
 		type: 'audio',

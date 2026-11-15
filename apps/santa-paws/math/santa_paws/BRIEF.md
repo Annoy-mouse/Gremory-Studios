@@ -16,7 +16,7 @@ Build **Santa Paws** as a **ways-pay slot with tumbles** using the Stake Engine 
 | Group | Symbols |
 |---|---|
 | Low pays | A, J, K, Q |
-| Premium pays | Santa Dog, Bow, Star, Bell, Teddy Bear, Bone, Dog Food |
+| Premium pays | Santa Dog, Snow Globe, Star, Bell, Teddy Bear, Bone, Gift |
 | Highest-paying symbol | Santa Dog |
 | Wild | Regular Wild |
 | Multiplier Wild | A single symbol type that also acts as a Wild, with values from **2× to 1,000×** unless a mode specifies a higher minimum |

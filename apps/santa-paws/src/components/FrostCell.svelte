@@ -11,6 +11,7 @@
 	import { FrostSymbol, loadFrostAtlas, peekFrostAtlas, QUALITY, WIN, type FrostSymbolId } from '../frost';
 	import { getGameFrostFx } from '../frost/game';
 	import { frostAudio } from '../frost/audio';
+	import { stateBet } from 'state-shared';
 	import { REEL_PADDING, SYMBOL_SIZE } from '../game/constants';
 	import type { SymbolState } from '../game/types';
 
@@ -46,20 +47,29 @@
 	});
 
 	// load the art (shared, cached) and build the symbol
+	// If this cell is handed a different symbol (Svelte reuses cells when a reel's list changes), the old art is
+	// replaced: a cell must never keep showing the symbol it was built for after its symbol changes.
 	$effect(() => {
 		const pixi = app.stateApp.pixiApplication;
+		const id = props.id;
+		if (sym && sym.id !== id) {
+			pending?.kill();
+			pending = undefined;
+			sym.destroy();
+			sym = undefined;
+		}
 		if (!pixi || sym) return;
 		const fx = getGameFrostFx(pixi);
 		const build = (atlas: NonNullable<ReturnType<typeof peekFrostAtlas>>) => {
-			if (!alive || sym) return;
+			if (!alive || sym || atlas.id !== props.id) return;
 			sym = new FrostSymbol({ atlas, fx, size: SYMBOL_SIZE * 0.97, seed: Math.floor(Math.random() * 1e9) });
 			holder.addChild(sym);
 		};
 		// cells are rebuilt whenever the board is shown again (after a tumble): with the art already loaded, build it
 		// on this frame so the cell can play its win straight away
-		const cached = peekFrostAtlas(props.id, QUALITY[fx.quality].tier);
+		const cached = peekFrostAtlas(id, QUALITY[fx.quality].tier);
 		if (cached) build(cached);
-		else loadFrostAtlas(props.id, QUALITY[fx.quality].tier).then(build);
+		else loadFrostAtlas(id, QUALITY[fx.quality].tier).then(build);
 	});
 
 	const done = () => props.oncomplete?.();
@@ -79,10 +89,16 @@
 		}
 		switch (state) {
 			case 'static':
-			case 'postWinStatic':
+			case 'postWinStatic': {
 				if (s.cleared) s.reset();
-				s.startIdle();
+				// a Gift that won but stays on the board: the robot goes back in and the lid back on, then idle
+				const closing = s.close();
+				if (closing) {
+					pending = closing;
+					closing.then(() => s.startIdle());
+				} else s.startIdle();
 				break;
+			}
 			case 'spin':
 				s.stopIdle();
 				break;
@@ -98,10 +114,14 @@
 				pending = later(reelDelay(), () => {
 					const own = s.connect();
 					if (own) {
-						// the Star's / Bone's / Bell's own connected moment, then it waits to shatter like the A K Q J
+						// turbo: the connected moments play faster, like the rest of the round
+						if (stateBet.isTurbo) own.timeScale(1.6);
+						// the Star's / Bone's / Bell's / Akita's / Teddy's own connected moment, then it waits to shatter like the A K Q J
 						if (s.isBone) frostAudio.bell();
 						if (s.isBell) frostAudio.bellRing();
 						if (s.isAkita) frostAudio.akita();
+						if (s.isTeddy) frostAudio.teddy();
+						if (s.isGift) gsap.delayedCall(0.18 / own.timeScale(), () => frostAudio.gift());
 						own.then(() => {
 							s.stopIdle();
 							done();

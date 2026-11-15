@@ -72,7 +72,7 @@
 			<BitmapText
 				text={'FREE SPIN'}
 				style={{
-					fontFamily: 'gold',
+					fontFamily: 'ice',
 					fontSize,
 					wordWrap: false,
 				}}
@@ -83,7 +83,7 @@
 				{...counterPosition}
 				anchor={{ x: 0.5, y: 0 }}
 				style={{
-					fontFamily: 'gold',
+					fontFamily: 'ice',
 					fontSize,
 				}}
 				onresize={(sizes) => (counterSizes = sizes)}

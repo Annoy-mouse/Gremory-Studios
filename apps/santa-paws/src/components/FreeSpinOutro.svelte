@@ -8,36 +8,52 @@
 </script>
 
 <script lang="ts">
-	import { Sprite, SpineProvider, SpineTrack, SpineSlot } from 'pixi-svelte';
-	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
+	// TOTAL WIN / the free spins total, counting up, on the Santa Paws plaque (FreeSpinPanel.svelte),
+	// with the confetti (WinShower.svelte) and the count's suspense (SuspenseCountUp.svelte)
+	import { Container } from 'pixi-svelte';
+	import { FadeContainer } from 'components-pixi';
+	import SuspenseCountUp from './SuspenseCountUp.svelte';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
-	import { waitForResolve } from 'utils-shared/wait';
-	import { CanvasSizeRectangle } from 'components-layout';
+	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
+	import { CanvasSizeRectangle, MainContainer } from 'components-layout';
+	import { stateBet } from 'state-shared';
 	import { OnMount } from 'components-shared';
-	import { stateUrlDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
-	import FreeSpinAnimation from './FreeSpinAnimation.svelte';
+	import FreeSpinPanel from './FreeSpinPanel.svelte';
 	import PressToContinue from './PressToContinue.svelte';
-	import WinCoins from './WinCoins.svelte';
-
-	type AnimationName = 'intro' | 'idle';
+	import WinShower from './WinShower.svelte';
+	import { reachedSign } from './Win.svelte';
 
 	const context = getContext();
 
 	let show = $state(true);
-	let animationName = $state<AnimationName>('intro');
 	let amount = $state(0);
 	let winLevelData = $state<WinLevelData>();
 	let oncomplete = $state(() => {});
 	let onCountUpComplete = $state(() => {});
+	/** the plaque falls out of the screen before the screen closes */
+	let leaving = $state(false);
+	/** the HUD's win counts up with the total (it already holds the bonus total, which this count is) */
+	let hudStart = 0;
+	const leave = async () => {
+		if (leaving) return;
+		leaving = true;
+		await waitForTimeout(550);
+		oncomplete();
+	};
 
 	context.eventEmitter.subscribeOnMount({
-		freeSpinOutroShow: () => (show = true),
+		freeSpinOutroShow: () => {
+			leaving = false;
+			show = true;
+		},
 		freeSpinOutroHide: async () => (show = false),
 		freeSpinOutroCountUp: async (emitterEvent) => {
 			amount = emitterEvent.amount;
 			winLevelData = emitterEvent.winLevelData;
+			leaving = false;
+			hudStart = Math.max(0, stateBet.winBookEventAmount - emitterEvent.amount);
 			await waitForResolve((resolve) => (oncomplete = resolve));
 		},
 	});
@@ -46,66 +62,38 @@
 <FadeContainer {show}>
 	{#if winLevelData}
 		{@const duration = winLevelData.presentDuration}
-		{@const isBigWin = winLevelData.type === 'big'}
-		<WinCountUpProvider {amount} {duration} oncomplete={() => onCountUpComplete()}>
+		<SuspenseCountUp
+			{amount}
+			{duration}
+			onupdate={(v) => (stateBet.winBookEventAmount = hudStart + v)}
+			oncomplete={() => onCountUpComplete()}
+		>
 			{#snippet children({ countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
 				<OnMount onmount={() => startCountUp()} />
 
 				<CanvasSizeRectangle backgroundColor={0x000000} backgroundAlpha={0.5} />
 
-				<FreeSpinAnimation>
-					{#snippet children({ sizes })}
-						{#if isBigWin}
-							<Sprite
-								anchor={{ x: 0.5, y: 1.2 }}
-								width={500 * 2.2}
-								height={156 * 2.2}
-								key="freespins_{stateUrlDerived.lang()}.png"
-							/>
-						{:else}
-							<Sprite
-								anchor={{ x: 0.5, y: 1.2 }}
-								width={500 * 4.5}
-								height={80 * 4.5}
-								key="winsmall_{stateUrlDerived.lang()}.png"
-							/>
-						{/if}
-
-						<SpineProvider key="fsOutroNumber" width={sizes.width * 0.4}>
-							<SpineTrack
-								trackIndex={0}
-								{animationName}
-								loop={animationName === 'idle'}
-								listener={{
-									complete: () => (animationName = 'idle'),
-								}}
-							/>
-							<SpineSlot slotName="slot_number">
-								<ResponsiveBitmapText
-									anchor={0.5}
-									style={{
-										fontFamily: 'gold',
-										fontSize: sizes.width * 0.15,
-									}}
-									text={bookEventAmountToCurrencyString(countUpAmount)}
-									maxWidth={sizes.width}
-								/>
-							</SpineSlot>
-						</SpineProvider>
-
-						<Sprite
-							anchor={{ x: 0.5, y: isBigWin ? -3.2 : -2 }}
-							width={177 * (isBigWin ? 2.2 : 3)}
-							height={42 * (isBigWin ? 2.2 : 3)}
-							key="totalwin.png"
+				<!-- the plaque, and festive confetti instead of the sample's coins (WinShower.svelte) -->
+				<MainContainer>
+					<Container x={context.stateGameDerived.boardLayout().x} y={context.stateGameDerived.boardLayout().y}>
+						<FreeSpinPanel
+							title="totalwin"
+							text={bookEventAmountToCurrencyString(countUpAmount)}
+							completed={countUpCompleted}
+							{leaving}
 						/>
-					{/snippet}
-				</FreeSpinAnimation>
+						<WinShower
+							emit={!countUpCompleted}
+							levelAlias={winLevelData?.alias}
+							reached={winLevelData ? reachedSign(countUpAmount, amount, winLevelData.alias) : 0}
+							width={context.stateGameDerived.boardLayout().width}
+							height={context.stateGameDerived.boardLayout().height}
+						/>
+					</Container>
+				</MainContainer>
 
-				<WinCoins emit={!countUpCompleted} levelAlias={winLevelData?.alias} />
-
-				<PressToContinue onpress={() => (countUpCompleted ? oncomplete() : finishCountUp())} />
+				<PressToContinue onpress={() => (countUpCompleted ? leave() : finishCountUp())} />
 			{/snippet}
-		</WinCountUpProvider>
+		</SuspenseCountUp>
 	{/if}
 </FadeContainer>

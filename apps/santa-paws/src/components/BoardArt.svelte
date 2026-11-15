@@ -1,8 +1,8 @@
 <script lang="ts">
 	// The board's frost doghouse frame (art/board/build_frost_board.py). `back` = dark backing, the blue wooden frame
-	// (with the silver rail swirls) and the grid, behind the reels; `front` = the fairy lights round the posts, the ice
+	// (with the silver rail swirls) behind the reels (no grid lines: art/board's grid.webp is not drawn); `front` = the fairy lights round the posts, the ice
 	// and icicles and the snowdrift the frame stands in, in front of the reels. The frame's window is fitted to the
-	// board exactly (board.json 'opening', in image pixels), so the grid lines land on the cells.
+	// board exactly (board.json 'opening', in image pixels).
 	// Gentle, looping GSAP animation (all on `front`):
 	// - each fairy light glows softly and twinkles slowly on its own cycle (board.json 'bulbs');
 	// - now and then an icicle tip catches a small glint, and once in a while a drop forms and falls (board.json 'tips');
@@ -15,7 +15,6 @@
 
 	import { getContext } from '../game/context';
 	import frameUrl from '../assets/board-frost/frame.webp?url';
-	import gridUrl from '../assets/board-frost/grid.webp?url';
 	import iceUrl from '../assets/board-frost/ice.webp?url';
 	import lightsUrl from '../assets/board-frost/lights.webp?url';
 	import driftUrl from '../assets/board-frost/drift.webp?url';
@@ -151,9 +150,10 @@
 		const panel = new Graphics();
 		panel.rect(x0, y0, x1 - x0, y1 - y0).fill({ color: 0x0c1428, alpha: 0.9 });
 		root.addChild(panel);
-		Promise.all([Assets.load<Texture>(frameUrl), Assets.load<Texture>(gridUrl)]).then(([frame, grid]) => {
+		// no grid lines over the cells: just the see-through panel and the frame
+		Assets.load<Texture>(frameUrl).then((frame) => {
 			if (!alive) return;
-			root.addChild(fullSize(frame), fullSize(grid));
+			root.addChild(fullSize(frame));
 		});
 	} else {
 		Promise.all([lightsUrl, iceUrl, driftUrl].map((u) => Assets.load<Texture>(u))).then(([lights, ice, drift]) => {

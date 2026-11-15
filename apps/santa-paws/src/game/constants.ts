@@ -81,11 +81,11 @@ const SPIN_OPTIONS_SHARED = {
  * so the interval is the gap between ROWS. Reels start reelFallInDelay x 1.25 ms apart (1.25 = the normal padding
  * multiplier), so that sets the gap between REELS. Anticipated reels still wait longer, as before.
  */
-export const DROP_IN_MODE: 'rows' | 'single' | 'classic' = 'classic';
+export const DROP_IN_MODE: 'rows' | 'single' | 'classic' = 'single';
 const DROP_IN_TIMING = {
 	/** gap between rows, gap between reels (ms), fall speed (px per ms) */
 	rows: { rowGap: 165, reelGap: 36, speed: 3.6 },
-	single: { rowGap: 85, reelGap: 85 * 4, speed: 6.5 },
+	single: { rowGap: 70, reelGap: 70 * 4, speed: 2.4 }, // 24 symbols, ~1.7 s for the whole board; several in the air at once
 	classic: { rowGap: 30, reelGap: 100, speed: 3.5 },
 }[DROP_IN_MODE];
 const DROP_IN = {
@@ -105,9 +105,21 @@ export const ANTICIPATION = {
 	symbolGap: 170,
 };
 
+/** the drop's ease: it falls in at speed (from out of view) and decelerates smoothly into place with a soft,
+ * small overshoot - one continuous motion, no stop-and-bounce (back-out with a gentle overshoot) */
+const SOFT_SETTLE = (t: number) => {
+	const s = 0.9;
+	const u = t - 1;
+	return u * u * ((s + 1) * u + s) + 1;
+};
+
 export const SPIN_OPTIONS_DEFAULT = {
 	...SPIN_OPTIONS_SHARED,
 	...DROP_IN,
+	symbolFallInEasing: SOFT_SETTLE,
+	// the old symbols ease away (gathering speed like a gentle drop) instead of moving off at a constant speed
+	symbolFallOutEasing: (t: number) => t * t,
+	symbolFallInLandAt: 0.55,
 	symbolFallInBounceSpeed: 0.15,
 	symbolFallInBounceSizeMulti: 0.5,
 	symbolFallOutSpeed: 3.5,
@@ -351,8 +363,8 @@ export const SYMBOL_INFO_MAP = {
 	},
 	H4: SYMBOL_H4,
 	H5: SYMBOL_H5,
-	H6: SYMBOL_H4, // explosion only; drawn from PLACEHOLDER_ART until the Bone art arrives
-	H7: SYMBOL_H5, // explosion only; drawn from PLACEHOLDER_ART until the Dog Food art arrives
+	H6: SYMBOL_H4, // explosion only; drawn by the frost Bone (src/frost)
+	H7: SYMBOL_H5, // explosion only; drawn by the frost Christmas Gift (src/frost)
 	L1: {
 		explosion,
 		win: {
@@ -446,7 +458,6 @@ export const SYMBOL_INFO_MAP = {
 	M_TAKEN_200: backgroundHigh,
 	M_TAKEN_500: backgroundHigh,
 	M_TAKEN_1000: backgroundHigh,
-	// placeholders until the Santa Paws art (READMEART.md): Bone and Dog Food reuse H4 / H5 art with a label
 } as const;
 
 export const MULTIPLIER_BACKGROUND_INFO_MAP = {
@@ -474,8 +485,6 @@ export const SCATTER_LAND_SOUND_MAP = {
 // Symbols with no final Santa Paws art yet (READMEART.md): drawn as a coloured disc with their name (Symbol.svelte),
 // so they never look like another symbol. Remove an entry when its art arrives.
 export const PLACEHOLDER_ART: Record<string, { label: string; color: number; border: number; text: number }> = {
-	H6: { label: 'BONE', color: 0xf3ead2, border: 0x8a6d3b, text: 0x5a3d1a },
-	H7: { label: 'DOG FOOD', color: 0xb5562b, border: 0x5e2a10, text: 0xffffff },
 };
 
 // Square symbol tiles (Symbol.svelte): every symbol sits on its own framed square, ready for square Santa Paws art.

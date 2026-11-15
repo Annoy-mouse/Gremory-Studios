@@ -98,7 +98,8 @@
 				grid[reel] = [];
 				for (let row = 0; row < ROWS; row++) {
 					// a mixed board; each winning path below uses one letter, like a real win
-					const pick = FROST_SYMBOL_IDS[(reel * 7 + row * 3) % FROST_SYMBOL_IDS.length];
+					// a story with its own symbol shows it on every other cell (at real cell size), the rest mixed
+					const pick = props.symbol && (reel + row) % 2 === 0 ? props.symbol : FROST_SYMBOL_IDS[(reel * 7 + row * 3) % FROST_SYMBOL_IDS.length];
 					const s = new FrostSymbol({ atlas: atlases[pick], fx, size: cell, seed: seed++ * 977 });
 					s.position.set(cell * (reel + 0.5), cell * (row + 0.5));
 					board.addChild(s);
@@ -181,6 +182,46 @@
 		respawnLater([s]);
 	};
 
+	// the connected moment on its own, kept on screen (the Gift: closed, opening, revealed, then close or reset)
+	const target = () => single ?? (props.symbol ? grid[2][0] : grid[2][1]);
+	const connectKeep = () => {
+		const s = target();
+		s.reset();
+		s.stopIdle();
+		const tl = s.connect();
+		status = tl ? 'Connected moment (stays revealed) — Close or Reset' : 'This symbol has no connected moment';
+	};
+	/** stop the connected moment at a point: 'closed' (start), 'opening' (lid mid-air), 'revealed' (robot out) */
+	const stopAt = (at: 'closed' | 'opening' | 'revealed') => {
+		const s = target();
+		s.reset();
+		s.stopIdle();
+		const tl = s.connect();
+		if (!tl) return (status = 'This symbol has no connected moment');
+		const L = tl.labels;
+		const time = at === 'closed' ? 0 : at === 'opening' ? (L.open ?? L.release ?? L.swirl ?? 0.2) + 0.12 : (L.celebrate ?? L.sparkle ?? tl.duration());
+		tl.pause(time);
+		status = `Stopped: ${at} (${Math.round(time * 1000)} ms) — Reset to restore`;
+	};
+	/** the connected moment three times back to back, each one interrupting the last (repeat wins) */
+	const repeatWin = () => {
+		const s = target();
+		s.reset();
+		s.stopIdle();
+		[0, 0.7, 1.4].forEach((d, i) => gsap.delayedCall(d, () => {
+			s.connect();
+			status = `Repeat win ${i + 1} of 3`;
+		}));
+	};
+	const closeIt = async () => {
+		const tl = target().close();
+		status = tl ? 'Closing…' : 'Already closed';
+		if (tl) {
+			await tl;
+			status = 'Closed — back at rest';
+		}
+	};
+
 	const crackOnly = () => {
 		const s = single ?? grid[2][1];
 		s.reset();
@@ -252,7 +293,7 @@
 			resizeTimer = setTimeout(build, 200);
 		}).observe(host);
 		// dev hook for automated checks
-		(globalThis as Record<string, unknown>).__frostLab = { all, single: () => single, grid: () => grid, groupWin, shatter, land, crackOnly, resetAll, fx: () => fx };
+		(globalThis as Record<string, unknown>).__frostLab = { all, single: () => single, grid: () => grid, groupWin, shatter, land, crackOnly, resetAll, connectKeep, stopAt, closeIt, repeatWin, connectThenShatter, fx: () => fx };
 	});
 
 	onDestroy(() => {
@@ -267,7 +308,7 @@
 <div class="lab">
 	<aside>
 		<h1>Frost symbols</h1>
-		<p class="hint">Candy cane A, K, Q, J. Layered Blender art, PixiJS rendering, GSAP choreography.</p>
+		<p class="hint">A K Q J, Star, Bone, Bell, Snow Globe, Santa Akita, Teddy Bear and Christmas Gift. Layered art, PixiJS rendering, GSAP choreography.</p>
 
 		<label for="view">View</label>
 		<select id="view" bind:value={view} onchange={build}>
@@ -301,6 +342,17 @@
 			<button onclick={crackOnly}>Cracks only</button>
 			<button onclick={shatter}>Full shatter</button>
 			<button onclick={connectThenShatter}>Connect → shatter</button>
+		</div>
+
+		<span class="label">Connected moment (Gift: lid and robot · Snow Globe: shake and swirl)</span>
+		<div class="grid">
+			<button onclick={connectKeep}>Connect &amp; keep</button>
+			<button onclick={repeatWin}>Repeat ×3</button>
+			<button onclick={closeIt}>Close (stays on board)</button>
+			<button onclick={() => stopAt('closed')}>Stop: at rest</button>
+			<button onclick={() => stopAt('opening')}>Stop: lid off / shake</button>
+			<button onclick={() => stopAt('revealed')}>Stop: robot out / snow swirl</button>
+			<button onclick={resetAll}>Reset</button>
 		</div>
 
 		<span class="label">Connected wins</span>

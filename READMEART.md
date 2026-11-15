@@ -4,7 +4,7 @@ all symbols must fit in a square keep the images simple and stylized to each oth
 
 Symbols:
 
-A, J, K, Q ,Santa Dog, Bow, Star, Bell, Teddy Bear, Bone, Dog Food, Regular Wild Christmas gift 
+A, J, K, Q ,Santa Dog, Snow Globe, Star, Bell, Teddy Bear, Bone, Gift (a present with a wind-up robot inside), Regular Wild Christmas gift 
 
 Multiplier Wild 2x 3x 4x 5x 10x 25x 50x 100x 200x 500x 1000x multiplier numbers inside round ornaments 
 a Scatter Christmas tree  

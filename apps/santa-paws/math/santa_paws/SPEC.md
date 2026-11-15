@@ -55,9 +55,9 @@ So the **$500 template is reachable only if every mode passes every risk check**
 | `H2` | Teddy Bear | Premium | ✔ |
 | `H3` | Bell | Premium | ✔ |
 | `H4` | Star | Premium | |
-| `H5` | Bow | Premium | |
+| `H5` | Snow Globe | Premium | |
 | `H6` | Bone | Premium | |
-| `H7` | Dog Food | Premium | |
+| `H7` | Gift | Premium | |
 | `L1`–`L4` | A, K, Q, J | Low | |
 | `W` | Wild | Wild | ✔ |
 | `M` | Multiplier Wild | Wild + multiplier | ✔ (50×–1,000×) |
@@ -73,9 +73,9 @@ The brief lists A, J, K, Q (no 10); the studio's earlier message also had 10. **
 | H2 Teddy Bear | 0.40 | 1.20 | 3.00 | 7.50 |
 | H3 Bell | 0.30 | 1.00 | 2.50 | 6.00 |
 | H4 Star | 0.25 | 0.75 | 2.00 | 5.00 |
-| H5 Bow | 0.20 | 0.60 | 1.50 | 4.00 |
+| H5 Snow Globe | 0.20 | 0.60 | 1.50 | 4.00 |
 | H6 Bone | 0.15 | 0.50 | 1.20 | 3.00 |
-| H7 Dog Food | 0.10 | 0.40 | 1.00 | 2.50 |
+| H7 Gift | 0.10 | 0.40 | 1.00 | 2.50 |
 | L1 A | 0.10 | 0.25 | 0.60 | 1.50 |
 | L2 K | 0.10 | 0.20 | 0.50 | 1.20 |
 | L3 Q | 0.05 | 0.15 | 0.40 | 1.00 |

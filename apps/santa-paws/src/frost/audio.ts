@@ -30,6 +30,8 @@ let lastCrack = -1e9;
 let lastBell = -1e9;
 let lastRing = -1e9;
 let lastBark = -1e9;
+let lastJingle = -1e9;
+let lastGift = -1e9;
 
 const flush = () => {
 	const count = batch;
@@ -68,6 +70,20 @@ export const frostAudio = {
 		lastBark = now;
 		// a real recorded bark can replace this: drop it in like the sleigh bells (audio.ts)
 		scatterAudio.play('bone_bell', 0.55);
+	},
+	/** the Teddy Bear's win: the jingle bell on his scarf */
+	teddy() {
+		const now = performance.now();
+		if (now - lastJingle < 150) return;
+		lastJingle = now;
+		scatterAudio.play('bone_bell', 0.5);
+	},
+	/** the Gift's lid pops off: a bright jingle (several Gifts opening together play once) */
+	gift() {
+		const now = performance.now();
+		if (now - lastGift < 150) return;
+		lastGift = now;
+		scatterAudio.play('bone_bell', 0.45);
 	},
 	/** the ice starts to split */
 	crack() {

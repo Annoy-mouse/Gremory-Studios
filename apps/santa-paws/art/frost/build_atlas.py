@@ -38,6 +38,8 @@ S = layers['letter'].size[0]
 alpha = layers['letter'].getchannel('A')
 ANCHORS = {}
 RIG = None
+PARTS = []
+BOXES = {}
 # painted layers from the studio (art/frost/source/<SYMBOL>): bone.png -> letter, bow.png -> core, bell.png -> deco.
 # They share one 512 canvas; the whole group is scaled to fill the window and centred.
 SOURCE = os.path.join(HERE, 'source', SYMBOL)
@@ -46,7 +48,9 @@ if os.path.exists(os.path.join(SOURCE, 'layout.json')):
     lay = json.load(open(os.path.join(SOURCE, 'layout.json')))
     window = S * 0.86 / VIEW
     for name, parts in lay['layers'].items():
-        out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        # 'onto': added over the rendered master layer of that name (the Teddy's snow onto the frame's snow)
+        P = parts[0] if isinstance(parts, list) else parts
+        out = layers[name].copy() if P.get('onto') else Image.new('RGBA', (S, S), (0, 0, 0, 0))
         for L in (parts if isinstance(parts, list) else [parts]):
             im = Image.open(os.path.join(SOURCE, L['file'])).convert('RGBA')
             k = window * L['w'] / im.size[0]
@@ -56,8 +60,9 @@ if os.path.exists(os.path.join(SOURCE, 'layout.json')):
             part.paste(big, (round(cx - big.size[0] / 2), round(cy - big.size[1] / 2)), big)
             out = Image.alpha_composite(out, part)
         layers[name] = out
+        if P.get('onto'):
+            continue
         # the layer's own pivot: its first part's centre, or 'pivot' (window units) if given
-        P = parts[0] if isinstance(parts, list) else parts
         px, py = lay.get('pivots', {}).get(name, [P['x'], P['y']])
         ANCHORS[name] = [round((S / 2 + px * window) / S, 4), round((S / 2 + py * window) / S, 4)]
     if 'rig' in lay:
@@ -76,8 +81,30 @@ if os.path.exists(os.path.join(SOURCE, 'layout.json')):
                'radii': {k: round(v * pw / S, 4) for k, v in lay['rig']['radii'].items()}}
     if 'swing' in lay:
         ANCHORS['swing'] = [round((S / 2 + lay['swing'][0] * window) / S, 4), round((S / 2 + lay['swing'][1] * window) / S, 4)]
+    # 'parts' (the Bow's pieces): extra layers that move on their own, drawn just above the letter in the order listed.
+    # Each gets a tile of its own; the runtime finds them by name (assets.ts: atlas.parts) with their visible boxes.
+    PARTS = []
+    for name, L in lay.get('parts', {}).items():
+        im = Image.open(os.path.join(SOURCE, L['file'])).convert('RGBA')
+        k = window * L['w'] / im.size[0]
+        big = im.convert('RGBa').resize((round(im.size[0] * k), round(im.size[1] * k)), Image.LANCZOS).convert('RGBA')
+        cx, cy = S / 2 + L['x'] * window, S / 2 + L['y'] * window
+        out = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+        out.paste(big, (round(cx - big.size[0] / 2), round(cy - big.size[1] / 2)), big)
+        layers[name] = out
+        PARTS.append(name)
+        px, py = lay.get('pivots', {})[name]
+        ANCHORS[name] = [round((S / 2 + px * window) / S, 4), round((S / 2 + py * window) / S, 4)]
+        bb = out.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+        pad = S * 0.01
+        BOXES[name] = [round(max(0, bb[0] - pad) / S, 4), round(max(0, bb[1] - pad) / S, 4), round((min(S, bb[2] + pad) - max(0, bb[0] - pad)) / S, 4), round((min(S, bb[3] + pad) - max(0, bb[1] - pad)) / S, 4)]
+    # named points (window units -> tile fractions) for the runtime, e.g. the Gift's front edge and the robot's chest
+    for k, (px, py) in lay.get('points', {}).items():
+        ANCHORS[k] = [round((S / 2 + px * window) / S, 4), round((S / 2 + py * window) / S, 4)]
     ANCHORS.pop('letter', None)
     alpha = layers['letter'].getchannel('A')
+    SILHOUETTE = lay.get('silhouette')
+    HIDDEN = lay.get('hidden_at_rest', [])
     layers['spec'] = Image.new('RGBA', (S, S), (0, 0, 0, 255))
 elif os.path.isdir(SOURCE):
     src = {n: Image.open(os.path.join(SOURCE, f'{f}.png')).convert('RGBA') for n, f in (('letter', 'bone'), ('core', 'bow'), ('deco', 'bell'))}
@@ -104,12 +131,18 @@ elif os.path.isdir(SOURCE):
     # no rendered highlights for painted art (the paint has its own)
     layers['spec'] = Image.new('RGBA', (S, S), (0, 0, 0, 255))
 # extra animated layers: 'core' (Star: candy heart; Bone: bow) and 'deco' (Bone: bell)
+SILHOUETTE = globals().get('SILHOUETTE')
+HIDDEN = globals().get('HIDDEN', [])
 for extra in ('core', 'deco', 'trim'):
     if extra not in layers and os.path.exists(os.path.join(MASTERS, f'{extra}.png')):
         layers[extra] = load(extra)
     if extra in layers:
         ORDER.insert(ORDER.index('letter') + {'core': 1, 'deco': 2, 'trim': 3}[extra], extra)
-        alpha = ImageChops.lighter(alpha, layers[extra].getchannel('A'))
+        if SILHOUETTE is None or extra in SILHOUETTE:
+            alpha = ImageChops.lighter(alpha, layers[extra].getchannel('A'))
+# layout.json 'silhouette': only these layers cast the shadow and glow (the Gift's robot is hidden in the box at rest)
+for i, name in enumerate(PARTS):
+    ORDER.insert(ORDER.index('letter') + 1 + i, name)
 
 # drop shadow: down-right, soft, cool navy (light comes from the top left)
 off = (round(S * 0.012), round(S * 0.022))
@@ -143,6 +176,8 @@ spec.putdata(list(zip(out_r, out_g, out_b, px_a)))
 layers['spec'] = spec
 
 meta = {'symbol': SYMBOL, 'view': VIEW, 'cols': COLS, 'order': ORDER, 'anchors': ANCHORS, 'tiers': {}}
+if BOXES:
+    meta['boxes'] = BOXES
 if RIG:
     meta['rig'] = RIG
 rows = (len(ORDER) + COLS - 1) // COLS
@@ -160,14 +195,14 @@ for tier, size in TIERS.items():
     print(tier, file, os.path.getsize(os.path.join(OUT, file)) // 1024, 'KB')
 
 # paytable picture for the HUD's Info panel (src/assets/paytable/<game id>.png, 200 px like the other symbols)
-PAYTABLE = {'A': 'L1', 'K': 'L2', 'Q': 'L3', 'J': 'L4', 'STAR': 'H4', 'BONE': 'H6', 'BELL': 'H3', 'AKITA': 'H1'}
+PAYTABLE = {'A': 'L1', 'K': 'L2', 'Q': 'L3', 'J': 'L4', 'STAR': 'H4', 'BONE': 'H6', 'BELL': 'H3', 'AKITA': 'H1', 'TEDDY': 'H2', 'GIFT': 'H7', 'GLOBE': 'H5'}
 if SYMBOL in PAYTABLE:
     ref = Image.open(os.path.join(MASTERS, '_reference.png')).convert('RGBA')
     if os.path.isdir(SOURCE):
         # painted layers: the reference is the composite of every layer (Blender only rendered the frame)
         ref = Image.new('RGBA', (S, S), (0, 0, 0, 0))
         for name in ORDER:
-            if name not in ('glow', 'spec'):
+            if name not in ('glow', 'spec') and name not in HIDDEN and name not in PARTS:
                 ref = Image.alpha_composite(ref, layers[name])
         ref.save(os.path.join(MASTERS, '_composite.png'))
     ref = ref.convert('RGBa')

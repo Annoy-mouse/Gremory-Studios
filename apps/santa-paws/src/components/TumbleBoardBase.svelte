@@ -6,7 +6,9 @@
 </script>
 
 {#each context.stateGameDerived.tumbleBoardCombined() as tumbleSymbols, reelIndex (reelIndex)}
-	{#each tumbleSymbols as tumbleSymbol}
+	<!-- keyed by the symbol itself: when exploded symbols are removed, every cell stays with its own symbol as it slides
+	     down (unkeyed, cells were reused by index and a cell could show another symbol's art at a new spot) -->
+	{#each tumbleSymbols as tumbleSymbol (tumbleSymbol)}
 		<TumbleSymbol {reelIndex} {tumbleSymbol} />
 	{/each}
 {/each}

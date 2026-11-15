@@ -1,0 +1,64 @@
+{
+ "_comment": "Christmas Gift (H7). Built by build_layers.py from the three paintings (fitted on one shared canvas, so every layer is placed identically). Window units: the window inside the frame is 1 wide, centre 0,0, y down; w = the canvas width as a fraction of the window, so the closed present fills 0.86 of the window. letter = the open box, core = the robot (revealed pose), deco = the box's front wall (drawn over the robot), trim = the lid (closed). pivots: the robot bounces from his base in the box, the lid spins about its centre. points: 'rim' = the line the robot is masked to (just under the front edge, hidden by the lip), 'robotTop' = the top of his hat, 'chest' = the snowflake medallion. silhouette: only the closed present casts the shadow and glow. hidden_at_rest: the robot is not drawn in the closed picture (paytable). Everything sits 0.03 low so the present stands in the window's snow. swing: the present squashes and shakes from the middle of its base.",
+ "layers": {
+  "letter": {
+   "file": "box.png",
+   "x": 0.0,
+   "y": 0.03,
+   "w": 1.1309
+  },
+  "core": {
+   "file": "robot.png",
+   "x": 0.0,
+   "y": 0.03,
+   "w": 1.1309
+  },
+  "deco": {
+   "file": "wall.png",
+   "x": 0.0,
+   "y": 0.03,
+   "w": 1.1309
+  },
+  "trim": {
+   "file": "lid.png",
+   "x": 0.0,
+   "y": 0.03,
+   "w": 1.1309
+  }
+ },
+ "pivots": {
+  "core": [
+   0.0,
+   0.1031
+  ],
+  "trim": [
+   0.0,
+   -0.1397
+  ]
+ },
+ "points": {
+  "rim": [
+   0.0,
+   0.1
+  ],
+  "robotTop": [
+   0.0,
+   -0.41
+  ],
+  "chest": [
+   -0.0036,
+   -0.0257
+  ]
+ },
+ "silhouette": [
+  "letter",
+  "trim"
+ ],
+ "hidden_at_rest": [
+  "core"
+ ],
+ "swing": [
+  0.0,
+  0.46
+ ]
+}

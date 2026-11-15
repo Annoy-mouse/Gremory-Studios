@@ -41,7 +41,7 @@
 		anchor={0.5}
 		text={`${totalMultiplier} X`}
 		style={{
-			fontFamily: 'gold',
+			fontFamily: 'ice',
 			fontSize: SYMBOL_SIZE,
 			letterSpacing: -5,
 		}}
