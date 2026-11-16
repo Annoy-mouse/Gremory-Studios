@@ -2,9 +2,10 @@
 // (typesBookEvent.ts); the helpers in soulBoard.ts / soulCascade.ts adapt boards and positions.
 //
 // Step 1 of the book adapter (base game): reveal, winInfo, unlock, cascade, scatterLanding (cascade),
-// setTotalWin, finalWin, and the win tiers. The feature events (freegame_trigger, featureSpin, soul,
-// golden_replace, prism_resolution, mystery_selection, scatterLanding in a feature) are TODO(adapter step 2/3):
-// they are skipped for now, so a round that triggers a feature still finishes and pays its real total.
+// setTotalWin, finalWin, and the win tiers.
+// Step 2 (features, soulFeature.ts): freegame_trigger, featureSpin, soul, golden_replace, scatterLanding in a
+// feature, prism_resolution. The feature end has no event of its own: prism_resolution is the end.
+// TODO(adapter step 3): mystery_selection (Soul's Choice reveal) is still skipped.
 import _ from 'lodash';
 
 import type { BookEventHandlerMap } from 'utils-book';
@@ -17,6 +18,7 @@ import { winLevelFor, winSceneFor } from './winTiers';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
 import { SYMBOL_SIZE, SCATTER_LAND_SOUND_MAP } from './constants';
 import { cascadeMoves } from './soulCascade';
+import { key, type HeldSoul } from './soulFeature';
 import { COLS, maskFromBoard, sideOf, toEngineBoard, toSlot, type MathPosition } from './soulBoard';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 
@@ -106,6 +108,25 @@ const flushUnlock = () => {
 	pendingUnlock = [];
 };
 
+// --- feature helpers ----------------------------------------------------------------------------
+
+const split = (e: { heavenScatterCount: number; hellScatterCount: number }) => ({
+	heaven: e.heavenScatterCount,
+	hell: e.hellScatterCount,
+});
+const hold = (p: MathPosition, soul: HeldSoul) => (stateGame.souls[key(p[0], p[1])] = soul);
+const BEAM = { GREEN: 0x4dff9a, BLACK: 0xc0283a };
+/** a soul with no free cell to sit on (Green / Black, position null) beams from the board's middle */
+const BOARD_MIDDLE: MathPosition = [7, 3];
+const beat = (base: number) => wait(turbo() ? base * 0.4 : base);
+
+const endFeature = () => {
+	stateGame.featureActive = false;
+	stateGame.souls = {};
+	stateGame.banked = 0;
+	stateGame.spinsLeft = 0;
+};
+
 const notYet = new Set<string>();
 const skip = (type: string) => async () => {
 	// TODO(adapter step 2/3): feature events. Skipped so base rounds with a feature still finish.
@@ -126,6 +147,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			feature: undefined,
 			winScene: undefined,
 		});
+		endFeature();
 		stateGame.gameType = 'basegame';
 		stateGame.unlocked = maskFromBoard(bookEvent.board);
 		stateGame.mathBoard = bookEvent.board;
@@ -183,7 +205,30 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	scatterLanding: async (bookEvent: BookEventOfType<'scatterLanding'>) => {
-		if (bookEvent.context === 'feature') return skip('scatterLanding (feature)')();
+		if (bookEvent.context === 'feature') {
+			// a late Scatter: it stays put, like a held soul, and may upgrade the feature
+			for (const p of bookEvent.positions) hold(p, { orb: 'SCATTER' });
+			stateGame.scatterCount = bookEvent.scatterCount;
+			eventEmitter.broadcast({ type: 'soundOnce', name: SCATTER_LAND_SOUND_MAP[5] });
+			eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: bookEvent.scatterCount });
+			await beat(450);
+			const up = bookEvent.upgrade;
+			if (!up) return;
+			stateGame.feature = up.to;
+			stateGame.spinsLeft = up.remainingSpins;
+			await eventEmitter.broadcastAsync({
+				type: 'featureUpgrade',
+				to: up.to,
+				addedSpins: up.addedSpins,
+				tieBreak: up.tieBreak,
+				split: split(bookEvent),
+				fullGrid: up.fullGrid,
+			});
+			if (up.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll' });
+			else if (up.openedPositions.length)
+				eventEmitter.broadcast({ type: 'boardUnlock', positions: up.openedPositions });
+			return;
+		}
 		// the cascade board already holds the new Scatters: play their land and fill the meter
 		for (const p of bookEvent.positions) slotSymbol(p).symbolState = 'land';
 		stateGame.scatterCount = bookEvent.scatterCount;
@@ -206,16 +251,125 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 	},
 
-	// step 2/3
-	freegame_trigger: skip('freegame_trigger'),
-	featureSpin: skip('featureSpin'),
-	soul: skip('soul'),
-	golden_replace: skip('golden_replace'),
-	prism_resolution: skip('prism_resolution'),
-	mystery_selection: skip('mystery_selection'),
+	// --- features (step 2) ---
+
+	freegame_trigger: async (bookEvent: BookEventOfType<'freegame_trigger'>) => {
+		flushUnlock();
+		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+		stateGame.feature = bookEvent.feature;
+		await eventEmitter.broadcastAsync({
+			type: 'featureIntro',
+			feature: bookEvent.feature,
+			spins: bookEvent.startingSpins,
+			tieBreak: bookEvent.tieBreak,
+			split: split(bookEvent),
+			fullGrid: bookEvent.fullGrid,
+		});
+		// the feature's cells (run.py): Soul Collect 3 plays on the opening 30, full-grid features on all
+		// 98, the rest keep what the base round opened
+		if (bookEvent.feature === 'SOUL_COLLECT_3')
+			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+		if (bookEvent.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll' });
+		// the board clears to the Scatters, which stay where they landed
+		stateGame.souls = {};
+		const board = stateGame.mathBoard ?? [];
+		board.forEach((row, r) =>
+			row.forEach((symbol, c) => {
+				if (symbol === 'S' && stateGameDerived.isUnlocked(c, r)) hold([r, c], { orb: 'SCATTER' });
+			}),
+		);
+		stateGame.banked = 0;
+		stateGame.spinsLeft = bookEvent.remainingSpins;
+		stateGame.gameType = 'freegame'; // the background cross-fades to the feature scene
+		stateGame.featureActive = true;
+		await beat(400);
+	},
+
+	featureSpin: async (bookEvent: BookEventOfType<'featureSpin'>) => {
+		stateGame.spinsLeft = bookEvent.remainingSpins;
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_reel_stop_1' });
+		await beat(450);
+	},
+
+	soul: async (bookEvent: BookEventOfType<'soul'>) => {
+		const e = bookEvent;
+		switch (e.orb) {
+			case 'BLUE':
+				hold(e.position, { orb: 'BLUE', value: e.value });
+				break;
+			case 'PURPLE':
+				hold(e.position, { orb: 'PURPLE', spins: e.addedSpins });
+				break;
+			case 'GOLDEN':
+				hold(e.position, { orb: 'GOLDEN', opened: e.opened });
+				eventEmitter.broadcast({ type: 'boardUnlock', positions: e.positions });
+				break;
+			case 'PRISM':
+				hold(e.position, { orb: 'PRISM', mult: e.multiplier });
+				break;
+			case 'GREEN': {
+				if (e.position) hold(e.position, { orb: 'GREEN', mult: e.multiplier });
+				await beat(250);
+				eventEmitter.broadcast({
+					type: 'soulBeams',
+					from: e.position ?? BOARD_MIDDLE,
+					to: e.affectedSouls.map((a) => a.position),
+					color: BEAM.GREEN,
+					duration: turbo() ? 300 : 700,
+				});
+				await beat(350);
+				for (const a of e.affectedSouls) hold(a.position, { orb: 'BLUE', value: a.after });
+				break;
+			}
+			case 'BLACK': {
+				const blues = Object.entries(stateGame.souls)
+					.filter(([, s]) => s.orb === 'BLUE')
+					.map(([k]) => k.split(',').map(Number) as MathPosition);
+				eventEmitter.broadcast({
+					type: 'soulBeams',
+					from: e.position ?? BOARD_MIDDLE,
+					to: blues,
+					color: BEAM.BLACK,
+					duration: turbo() ? 300 : 800,
+				});
+				await beat(450);
+				for (const p of e.reopened) delete stateGame.souls[key(p[0], p[1])];
+				stateGame.banked += e.collected;
+				if (e.position) hold(e.position, { orb: 'BLACK', stored: e.storedValue });
+				break;
+			}
+		}
+		stateGame.spinsLeft = e.remainingSpins;
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
+		await beat(300);
+	},
+
+	// Eternal: a Golden Soul has nothing left to open, so it turns into a Blue Soul (the next event)
+	golden_replace: async (bookEvent: BookEventOfType<'golden_replace'>) => {
+		hold(bookEvent.position, { orb: 'GOLDEN', opened: 0 });
+		await beat(350);
+	},
+
+	prism_resolution: async (bookEvent: BookEventOfType<'prism_resolution'>) => {
+		await beat(300);
+		await eventEmitter.broadcastAsync({
+			type: 'featureEnd',
+			before: bookEvent.featureWinBeforePrism,
+			prisms: bookEvent.prismMultipliers,
+			after: bookEvent.featureWinAfterPrism,
+			capped: bookEvent.cappedFeatureWin,
+		});
+		// back to the base board for the round's final win; cells opened in the feature close again
+		endFeature();
+		if (stateGame.mathBoard) stateGame.unlocked = maskFromBoard(stateGame.mathBoard);
+		stateGame.gameType = 'basegame';
+	},
+
+	mystery_selection: skip('mystery_selection'), // TODO(adapter step 3)
 
 	// Resuming a round: rebuild the board as it stood (no animation), then carry on.
-	// TODO(adapter step 4): feature state (spins left, held souls, prism) once step 2 exists.
+	// TODO(adapter step 4): a round resumed mid-feature starts its souls from empty (spins left, held souls,
+	// banked Black totals are not rebuilt yet); the payout is still right (setTotalWin).
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
 		const { bookEvents } = bookEvent;
 		const reveal = _.findLast(bookEvents, (e) => e.type === 'reveal') as

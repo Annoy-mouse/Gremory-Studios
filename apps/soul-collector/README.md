@@ -62,7 +62,7 @@ folder. Change it there in a separate engine PR, not from this game. This branch
 | Game info | `src/game/hudInfo.ts` | Paytable (from `config.ts`), features, bonus buys and rules, from `docs/rules-text.md`. |
 | Studio ident | `src/components/GremoryLoader.svelte` | Plays after Stake's loader. Its sound is decoded from bytes (`assetBytes.ts`) because Stake's Content Security Policy blocks `data:` media. |
 | WebGL renderer | `packages/pixi-svelte` (`InitialiseApplication.svelte`) | WebGPU could leave the game black on Stake until a resize. |
-| Unfinished round (Stake rule) | `ResumeBet.svelte`, `resume.svelte.ts` | A reload with a round still open asks **Resume** or (bonus rounds) **Skip to result**. Rebuilds the base-game board; feature state follows with book adapter step 2. |
+| Unfinished round (Stake rule) | `ResumeBet.svelte`, `resume.svelte.ts` | A reload with a round still open asks **Resume** or (bonus rounds) **Skip to result**. Rebuilds the base-game board; a feature resumes with its souls empty for now (book adapter step 4), still paying the right total. |
 | Local Stake RGS | `scripts/local_rgs.py` | Real balances, bets and buys on your PC, from `math/soul/library/publish_files`. |
 | Dev HTTP shim | `src/game/devLocalRgs.ts` | Development builds only: sends `https://localhost` RGS calls over HTTP and adds the local RGS settings to a bare address. Production builds never include it. |
 | No outside requests | `betModeMeta.ts` (no external assets) | Stake allows none. |
@@ -89,8 +89,17 @@ The local RGS works as described in the Santa Paws README: a $1,000 demo balance
 still open), Stake's error codes, and every bet logged. The bet ladder is Santa Paws' ($0.01–$500) until Soul
 Collector's limits are set (`MIN_BET`, `MAX_BET` in the script).
 
-The base game plays Soul Collector's real events (reveal, cluster wins, unlocks, cascades, late Scatters, win
-tiers). Features are book adapter step 2: a round that triggers one skips the feature for now and still pays its
-real total.
+The game plays Soul Collector's real events: the base game (reveal, cluster wins, unlocks, cascades, late Scatters,
+win tiers) and the features (intro, the 5-Scatter tie-break on a pair of scales, feature spins, the six soul orbs,
+upgrades, Prisms and the Feature Win plate). Still to come: the Soul's Choice reveal (`mystery_selection` is skipped,
+the round plays on) and resuming a round in the middle of a feature.
+
+Storybook's **MODE_BONUS/book** has one story per feature case (tie-break, upgrade, Black Soul, Golden Soul, Prisms,
+Six to Heaven, Eternal, max win). The look is placeholder (discs and text drawn in code) until the art exists.
+
+Checks against real books (Node 22.6+, books from the math SDK's `games/soul/library/books`):
+`node --experimental-strip-types scripts/check-cascade.ts <books>` (cascades fall as the math moved them) and
+`node --experimental-strip-types scripts/check-feature.ts <books>` (the feature's held souls add up to the math's
+totals).
 
 To build: `pnpm.cmd run build --filter=soul-collector`.

@@ -10,6 +10,7 @@ import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
 import { countOpen, openingMask, POSITIONS } from './soulBoard';
+import type { HeldSoul } from './soulFeature';
 import {
 	SYMBOL_SIZE,
 	BOARD_SIZES,
@@ -92,6 +93,12 @@ export const stateGame = $state({
 	hellWin: 0,
 	feature: undefined as string | undefined,
 	winScene: undefined as 'heaven' | 'hell' | undefined, // for the Heaven / Hell Mega and Epic art
+	// features (soulFeature.ts): a hold-and-win on the open cells
+	featureActive: false,
+	souls: {} as Record<string, HeldSoul>, // key "row,col" (math positions)
+	banked: 0, // x100 bet, Black Soul totals
+	spinsLeft: 0,
+	scatterPositions: [] as [number, number][], // fixed Scatters, math [row, col]
 });
 
 const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row] ?? false;

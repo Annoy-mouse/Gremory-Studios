@@ -140,6 +140,7 @@
 			width={width + 8}
 			height={height + 8}
 			borderRadius={10}
+			backgroundAlpha={0}
 			borderColor={0xffd54a}
 			borderWidth={4}
 			borderAlpha={rimAlpha}

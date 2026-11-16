@@ -38,35 +38,37 @@
 	const isMax = $derived(multiplier >= MAX);
 </script>
 
-<Container x={layout.x} y={layout.y - layout.height / 2 - H * 0.75} scale={pulse.current}>
-	{#if isMax}
+{#if !context.stateGame.featureActive}
+	<Container x={layout.x} y={layout.y - layout.height / 2 - H * 0.75} scale={pulse.current}>
+		{#if isMax}
+			<Rectangle
+				anchor={0.5}
+				width={W + 14}
+				height={H + 14}
+				borderRadius={H / 2 + 7}
+				backgroundColor={0xff5a14}
+				backgroundAlpha={0.45}
+			/>
+		{/if}
 		<Rectangle
 			anchor={0.5}
-			width={W + 14}
-			height={H + 14}
-			borderRadius={H / 2 + 7}
-			backgroundColor={0xff5a14}
-			backgroundAlpha={0.45}
+			width={W}
+			height={H}
+			borderRadius={H / 2}
+			backgroundColor={0x1a1426}
+			backgroundAlpha={0.85}
+			borderColor={isMax ? 0xffb347 : 0xd9b54a}
+			borderWidth={2.5}
 		/>
-	{/if}
-	<Rectangle
-		anchor={0.5}
-		width={W}
-		height={H}
-		borderRadius={H / 2}
-		backgroundColor={0x1a1426}
-		backgroundAlpha={0.85}
-		borderColor={isMax ? 0xffb347 : 0xd9b54a}
-		borderWidth={2.5}
-	/>
-	<Text
-		anchor={0.5}
-		text={`×${multiplier}`}
-		style={{
-			fill: isMax ? 0xffcf6a : 0xf5e3a3,
-			fontSize: H * 0.62,
-			fontWeight: '800',
-			fontFamily: 'Arial',
-		}}
-	/>
-</Container>
+		<Text
+			anchor={0.5}
+			text={`×${multiplier}`}
+			style={{
+				fill: isMax ? 0xffcf6a : 0xf5e3a3,
+				fontSize: H * 0.62,
+				fontWeight: '800',
+				fontFamily: 'Arial',
+			}}
+		/>
+	</Container>
+{/if}

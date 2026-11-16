@@ -20,6 +20,7 @@
 	import BoardMask from './BoardMask.svelte';
 	import BoardBase from './BoardBase.svelte';
 	import BoardZones from './BoardZones.svelte';
+	import SoulLayer from './SoulLayer.svelte';
 
 	const context = getContext();
 
@@ -58,6 +59,7 @@
 	<BoardContext animate={true}>
 		<BoardContainer>
 			<BoardBase />
+			<SoulLayer />
 		</BoardContainer>
 	</BoardContext>
 {/if}

@@ -23,6 +23,8 @@
 	import Board from './Board.svelte';
 	import CascadePlaque from './CascadePlaque.svelte';
 	import ScatterMeter from './ScatterMeter.svelte';
+	import FeaturePlaque from './FeaturePlaque.svelte';
+	import FeatureOverlay from './FeatureOverlay.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
@@ -47,6 +49,7 @@
 		},
 		// free spins starting: stops autoplay if the player chose "stop on feature"
 		freeSpinIntroShow: () => hud?.notifyFeature(),
+		featureIntro: () => hud?.notifyFeature(),
 	});
 </script>
 
@@ -80,6 +83,7 @@
 		<MainContainer>
 			<Board />
 			<CascadePlaque />
+			<FeaturePlaque />
 			<ScatterMeter />
 			<Anticipations />
 			<TumbleWinAmount />
@@ -91,6 +95,7 @@
 			<ClusterWinAmounts />
 		</MainContainer>
 
+		<FeatureOverlay />
 		<Win />
 		<FreeSpinIntro />
 		{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
