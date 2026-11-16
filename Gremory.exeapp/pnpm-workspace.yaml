@@ -1,0 +1,7 @@
+# Gremory Studio is its own pnpm workspace root, so installing here never
+# touches the surrounding Gremory Engine workspace.
+packages:
+  - '.'
+onlyBuiltDependencies:
+  - electron
+  - esbuild
