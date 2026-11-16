@@ -10,7 +10,6 @@
 			"gameID": "test_game",
 			"socialSafe": true,
 			"betModes": {
-				"bonus": null,
 				"buy_bonus": {
 					"cost": 100,
 					"feature": false,

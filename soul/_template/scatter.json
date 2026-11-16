@@ -6,9 +6,6 @@
 	"reelMotion": "cascading",
 	"numReels": 6,
 	"numRows": 5,
-	"betModes": {
-		"bonus": { "cost": 200, "feature": false, "buyBonus": true, "description": "by bonus 1" }
-	},
 	"symbols": {
 		"H1": {},
 		"H2": {},
