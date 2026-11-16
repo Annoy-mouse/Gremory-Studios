@@ -1,7 +1,7 @@
 {
-	"description": "socialSafe with a mode called buy_bonus",
+	"description": "socialSafe true with a mode called buy_bonus",
 	"expect": [
-		"W_SOCIAL_NAME"
+		"E_SOCIAL_NAME"
 	],
 	"games": {
 		"g": {

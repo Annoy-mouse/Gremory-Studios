@@ -1,0 +1,18 @@
+{
+	"description": "A 6,000x mode: allowed, but lowers the bet limits",
+	"expect": [
+		"W_BETMODE_COST_EXPOSURE"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"cost": 6000
+				}
+			}
+		}
+	}
+}

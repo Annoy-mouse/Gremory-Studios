@@ -1,8 +1,8 @@
 {
-	"description": "Game RTP of 95%, below the documented band",
+	"description": "Game RTP of 95%, below Stake's band (critical test)",
 	"expect": [
-		"W_RTP_BAND",
-		"W_BETMODE_RTP_BAND"
+		"E_RTP_BAND",
+		"E_BETMODE_RTP_BAND"
 	],
 	"games": {
 		"g": {

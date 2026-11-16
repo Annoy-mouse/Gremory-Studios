@@ -1,0 +1,14 @@
+{
+	"description": "A 250,000x wincap: allowed, but lowers the bet limits",
+	"expect": [
+		"W_BETMODE_MAXWIN_EXPOSURE"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"wincap": 250000
+		}
+	}
+}

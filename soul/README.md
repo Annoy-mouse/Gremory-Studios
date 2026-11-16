@@ -56,7 +56,7 @@ Engine fields keep the engine's own names (from the math SDK's `make_fe_config()
 | `winType` | – | Math SDK `win_type`: `lines`, `ways`, `cluster`, `scatter` or `other`. Decides the payline and pay-count rules. |
 | `reelMotion` | – | `spinning` (`createReelForSpinning`, needs padding strips) or `cascading`. |
 | `wincap` | `betModes.*.max_win` | Math SDK `wincap`. The default for every mode. |
-| `socialSafe` | – | `true` warns when a mode name contains a term restricted in social (stake.us) mode (`W_SOCIAL_NAME`). |
+| `socialSafe` | – | Mode names are always checked for terms restricted in social (stake.us) mode. Unset: warning (`W_SOCIAL_NAME`). `true`: error (`E_SOCIAL_NAME`), for a game that must ship on stake.us. `false`: off, for a stake.com-only game. |
 | `released` | – | `true` once the game is live: `build` refuses to change its output without `--force`. Never inherited. |
 | `symbolOrder` | order of `symbols` | Optional. Apps iterate `config.symbols`; Santa Paws' info panel lists pays in that order. |
 | `providerName`, `rtp`, `numReels` | same | `rtp` is also every mode's default. |
@@ -108,9 +108,9 @@ The game file is the only place a value is written. The generated files enforce 
 
 ## Validation codes
 
-Errors: `E_REQUIRED`, `E_PLACEHOLDER`, `E_UNKNOWN_KEY`, `E_TYPE`, `E_FORMAT`, `E_ENUM`, `E_RANGE`, `E_GRID`, `E_DANGLING_SYMBOL`, `E_PAYTABLE_UNDEFINED_SYMBOL`, `E_PAYTABLE_COUNT`, `E_PAYLINES_MISSING`, `E_PAYLINES_WINTYPE`, `E_PAYLINE_LENGTH`, `E_PAYLINE_ROW`, `E_BETMODE_NONE`, `E_BETMODE_NO_BASE`, `E_BETMODE_BASE_COST`, `E_BETMODE_BASE_BUY`, `E_BETMODE_COST`, `E_BETMODE_COST_MAX`, `E_BETMODE_RTP`, `E_BETMODE_RTP_SPREAD`, `E_BETMODE_MAXWIN`, `E_BETMODE_MAXWIN_CEILING`, `E_BETMODE_NAME`, `E_BETMODE_NAME_LEN`, `E_BETMODE_COUNT`, `E_STATELESS`, `E_PADDING`, `E_EXTENDS`, `E_JSON`, `E_FILE`, `E_DUPLICATE_GAMEID`, `E_DUPLICATE_APP`.
+Errors: `E_REQUIRED`, `E_PLACEHOLDER`, `E_UNKNOWN_KEY`, `E_TYPE`, `E_FORMAT`, `E_ENUM`, `E_RANGE`, `E_GRID`, `E_DANGLING_SYMBOL`, `E_PAYTABLE_UNDEFINED_SYMBOL`, `E_PAYTABLE_COUNT`, `E_PAYLINES_MISSING`, `E_PAYLINES_WINTYPE`, `E_PAYLINE_LENGTH`, `E_PAYLINE_ROW`, `E_BETMODE_NONE`, `E_BETMODE_NO_BASE`, `E_BETMODE_BASE_COST`, `E_BETMODE_BASE_BUY`, `E_BETMODE_COST`, `E_BETMODE_COST_MAX`, `E_BETMODE_RTP`, `E_BETMODE_RTP_BAND`, `E_BETMODE_RTP_SPREAD`, `E_RTP_BAND`, `E_WINCAP_CEILING`, `E_SOCIAL_NAME`, `E_BETMODE_MAXWIN`, `E_BETMODE_MAXWIN_CEILING`, `E_BETMODE_NAME`, `E_BETMODE_NAME_LEN`, `E_BETMODE_COUNT`, `E_STATELESS`, `E_PADDING`, `E_EXTENDS`, `E_JSON`, `E_FILE`, `E_DUPLICATE_GAMEID`, `E_DUPLICATE_APP`.
 
-Warnings: `W_REDUNDANT`, `W_RTP_BAND`, `W_BETMODE_RTP_BAND`, `W_BETMODE_MAXWIN`, `W_SOCIAL_NAME`, `W_BETMODE_FEATURE_AND_BUY`, `W_BETMODE_CHEAP_BUY`, `W_BETMODE_NAME`, `W_PAYTABLE_UNREACHABLE`, `W_SYMBOL_NO_ROLE`, `W_UNKNOWN_SPECIAL`, `W_PAYLINE_DUPLICATE`, `W_PADDING_SHORT`.
+Warnings: `W_REDUNDANT`, `W_BETMODE_MAXWIN`, `W_BETMODE_MAXWIN_EXPOSURE`, `W_BETMODE_COST_EXPOSURE`, `W_SOCIAL_NAME`, `W_BETMODE_FEATURE_AND_BUY`, `W_BETMODE_CHEAP_BUY`, `W_BETMODE_NAME`, `W_PAYTABLE_UNREACHABLE`, `W_SYMBOL_NO_ROLE`, `W_UNKNOWN_SPECIAL`, `W_PAYLINE_DUPLICATE`, `W_PADDING_SHORT`.
 
 `test/broken/` holds one deliberately broken config per rule. `node soul/test/run.mjs` checks that each one fires, and also covers every template and the full new → build → hand-edit → rebuild flow.
 
@@ -119,9 +119,13 @@ Warnings: `W_REDUNDANT`, `W_RTP_BAND`, `W_BETMODE_RTP_BAND`, `W_BETMODE_MAXWIN`,
 The numbers live in `lib/model.mjs`, each with the docs page it comes from.
 
 - Every mode within 0.5% RTP of the base game (`E_BETMODE_RTP_SPREAD`), from Stake Engine's FAQ "Does the 0.5% RTP variation rule apply to all game modes?".
-- Declared RTP between 96.0% and 96.7% (`W_RTP_BAND`, `W_BETMODE_RTP_BAND`). soul only sees declared values, not the RTP the math actually produces, so these are warnings.
-- Mode cost from 1x to 50,000x (`E_BETMODE_COST`, `E_BETMODE_COST_MAX`), max win up to 1,000,000x (`E_BETMODE_MAXWIN_CEILING`), at most 20 modes (`E_BETMODE_COUNT`), names up to 32 characters of letters, digits, `-` and `_` (`E_BETMODE_NAME`, `E_BETMODE_NAME_LEN`).
+- Declared RTP between 96.0% and 96.7% (`E_RTP_BAND`, `E_BETMODE_RTP_BAND`). This is a critical test that blocks submission. soul only sees the declared target, not the RTP the math produces, so the math's own checks still matter.
+- Mode cost from 1x to 50,000x (`E_BETMODE_COST`, `E_BETMODE_COST_MAX`), max win up to 1,000,000x (`E_BETMODE_MAXWIN_CEILING`, and `E_WINCAP_CEILING` for the default), at most 20 modes (`E_BETMODE_COUNT`), names up to 32 characters of letters, digits, `-` and `_` (`E_BETMODE_NAME`, `E_BETMODE_NAME_LEN`).
 - No stateful features: jackpots, gamble, continuation or early cashout (`E_STATELESS`).
+- Non-critical limits (`W_BETMODE_MAXWIN_EXPOSURE` above 100,000x max win, `W_BETMODE_COST_EXPOSURE` above 5,000x cost): allowed, but each failed class lowers the game's maximum exposure and bet cost.
+- Mode names without terms restricted in social (stake.us) mode, from the docs' Restricted Phrases table (`W_SOCIAL_NAME`, or `E_SOCIAL_NAME` with `"socialSafe": true`). Names must match in the game, the replay window and the math, so renaming a mode means renaming it in the math too.
+
+Source: stake-engine.com/docs (Approval guidelines: General requirements, Math verification, Jurisdiction requirements; Math SDK: Math file format), checked 16 November 2026.
 
 Still not determinable (warnings only):
 

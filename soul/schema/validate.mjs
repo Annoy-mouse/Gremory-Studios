@@ -16,6 +16,8 @@ import {
 	MAX_COST_MULTIPLIER,
 	MAX_MODES,
 	MAX_PAYOUT_MULTIPLIER,
+	EXPOSURE_COST_MULTIPLIER,
+	EXPOSURE_PAYOUT_MULTIPLIER,
 	MODE_MAX_LEN,
 	MODE_RE,
 	REEL_MOTIONS,
@@ -76,12 +78,16 @@ export function validate(game) {
 
 	if (d.rtp !== undefined && ready('rtp')) {
 		if (!isNum(d.rtp) || d.rtp <= 0 || d.rtp > 1) E('E_RANGE', 'rtp', `rtp ${show(d.rtp)} must be a fraction between 0 and 1 (e.g. 0.967)`);
-		// math-verification: every mode's RTP must sit between 96.0% and 96.7%
+		// math-verification critical test: every mode's RTP must sit between 96.0% and 96.7%.
+		// soul sees the declared target, not the RTP the math produces; a target outside the band fails.
 		else if (d.rtp < STUDIO_MIN_RTP || d.rtp > STUDIO_MAX_RTP)
-			W('W_RTP_BAND', 'rtp', `declared rtp ${d.rtp} is outside the documented ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band`);
+			E('E_RTP_BAND', 'rtp', `declared rtp ${d.rtp} is outside Stake's ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band (a critical test: submission is blocked)`);
 	}
 	if (d.wincap !== undefined && ready('wincap') && (!isNum(d.wincap) || d.wincap <= 0))
 		E('E_RANGE', 'wincap', `wincap ${show(d.wincap)} must be a positive number (x bet)`);
+	// math-verification critical test: no mode's max win above 1,000,000x; wincap is every mode's default
+	else if (isNum(d.wincap) && d.wincap > MAX_PAYOUT_MULTIPLIER)
+		E('E_WINCAP_CEILING', 'wincap', `wincap ${d.wincap}x is above Stake's ${MAX_PAYOUT_MULTIPLIER}x ceiling (it is every mode's default max_win)`);
 	if (d.winType !== undefined && !WIN_TYPES.includes(d.winType))
 		E('E_ENUM', 'winType', `winType ${show(d.winType)} must be one of ${WIN_TYPES.join(', ')}`);
 	if (d.reelMotion !== undefined && !REEL_MOTIONS.includes(d.reelMotion))
@@ -243,7 +249,7 @@ export function validate(game) {
 				// from each other, within 0.5% of base (checked below, E_BETMODE_RTP_SPREAD). This is a
 				// declared value, not the real RTP (expected payout / cost), which soul cannot see.
 				else if (m.rtp < STUDIO_MIN_RTP || m.rtp > STUDIO_MAX_RTP)
-					W('W_BETMODE_RTP_BAND', `${p}.rtp`, `declared rtp ${m.rtp} is outside the documented ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band`);
+					E('E_BETMODE_RTP_BAND', `${p}.rtp`, `declared rtp ${m.rtp} is outside Stake's ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band (a critical test: submission is blocked)`);
 			}
 			if (m.max_win !== undefined && ready(`${p}.max_win`)) {
 				if (!isNum(m.max_win) || m.max_win <= 0) E('E_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${show(m.max_win)} must be a positive number (x bet)`);
@@ -252,6 +258,15 @@ export function validate(game) {
 					E('E_BETMODE_MAXWIN_CEILING', `${p}.max_win`, `max_win ${m.max_win}x is above the documented ${MAX_PAYOUT_MULTIPLIER}x ceiling`);
 				// still worth a warning above the game's own wincap, but that is not the rule
 				else if (isNum(d.wincap) && m.max_win > d.wincap) W('W_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${m.max_win} is above the game's wincap ${d.wincap}`);
+			}
+			// math-verification, non-critical tests: allowed, but each failed class lowers the game's
+			// maximum exposure and bet cost. A mode without its own max_win uses the game's wincap.
+			{
+				const maxWin = isNum(m.max_win) ? m.max_win : d.wincap;
+				if (isNum(maxWin) && maxWin > EXPOSURE_PAYOUT_MULTIPLIER && maxWin <= MAX_PAYOUT_MULTIPLIER)
+					W('W_BETMODE_MAXWIN_EXPOSURE', `${p}.max_win`, `${name} can win ${maxWin}x, above Stake's ${EXPOSURE_PAYOUT_MULTIPLIER}x non-critical limit: allowed, but it lowers the game's maximum exposure and bet size`);
+				if (isNum(m.cost) && m.cost > EXPOSURE_COST_MULTIPLIER && m.cost <= MAX_COST_MULTIPLIER)
+					W('W_BETMODE_COST_EXPOSURE', `${p}.cost`, `${name} costs ${m.cost}x, above Stake's ${EXPOSURE_COST_MULTIPLIER}x non-critical limit: allowed, but it lowers the game's maximum bet cost`);
 			}
 			if (m.description !== undefined && typeof m.description !== 'string') E('E_TYPE', `${p}.description`, 'description must be a string');
 			// The docs never forbid a mode being both a persistent feature and a one-off buy, and
@@ -264,11 +279,16 @@ export function validate(game) {
 			for (const k of Object.keys(m))
 				if (FORBIDDEN_MODE_KEYS.includes(k))
 					E('E_STATELESS', `${p}.${k}`, `"${k}" makes the game stateful; Engine games must be stateless (no jackpots, gamble features, continuation or early cashout)`);
-			// jurisdiction-requirements: social-mode mode names avoid restricted terms
-			if (d.socialSafe === true)
+			// jurisdiction-requirements: mode names must not contain restricted terms, and must match in
+			// the game, the replay window and the math files. Every game is considered for stake.us, so
+			// this runs unless the game opts out ("socialSafe": false); "socialSafe": true makes it an error.
+			if (d.socialSafe !== false)
 				for (const term of SOCIAL_RESTRICTED) {
-					if (new RegExp(`(^|[_-])${term}($|[_-])`, 'i').test(name)) {
-						W('W_SOCIAL_NAME', p, `mode name "${name}" contains "${term}", which is restricted in social (stake.us) mode; the docs give "play" for "bet"/"buy"`);
+					const words = term.split(' ').join('[_-]');
+					if (new RegExp(`(^|[_-])${words}($|[_-])`, 'i').test(name)) {
+						const msg = `mode name "${name}" contains "${term}", restricted in social (stake.us) mode; rename the mode in the math too, since names must match everywhere`;
+						if (d.socialSafe === true) E('E_SOCIAL_NAME', p, msg);
+						else W('W_SOCIAL_NAME', p, `${msg} (set "socialSafe": false if the game is stake.com only)`);
 						break;
 					}
 				}

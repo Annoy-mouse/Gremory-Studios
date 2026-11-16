@@ -52,11 +52,19 @@ export const RTP_SPREAD = 0.005;
 // math file format: a mode name may only contain letters, digits, - and _
 export const MODE_RE = /^[A-Za-z0-9_-]+$/;
 
-// jurisdiction-requirements: terms restricted in social (stake.us) mode.
+// math-verification, non-critical tests: failing one does not block submission, but lowers the
+// game's maximum exposure and bet cost (so the largest bet it will accept).
+export const EXPOSURE_PAYOUT_MULTIPLIER = 100000;
+export const EXPOSURE_COST_MULTIPLIER = 5000;
+
+// jurisdiction-requirements, "Restricted Phrases": not allowed anywhere in social (stake.us) mode,
+// and "game mode names must not contain restricted terms such as buy, bet or pay".
+// In a mode name, a space in a phrase matches _ or -.
 export const SOCIAL_RESTRICTED = [
-	'bet', 'betting', 'wager', 'wagering', 'buy', 'purchase', 'cash',
-	'real money', 'deposit', 'withdraw', 'gamble', 'gambling', 'casino',
-	'jackpot', 'prize', 'payout', 'stake',
+	'at the cost of', 'be awarded to', 'bet', 'bets', 'betting', 'bonus buy', 'bought', 'buy',
+	'buy bonus', 'cash', 'cost of', 'credit', 'currency', 'deposit', 'fund', 'gamble', 'money',
+	'paid', 'paid out', 'pay', 'pay out', 'payer', 'pays', 'pays out', 'place your bets', 'purchase',
+	'rebet', 'stake', 'total bet', 'wager', 'withdraw', 'win feature',
 ];
 
 // general requirements: Engine games are strictly stateless.
