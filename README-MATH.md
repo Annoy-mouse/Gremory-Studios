@@ -73,7 +73,7 @@ Everything about the Santa Paws math lives here. The game itself is described in
 
 ## Results of the last run
 
-Full run of 2026-11-12: 1,250,000 simulated rounds (`last_run.log`, `last_verify.log`).
+Full run of 2026-11-16, with the stake.us mode names: 1,250,000 simulated rounds (`last_run.log`, `last_verify.log`).
 
 - **All seven modes: RTP 96.70%** at Studio's rounding (96.700000%–96.700012%).
 - **Stake Studio checks:** submission limits OK, **risk checks 6 of 6 pass**, **max base bet $500**. Books and lookup tables match their SHA-256 and payout hashes.

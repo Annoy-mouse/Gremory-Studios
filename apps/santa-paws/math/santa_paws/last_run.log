@@ -1,4 +1,4 @@
-﻿
+
 Creating books...
 
 Creating books for santa_paws in base
@@ -81,7 +81,7 @@ Finished joining threads.
 Saving books for  santa_paws in base
 Saving force files for santa_paws in base
 Saving LUTs for santa_paws in base
-Wrote verification file: C:\Users\User\gremory-engine\santa-paws\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_base.verification.json
+Wrote verification file: C:\Users\Administrator\gremory-engine\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_base.verification.json
 
 Creating books for santa_paws in enhancer
 Batch 1 of 4
@@ -119,8 +119,8 @@ Thread 2 finished with 423.499 RTP. [baseGame: 0.228, freeGame: 423.271]
 Thread 3 finished with 468.865 RTP. [baseGame: 0.255, freeGame: 468.61]
 Thread 4 finished with 518.603 RTP. [baseGame: 0.248, freeGame: 518.355]
 Thread 5 finished with 476.315 RTP. [baseGame: 0.231, freeGame: 476.084]
-Thread 7 finished with 561.798 RTP. [baseGame: 0.234, freeGame: 561.564]
 Thread 6 finished with 546.552 RTP. [baseGame: 0.232, freeGame: 546.32]
+Thread 7 finished with 561.798 RTP. [baseGame: 0.234, freeGame: 561.564]
 Finished joining threads.
 Batch 3 of 4
 Started thread 0
@@ -163,9 +163,9 @@ Finished joining threads.
 Saving books for  santa_paws in enhancer
 Saving force files for santa_paws in enhancer
 Saving LUTs for santa_paws in enhancer
-Wrote verification file: C:\Users\User\gremory-engine\santa-paws\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_enhancer.verification.json
+Wrote verification file: C:\Users\Administrator\gremory-engine\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_enhancer.verification.json
 
-Creating books for santa_paws in buy_normal
+Creating books for santa_paws in bonus_normal
 Batch 1 of 1
 Started thread 0
 Started thread 1
@@ -176,21 +176,21 @@ Started thread 5
 Started thread 6
 Started thread 7
 All threads are online.
-Thread 1 finished with 0.932 RTP. [baseGame: 0.003, freeGame: 0.929]
 Thread 0 finished with 0.939 RTP. [baseGame: 0.004, freeGame: 0.935]
+Thread 1 finished with 0.932 RTP. [baseGame: 0.003, freeGame: 0.929]
 Thread 2 finished with 0.926 RTP. [baseGame: 0.004, freeGame: 0.922]
 Thread 3 finished with 0.94 RTP. [baseGame: 0.003, freeGame: 0.937]
-Thread 5 finished with 0.913 RTP. [baseGame: 0.003, freeGame: 0.911]
 Thread 4 finished with 0.954 RTP. [baseGame: 0.003, freeGame: 0.951]
-Thread 7 finished with 0.941 RTP. [baseGame: 0.003, freeGame: 0.938]
+Thread 5 finished with 0.913 RTP. [baseGame: 0.003, freeGame: 0.911]
 Thread 6 finished with 0.918 RTP. [baseGame: 0.004, freeGame: 0.914]
+Thread 7 finished with 0.941 RTP. [baseGame: 0.003, freeGame: 0.938]
 Finished joining threads.
-Saving books for  santa_paws in buy_normal
-Saving force files for santa_paws in buy_normal
-Saving LUTs for santa_paws in buy_normal
-Wrote verification file: C:\Users\User\gremory-engine\santa-paws\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_buy_normal.verification.json
+Saving books for  santa_paws in bonus_normal
+Saving force files for santa_paws in bonus_normal
+Saving LUTs for santa_paws in bonus_normal
+Wrote verification file: C:\Users\Administrator\gremory-engine\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_bonus_normal.verification.json
 
-Creating books for santa_paws in buy_super
+Creating books for santa_paws in bonus_super
 Batch 1 of 1
 Started thread 0
 Started thread 1
@@ -201,21 +201,21 @@ Started thread 5
 Started thread 6
 Started thread 7
 All threads are online.
-Thread 1 finished with 0.877 RTP. [baseGame: 0.002, freeGame: 0.875]
 Thread 0 finished with 0.87 RTP. [baseGame: 0.001, freeGame: 0.869]
-Thread 3 finished with 0.869 RTP. [baseGame: 0.001, freeGame: 0.867]
+Thread 1 finished with 0.877 RTP. [baseGame: 0.002, freeGame: 0.875]
 Thread 2 finished with 0.876 RTP. [baseGame: 0.002, freeGame: 0.875]
-Thread 5 finished with 0.852 RTP. [baseGame: 0.001, freeGame: 0.851]
+Thread 3 finished with 0.869 RTP. [baseGame: 0.001, freeGame: 0.867]
 Thread 4 finished with 0.838 RTP. [baseGame: 0.001, freeGame: 0.836]
-Thread 7 finished with 0.864 RTP. [baseGame: 0.001, freeGame: 0.862]
+Thread 5 finished with 0.852 RTP. [baseGame: 0.001, freeGame: 0.851]
 Thread 6 finished with 0.865 RTP. [baseGame: 0.001, freeGame: 0.864]
+Thread 7 finished with 0.864 RTP. [baseGame: 0.001, freeGame: 0.862]
 Finished joining threads.
-Saving books for  santa_paws in buy_super
-Saving force files for santa_paws in buy_super
-Saving LUTs for santa_paws in buy_super
-Wrote verification file: C:\Users\User\gremory-engine\santa-paws\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_buy_super.verification.json
+Saving books for  santa_paws in bonus_super
+Saving force files for santa_paws in bonus_super
+Saving LUTs for santa_paws in bonus_super
+Wrote verification file: C:\Users\Administrator\gremory-engine\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_bonus_super.verification.json
 
-Creating books for santa_paws in buy_legendary
+Creating books for santa_paws in bonus_epic
 Batch 1 of 1
 Started thread 0
 Started thread 1
@@ -227,20 +227,20 @@ Started thread 6
 Started thread 7
 All threads are online.
 Thread 0 finished with 0.994 RTP. [baseGame: 0.0, freeGame: 0.994]
-Thread 2 finished with 1.009 RTP. [baseGame: 0.0, freeGame: 1.009]
 Thread 1 finished with 1.0 RTP. [baseGame: 0.0, freeGame: 1.0]
+Thread 2 finished with 1.009 RTP. [baseGame: 0.0, freeGame: 1.009]
 Thread 3 finished with 0.995 RTP. [baseGame: 0.0, freeGame: 0.994]
 Thread 4 finished with 1.003 RTP. [baseGame: 0.0, freeGame: 1.003]
-Thread 6 finished with 1.013 RTP. [baseGame: 0.0, freeGame: 1.013]
 Thread 5 finished with 0.981 RTP. [baseGame: 0.0, freeGame: 0.981]
+Thread 6 finished with 1.013 RTP. [baseGame: 0.0, freeGame: 1.013]
 Thread 7 finished with 1.01 RTP. [baseGame: 0.0, freeGame: 1.01]
 Finished joining threads.
-Saving books for  santa_paws in buy_legendary
-Saving force files for santa_paws in buy_legendary
-Saving LUTs for santa_paws in buy_legendary
-Wrote verification file: C:\Users\User\gremory-engine\santa-paws\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_buy_legendary.verification.json
+Saving books for  santa_paws in bonus_epic
+Saving force files for santa_paws in bonus_epic
+Saving LUTs for santa_paws in bonus_epic
+Wrote verification file: C:\Users\Administrator\gremory-engine\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_bonus_epic.verification.json
 
-Creating books for santa_paws in mult_drop
+Creating books for santa_paws in bonus_xdrop
 Batch 1 of 2
 Started thread 0
 Started thread 1
@@ -250,8 +250,8 @@ Started thread 4
 Started thread 5
 Started thread 6
 Started thread 7
-All threads are online.
 Thread 0 finished with 0.952 RTP. [baseGame: 0.952, freeGame: 0.0]
+All threads are online.
 Thread 1 finished with 0.809 RTP. [baseGame: 0.809, freeGame: 0.0]
 Thread 2 finished with 0.83 RTP. [baseGame: 0.83, freeGame: 0.0]
 Thread 3 finished with 0.837 RTP. [baseGame: 0.837, freeGame: 0.0]
@@ -269,8 +269,8 @@ Started thread 4
 Started thread 5
 Started thread 6
 Started thread 7
-All threads are online.
 Thread 0 finished with 0.852 RTP. [baseGame: 0.852, freeGame: 0.0]
+All threads are online.
 Thread 1 finished with 0.902 RTP. [baseGame: 0.902, freeGame: 0.0]
 Thread 2 finished with 0.78 RTP. [baseGame: 0.78, freeGame: 0.0]
 Thread 3 finished with 0.855 RTP. [baseGame: 0.855, freeGame: 0.0]
@@ -279,12 +279,12 @@ Thread 5 finished with 0.875 RTP. [baseGame: 0.875, freeGame: 0.0]
 Thread 6 finished with 0.858 RTP. [baseGame: 0.858, freeGame: 0.0]
 Thread 7 finished with 0.848 RTP. [baseGame: 0.848, freeGame: 0.0]
 Finished joining threads.
-Saving books for  santa_paws in mult_drop
-Saving force files for santa_paws in mult_drop
-Saving LUTs for santa_paws in mult_drop
-Wrote verification file: C:\Users\User\gremory-engine\santa-paws\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_mult_drop.verification.json
+Saving books for  santa_paws in bonus_xdrop
+Saving force files for santa_paws in bonus_xdrop
+Saving LUTs for santa_paws in bonus_xdrop
+Wrote verification file: C:\Users\Administrator\gremory-engine\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_bonus_xdrop.verification.json
 
-Creating books for santa_paws in degen
+Creating books for santa_paws in bonus_degen
 Batch 1 of 2
 Started thread 0
 Started thread 1
@@ -323,12 +323,12 @@ Thread 5 finished with 0.692 RTP. [baseGame: 0.692, freeGame: 0.0]
 Thread 6 finished with 0.683 RTP. [baseGame: 0.683, freeGame: 0.0]
 Thread 7 finished with 0.691 RTP. [baseGame: 0.691, freeGame: 0.0]
 Finished joining threads.
-Saving books for  santa_paws in degen
-Saving force files for santa_paws in degen
-Saving LUTs for santa_paws in degen
-Wrote verification file: C:\Users\User\gremory-engine\santa-paws\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_degen.verification.json
+Saving books for  santa_paws in bonus_degen
+Saving force files for santa_paws in bonus_degen
+Saving LUTs for santa_paws in bonus_degen
+Wrote verification file: C:\Users\Administrator\gremory-engine\apps\santa-paws\math-sdk\games\santa_paws\library\configs\books_bonus_degen.verification.json
 
-Finished creating books in 161.16209840774536 seconds.
+Finished creating books in 384.5026662349701 seconds.
 
 
 Natural weighting:
@@ -343,33 +343,32 @@ Natural weighting:
     enhancer fg5: 13500 rounds, natural avg 994.8x -> 967.0x (theta -3.77e-05), min 8.9x, max 25750.4x
     enhancer fg6: 4500 rounds, natural avg 91500.0x -> 91500.0x (theta +0.00e+00), min 91500.0x, max 91500.0x
   enhancer: RTP 96.700006%, any bonus 1 in 50.0 (Normal 1 in 55, Super 1 in 598, Legendary 1 in 12,250, Hidden 1 in 601,877), base-game win rate 0.3698 (natural 0.3710, -0.32%), bonus RTP share 79.9%
-    buy_normal fg3: 100000 rounds, natural avg 93.3x -> 96.7x (theta +6.99e-05), min 0.0x, max 12029.4x
-  buy_normal: RTP 96.700000%
-    buy_super fg4: 100000 rounds, natural avg 172.8x -> 193.4x (theta +8.27e-05), min 0.0x, max 36010.6x
-  buy_super: RTP 96.700000%
-    buy_legendary fg5: 50000 rounds, natural avg 1000.7x -> 967.0x (theta -4.54e-05), min 0.8x, max 73785.1x
-  buy_legendary: RTP 96.700000%
-  mult_drop: RTP 96.700000%, zero-win rate 0.2988 (natural), winning spins natural avg 107.1x -> 103.4x (theta -2.78e-05)
-  degen: RTP 96.700000%, zero-win rate 0.1722 (natural), winning spins natural avg 1135.8x -> 1168.2x (theta +1.00e-05)
-  RTP range over modes: 96.700000% .. 96.700012% (Studio rounds to 4 decimals: base 96.70%, enhancer 96.70%, buy_normal 96.70%, buy_super 96.70%, buy_legendary 96.70%, mult_drop 96.70%, degen 96.70%)
+    bonus_normal fg3: 100000 rounds, natural avg 93.3x -> 96.7x (theta +6.99e-05), min 0.0x, max 12029.4x
+  bonus_normal: RTP 96.700000%
+    bonus_super fg4: 100000 rounds, natural avg 172.8x -> 193.4x (theta +8.27e-05), min 0.0x, max 36010.6x
+  bonus_super: RTP 96.700000%
+    bonus_epic fg5: 50000 rounds, natural avg 1000.7x -> 967.0x (theta -4.54e-05), min 0.8x, max 73785.1x
+  bonus_epic: RTP 96.700000%
+  bonus_xdrop: RTP 96.700000%, zero-win rate 0.2988 (natural), winning spins natural avg 107.1x -> 103.4x (theta -2.78e-05)
+  bonus_degen: RTP 96.700000%, zero-win rate 0.1722 (natural), winning spins natural avg 1135.8x -> 1168.2x (theta +1.00e-05)
+  RTP range over modes: 96.700000% .. 96.700012% (Studio rounds to 4 decimals: base 96.70%, enhancer 96.70%, bonus_normal 96.70%, bonus_super 96.70%, bonus_epic 96.70%, bonus_xdrop 96.70%, bonus_degen 96.70%)
 
 Successfully loaded PAR-sheet information.
 [FAST PATH] Using verification sidecar for base
 [FAST PATH] base: SHA-256 OK, payout hash OK, entries=300000
 [FAST PATH] Using verification sidecar for enhancer
 [FAST PATH] enhancer: SHA-256 OK, payout hash OK, entries=300000
-[FAST PATH] Using verification sidecar for buy_normal
-[FAST PATH] buy_normal: SHA-256 OK, payout hash OK, entries=100000
-[FAST PATH] Using verification sidecar for buy_super
-[FAST PATH] buy_super: SHA-256 OK, payout hash OK, entries=100000
-[FAST PATH] Using verification sidecar for buy_legendary
-[FAST PATH] buy_legendary: SHA-256 OK, payout hash OK, entries=50000
-[FAST PATH] Using verification sidecar for mult_drop
-[FAST PATH] mult_drop: SHA-256 OK, payout hash OK, entries=200000
-[FAST PATH] Using verification sidecar for degen
-[FAST PATH] degen: SHA-256 OK, payout hash OK, entries=200000
+[FAST PATH] Using verification sidecar for bonus_normal
+[FAST PATH] bonus_normal: SHA-256 OK, payout hash OK, entries=100000
+[FAST PATH] Using verification sidecar for bonus_super
+[FAST PATH] bonus_super: SHA-256 OK, payout hash OK, entries=100000
+[FAST PATH] Using verification sidecar for bonus_epic
+[FAST PATH] bonus_epic: SHA-256 OK, payout hash OK, entries=50000
+[FAST PATH] Using verification sidecar for bonus_xdrop
+[FAST PATH] bonus_xdrop: SHA-256 OK, payout hash OK, entries=200000
+[FAST PATH] Using verification sidecar for bonus_degen
+[FAST PATH] bonus_degen: SHA-256 OK, payout hash OK, entries=200000
 
 Risk checks: 6 of 6 pass
 Max base bet: up to $500.00. Studio gives the highest bet template at or below this.
 
-exit=0
