@@ -1,0 +1,119 @@
+// Soul Collector game info for the Gremory HUD's Info panel. Pays come straight from config.ts; rules text follows
+// docs/rules-text.md.
+//
+// config.ts is still the cluster sample's. Replace it with the one generated from Soul Collector's math
+// (config_fe_soul_collector.json) and the paytable here follows. Symbol names and pictures are added once the
+// symbol art exists (src/assets/paytable/<ID>.png, as in Santa Paws).
+import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
+
+import config from './config';
+
+const RTP = '96.00%';
+const MAX_WIN = '250,000× bet';
+const MIN_CLUSTER = 6;
+
+/** symbol id -> display name; fill in with the final symbol set */
+const NAMES: Record<string, string> = {};
+
+/** turn the per-size pays into rows, joining neighbouring sizes that pay the same (e.g. 13-36) */
+const payRows = (paytable: Record<string, number>[]) => {
+	const sizes = paytable
+		.map((p) => Object.entries(p)[0])
+		.map(([count, pays]) => ({ count: Number(count), pays: Number(pays) }))
+		.sort((a, b) => a.count - b.count);
+	const rows: { from: number; to: number; pays: number }[] = [];
+	for (const s of sizes) {
+		const last = rows.at(-1);
+		if (last && last.pays === s.pays && last.to === s.count - 1) last.to = s.count;
+		else rows.push({ from: s.count, to: s.count, pays: s.pays });
+	}
+	return rows
+		.reverse()
+		.map((r) => ({ count: r.from === r.to ? `${r.from}` : `${r.from}–${r.to}`, pays: r.pays }));
+};
+
+const paying: HudPaySymbol[] = Object.entries(config.symbols)
+	.filter(([, s]) => 'paytable' in s && s.paytable)
+	.map(([id, s]) => ({
+		name: NAMES[id] ?? id,
+		pays: payRows((s as unknown as { paytable: Record<string, number>[] }).paytable),
+	}));
+
+export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
+	title: 'Soul Collector',
+	rtp: RTP,
+	maxWin: MAX_WIN,
+	version: '0.1.0',
+	sections: [
+		{
+			id: 'paytable',
+			label: 'Paytable',
+			blocks: [
+				{ type: 'text', text: 'Pays are shown at your current bet, by cluster size.' },
+				{ type: 'paytable', symbols: paying },
+			],
+		},
+		{
+			id: 'features',
+			label: 'Features',
+			blocks: [
+				{ type: 'heading', text: 'Symbol wins' },
+				{ type: 'text', text: `Wins pay for clusters of ${MIN_CLUSTER} or more matching symbols.` },
+				{ type: 'heading', text: 'Cascades' },
+				{
+					type: 'text',
+					text: 'Winning clusters are removed and new symbols fall in to fill the gaps. Cascades continue until there is no new win.',
+				},
+				{ type: 'heading', text: 'Scatters' },
+				{
+					type: 'text',
+					text: 'Up to 6 Scatters can land in a round. Scatters can also land on cascade refills (in the base game and inside features, except Eternal Soul Collect). Landed Scatters stay fixed. The feature is decided when the cascade chain ends.',
+				},
+				{ type: 'text', text: 'Scatters landing inside a feature upgrade it up the ladder:' },
+				{
+					type: 'list',
+					items: [
+						'3 → 4: +2 spins, same grid.',
+						'4 → 5: Pearly Gates +2 / River Styx +1.',
+						'5 → 6: Six to Heaven (+1 from Pearly Gates / +2 from River Styx), full grid.',
+					],
+				},
+				{ type: 'text', text: 'Held souls stay when upgrading.' },
+			],
+		},
+		{
+			id: 'modes',
+			label: 'Bonus buys',
+			blocks: [
+				{
+					type: 'list',
+					items: [
+						'Soul Collect 3: 30× bet. Max win 189,273.6× bet.',
+						'Soul Collect 4: 100× bet. Max win 250,000× bet.',
+						"Soul's Choice: 200× bet. Scatters can upgrade the feature. Max win 250,000× bet.",
+						'Eternal Soul Collect: 500× bet. Max win 250,000× bet.',
+					],
+				},
+				{ type: 'text', text: `Every mode returns ${RTP}.` },
+			],
+		},
+		{
+			id: 'rules',
+			label: 'Rules',
+			blocks: [
+				{
+					type: 'text',
+					text: `The maximum win is ${MAX_WIN} per round in the base game. When it is reached, the round ends.`,
+				},
+				{
+					type: 'text',
+					text: `The theoretical return to player is ${RTP} in every mode. Malfunction voids all pays and plays. Wins are shown in your currency.`,
+				},
+				{ type: 'text', text: 'Space or Enter spins when no button has focus. Tab moves between controls; Esc closes a panel.' },
+			],
+		},
+	],
+};
+
+/** card details for the HUD's Bonus panel (volatility 1–5); fill in once the math team rates each buy */
+export const SOUL_COLLECTOR_BONUS_EXTRAS: Record<string, { volatility?: number }> = {};
