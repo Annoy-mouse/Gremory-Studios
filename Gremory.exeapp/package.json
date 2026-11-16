@@ -1,7 +1,7 @@
 {
   "name": "gremory-studio",
   "productName": "Gremory Studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Visual slot game development platform by Gremory Studios",
   "author": "Gremory Studios",
   "private": true,
@@ -22,7 +22,8 @@
     "test:e2e": "pnpm build && node tests/e2e/run.mjs",
     "test": "pnpm typecheck && pnpm test:unit && pnpm test:e2e",
     "package:win": "pnpm build && electron-builder --win --x64 --publish never",
-    "package:dir": "pnpm build && electron-builder --win --x64 --dir --publish never"
+    "package:dir": "pnpm build && electron-builder --win --x64 --dir --publish never",
+    "test:e2e:math": "pnpm build && node tests/e2e/math.mjs"
   },
   "devDependencies": {
     "@electron-toolkit/tsconfig": "2.0.0",

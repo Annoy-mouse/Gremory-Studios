@@ -59,6 +59,44 @@ Uninstalling the app does not remove games or app data.
 
 Games created now are **draft configurations, not playable games**.
 
+## Math Studio (Stake Engine Math SDK)
+
+Math Studio runs the **official Python Math SDK** on your computer. Studio never re-implements the maths: it prepares a workspace, runs the SDK's own functions, then reads the files the SDK writes.
+
+**Setup (once per computer)**
+1. Settings → **Math SDK Connection** → **Detect SDK** (searches Downloads, Documents, Desktop and your home folder) or **Browse for SDK**.
+2. Studio uses the SDK's own `env\` (or `.venv\`) Python. If anything is missing, use **Configure Python** → **Install requirements** to create a separate Studio environment. Your SDK folder is not touched.
+3. Optimisation needs Rust (`cargo`). Install it from rustup.rs. The first optimised run compiles the optimiser, which takes a few minutes.
+
+**Workflow:** Math Studio → choose the game → *Set up maths* from an official example (or one of your SDK games) → Simulation → Analytics → Publishing → **Save Publish Files** / **Export Publish ZIP**.
+
+| What | Where | In Git? |
+| --- | --- | --- |
+| Game-specific Python (game_config.py, reels…) | `<game>\math\game\<game_id>\` | Yes |
+| Maths project: targets, run history, validations, exports | `<game>\math\math.project.json` | Yes (no machine paths inside) |
+| Workspaces and run output (books, lookup tables, logs) | `%LOCALAPPDATA%\Gremory Studio\Math\projects\<project id>\` (changeable in Settings) | No (large) |
+| Optimiser build cache | `%LOCALAPPDATA%\Gremory Studio\Math\cargo-target\` | No |
+
+**How a run works:** Studio copies the SDK's `src/`, `utils/` and `optimization_program/` plus the game's files into the project's private workspace. It then runs `resources/python/gs_run.py`, which performs the same steps as the SDK's `run.py` (`create_books` → `generate_configs` → `OptimizationExecution` → `create_stat_sheet` → `execute_all_tests`) with your settings. Alternatively it runs the game's own `run.py` unchanged. `PYTHONPATH` points at the workspace, so a stale editable install of the SDK elsewhere can't be used by mistake. Every run's output moves into its own folder, so runs never overwrite each other. Cancelling stops Python and all worker processes.
+
+**Where the numbers come from**
+- *Weighted RTP, hit frequency, std dev, bands:* calculated by Studio from `publish_files/lookUpTable_<mode>_0.csv`, using the SDK's definitions (std = √Var ÷ cost).
+- *SDK RTP:* `library/stats_summary.json`, written by the SDK's format checks.
+- *Raw simulation RTP:* the unweighted average of `lookup_tables/lookUpTable_<mode>.csv`, before optimisation.
+- *Feature frequencies:* measured from the books during validation.
+
+**Validation** streams every book and lookup table. It checks:
+- index.json, the file references, and that every mode has the files it needs
+- uint64 weights, and payouts in steps of 10
+- that ids and payouts match exactly between books and lookup tables
+- for truncated books
+- win caps, and the hashes the SDK recorded
+- Studio's and the SDK's RTP against each other
+
+It also runs the SDK's own `verify_lookup_format`, `verify_books_and_payout_mults`, `compare_payout_values`, risk checks and submission limits. Saving and ZIP export only allow files that passed and are byte-identical to what was validated. A manifest (SHA-256 per file, SDK revision, configuration hash, validation summary) is written *beside* the package. Statuses: Not generated → Generated (unvalidated) → Validation failed / Locally validated → Exported. Nothing is uploaded to Stake.
+
+**Not yet built:** the visual editor for reels, symbols and bonuses (edit the Python files and use *Reload* for now), direct in-app Claude edits (the AI Designer currently prepares a brief to paste into Claude), frontend outcome replay, and RGS testing.
+
 ## Architecture
 
 ```
@@ -99,6 +137,7 @@ src/
 pnpm typecheck     # tsc (main/preload/shared) + svelte-check (renderer), warnings fail
 pnpm test:unit     # schema + project service (create/rename/remove/import/persistence/concurrency)
 pnpm test:e2e      # builds, then drives the real app with Playwright across 3 launches
+GS_MATH_SDK=C:\path\to\math-sdk pnpm test:e2e:math   # Math Studio against a real SDK (takes several minutes)
 pnpm package:win   # NSIS installer + zip in release/
 ```
 

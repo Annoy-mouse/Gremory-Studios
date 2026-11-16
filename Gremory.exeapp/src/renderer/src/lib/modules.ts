@@ -2,6 +2,7 @@ import type { Component } from 'svelte';
 import {
   AudioLines,
   BookOpen,
+  Sigma,
   Clapperboard,
   FlaskConical,
   Gamepad2,
@@ -17,6 +18,7 @@ export type ModuleId =
   | 'games'
   | 'create'
   | 'project'
+  | 'math'
   | 'assets'
   | 'animation'
   | 'sound'
@@ -60,6 +62,15 @@ export const MODULES: StudioModule[] = [
     group: 'main',
     status: 'ready',
     description: 'Every game project on this computer.',
+  },
+  {
+    id: 'math',
+    label: 'Math Studio',
+    icon: Sigma,
+    group: 'studios',
+    status: 'ready',
+    description: 'Simulate, analyse, validate and export game maths with the Stake Engine Math SDK.',
+    integrations: ['stake-math-rgs'],
   },
   {
     id: 'assets',

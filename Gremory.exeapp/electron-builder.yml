@@ -3,7 +3,7 @@ productName: Gremory Studio
 copyright: Copyright © 2026 Gremory Studios
 directories:
   output: release
-  buildResources: build
+  buildResources: packaging
 # Everything the app needs is bundled into out/ by electron-vite,
 # so no node_modules are shipped.
 files:
@@ -18,7 +18,7 @@ win:
       arch: [x64]
     - target: zip
       arch: [x64]
-  icon: build/icon.ico
+  icon: packaging/icon.ico
   artifactName: Gremory-Studio-${version}-${arch}.${ext}
 nsis:
   oneClick: false
@@ -27,9 +27,11 @@ nsis:
   createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: Gremory Studio
-  installerIcon: build/icon.ico
-  uninstallerIcon: build/icon.ico
+  installerIcon: packaging/icon.ico
+  uninstallerIcon: packaging/icon.ico
   artifactName: Gremory-Studio-Setup-${version}.${ext}
   # Uninstalling never touches game projects or app data.
   deleteAppDataOnUninstall: false
 publish: null
+asarUnpack:
+  - resources/python/**

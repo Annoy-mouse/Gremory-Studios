@@ -57,12 +57,12 @@
 
     <section class="card block">
       <h2>What works today</h2>
-      <p>This is Phase 1, the foundation. Games are <strong>draft configurations</strong>. They are not playable yet.</p>
+      <p>Games are not playable in Studio yet. Their maths can be built, simulated and exported for real.</p>
       <ul class="plain">
         <li>✓ Create, open, rename and remove game projects</li>
-        <li>✓ Validated <code>gremory.project.json</code> written to each game folder</li>
+        <li>✓ Math Studio: connect the Stake Engine Math SDK, run real simulations and optimisation, analyse results, validate and save publish files</li>
         <li>✓ Theme presets and read-only Gremory Engine detection</li>
-        <li>○ Asset Library, Animation Studio, Sound Studio and Testing are marked <em>Soon</em></li>
+        <li>○ Visual maths editor, in-app Claude edits, game preview, Asset Library, Animation Studio, Sound Studio and Testing are coming</li>
       </ul>
     </section>
 

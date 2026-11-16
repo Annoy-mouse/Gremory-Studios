@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { CHANNELS, type ChannelKey, type GremoryApi } from '../shared/ipc.ts';
+import { CHANNELS, MATH_EVENT_CHANNEL, type ChannelKey, type GremoryApi, type MathEvent } from '../shared/ipc.ts';
 
 /**
  * Exposes a narrow, typed API as `window.gremory`. The renderer cannot reach
@@ -35,6 +35,17 @@ const api: GremoryApi = {
   integrations: {
     list: call('integrations.list') as GremoryApi['integrations']['list'],
     inspectEngine: call('integrations.inspectEngine') as GremoryApi['integrations']['inspectEngine'],
+  },
+  math: {
+    ...(Object.fromEntries(
+      (Object.keys(CHANNELS) as ChannelKey[]).filter((k) => k.startsWith('math.')).map((k) => [k.slice(5), call(k)]),
+    ) as Omit<GremoryApi['math'], 'onEvent'>),
+    onEvent(listener) {
+      // Only this one channel is subscribable, and the IPC event object is never exposed.
+      const handler = (_e: Electron.IpcRendererEvent, payload: MathEvent) => listener(payload);
+      ipcRenderer.on(MATH_EVENT_CHANNEL, handler);
+      return () => ipcRenderer.removeListener(MATH_EVENT_CHANNEL, handler);
+    },
   },
 };
 

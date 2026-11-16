@@ -6,12 +6,16 @@ import { AppFailure, ok, toFailure } from '../errors.ts';
 import type { ProjectService } from '../services/projects.ts';
 import type { SettingsService } from '../services/settings.ts';
 import { inspectEngine } from '../services/engine.ts';
+import type { MathService } from '../math/service.ts';
+import type { JobManager } from '../math/jobs.ts';
 
 export interface HandlerDeps {
   projects: ProjectService;
   settings: SettingsService;
   appInfo: () => AppInfo;
   isTrustedSender: (event: IpcMainInvokeEvent) => boolean;
+  math: MathService;
+  jobs: JobManager;
 }
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => Promise<unknown> | unknown;
@@ -21,7 +25,12 @@ type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => Promise<unknow
  * own window, and every result is wrapped so the renderer receives a Result.
  */
 export function registerIpcHandlers(deps: HandlerDeps): void {
-  const { projects, settings } = deps;
+  const { projects, settings, math, jobs } = deps;
+  const pid = async (id: unknown): Promise<string> => {
+    if (typeof id !== 'string') throw new AppFailure('INVALID_INPUT', 'Missing project id.');
+    await projects.pathOf(id); // must be a registered project
+    return id;
+  };
 
   const handlers: Record<ChannelKey, Handler> = {
     'app.getInfo': () => deps.appInfo(),
@@ -75,6 +84,40 @@ export function registerIpcHandlers(deps: HandlerDeps): void {
       const p = typeof path === 'string' && path ? path : (await settings.get()).engineRepositoryPath;
       return inspectEngine(p);
     },
+
+    'math.connection': (_e, refresh) => math.connection(refresh === true),
+    'math.detectSdk': () => math.detect(),
+    'math.setSdkPath': (_e, p) => math.setSdkPath(p as string),
+    'math.browseSdk': () => math.browseSdk(),
+    'math.setPython': (_e, p) => math.setPython(p as string),
+    'math.browsePython': () => math.browsePython(),
+    'math.setWorkspaceRoot': () => math.setWorkspaceRoot(),
+    'math.installEnvironment': () => math.installEnvironment(),
+    'math.openSdkFolder': () => math.openSdkFolder(),
+    'math.getProject': async (_e, id) => math.getProject(await pid(id)),
+    'math.createFromSdkGame': async (_e, id, g) => {
+      if (typeof g !== 'string') throw new AppFailure('INVALID_INPUT', 'Choose a game.');
+      return math.createFromSdkGame(await pid(id), g);
+    },
+    'math.createFromFolder': async (_e, id) => math.createFromFolder(await pid(id)),
+    'math.describe': async (_e, id) => math.describe(await pid(id)),
+    'math.setTargets': async (_e, id, t) => math.setTargets(await pid(id), t),
+    'math.openSource': async (_e, id) => math.openSource(await pid(id)),
+    'math.startSimulation': async (_e, id, s, label) => math.startSimulation(await pid(id), s, label),
+    'math.cancel': (_e, jobId) => math.cancel(jobId),
+    'math.currentJob': () => jobs.snapshot(),
+    'math.readLog': async (_e, id, run) => math.readLog(await pid(id), run),
+    'math.openRunFolder': async (_e, id, run) => math.openRunFolder(await pid(id), run),
+    'math.inspectOutcome': async (_e, id, run, mode, oid) => math.inspectOutcome(await pid(id), run, mode, oid),
+    'math.notableOutcomes': async (_e, id, run, mode) => math.notable(await pid(id), run, mode),
+    'math.approveRun': async (_e, id, run, approve) => math.approveRun(await pid(id), run, approve),
+    'math.exportReport': async (_e, id, run, fmt) => math.exportReport(await pid(id), run, fmt),
+    'math.validateRun': async (_e, id, run) => math.validateRun(await pid(id), run),
+    'math.savePublishFiles': async (_e, id, run) => math.savePublishFiles(await pid(id), run),
+    'math.exportZip': async (_e, id, run) => math.exportZip(await pid(id), run),
+    'math.revealExport': (_e, p) => math.revealExport(p),
+    'math.claudeBrief': async (_e, id, req) => math.claudeBrief(await pid(id), req),
+    'math.claudeCli': () => math.claudeCli(),
   };
 
   for (const key of Object.keys(CHANNELS) as ChannelKey[]) {

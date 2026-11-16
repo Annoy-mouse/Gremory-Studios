@@ -76,10 +76,11 @@ export const INTEGRATIONS: IntegrationDescriptor[] = [
   {
     id: 'stake-math-rgs',
     name: 'Stake Math SDK & RGS',
-    description: 'Attach math models, run simulations and test against the remote game server.',
-    status: 'planned',
-    phase: 4,
-    requires: ['Math SDK checkout', 'RGS credentials (OS credential vault)'],
+    description:
+      'Math Studio runs the local Math SDK: simulations, optimisation, analytics, validation and publish files. Testing against the remote game server (RGS) is not connected yet.',
+    status: 'available',
+    phase: 2,
+    requires: ['Math SDK checkout', 'Python 3.12+', 'Rust/Cargo for optimisation', 'RGS credentials (later, OS credential vault)'],
   },
   {
     id: 'claude-code',

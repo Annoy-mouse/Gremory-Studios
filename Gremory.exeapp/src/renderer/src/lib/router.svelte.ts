@@ -1,9 +1,12 @@
 import type { ModuleId } from './modules.ts';
 
+export type MathTab = 'dashboard' | 'mechanics' | 'simulation' | 'analytics' | 'designer' | 'publishing';
+
 export type Route =
-  | { page: Exclude<ModuleId, 'project' | 'create'> }
+  | { page: Exclude<ModuleId, 'project' | 'create' | 'math'> }
   | { page: 'create'; themePresetId?: string }
-  | { page: 'project'; id: string };
+  | { page: 'project'; id: string }
+  | { page: 'math'; projectId?: string; tab?: MathTab; runId?: string };
 
 /** Return false to block navigation (e.g. to ask the user first). */
 type Guard = (to: Route) => boolean;

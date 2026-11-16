@@ -326,6 +326,7 @@ code,
 .page {
   height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: var(--s8) var(--s10) var(--s12);
 }
 .page-inner {

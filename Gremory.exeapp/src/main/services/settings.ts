@@ -52,7 +52,11 @@ function sanitise(input: unknown): Partial<Settings> {
   if (typeof i.engineRepositoryPath === 'string' && (i.engineRepositoryPath === '' || isAbsolute(i.engineRepositoryPath))) {
     out.engineRepositoryPath = i.engineRepositoryPath;
   }
-  for (const key of ['sidebarCollapsed', 'reduceMotion'] as const) {
+  for (const key of ['mathSdkPath', 'mathPythonPath'] as const) {
+    if (typeof i[key] === 'string' && (i[key] === '' || isAbsolute(i[key] as string))) out[key] = i[key] as string;
+  }
+  if (typeof i.mathWorkspaceRoot === 'string' && isAbsolute(i.mathWorkspaceRoot)) out.mathWorkspaceRoot = i.mathWorkspaceRoot;
+  for (const key of ['sidebarCollapsed', 'reduceMotion', 'mathAdvanced'] as const) {
     if (typeof i[key] === 'boolean') out[key] = i[key];
   }
   return out;

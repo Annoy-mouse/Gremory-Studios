@@ -9,6 +9,15 @@
 
 import type { GameConfig, NewGameInput } from './game-config.ts';
 import type { IntegrationDescriptor } from './integrations.ts';
+import type {
+  JobLogLine,
+  JobState,
+  MathProject,
+  MathTargets,
+  OutcomeRecord,
+  SdkConnectionStatus,
+  SimulationSettings,
+} from './math.ts';
 
 export type ErrorCode =
   | 'INVALID_INPUT'
@@ -42,6 +51,14 @@ export interface Settings {
   reduceMotion: boolean;
   /** Read-only reference to the Gremory Engine repository. Never written to. */
   engineRepositoryPath: string;
+  /** Stake Engine Math SDK checkout (read-only; Studio copies what it needs). */
+  mathSdkPath: string;
+  /** Python interpreter override. Empty = use the SDK's own environment. */
+  mathPythonPath: string;
+  /** Machine-local folder for workspaces and simulation output. */
+  mathWorkspaceRoot: string;
+  /** Show Python paths, logs and raw data in Math Studio. */
+  mathAdvanced: boolean;
 }
 
 export type ProjectHealth = 'ok' | 'missing' | 'invalid';
@@ -113,7 +130,46 @@ export interface GremoryApi {
     list(): Promise<Result<IntegrationDescriptor[]>>;
     inspectEngine(path?: string): Promise<Result<EngineInspection>>;
   };
+  math: {
+    connection(refresh?: boolean): Promise<Result<SdkConnectionStatus>>;
+    detectSdk(): Promise<Result<string[]>>;
+    setSdkPath(path: string): Promise<Result<SdkConnectionStatus>>;
+    browseSdk(): Promise<Result<SdkConnectionStatus | null>>;
+    setPython(path: string): Promise<Result<SdkConnectionStatus>>;
+    browsePython(): Promise<Result<SdkConnectionStatus | null>>;
+    setWorkspaceRoot(): Promise<Result<SdkConnectionStatus | null>>;
+    installEnvironment(): Promise<Result<JobState>>;
+    openSdkFolder(): Promise<Result<void>>;
+    getProject(projectId: string): Promise<Result<{ project: MathProject | null; localRuns: string[] }>>;
+    createFromSdkGame(projectId: string, sdkGameId: string): Promise<Result<MathProject>>;
+    createFromFolder(projectId: string): Promise<Result<MathProject | null>>;
+    describe(projectId: string): Promise<Result<MathProject>>;
+    setTargets(projectId: string, targets: MathTargets): Promise<Result<MathProject>>;
+    openSource(projectId: string): Promise<Result<void>>;
+    startSimulation(projectId: string, settings: SimulationSettings, label?: string): Promise<Result<JobState>>;
+    cancel(jobId: string): Promise<Result<boolean>>;
+    currentJob(): Promise<Result<{ state: JobState; log: JobLogLine[] } | null>>;
+    readLog(projectId: string, runId: string): Promise<Result<string>>;
+    openRunFolder(projectId: string, runId: string): Promise<Result<void>>;
+    inspectOutcome(projectId: string, runId: string, mode: string, id: number): Promise<Result<OutcomeRecord>>;
+    notableOutcomes(projectId: string, runId: string, mode: string): Promise<Result<{ id: number; payoutX: number; probability: number }[]>>;
+    approveRun(projectId: string, runId: string, approve: boolean): Promise<Result<MathProject>>;
+    exportReport(projectId: string, runId: string, format: 'csv' | 'json'): Promise<Result<string | null>>;
+    validateRun(projectId: string, runId: string): Promise<Result<JobState>>;
+    savePublishFiles(projectId: string, runId: string): Promise<Result<{ path: string; files: number; bytes: number } | null>>;
+    exportZip(projectId: string, runId: string): Promise<Result<{ path: string; files: number; bytes: number } | null>>;
+    revealExport(path: string): Promise<Result<void>>;
+    claudeBrief(projectId: string, request: string): Promise<Result<string>>;
+    claudeCli(): Promise<Result<{ found: boolean; version: string | null }>>;
+    /** Subscribe to live job state and log lines. Returns an unsubscribe function. */
+    onEvent(listener: (e: MathEvent) => void): () => void;
+  };
 }
+
+export type MathEvent = { type: 'job'; state: JobState } | { type: 'log'; lines: JobLogLine[] };
+
+/** The single push channel from main to renderer. */
+export const MATH_EVENT_CHANNEL = 'gs:math:event';
 
 /** Every IPC channel. Preload and main both derive from this table. */
 export const CHANNELS = {
@@ -134,6 +190,36 @@ export const CHANNELS = {
   'system.openExternal': 'gs:system:openExternal',
   'integrations.list': 'gs:integrations:list',
   'integrations.inspectEngine': 'gs:integrations:inspectEngine',
+  'math.connection': 'gs:math:connection',
+  'math.detectSdk': 'gs:math:detectSdk',
+  'math.setSdkPath': 'gs:math:setSdkPath',
+  'math.browseSdk': 'gs:math:browseSdk',
+  'math.setPython': 'gs:math:setPython',
+  'math.browsePython': 'gs:math:browsePython',
+  'math.setWorkspaceRoot': 'gs:math:setWorkspaceRoot',
+  'math.installEnvironment': 'gs:math:installEnvironment',
+  'math.openSdkFolder': 'gs:math:openSdkFolder',
+  'math.getProject': 'gs:math:getProject',
+  'math.createFromSdkGame': 'gs:math:createFromSdkGame',
+  'math.createFromFolder': 'gs:math:createFromFolder',
+  'math.describe': 'gs:math:describe',
+  'math.setTargets': 'gs:math:setTargets',
+  'math.openSource': 'gs:math:openSource',
+  'math.startSimulation': 'gs:math:startSimulation',
+  'math.cancel': 'gs:math:cancel',
+  'math.currentJob': 'gs:math:currentJob',
+  'math.readLog': 'gs:math:readLog',
+  'math.openRunFolder': 'gs:math:openRunFolder',
+  'math.inspectOutcome': 'gs:math:inspectOutcome',
+  'math.notableOutcomes': 'gs:math:notableOutcomes',
+  'math.approveRun': 'gs:math:approveRun',
+  'math.exportReport': 'gs:math:exportReport',
+  'math.validateRun': 'gs:math:validateRun',
+  'math.savePublishFiles': 'gs:math:savePublishFiles',
+  'math.exportZip': 'gs:math:exportZip',
+  'math.revealExport': 'gs:math:revealExport',
+  'math.claudeBrief': 'gs:math:claudeBrief',
+  'math.claudeCli': 'gs:math:claudeCli',
 } as const;
 
 export type ChannelKey = keyof typeof CHANNELS;
@@ -145,4 +231,10 @@ export const EXTERNAL_URL_ALLOWLIST = [
   'https://svelte.dev/',
   'https://pixijs.com/',
   'https://gsap.com/',
+  'https://engineio.github.io/math-sdk/',
+  'https://engine.stake.com/',
+  'https://rustup.rs/',
+  'https://www.python.org/downloads/',
+  'https://claude.com/',
+  'https://docs.claude.com/',
 ];

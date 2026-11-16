@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowLeft, FolderOpen, Pencil, Trash2, TriangleAlert, Clapperboard, Images, AudioLines, FlaskConical } from '@lucide/svelte';
+  import { ArrowLeft, FolderOpen, Pencil, Trash2, TriangleAlert, Clapperboard, Images, AudioLines, FlaskConical, Sigma } from '@lucide/svelte';
   import GridPreview from '../components/GridPreview.svelte';
   import type { ProjectDetail } from '@shared/ipc.ts';
   import { api, errorMessage, unwrap } from '../lib/api.ts';
@@ -120,6 +120,11 @@
         <section class="next">
           <h2>Next steps</h2>
           <div class="next-grid">
+            <button class="card next-item ready" onclick={() => router.go({ page: 'math', projectId: id })} data-testid="project-math">
+              <Sigma size={18} />
+              <span>Design the maths</span>
+              <span class="badge ok">Ready</span>
+            </button>
             {#each NEXT as n (n.page)}
               <button class="card next-item" onclick={() => router.go({ page: n.page })}>
                 <n.icon size={18} />

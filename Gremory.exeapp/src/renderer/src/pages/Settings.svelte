@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { CircleCheck, CircleAlert, FolderOpen, HardDrive, Plug, RefreshCw } from '@lucide/svelte';
   import PageHeader from '../components/PageHeader.svelte';
+  import MathSdkSettings from '../components/MathSdkSettings.svelte';
   import type { EngineInspection } from '@shared/ipc.ts';
   import type { IntegrationDescriptor } from '@shared/integrations.ts';
   import { api, errorMessage, unwrap } from '../lib/api.ts';
@@ -142,6 +143,8 @@
         {/if}
       {/if}
     </section>
+
+    <MathSdkSettings />
 
     <section class="card group">
       <h2><Plug size={18} /> Integrations</h2>

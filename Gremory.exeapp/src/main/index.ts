@@ -4,7 +4,10 @@ import { pathToFileURL } from 'node:url';
 import { registerIpcHandlers } from './ipc/handlers.ts';
 import { ProjectService } from './services/projects.ts';
 import { SettingsService } from './services/settings.ts';
-import type { AppInfo, Settings } from '../shared/ipc.ts';
+import { MATH_EVENT_CHANNEL, type AppInfo, type Settings } from '../shared/ipc.ts';
+import { JobManager } from './math/jobs.ts';
+import { MathService } from './math/service.ts';
+import { scriptsDir } from './math/sdk.ts';
 
 // ---------------------------------------------------------------------------
 // Paths. GREMORY_STUDIO_USER_DATA lets automated tests use an isolated folder.
@@ -70,6 +73,10 @@ async function start(): Promise<void> {
     sidebarCollapsed: false,
     reduceMotion: false,
     engineRepositoryPath: join(app.getPath('home'), 'gremory-engine'),
+    mathSdkPath: '',
+    mathPythonPath: '',
+    mathWorkspaceRoot: join(process.env.LOCALAPPDATA || userData, 'Gremory Studio', 'Math'),
+    mathAdvanced: false,
   };
   const settings = new SettingsService(settingsFile, defaults);
   const projects = new ProjectService({
@@ -87,7 +94,66 @@ async function start(): Promise<void> {
     paths: { userData, registry: registryFile, settings: settingsFile, defaultProjects },
   });
 
-  registerIpcHandlers({ projects, settings, appInfo, isTrustedSender });
+  const jobs = new JobManager((channel, payload) => {
+    const event = channel === 'job' ? { type: 'job', state: payload } : { type: 'log', lines: payload };
+    for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(MATH_EVENT_CHANNEL, event);
+  });
+  const focused = () => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+  // Automated tests can't click native dialogs. In development builds only, a test may
+  // provide answers through a queue file; packaged builds ignore this completely.
+  const testDialogs = !app.isPackaged ? process.env.GREMORY_STUDIO_E2E_DIALOGS : undefined;
+  const nextTestAnswer = async (): Promise<string | null | undefined> => {
+    if (!testDialogs) return undefined;
+    const { readFile, writeFile } = await import('node:fs/promises');
+    const queue = JSON.parse(await readFile(testDialogs, 'utf8').catch(() => '[]')) as (string | null)[];
+    const answer = queue.length ? queue.shift()! : null;
+    await writeFile(testDialogs, JSON.stringify(queue));
+    return answer;
+  };
+  const math = new MathService({
+    getSettings: async () => {
+      const s = await settings.get();
+      return { sdkPath: s.mathSdkPath, pythonPath: s.mathPythonPath, workspaceRoot: s.mathWorkspaceRoot };
+    },
+    updateSettings: async (patch) => {
+      const map: Partial<Settings> = {};
+      if (patch.sdkPath !== undefined) map.mathSdkPath = patch.sdkPath;
+      if (patch.pythonPath !== undefined) map.mathPythonPath = patch.pythonPath;
+      if (patch.workspaceRoot !== undefined) map.mathWorkspaceRoot = patch.workspaceRoot;
+      await settings.update(map);
+    },
+    projectPath: (id) => projects.pathOf(id),
+    scriptsDir: scriptsDir(__dirname),
+    jobs,
+    chooseFolder: async (title, defaultPath) => {
+      const t = await nextTestAnswer();
+      if (t !== undefined) return t;
+      const res = await dialog.showOpenDialog(focused(), { title, defaultPath, properties: ['openDirectory', 'createDirectory'] });
+      return res.canceled || !res.filePaths[0] ? null : res.filePaths[0];
+    },
+    chooseFile: async (title, filters) => {
+      const t = await nextTestAnswer();
+      if (t !== undefined) return t;
+      const res = await dialog.showOpenDialog(focused(), { title, filters, properties: ['openFile'] });
+      return res.canceled || !res.filePaths[0] ? null : res.filePaths[0];
+    },
+    chooseSaveFile: async (title, defaultPath, ext) => {
+      const t = await nextTestAnswer();
+      if (t !== undefined) return t;
+      const res = await dialog.showSaveDialog(focused(), { title, defaultPath, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+      return res.canceled || !res.filePath ? null : res.filePath;
+    },
+    openPath: async (p) => {
+      if (testDialogs) return;
+      const err = await shell.openPath(p);
+      if (err) throw new Error(err);
+    },
+    appVersion: app.getVersion(),
+  });
+  // Never leave Python worker processes behind.
+  app.on('before-quit', () => void jobs.shutdown());
+
+  registerIpcHandlers({ projects, settings, appInfo, isTrustedSender, math, jobs });
   hardenSession();
   createWindow();
 

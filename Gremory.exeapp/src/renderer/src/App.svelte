@@ -11,6 +11,8 @@
   import Settings from './pages/Settings.svelte';
   import Help from './pages/Help.svelte';
   import ComingSoon from './pages/ComingSoon.svelte';
+  import MathStudio from './pages/MathStudio.svelte';
+  import { math } from './lib/math.svelte.ts';
   import { router } from './lib/router.svelte.ts';
   import { appInfo, projects, settings } from './lib/stores.svelte.ts';
   import { errorMessage } from './lib/api.ts';
@@ -24,11 +26,18 @@
     try {
       await Promise.all([settings.load(), appInfo.load()]);
       ready = true;
+      void math.init();
       await projects.refresh();
     } catch (err) {
       fatal = errorMessage(err);
     }
   });
+
+  function routeKey(r: typeof router.current): string {
+    if (r.page === 'project') return `project:${r.id}`;
+    if (r.page === 'math') return `math:${r.projectId ?? ''}:${r.tab ?? ''}:${r.runId ?? ''}`;
+    return r.page;
+  }
 
   function onkeydown(e: KeyboardEvent): void {
     if (!e.ctrlKey || e.altKey || e.metaKey) return;
@@ -63,7 +72,7 @@
   <div class="shell">
     <Sidebar bind:this={sidebar} />
     <main>
-      {#key router.current.page === 'project' ? `project:${router.current.id}` : router.current.page}
+      {#key routeKey(router.current)}
         {@const r = router.current}
         {#if r.page === 'dashboard'}
           <Dashboard />
@@ -73,6 +82,8 @@
           <CreateGame initialThemeId={r.themePresetId} />
         {:else if r.page === 'project'}
           <ProjectView id={r.id} />
+        {:else if r.page === 'math'}
+          <MathStudio projectId={r.projectId} tab={r.tab} runId={r.runId} />
         {:else if r.page === 'themes'}
           <ThemeLibrary />
         {:else if r.page === 'settings'}
