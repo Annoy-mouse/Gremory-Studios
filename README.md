@@ -27,6 +27,8 @@ Gremory Engine is the shared SDK for building slot games at Gremory Studios. Use
    pnpm install --frozen-lockfile
    ```
 
+   Installing also turns on soul's git hooks (the root `prepare` script sets `core.hooksPath` to `soul/hooks`), so every commit runs `soul check`.
+
 4. Run a game's Storybook from the repository root, for example `pnpm run storybook --filter=<game>`. Each game lives in `apps/<game>` and documents its own port and stories in its README.
 
 ## Working on the engine

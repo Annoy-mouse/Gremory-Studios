@@ -4,6 +4,7 @@
   "private": true,
 	"license": "MIT",
   "scripts": {
+    "prepare": "git config core.hooksPath soul/hooks",
     "lint": "turbo run lint",
     "format": "turbo run format",
     "dev": "turbo run dev",

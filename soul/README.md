@@ -103,8 +103,10 @@ The game file is the only place a value is written. The generated files enforce 
 
 ## Games
 
-- `santa-paws`: extends `ways`. It reproduces the hand-made `apps/santa-paws/src/game/config.ts` field for field, symbol order included (only the padding strips differ), and is installed there.
-- `soul-collector`: extends `base`, with values from the Soul Collector math (rev 4). It is installed in `apps/soul-collector`, where the app maps the real symbols onto placeholder art until the symbol art exists.
+Each game's app lives on its own branch. `soul/games/` and `soul/build/` are the same on every branch, but `soul build --install` and `soul check` only reach an app on the branch that has it.
+
+- `santa-paws`: extends `ways`. Its app is on `game/santa-paws`, where soul generates `apps/santa-paws/src/game/config.ts`.
+- `soul-collector`: extends `base`, with values from the Soul Collector math (rev 4). Its app is on `game/soul-collector`, where soul generates `apps/soul-collector/src/game/config.ts` and the app uses the real symbols (on placeholder art until the symbol art exists).
 
 ## Validation codes
 
