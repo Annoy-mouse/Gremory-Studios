@@ -7,6 +7,7 @@
 //   3. the new → fill in → validate → build → rebuild → hand edit → stale flow
 //   4. a reskin (game extends game) inherits everything except gameID / gameName / app
 //   5. the real games in soul/games are valid and their generated files are up to date
+//   6. test/hooks.mjs (lib/build.mjs, resolveGame layers) and test/ui.mjs (the soul/ui server)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -188,6 +189,19 @@ console.log('\n# The real games in soul/games');
 	ok(unknown.length === 0, 'the real games have no warnings beyond the known ones', unknown.join('\n      '));
 	const c = run('check');
 	ok(c.status === 0, 'every generated file matches its game file (check)', c.stdout);
+}
+
+// --- 6. units, the library hooks and the local UI server (their own files; counted here too) ------
+for (const suite of ['units.mjs', 'hooks.mjs', 'ui.mjs']) {
+	const r = spawnSync(process.execPath, [path.join(SOUL, 'test', suite)], { env: { ...process.env, NO_COLOR: '1' }, encoding: 'utf8' });
+	const out = (r.stdout + r.stderr).replace(/\n\d+ passed, \d+ failed\s*$/, '');
+	process.stdout.write(out.endsWith('\n') ? out : `${out}\n`);
+	const m = /(\d+) passed, (\d+) failed\s*$/.exec(r.stdout);
+	if (m) {
+		passed += Number(m[1]);
+		failed += Number(m[2]);
+	}
+	if (!m || (r.status !== 0 && Number(m?.[2]) === 0)) ok(false, `test/${suite} ran to the end`, `exit ${r.status}`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

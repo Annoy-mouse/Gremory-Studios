@@ -32,6 +32,8 @@ import {
 	isPlaceholder,
 	rowsArray,
 } from '../lib/model.mjs';
+// values in messages appear as people type them: RTP as 96.4%, multipliers as 30x
+import { formatMultiplier as x, formatPercent as pct } from '../lib/units.mjs';
 
 const NAME_RE = /^[A-Za-z][A-Za-z0-9_]*$/; // symbols become TypeScript keys (type SymbolName)
 const GAME_ID_RE = /^[A-Za-z0-9_]+$/; // math-sdk uses game_id as a folder name under games/
@@ -77,14 +79,14 @@ export function validate(game) {
 		E('E_FORMAT', 'app', `app ${show(d.app)} must be a folder name under apps/ (lowercase, digits, - and _)`);
 
 	if (d.rtp !== undefined && ready('rtp')) {
-		if (!isNum(d.rtp) || d.rtp <= 0 || d.rtp > 1) E('E_RANGE', 'rtp', `rtp ${show(d.rtp)} must be a fraction between 0 and 1 (e.g. 0.967)`);
+		if (!isNum(d.rtp) || d.rtp <= 0 || d.rtp > 1) E('E_RANGE', 'rtp', `rtp ${pct(d.rtp)} must be above 0% and at most 100% (e.g. 96.7%, stored as 0.967)`);
 		// math-verification critical test: every mode's RTP must sit between 96.0% and 96.7%.
 		// soul sees the declared target, not the RTP the math produces; a target outside the band fails.
 		else if (d.rtp < STUDIO_MIN_RTP || d.rtp > STUDIO_MAX_RTP)
-			E('E_RTP_BAND', 'rtp', `declared rtp ${d.rtp} is outside Stake's ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band (a critical test: submission is blocked)`);
+			E('E_RTP_BAND', 'rtp', `declared rtp ${pct(d.rtp)} is outside Stake's ${pct(STUDIO_MIN_RTP)}–${pct(STUDIO_MAX_RTP)} band (a critical test: submission is blocked)`);
 	}
 	if (d.wincap !== undefined && ready('wincap') && (!isNum(d.wincap) || d.wincap <= 0))
-		E('E_RANGE', 'wincap', `wincap ${show(d.wincap)} must be a positive number (x bet)`);
+		E('E_RANGE', 'wincap', `wincap ${x(d.wincap)} must be a positive multiplier of the bet`);
 	// math-verification critical test: no mode's max win above 1,000,000x; wincap is every mode's default
 	else if (isNum(d.wincap) && d.wincap > MAX_PAYOUT_MULTIPLIER)
 		E('E_WINCAP_CEILING', 'wincap', `wincap ${d.wincap}x is above Stake's ${MAX_PAYOUT_MULTIPLIER}x ceiling (it is every mode's default max_win)`);
@@ -170,7 +172,7 @@ export function validate(game) {
 		if (expanded.length === 0) E('E_PAYTABLE_COUNT', p, `${sym} has an empty paytable; remove the entry (null) if it pays nothing`);
 		for (const [n, pay] of expanded) {
 			if (n < 1) E('E_PAYTABLE_COUNT', `${p}.${n}`, 'a symbol count must be at least 1');
-			if (!isNum(pay) || pay < 0) E('E_TYPE', `${p}.${n}`, `pay ${show(pay)} must be a number of at least 0 (x bet)`);
+			if (!isNum(pay) || pay < 0) E('E_TYPE', `${p}.${n}`, `pay ${x(pay)} must be a multiplier of at least 0x`);
 		}
 		const maxCount = d.winType === 'lines' || d.winType === 'ways' ? d.numReels : cells;
 		const over = expanded.filter(([n]) => isInt(maxCount) && n > maxCount).map(([n]) => n);
@@ -236,7 +238,7 @@ export function validate(game) {
 			for (const k of Object.keys(m)) if (!BET_MODE_KEYS.includes(k) && !FORBIDDEN_MODE_KEYS.includes(k)) E('E_UNKNOWN_KEY', `${p}.${k}`, `unknown bet mode key "${k}"; allowed: ${BET_MODE_KEYS.filter((x) => x[0] !== '$').join(', ')}`);
 			if (m.cost === undefined) E('E_REQUIRED', `${p}.cost`, `bet mode ${name} needs a cost (x base bet)`);
 			// math file format: cost must be >= 1
-			else if (ready(`${p}.cost`) && (!isNum(m.cost) || m.cost < 1)) E('E_BETMODE_COST', `${p}.cost`, `cost ${show(m.cost)} must be at least 1 (x base bet)`);
+			else if (ready(`${p}.cost`) && (!isNum(m.cost) || m.cost < 1)) E('E_BETMODE_COST', `${p}.cost`, `cost ${x(m.cost)} must be at least 1x the base bet`);
 			// math-verification: no mode's cost multiplier may exceed 50,000x
 			else if (isNum(m.cost) && m.cost > MAX_COST_MULTIPLIER) E('E_BETMODE_COST_MAX', `${p}.cost`, `cost ${m.cost}x is above the documented ${MAX_COST_MULTIPLIER}x limit`);
 			for (const k of ['feature', 'buyBonus']) {
@@ -244,20 +246,20 @@ export function validate(game) {
 				else if (typeof m[k] !== 'boolean') E('E_TYPE', `${p}.${k}`, `"${k}" must be true or false`);
 			}
 			if (m.rtp !== undefined && ready(`${p}.rtp`)) {
-				if (!isNum(m.rtp) || m.rtp <= 0 || m.rtp > 1) E('E_BETMODE_RTP', `${p}.rtp`, `rtp ${show(m.rtp)} must be a fraction between 0 and 1`);
+				if (!isNum(m.rtp) || m.rtp <= 0 || m.rtp > 1) E('E_BETMODE_RTP', `${p}.rtp`, `rtp ${pct(m.rtp)} must be above 0% and at most 100%`);
 				// math-verification: every mode's RTP must sit between 96.0% and 96.7%. Modes may differ
 				// from each other, within 0.5% of base (checked below, E_BETMODE_RTP_SPREAD). This is a
 				// declared value, not the real RTP (expected payout / cost), which soul cannot see.
 				else if (m.rtp < STUDIO_MIN_RTP || m.rtp > STUDIO_MAX_RTP)
-					E('E_BETMODE_RTP_BAND', `${p}.rtp`, `declared rtp ${m.rtp} is outside Stake's ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band (a critical test: submission is blocked)`);
+					E('E_BETMODE_RTP_BAND', `${p}.rtp`, `declared rtp ${pct(m.rtp)} is outside Stake's ${pct(STUDIO_MIN_RTP)}–${pct(STUDIO_MAX_RTP)} band (a critical test: submission is blocked)`);
 			}
 			if (m.max_win !== undefined && ready(`${p}.max_win`)) {
-				if (!isNum(m.max_win) || m.max_win <= 0) E('E_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${show(m.max_win)} must be a positive number (x bet)`);
+				if (!isNum(m.max_win) || m.max_win <= 0) E('E_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${x(m.max_win)} must be a positive multiplier of the bet`);
 				// math-verification: no mode's maximum win may exceed 1,000,000x.
 				else if (m.max_win > MAX_PAYOUT_MULTIPLIER)
 					E('E_BETMODE_MAXWIN_CEILING', `${p}.max_win`, `max_win ${m.max_win}x is above the documented ${MAX_PAYOUT_MULTIPLIER}x ceiling`);
 				// still worth a warning above the game's own wincap, but that is not the rule
-				else if (isNum(d.wincap) && m.max_win > d.wincap) W('W_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${m.max_win} is above the game's wincap ${d.wincap}`);
+				else if (isNum(d.wincap) && m.max_win > d.wincap) W('W_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${x(m.max_win)} is above the game's wincap ${x(d.wincap)}`);
 			}
 			// math-verification, non-critical tests: allowed, but each failed class lowers the game's
 			// maximum exposure and bet cost. A mode without its own max_win uses the game's wincap.
@@ -321,7 +323,7 @@ export function validate(game) {
 					if (name === 'base' || !isPlainObject(m) || !validRtp(rtpOf(m))) continue;
 					const gap = Math.abs(rtpOf(m) - baseRtp);
 					if (gap > RTP_SPREAD + 1e-9)
-						E('E_BETMODE_RTP_SPREAD', `betModes.${name}.rtp`, `${name} rtp ${rtpOf(m)} is ${(gap * 100).toFixed(2)}% from the base game's ${baseRtp}; every mode must be within ${RTP_SPREAD * 100}%`);
+						E('E_BETMODE_RTP_SPREAD', `betModes.${name}.rtp`, `${name} rtp ${pct(rtpOf(m))} is ${(gap * 100).toFixed(2)} points from the base game's ${pct(baseRtp)}; every mode must be within ${(RTP_SPREAD * 100).toFixed(1)} points`);
 				}
 		}
 	}

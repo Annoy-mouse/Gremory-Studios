@@ -73,14 +73,18 @@ function cleaned(data, isSelf) {
 
 /**
  * Resolve games/<name>.json.
- * Returns { name, file, chain, own, parent, resolved }:
+ * Returns { name, file, chain, layers, own, parent, resolved }:
  *   own      — what the game file itself sets (without $schema/$comment/extends)
  *   parent   — everything it inherits (the merged chain without the game file)
  *   resolved — parent + own: the full definition the validator and generator work on
+ *   layers   — each file in the chain, the game first: { kind, name, label, data } (data as it
+ *              takes part in the merge), so a tool can tell where an inherited value comes from
+ * With { data }, that object stands in for the game file's contents (unsaved edits); the file
+ * itself is not read and does not have to exist.
  */
-export function resolveGame(name) {
+export function resolveGame(name, { data: unsaved } = {}) {
 	const file = path.join(dirs.games, `${name}.json`);
-	if (!fs.existsSync(file)) throw new SoulError('E_FILE', `no game file games/${name}.json`);
+	if (unsaved === undefined && !fs.existsSync(file)) throw new SoulError('E_FILE', `no game file games/${name}.json`);
 
 	const nodes = [];
 	const seen = new Set();
@@ -89,7 +93,7 @@ export function resolveGame(name) {
 		if (seen.has(`${node.kind}:${node.name}`))
 			throw new SoulError('E_EXTENDS', `extends cycle: ${[...nodes.map((n) => n.name), node.name].join(' → ')}`);
 		seen.add(`${node.kind}:${node.name}`);
-		const data = readJson(node.file);
+		const data = nodes.length === 0 && unsaved !== undefined ? structuredClone(unsaved) : readJson(node.file);
 		if (!isPlainObject(data)) throw new SoulError('E_TYPE', `${rel(node.file)} must contain a JSON object`);
 		nodes.push({ ...node, data });
 		if (data.extends === undefined) break;
@@ -102,11 +106,13 @@ export function resolveGame(name) {
 	for (let i = nodes.length - 1; i >= 1; i--) parent = deepMerge(parent, cleaned(nodes[i].data, false));
 	const own = cleaned(nodes[0].data, true);
 	const notInherited = OWN_ONLY_KEYS.filter((k) => nodes.slice(1).some((n) => n.data[k] !== undefined));
+	const label = (n) => (n.kind === 'game' ? `games/${n.name}` : n.name);
 	return {
 		name,
 		file,
 		notInherited,
-		chain: nodes.slice(1).map((n) => (n.kind === 'game' ? `games/${n.name}` : n.name)),
+		chain: nodes.slice(1).map(label),
+		layers: nodes.map((n, i) => ({ kind: n.kind, name: n.name, label: label(n), data: cleaned(n.data, i === 0) })),
 		own,
 		parent,
 		resolved: deepMerge(parent, own),
