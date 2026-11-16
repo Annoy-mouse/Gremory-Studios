@@ -4,7 +4,7 @@
         "Source of truth: soul/games/santa-paws.json (inherits ways → base)",
         "To change it, edit the game file and run: node soul/cli.mjs build santa-paws",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: 53095fc0b5dae327fd3a9088b72dce9ea2b2606bc2927d3748a868449fae0eea"
+        "soul-body-sha256: 23c26b8369e3ee5acfca459bb31319ab59fed9a60877798f08364c73984a02bf"
     ],
     "providerName": "gremory_studios",
     "gameName": "Santa Paws",
@@ -36,31 +36,31 @@
             "max_win": 91500,
             "description": "Bonus Enhancer: any bonus 5x as likely"
         },
-        "buy_normal": {
+        "bonus_normal": {
             "cost": 100,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
             "max_win": 91500,
-            "description": "Buy the Normal bonus (3 Scatters)"
+            "description": "Get the Normal bonus (3 Scatters)"
         },
-        "buy_super": {
+        "bonus_super": {
             "cost": 200,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
             "max_win": 91500,
-            "description": "Buy the Super bonus (4 Scatters)"
+            "description": "Get the Super bonus (4 Scatters)"
         },
-        "buy_legendary": {
+        "bonus_epic": {
             "cost": 1000,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.967,
             "max_win": 91500,
-            "description": "Buy the Legendary bonus (5 Scatters)"
+            "description": "Get the Legendary bonus (5 Scatters)"
         },
-        "mult_drop": {
+        "bonus_xdrop": {
             "cost": 75,
             "feature": false,
             "buyBonus": true,
@@ -68,7 +68,7 @@
             "max_win": 91500,
             "description": "Multiplier Drop: two Multiplier Wilds on the opening grid"
         },
-        "degen": {
+        "bonus_degen": {
             "cost": 1000,
             "feature": false,
             "buyBonus": true,

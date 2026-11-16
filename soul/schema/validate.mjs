@@ -292,6 +292,19 @@ export function validate(game) {
 						break;
 					}
 				}
+			// jurisdiction-requirements, "Restricted Phrases": not allowed anywhere in social mode, so the
+			// mode's description (frontend text) gets the same check, with the same three states.
+			// Prose: a term matches as whole words, and a phrase across spaces.
+			if (d.socialSafe !== false && typeof m.description === 'string')
+				for (const term of SOCIAL_RESTRICTED) {
+					const words = term.split(' ').join('\\s+');
+					if (new RegExp(`\\b${words}\\b`, 'i').test(m.description)) {
+						const msg = `${name}'s description contains "${term}", restricted in social (stake.us) mode: "${m.description}"`;
+						if (d.socialSafe === true) E('E_SOCIAL_DESCRIPTION', `${p}.description`, msg);
+						else W('W_SOCIAL_DESCRIPTION', `${p}.description`, `${msg} (set "socialSafe": false if the game is stake.com only)`);
+						break;
+					}
+				}
 		}
 		const base = modes.base;
 		if (!base) E('E_BETMODE_NO_BASE', 'betModes', 'there is no "base" bet mode (every game in the repo has one; it is the normal 1x spin)');
