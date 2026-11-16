@@ -1,0 +1,615 @@
+{
+  "skeleton": {
+    "hash": "santaPawsAkita42",
+    "spine": "4.2.36",
+    "x": -312,
+    "y": 0,
+    "width": 624,
+    "height": 767,
+    "images": "./",
+    "audio": "./audio/"
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "akita_body",
+      "parent": "root",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "akita_breath",
+      "parent": "akita_body",
+      "x": 0,
+      "y": 360
+    }
+  ],
+  "slots": [
+    {
+      "name": "akita_pose",
+      "bone": "akita_breath",
+      "attachment": "akita_hero"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "akita_pose": {
+          "akita_hero": {
+            "x": 0,
+            "y": 11,
+            "width": 624,
+            "height": 742
+          },
+          "akita_santa": {
+            "x": 0,
+            "y": 23.5,
+            "width": 578,
+            "height": 767
+          }
+        }
+      }
+    },
+    {
+      "name": "base_scarf",
+      "attachments": {
+        "akita_pose": {
+          "akita_hero": {
+            "x": 0,
+            "y": 11,
+            "width": 624,
+            "height": 742
+          }
+        }
+      }
+    },
+    {
+      "name": "feature_santa_hat",
+      "attachments": {
+        "akita_pose": {
+          "akita_hero": {
+            "name": "akita_santa",
+            "x": 0,
+            "y": 23.5,
+            "width": 578,
+            "height": 767
+          }
+        }
+      }
+    }
+  ],
+  "events": {
+    "bark": {
+      "audio": "akita_bark.wav"
+    },
+    "land": {},
+    "rip": {},
+    "kick": {}
+  },
+  "animations": {
+    "idle": {
+      "bones": {
+        "akita_breath": {
+          "scale": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 2.0,
+              "x": 1.015,
+              "y": 0.985
+            },
+            {
+              "time": 4.0
+            }
+          ],
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 2.0,
+              "y": -5
+            },
+            {
+              "time": 4.0
+            }
+          ]
+        }
+      }
+    },
+    "ears_perk": {
+      "bones": {
+        "akita_breath": {
+          "scale": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.14,
+              "x": 0.97,
+              "y": 1.05
+            },
+            {
+              "time": 0.35,
+              "x": 1.01,
+              "y": 1.02
+            },
+            {
+              "time": 0.6
+            }
+          ],
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.14,
+              "y": 18
+            },
+            {
+              "time": 0.6
+            }
+          ]
+        }
+      }
+    },
+    "tail_wag": {
+      "bones": {
+        "akita_body": {
+          "rotate": [
+            {
+              "time": 0.0,
+              "value": -2.5
+            },
+            {
+              "time": 0.225,
+              "value": 2.5
+            },
+            {
+              "time": 0.45,
+              "value": -2.5
+            },
+            {
+              "time": 0.675,
+              "value": 2.5
+            },
+            {
+              "time": 0.9,
+              "value": -2.5
+            }
+          ],
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.225,
+              "y": 8
+            },
+            {
+              "time": 0.45
+            },
+            {
+              "time": 0.675,
+              "y": 8
+            },
+            {
+              "time": 0.9
+            }
+          ]
+        }
+      }
+    },
+    "bark": {
+      "events": [
+        {
+          "time": 0.12,
+          "name": "bark"
+        }
+      ],
+      "bones": {
+        "akita_body": {
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.12,
+              "y": 26
+            },
+            {
+              "time": 0.28,
+              "y": -4
+            },
+            {
+              "time": 0.45
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.12,
+              "x": 1.05,
+              "y": 1.04
+            },
+            {
+              "time": 0.45
+            }
+          ]
+        }
+      }
+    },
+    "bark_twice": {
+      "events": [
+        {
+          "time": 0.12,
+          "name": "bark"
+        },
+        {
+          "time": 0.48,
+          "name": "bark"
+        },
+        {
+          "time": 2.05,
+          "name": "land"
+        }
+      ],
+      "bones": {
+        "akita_body": {
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.12,
+              "y": 26
+            },
+            {
+              "time": 0.3
+            },
+            {
+              "time": 0.48,
+              "y": 28
+            },
+            {
+              "time": 0.72
+            },
+            {
+              "time": 1.35,
+              "y": 115
+            },
+            {
+              "time": 2.05,
+              "y": -8
+            },
+            {
+              "time": 2.3
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.75
+            },
+            {
+              "time": 1.4,
+              "value": 180
+            },
+            {
+              "time": 2.05,
+              "value": 360
+            }
+          ]
+        }
+      }
+    },
+    "hat_on": {
+      "slots": {
+        "akita_pose": {
+          "attachment": [
+            {
+              "time": 0.0,
+              "name": "akita_santa"
+            }
+          ]
+        }
+      },
+      "bones": {
+        "akita_body": {
+          "scale": [
+            {
+              "time": 0.0,
+              "x": 1.06,
+              "y": 0.92
+            },
+            {
+              "time": 0.24,
+              "x": 0.97,
+              "y": 1.05
+            },
+            {
+              "time": 0.5,
+              "x": 1.02,
+              "y": 0.99
+            },
+            {
+              "time": 0.8
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.35,
+              "value": -4
+            },
+            {
+              "time": 0.58,
+              "value": 4
+            },
+            {
+              "time": 0.8
+            }
+          ]
+        }
+      }
+    },
+    "gift_rip": {
+      "events": [
+        {
+          "time": 0.95,
+          "name": "rip"
+        }
+      ],
+      "slots": {
+        "akita_pose": {
+          "attachment": [
+            {
+              "time": 0.0,
+              "name": "akita_santa"
+            }
+          ]
+        }
+      },
+      "bones": {
+        "akita_body": {
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.65,
+              "x": -14,
+              "y": -10
+            },
+            {
+              "time": 0.95,
+              "x": 10,
+              "y": 38
+            },
+            {
+              "time": 1.45,
+              "y": -4
+            },
+            {
+              "time": 1.8
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.65,
+              "value": 5
+            },
+            {
+              "time": 0.95,
+              "value": -6
+            },
+            {
+              "time": 1.8
+            }
+          ]
+        }
+      }
+    },
+    "celebrate": {
+      "events": [
+        {
+          "time": 1.35,
+          "name": "land"
+        }
+      ],
+      "slots": {
+        "akita_pose": {
+          "attachment": [
+            {
+              "time": 0.0,
+              "name": "akita_santa"
+            }
+          ]
+        }
+      },
+      "bones": {
+        "akita_body": {
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.45,
+              "y": 90
+            },
+            {
+              "time": 0.85,
+              "y": 12
+            },
+            {
+              "time": 1.12,
+              "y": 54
+            },
+            {
+              "time": 1.35,
+              "y": -6
+            },
+            {
+              "time": 1.6
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.45,
+              "x": 1.04,
+              "y": 1.06
+            },
+            {
+              "time": 1.35,
+              "x": 1.05,
+              "y": 0.94
+            },
+            {
+              "time": 1.6
+            }
+          ]
+        }
+      }
+    },
+    "snow_kick": {
+      "events": [
+        {
+          "time": 0.25,
+          "name": "kick"
+        },
+        {
+          "time": 0.6,
+          "name": "kick"
+        }
+      ],
+      "bones": {
+        "akita_body": {
+          "translate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.25,
+              "x": -22,
+              "y": 6
+            },
+            {
+              "time": 0.6,
+              "x": 22,
+              "y": 6
+            },
+            {
+              "time": 0.95
+            },
+            {
+              "time": 1.15,
+              "x": -8
+            },
+            {
+              "time": 1.32,
+              "x": 8
+            },
+            {
+              "time": 1.5
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0.0
+            },
+            {
+              "time": 0.25,
+              "value": 5
+            },
+            {
+              "time": 0.6,
+              "value": -5
+            },
+            {
+              "time": 0.95
+            },
+            {
+              "time": 1.15,
+              "value": -3
+            },
+            {
+              "time": 1.32,
+              "value": 3
+            },
+            {
+              "time": 1.5
+            }
+          ]
+        }
+      }
+    },
+    "intro_pose": {
+      "slots": {
+        "akita_pose": {
+          "attachment": [
+            {
+              "time": 0.0,
+              "name": "akita_santa"
+            }
+          ]
+        }
+      },
+      "bones": {
+        "akita_body": {
+          "translate": [
+            {
+              "time": 0.0,
+              "y": 40
+            },
+            {
+              "time": 0.45,
+              "y": 0
+            },
+            {
+              "time": 2.0,
+              "y": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0,
+              "x": 0.92,
+              "y": 0.92
+            },
+            {
+              "time": 0.45,
+              "x": 1.02,
+              "y": 1.0
+            },
+            {
+              "time": 0.75,
+              "x": 1.0,
+              "y": 1.0
+            },
+            {
+              "time": 2.0,
+              "x": 1.0,
+              "y": 1.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

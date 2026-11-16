@@ -11,6 +11,7 @@
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
+	import { REEL_FRAME } from '../game/santaArt';
 	import { anchorToPivot, BitmapText, Container, Sprite, type Sizes } from 'pixi-svelte';
 
 	const context = getContext();
@@ -23,15 +24,13 @@
 		height: panelWidth / PANEL_RATIO_DESKTOP,
 	});
 	const scale = 1;
-	const position = $derived({
-		x:
-			context.stateGameDerived.boardLayout().x -
-			context.stateGameDerived.boardLayout().width * 0.5 -
-			panelSizes.width -
-			SYMBOL_SIZE * 0.7,
-		y:
-			context.stateGameDerived.boardLayout().y -
-			context.stateGameDerived.boardLayout().height * 0.5,
+	// left of the painted reel frame (scaled with the board by BoardStage), level with the top of the board
+	const position = $derived.by(() => {
+		const L = context.stateGameDerived.boardLayout();
+		return {
+			x: L.x + REEL_FRAME.bounds.left * L.scale - panelSizes.width - SYMBOL_SIZE * 0.2,
+			y: L.y - (L.height / 2) * L.scale,
+		};
 	});
 
 	const fontSize = SYMBOL_SIZE * 0.275;

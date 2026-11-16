@@ -9,6 +9,24 @@ import { winLevelMap, type WinLevel, type WinLevelData } from './winLevelMap';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 import type { Position } from './types';
+import type { BonusTier } from './typesBookEvent';
+import { cellFx, cellKey, setCellFx } from './santaFx';
+import { BOARD_DIMENSIONS } from './constants';
+
+// Santa Paws: which bonus tier a freeSpinTrigger starts. Books send bonusStart just after it; bought bonuses
+// may have no scatter positions, so look ahead first and fall back on the scatter count (3/4/5/6).
+const upcomingTier = (bookEvent: BookEventOfType<'freeSpinTrigger'>, bookEvents: BookEvent[]): BonusTier => {
+	const next = bookEvents.find((e) => e.type === 'bonusStart' && e.index > bookEvent.index) as BookEventOfType<'bonusStart'> | undefined;
+	if (next) return next.bonus;
+	const n = bookEvent.positions.length;
+	return n >= 6 ? 'hidden' : n === 5 ? 'legendary' : n === 4 ? 'super' : 'normal';
+};
+
+// visible Scatters on the board (rows 1-4 of the padded board)
+const visibleScatters = () =>
+	stateGameDerived
+		.boardRaw()
+		.reduce((sum, reel) => sum + reel.slice(1, BOARD_DIMENSIONS.y + 1).filter((s) => s.name === 'S').length, 0);
 
 const winLevelSoundsPlay = ({ winLevelData }: { winLevelData: WinLevelData }) => {
 	if (winLevelData?.alias === 'max') eventEmitter.broadcastAsync({ type: 'uiHide' });
@@ -45,6 +63,11 @@ const animateSymbols = async ({ positions }: { positions: Position[] }) => {
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
 	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
 		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
+		// Santa Paws: new spin, so reset the scene's scatter count, the Scatter lights and the symbols' win state
+		stateGame.santaScatterCount = 0;
+		stateGame.scatterLightsOff = false;
+		cellFx.clear();
+		eventEmitter.broadcast({ type: 'santaRevealStart' });
 		const isBonusGame = checkIsMultipleRevealEvents({ bookEvents });
 		if (isBonusGame) {
 			eventEmitter.broadcast({ type: 'stopButtonEnable' });
@@ -54,8 +77,23 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.gameType = bookEvent.gameType;
 		await stateGameDerived.enhancedBoard.spin({ revealEvent: bookEvent });
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
+		// near miss: exactly two Scatters (one short of a bonus or a retrigger): their lights flicker and go dark
+		if (visibleScatters() === 2) stateGame.scatterLightsOff = true;
+		eventEmitter.broadcast({ type: 'santaRevealDone', scatters: visibleScatters() });
 	},
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
+		// Santa Paws win tiers: each symbol animates by how many reels its way win spans (3, 4, 5-6; symbolView.ts)
+		const board = stateGameDerived.boardRaw();
+		bookEvent.wins.forEach((win) => {
+			const reels = win.kind ?? new Set(win.positions.map((p) => p.reel)).size;
+			win.positions.forEach((p) => {
+				const name = board[p.reel]?.[p.row]?.name as string | undefined;
+				if (!name || name === 'W' || name === 'M') return;
+				const key = cellKey(p.reel, p.row);
+				setCellFx(key, { tier: Math.max(cellFx.get(key)?.tier ?? 0, reels) });
+			});
+		});
+
 		const promise1 = async () => {
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
 			// ways wins share cells (a Wild can pay for several symbols): animate each cell once, or the
@@ -98,10 +136,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
-	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
+	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>, { bookEvents }: BookEventContext) => {
 		// animate scatters
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
 		await animateSymbols({ positions: bookEvent.positions });
+		// Santa Paws: the Akita barks twice and turns a circle (Hidden: rips open the gift and gets his Santa hat)
+		stateGame.bonusTier = upcomingTier(bookEvent, bookEvents);
+		await eventEmitter.broadcastAsync({ type: 'santaFeatureIntro', tier: stateGame.bonusTier });
 		// show free spin intro
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_superfreespin' });
 		await eventEmitter.broadcastAsync({ type: 'uiHide' });
@@ -165,6 +206,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'globalMultiplierHide' });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 		await eventEmitter.broadcastAsync({ type: 'transition' });
+		// back in the base game: the Akita kicks snow over the smashed ornaments and the pile is gone
+		await eventEmitter.broadcastAsync({ type: 'santaPileCleanup' });
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
 		await eventEmitter.broadcastAsync({ type: 'drawerUnfold' });
 		eventEmitter.broadcast({ type: 'drawerButtonHide' });
@@ -265,6 +308,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
 		// exactly three Scatters in a free spin: +5 spins in the same tier
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win_v2' });
+		eventEmitter.broadcast({ type: 'santaRetrigger' });
 		await animateSymbols({ positions: bookEvent.positions });
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
 		eventEmitter.broadcast({

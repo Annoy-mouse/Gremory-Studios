@@ -1,0 +1,2113 @@
+{
+"frames": {
+"sp_shard_W_0": {
+"frame": {
+"x": 0,
+"y": 0,
+"w": 85,
+"h": 99
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 85,
+"h": 99
+},
+"sourceSize": {
+"w": 85,
+"h": 99
+}
+},
+"sp_shard_M_10_7": {
+"frame": {
+"x": 87,
+"y": 0,
+"w": 71,
+"h": 89
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 71,
+"h": 89
+},
+"sourceSize": {
+"w": 71,
+"h": 89
+}
+},
+"sp_shard_M_3_3": {
+"frame": {
+"x": 160,
+"y": 0,
+"w": 57,
+"h": 88
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 57,
+"h": 88
+},
+"sourceSize": {
+"w": 57,
+"h": 88
+}
+},
+"sp_shard_M_5_1": {
+"frame": {
+"x": 219,
+"y": 0,
+"w": 60,
+"h": 85
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 60,
+"h": 85
+},
+"sourceSize": {
+"w": 60,
+"h": 85
+}
+},
+"sp_shard_M_50_4": {
+"frame": {
+"x": 281,
+"y": 0,
+"w": 71,
+"h": 85
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 71,
+"h": 85
+},
+"sourceSize": {
+"w": 71,
+"h": 85
+}
+},
+"sp_shard_M_2_4": {
+"frame": {
+"x": 354,
+"y": 0,
+"w": 71,
+"h": 84
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 71,
+"h": 84
+},
+"sourceSize": {
+"w": 71,
+"h": 84
+}
+},
+"sp_shard_M_4_7": {
+"frame": {
+"x": 427,
+"y": 0,
+"w": 63,
+"h": 84
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 63,
+"h": 84
+},
+"sourceSize": {
+"w": 63,
+"h": 84
+}
+},
+"sp_shard_M_100_7": {
+"frame": {
+"x": 492,
+"y": 0,
+"w": 69,
+"h": 84
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 69,
+"h": 84
+},
+"sourceSize": {
+"w": 69,
+"h": 84
+}
+},
+"sp_shard_M_50_3": {
+"frame": {
+"x": 563,
+"y": 0,
+"w": 62,
+"h": 83
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 62,
+"h": 83
+},
+"sourceSize": {
+"w": 62,
+"h": 83
+}
+},
+"sp_shard_M_200_3": {
+"frame": {
+"x": 627,
+"y": 0,
+"w": 58,
+"h": 83
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 58,
+"h": 83
+},
+"sourceSize": {
+"w": 58,
+"h": 83
+}
+},
+"sp_shard_W_4": {
+"frame": {
+"x": 687,
+"y": 0,
+"w": 82,
+"h": 81
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 82,
+"h": 81
+},
+"sourceSize": {
+"w": 82,
+"h": 81
+}
+},
+"sp_shard_M_3_4": {
+"frame": {
+"x": 771,
+"y": 0,
+"w": 56,
+"h": 81
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 56,
+"h": 81
+},
+"sourceSize": {
+"w": 56,
+"h": 81
+}
+},
+"sp_shard_M_1000_1": {
+"frame": {
+"x": 829,
+"y": 0,
+"w": 60,
+"h": 81
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 60,
+"h": 81
+},
+"sourceSize": {
+"w": 60,
+"h": 81
+}
+},
+"sp_shard_M_200_4": {
+"frame": {
+"x": 891,
+"y": 0,
+"w": 77,
+"h": 80
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 77,
+"h": 80
+},
+"sourceSize": {
+"w": 77,
+"h": 80
+}
+},
+"sp_shard_M_10_4": {
+"frame": {
+"x": 970,
+"y": 0,
+"w": 76,
+"h": 79
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 76,
+"h": 79
+},
+"sourceSize": {
+"w": 76,
+"h": 79
+}
+},
+"sp_shard_M_1000_4": {
+"frame": {
+"x": 1048,
+"y": 0,
+"w": 86,
+"h": 79
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 86,
+"h": 79
+},
+"sourceSize": {
+"w": 86,
+"h": 79
+}
+},
+"sp_shard_M_2_7": {
+"frame": {
+"x": 1136,
+"y": 0,
+"w": 58,
+"h": 78
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 58,
+"h": 78
+},
+"sourceSize": {
+"w": 58,
+"h": 78
+}
+},
+"sp_shard_M_50_5": {
+"frame": {
+"x": 1196,
+"y": 0,
+"w": 39,
+"h": 78
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 39,
+"h": 78
+},
+"sourceSize": {
+"w": 39,
+"h": 78
+}
+},
+"sp_shard_M_100_4": {
+"frame": {
+"x": 1237,
+"y": 0,
+"w": 68,
+"h": 76
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 68,
+"h": 76
+},
+"sourceSize": {
+"w": 68,
+"h": 76
+}
+},
+"sp_shard_M_1000_8": {
+"frame": {
+"x": 1307,
+"y": 0,
+"w": 57,
+"h": 76
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 57,
+"h": 76
+},
+"sourceSize": {
+"w": 57,
+"h": 76
+}
+},
+"sp_shard_M_25_7": {
+"frame": {
+"x": 1366,
+"y": 0,
+"w": 77,
+"h": 75
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 77,
+"h": 75
+},
+"sourceSize": {
+"w": 77,
+"h": 75
+}
+},
+"sp_shard_M_500_4": {
+"frame": {
+"x": 1445,
+"y": 0,
+"w": 70,
+"h": 75
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 70,
+"h": 75
+},
+"sourceSize": {
+"w": 70,
+"h": 75
+}
+},
+"sp_shard_M_500_5": {
+"frame": {
+"x": 1517,
+"y": 0,
+"w": 73,
+"h": 75
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 73,
+"h": 75
+},
+"sourceSize": {
+"w": 73,
+"h": 75
+}
+},
+"sp_shard_W_7": {
+"frame": {
+"x": 1592,
+"y": 0,
+"w": 87,
+"h": 74
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 87,
+"h": 74
+},
+"sourceSize": {
+"w": 87,
+"h": 74
+}
+},
+"sp_shard_M_4_6": {
+"frame": {
+"x": 1681,
+"y": 0,
+"w": 61,
+"h": 74
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 61,
+"h": 74
+},
+"sourceSize": {
+"w": 61,
+"h": 74
+}
+},
+"sp_shard_M_5_8": {
+"frame": {
+"x": 1744,
+"y": 0,
+"w": 56,
+"h": 74
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 56,
+"h": 74
+},
+"sourceSize": {
+"w": 56,
+"h": 74
+}
+},
+"sp_shard_M_100_1": {
+"frame": {
+"x": 1802,
+"y": 0,
+"w": 52,
+"h": 74
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 52,
+"h": 74
+},
+"sourceSize": {
+"w": 52,
+"h": 74
+}
+},
+"sp_shard_W_5": {
+"frame": {
+"x": 1856,
+"y": 0,
+"w": 58,
+"h": 73
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 58,
+"h": 73
+},
+"sourceSize": {
+"w": 58,
+"h": 73
+}
+},
+"sp_shard_M_4_3": {
+"frame": {
+"x": 1916,
+"y": 0,
+"w": 69,
+"h": 73
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 69,
+"h": 73
+},
+"sourceSize": {
+"w": 69,
+"h": 73
+}
+},
+"sp_shard_M_5_3": {
+"frame": {
+"x": 0,
+"y": 101,
+"w": 64,
+"h": 73
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 64,
+"h": 73
+},
+"sourceSize": {
+"w": 64,
+"h": 73
+}
+},
+"sp_shard_M_2_6": {
+"frame": {
+"x": 66,
+"y": 101,
+"w": 45,
+"h": 72
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 45,
+"h": 72
+},
+"sourceSize": {
+"w": 45,
+"h": 72
+}
+},
+"sp_shard_M_2_5": {
+"frame": {
+"x": 113,
+"y": 101,
+"w": 64,
+"h": 71
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 64,
+"h": 71
+},
+"sourceSize": {
+"w": 64,
+"h": 71
+}
+},
+"sp_shard_M_2_8": {
+"frame": {
+"x": 179,
+"y": 101,
+"w": 58,
+"h": 71
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 58,
+"h": 71
+},
+"sourceSize": {
+"w": 58,
+"h": 71
+}
+},
+"sp_shard_M_100_5": {
+"frame": {
+"x": 239,
+"y": 101,
+"w": 53,
+"h": 71
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 53,
+"h": 71
+},
+"sourceSize": {
+"w": 53,
+"h": 71
+}
+},
+"sp_shard_M_200_1": {
+"frame": {
+"x": 294,
+"y": 101,
+"w": 62,
+"h": 71
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 62,
+"h": 71
+},
+"sourceSize": {
+"w": 62,
+"h": 71
+}
+},
+"sp_shard_M_1000_6": {
+"frame": {
+"x": 358,
+"y": 101,
+"w": 54,
+"h": 71
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 54,
+"h": 71
+},
+"sourceSize": {
+"w": 54,
+"h": 71
+}
+},
+"sp_shard_M_4_5": {
+"frame": {
+"x": 414,
+"y": 101,
+"w": 53,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 53,
+"h": 70
+},
+"sourceSize": {
+"w": 53,
+"h": 70
+}
+},
+"sp_shard_M_4_8": {
+"frame": {
+"x": 469,
+"y": 101,
+"w": 44,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 44,
+"h": 70
+},
+"sourceSize": {
+"w": 44,
+"h": 70
+}
+},
+"sp_shard_M_10_6": {
+"frame": {
+"x": 515,
+"y": 101,
+"w": 61,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 61,
+"h": 70
+},
+"sourceSize": {
+"w": 61,
+"h": 70
+}
+},
+"sp_shard_M_25_1": {
+"frame": {
+"x": 578,
+"y": 101,
+"w": 57,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 57,
+"h": 70
+},
+"sourceSize": {
+"w": 57,
+"h": 70
+}
+},
+"sp_shard_M_50_1": {
+"frame": {
+"x": 637,
+"y": 101,
+"w": 64,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 64,
+"h": 70
+},
+"sourceSize": {
+"w": 64,
+"h": 70
+}
+},
+"sp_shard_M_50_7": {
+"frame": {
+"x": 703,
+"y": 101,
+"w": 74,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 74,
+"h": 70
+},
+"sourceSize": {
+"w": 74,
+"h": 70
+}
+},
+"sp_shard_M_500_1": {
+"frame": {
+"x": 779,
+"y": 101,
+"w": 68,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 68,
+"h": 70
+},
+"sourceSize": {
+"w": 68,
+"h": 70
+}
+},
+"sp_shard_M_500_7": {
+"frame": {
+"x": 849,
+"y": 101,
+"w": 65,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 65,
+"h": 70
+},
+"sourceSize": {
+"w": 65,
+"h": 70
+}
+},
+"sp_shard_M_500_8": {
+"frame": {
+"x": 916,
+"y": 101,
+"w": 79,
+"h": 70
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 79,
+"h": 70
+},
+"sourceSize": {
+"w": 79,
+"h": 70
+}
+},
+"sp_shard_M_4_4": {
+"frame": {
+"x": 997,
+"y": 101,
+"w": 66,
+"h": 69
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 66,
+"h": 69
+},
+"sourceSize": {
+"w": 66,
+"h": 69
+}
+},
+"sp_shard_M_5_6": {
+"frame": {
+"x": 1065,
+"y": 101,
+"w": 69,
+"h": 69
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 69,
+"h": 69
+},
+"sourceSize": {
+"w": 69,
+"h": 69
+}
+},
+"sp_shard_M_5_7": {
+"frame": {
+"x": 1136,
+"y": 101,
+"w": 54,
+"h": 69
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 54,
+"h": 69
+},
+"sourceSize": {
+"w": 54,
+"h": 69
+}
+},
+"sp_shard_M_10_5": {
+"frame": {
+"x": 1192,
+"y": 101,
+"w": 58,
+"h": 69
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 58,
+"h": 69
+},
+"sourceSize": {
+"w": 58,
+"h": 69
+}
+},
+"sp_shard_M_25_3": {
+"frame": {
+"x": 1252,
+"y": 101,
+"w": 60,
+"h": 69
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 60,
+"h": 69
+},
+"sourceSize": {
+"w": 60,
+"h": 69
+}
+},
+"sp_shard_W_3": {
+"frame": {
+"x": 1314,
+"y": 101,
+"w": 64,
+"h": 68
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 64,
+"h": 68
+},
+"sourceSize": {
+"w": 64,
+"h": 68
+}
+},
+"sp_shard_M_2_1": {
+"frame": {
+"x": 1380,
+"y": 101,
+"w": 53,
+"h": 68
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 53,
+"h": 68
+},
+"sourceSize": {
+"w": 53,
+"h": 68
+}
+},
+"sp_shard_M_5_5": {
+"frame": {
+"x": 1435,
+"y": 101,
+"w": 67,
+"h": 68
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 67,
+"h": 68
+},
+"sourceSize": {
+"w": 67,
+"h": 68
+}
+},
+"sp_shard_M_10_1": {
+"frame": {
+"x": 1504,
+"y": 101,
+"w": 54,
+"h": 68
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 54,
+"h": 68
+},
+"sourceSize": {
+"w": 54,
+"h": 68
+}
+},
+"sp_shard_M_200_8": {
+"frame": {
+"x": 1560,
+"y": 101,
+"w": 59,
+"h": 67
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 59,
+"h": 67
+},
+"sourceSize": {
+"w": 59,
+"h": 67
+}
+},
+"sp_shard_M_1000_5": {
+"frame": {
+"x": 1621,
+"y": 101,
+"w": 56,
+"h": 67
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 56,
+"h": 67
+},
+"sourceSize": {
+"w": 56,
+"h": 67
+}
+},
+"sp_shard_W_8": {
+"frame": {
+"x": 1679,
+"y": 101,
+"w": 55,
+"h": 66
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 55,
+"h": 66
+},
+"sourceSize": {
+"w": 55,
+"h": 66
+}
+},
+"sp_shard_M_1000_3": {
+"frame": {
+"x": 1736,
+"y": 101,
+"w": 74,
+"h": 66
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 74,
+"h": 66
+},
+"sourceSize": {
+"w": 74,
+"h": 66
+}
+},
+"sp_shard_M_1000_7": {
+"frame": {
+"x": 1812,
+"y": 101,
+"w": 75,
+"h": 66
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 75,
+"h": 66
+},
+"sourceSize": {
+"w": 75,
+"h": 66
+}
+},
+"sp_shard_M_3_8": {
+"frame": {
+"x": 1889,
+"y": 101,
+"w": 68,
+"h": 65
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 68,
+"h": 65
+},
+"sourceSize": {
+"w": 68,
+"h": 65
+}
+},
+"sp_shard_M_500_6": {
+"frame": {
+"x": 1959,
+"y": 101,
+"w": 41,
+"h": 65
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 41,
+"h": 65
+},
+"sourceSize": {
+"w": 41,
+"h": 65
+}
+},
+"sp_shard_M_25_8": {
+"frame": {
+"x": 0,
+"y": 176,
+"w": 49,
+"h": 64
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 49,
+"h": 64
+},
+"sourceSize": {
+"w": 49,
+"h": 64
+}
+},
+"sp_shard_M_3_1": {
+"frame": {
+"x": 51,
+"y": 176,
+"w": 52,
+"h": 63
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 52,
+"h": 63
+},
+"sourceSize": {
+"w": 52,
+"h": 63
+}
+},
+"sp_shard_M_3_7": {
+"frame": {
+"x": 105,
+"y": 176,
+"w": 58,
+"h": 63
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 58,
+"h": 63
+},
+"sourceSize": {
+"w": 58,
+"h": 63
+}
+},
+"sp_shard_M_5_4": {
+"frame": {
+"x": 165,
+"y": 176,
+"w": 86,
+"h": 63
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 86,
+"h": 63
+},
+"sourceSize": {
+"w": 86,
+"h": 63
+}
+},
+"sp_shard_M_10_3": {
+"frame": {
+"x": 253,
+"y": 176,
+"w": 44,
+"h": 61
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 44,
+"h": 61
+},
+"sourceSize": {
+"w": 44,
+"h": 61
+}
+},
+"sp_shard_M_50_8": {
+"frame": {
+"x": 299,
+"y": 176,
+"w": 56,
+"h": 61
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 56,
+"h": 61
+},
+"sourceSize": {
+"w": 56,
+"h": 61
+}
+},
+"sp_shard_M_100_6": {
+"frame": {
+"x": 357,
+"y": 176,
+"w": 59,
+"h": 61
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 59,
+"h": 61
+},
+"sourceSize": {
+"w": 59,
+"h": 61
+}
+},
+"sp_shard_W_1": {
+"frame": {
+"x": 418,
+"y": 176,
+"w": 85,
+"h": 60
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 85,
+"h": 60
+},
+"sourceSize": {
+"w": 85,
+"h": 60
+}
+},
+"sp_shard_M_10_8": {
+"frame": {
+"x": 505,
+"y": 176,
+"w": 55,
+"h": 60
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 55,
+"h": 60
+},
+"sourceSize": {
+"w": 55,
+"h": 60
+}
+},
+"sp_shard_M_25_5": {
+"frame": {
+"x": 562,
+"y": 176,
+"w": 70,
+"h": 60
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 70,
+"h": 60
+},
+"sourceSize": {
+"w": 70,
+"h": 60
+}
+},
+"sp_shard_M_50_6": {
+"frame": {
+"x": 634,
+"y": 176,
+"w": 59,
+"h": 60
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 59,
+"h": 60
+},
+"sourceSize": {
+"w": 59,
+"h": 60
+}
+},
+"sp_shard_M_3_5": {
+"frame": {
+"x": 695,
+"y": 176,
+"w": 67,
+"h": 59
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 67,
+"h": 59
+},
+"sourceSize": {
+"w": 67,
+"h": 59
+}
+},
+"sp_shard_M_200_7": {
+"frame": {
+"x": 764,
+"y": 176,
+"w": 82,
+"h": 59
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 82,
+"h": 59
+},
+"sourceSize": {
+"w": 82,
+"h": 59
+}
+},
+"sp_shard_M_2_3": {
+"frame": {
+"x": 848,
+"y": 176,
+"w": 48,
+"h": 58
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 48,
+"h": 58
+},
+"sourceSize": {
+"w": 48,
+"h": 58
+}
+},
+"sp_shard_M_4_1": {
+"frame": {
+"x": 898,
+"y": 176,
+"w": 66,
+"h": 58
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 66,
+"h": 58
+},
+"sourceSize": {
+"w": 66,
+"h": 58
+}
+},
+"sp_shard_M_25_4": {
+"frame": {
+"x": 966,
+"y": 176,
+"w": 79,
+"h": 58
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 79,
+"h": 58
+},
+"sourceSize": {
+"w": 79,
+"h": 58
+}
+},
+"sp_shard_M_500_0": {
+"frame": {
+"x": 1047,
+"y": 176,
+"w": 43,
+"h": 58
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 43,
+"h": 58
+},
+"sourceSize": {
+"w": 43,
+"h": 58
+}
+},
+"sp_shard_M_500_3": {
+"frame": {
+"x": 1092,
+"y": 176,
+"w": 41,
+"h": 58
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 41,
+"h": 58
+},
+"sourceSize": {
+"w": 41,
+"h": 58
+}
+},
+"sp_shard_M_25_0": {
+"frame": {
+"x": 1135,
+"y": 176,
+"w": 47,
+"h": 57
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 47,
+"h": 57
+},
+"sourceSize": {
+"w": 47,
+"h": 57
+}
+},
+"sp_shard_W_6": {
+"frame": {
+"x": 1184,
+"y": 176,
+"w": 54,
+"h": 56
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 54,
+"h": 56
+},
+"sourceSize": {
+"w": 54,
+"h": 56
+}
+},
+"sp_shard_M_5_0": {
+"frame": {
+"x": 1240,
+"y": 176,
+"w": 41,
+"h": 56
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 41,
+"h": 56
+},
+"sourceSize": {
+"w": 41,
+"h": 56
+}
+},
+"sp_shard_M_100_2": {
+"frame": {
+"x": 1283,
+"y": 176,
+"w": 62,
+"h": 56
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 62,
+"h": 56
+},
+"sourceSize": {
+"w": 62,
+"h": 56
+}
+},
+"sp_shard_M_100_3": {
+"frame": {
+"x": 1347,
+"y": 176,
+"w": 52,
+"h": 56
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 52,
+"h": 56
+},
+"sourceSize": {
+"w": 52,
+"h": 56
+}
+},
+"sp_shard_M_200_5": {
+"frame": {
+"x": 1401,
+"y": 176,
+"w": 60,
+"h": 55
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 60,
+"h": 55
+},
+"sourceSize": {
+"w": 60,
+"h": 55
+}
+},
+"sp_shard_M_200_6": {
+"frame": {
+"x": 1463,
+"y": 176,
+"w": 55,
+"h": 54
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 55,
+"h": 54
+},
+"sourceSize": {
+"w": 55,
+"h": 54
+}
+},
+"sp_shard_W_2": {
+"frame": {
+"x": 1520,
+"y": 176,
+"w": 71,
+"h": 52
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 71,
+"h": 52
+},
+"sourceSize": {
+"w": 71,
+"h": 52
+}
+},
+"sp_shard_M_2_0": {
+"frame": {
+"x": 1593,
+"y": 176,
+"w": 69,
+"h": 52
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 69,
+"h": 52
+},
+"sourceSize": {
+"w": 69,
+"h": 52
+}
+},
+"sp_shard_M_100_8": {
+"frame": {
+"x": 1664,
+"y": 176,
+"w": 80,
+"h": 51
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 80,
+"h": 51
+},
+"sourceSize": {
+"w": 80,
+"h": 51
+}
+},
+"sp_shard_M_1000_0": {
+"frame": {
+"x": 1746,
+"y": 176,
+"w": 39,
+"h": 51
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 39,
+"h": 51
+},
+"sourceSize": {
+"w": 39,
+"h": 51
+}
+},
+"sp_shard_M_25_6": {
+"frame": {
+"x": 1787,
+"y": 176,
+"w": 47,
+"h": 50
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 47,
+"h": 50
+},
+"sourceSize": {
+"w": 47,
+"h": 50
+}
+},
+"sp_shard_M_200_0": {
+"frame": {
+"x": 1836,
+"y": 176,
+"w": 35,
+"h": 47
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 35,
+"h": 47
+},
+"sourceSize": {
+"w": 35,
+"h": 47
+}
+},
+"sp_shard_M_3_6": {
+"frame": {
+"x": 1873,
+"y": 176,
+"w": 49,
+"h": 46
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 49,
+"h": 46
+},
+"sourceSize": {
+"w": 49,
+"h": 46
+}
+},
+"sp_shard_M_3_2": {
+"frame": {
+"x": 1924,
+"y": 176,
+"w": 75,
+"h": 43
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 75,
+"h": 43
+},
+"sourceSize": {
+"w": 75,
+"h": 43
+}
+},
+"sp_shard_M_10_2": {
+"frame": {
+"x": 2001,
+"y": 176,
+"w": 43,
+"h": 39
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 43,
+"h": 39
+},
+"sourceSize": {
+"w": 43,
+"h": 39
+}
+},
+"sp_shard_M_25_2": {
+"frame": {
+"x": 0,
+"y": 242,
+"w": 41,
+"h": 35
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 41,
+"h": 35
+},
+"sourceSize": {
+"w": 41,
+"h": 35
+}
+},
+"sp_shard_M_100_0": {
+"frame": {
+"x": 43,
+"y": 242,
+"w": 48,
+"h": 34
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 48,
+"h": 34
+},
+"sourceSize": {
+"w": 48,
+"h": 34
+}
+},
+"sp_shard_M_5_2": {
+"frame": {
+"x": 93,
+"y": 242,
+"w": 39,
+"h": 33
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 39,
+"h": 33
+},
+"sourceSize": {
+"w": 39,
+"h": 33
+}
+},
+"sp_shard_M_3_0": {
+"frame": {
+"x": 134,
+"y": 242,
+"w": 34,
+"h": 25
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 34,
+"h": 25
+},
+"sourceSize": {
+"w": 34,
+"h": 25
+}
+},
+"sp_shard_M_4_0": {
+"frame": {
+"x": 170,
+"y": 242,
+"w": 30,
+"h": 22
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 30,
+"h": 22
+},
+"sourceSize": {
+"w": 30,
+"h": 22
+}
+},
+"sp_shard_M_10_0": {
+"frame": {
+"x": 202,
+"y": 242,
+"w": 30,
+"h": 22
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 30,
+"h": 22
+},
+"sourceSize": {
+"w": 30,
+"h": 22
+}
+},
+"sp_shard_M_4_2": {
+"frame": {
+"x": 234,
+"y": 242,
+"w": 24,
+"h": 21
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 24,
+"h": 21
+},
+"sourceSize": {
+"w": 24,
+"h": 21
+}
+},
+"sp_shard_M_2_2": {
+"frame": {
+"x": 260,
+"y": 242,
+"w": 32,
+"h": 19
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 32,
+"h": 19
+},
+"sourceSize": {
+"w": 32,
+"h": 19
+}
+},
+"sp_shard_M_50_2": {
+"frame": {
+"x": 294,
+"y": 242,
+"w": 29,
+"h": 19
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 29,
+"h": 19
+},
+"sourceSize": {
+"w": 29,
+"h": 19
+}
+},
+"sp_shard_M_200_2": {
+"frame": {
+"x": 325,
+"y": 242,
+"w": 30,
+"h": 15
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 30,
+"h": 15
+},
+"sourceSize": {
+"w": 30,
+"h": 15
+}
+}
+},
+"meta": {
+"image": "santa_shards.png",
+"format": "RGBA8888",
+"size": {
+"w": 2048,
+"h": 277
+},
+"scale": "1"
+}
+}

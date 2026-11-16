@@ -2,7 +2,7 @@
 
 Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 6 reels × 4 rows (4,096 ways), Multiplier Wilds (2×–1,000×) that add along a way, four bonus tiers and seven modes, all at 96.70% RTP with a 91,500× max win. The rules are in [README-MATH.md](../../README-MATH.md).
 
-> **Status:** the math is final and verified. The frontend plays it end to end in Storybook (tumbles, Multiplier Wilds, bonuses, retriggers, the cap). The art and sound are still placeholders from the SDK's scatter sample ("Mining Mayhem"): Bone and Dog Food are drawn as labelled discs, and Multiplier Wilds use the Wild art with their value written on it, until the Santa Paws art ([READMEART.md](../../READMEART.md)) arrives.
+> **Status:** the math is final and verified. The frontend plays it end to end in Storybook (tumbles, Multiplier Wilds, bonuses, retriggers, the cap) with the Santa Paws art and animations (see [Art and animation](#art-and-animation)). The sound, the free-spins outro panel and the transition are still from the SDK's scatter sample ("Mining Mayhem").
 
 ## Contents
 
@@ -15,6 +15,7 @@ Santa Paws is a Gremory Studios tumbling ways slot built on the Gremory Engine: 
 - [Animations (GSAP)](#animations-gsap)
 - [Running the game app](#running-the-game-app)
 - [How the game works](#how-the-game-works)
+- [Art and animation](#art-and-animation)
 - [Math](#math) (full details: [README-MATH.md](../../README-MATH.md))
 - [Replacing the placeholders](#replacing-the-placeholders)
 - [Troubleshooting](#troubleshooting)
@@ -71,7 +72,7 @@ Always start Storybook through the root `storybook` script as shown. Turbo then 
 
 | Path | What it holds |
 | --- | --- |
-| `src/components/` | Svelte + PixiJS components: board, cascading reels, tumble board, symbols (`Symbol.svelte` also draws Multiplier Wild values and placeholder discs), wins, tumble-win banner, free-spin intro/counter/outro, transitions, sound, loading screen. `Game.svelte` composes them. Based on the SDK's tumbling scatter sample. |
+| `src/components/` | Svelte + PixiJS components: board, cascading reels, tumble board, symbols (`Symbol.svelte` also draws Multiplier Wild values and placeholder discs), wins, tumble-win banner, free-spin intro/counter/outro, transitions, sound, loading screen. `Game.svelte` composes them; `BoardStage.svelte` scales the board, its painted frame and the scene around it to fit above the HUD. Based on the SDK's tumbling scatter sample. |
 | `src/game/` | Game logic: `config.ts` (generated from the math's `config_fe_santa_paws.json`), `santaPawsBook.ts` (adapts the math's books to this board, see [How the game works](#how-the-game-works)), `betModeMeta.ts` (the seven modes in the bet / buy menu), `bookEventHandlerMap.ts` (how each book event is played), `typesBookEvent.ts`, state (`stateGame.svelte.ts`, `stateXstate.ts`, `stateLayout.ts`), `assets.ts`, `sound.ts`, `constants.ts` (symbol art, placeholders), `winLevelMap.ts`, and `context.ts`. |
 | `src/stories/` | Storybook stories and sample data: real rounds from the published math for every mode (`data/books_<mode>.ts`) and the eight test books (`data/test_books.ts`). |
 | `src/routes/` | SvelteKit entry (`+layout.svelte`), used for the real game build that talks to RGS. |
@@ -216,6 +217,74 @@ To build: `pnpm.cmd run build --filter=santa-paws`.
 
 When the math adds or changes an event, update `typesBookEvent.ts`, `bookEventHandlerMap.ts` and (if it carries positions) `santaPawsBook.ts` together.
 
+## Art and animation
+
+All Santa Paws art is built by one script from the sources in `art/source/`:
+
+```powershell
+pip install pillow numpy      # once; also needs rsvg-convert (librsvg) on the PATH
+python apps/santa-paws/art/apply_painted.py <path to santa-paws-art>   # only when the painted art pack changes
+pnpm.cmd run art --filter=santa-paws   # or: python apps/santa-paws/art/build_art.py
+```
+
+**Painted art.** `apply_painted.py` turns the artist's painted pack (`santa-paws-art/`) into `art/source/painted/` (symbols, tiles, Akita parts, reel frame), `art/source/banners/` and `art/source/backyard/`. `build_art.py` uses the painted art whenever `art/source/painted/` exists, and falls back to the older outlined/SVG art when it doesn't. So run `apply_painted.py` first on a fresh checkout before rebuilding, or the rebuild will quietly bring the old art back.
+
+It writes the PixiJS spritesheets in `static/assets/santa/` (symbols and frames, scene, banners, ornament shards, the backyard background), `src/game/santaArt.ts` (shard pieces, tree-light positions) and the HUD's paytable pictures in `src/assets/paytable/`. Every frame name starts with `sp_`.
+
+| Piece | Source |
+| --- | --- |
+| Symbols | The artist's PNGs in `art/source/symbols` (A K Q J, Teddy, Bone, Wild, Scatter and the 2×–1,000× ornaments in the outlined style; Bells, Star, Bow and Dog Food in the glossy style). `scatter_tree.png` is a spare. |
+| Santa Dog (H1) and the Akita | Drawn as separate parts (`art/source/svg/akita_*.svg`) so the ears, tail and Santa hat can move. |
+| Frames | The artist's wood and gold frames (`art/source/frames_png`, green and red panels). The yellow, purple and gold panels are made from the green ones by `build_art.py` (`PANEL_HSV`). The sunburst and Scatter light-string frames are SVGs in `art/source/frames`. |
+| Backyard, dog house, tree | The painted backyard `art/source/backyard/backyard_painting.png`. `art/backyard_layers.py` (needs `pip install opencv-python`) cuts the dog house and tree out as their own layers, fills the yard in behind them (`plate.png`), and paints the tree's lights out, saving each light's position (`layers.json`). Run it only when the painting changes; `build_art.py` then packs the layers. In the game the layers sit exactly on their painted spots (`Background.svelte`) and the lights are drawn on top. |
+| Reel frame | The painted frame (wood, candy-cane pillars, bell crest, snow and lights), `apply_painted.py` stretches its window to the 6 × 4 board (1200 × 800 at 2×) and centres it. `build_art.py` measures how far its visible pixels reach and writes that to `REEL_FRAME.bounds` in `src/game/santaArt.ts` (used by the layout below). Without the painted art, `build_art.py` draws a gold frame with paw-print corners instead. |
+| Banners | WIN, BIG WIN, PAWSOME, DIGGIN FOR GOLD (`art/source/banners`). |
+
+**Layout (board, frame and scene).** The painted reel frame is far bigger than the 600 × 400 board (about 900 × 820 game units), so it can't sit at full size in the 1422 × 800 desktop layout without running off the top and under the HUD. `BoardStage.svelte` wraps everything that belongs to the board in `Game.svelte`: the frame, the board, tumble and multiplier boards, win amounts, the Akita, the gift and the ornament pile. It scales them together about the board's centre. Code inside it still uses plain board coordinates (the board is 600 × 400, centred on `boardLayout().x, y`).
+
+`boardLayout()` in `stateGame.svelte.ts` works out that scale and the board's centre for each window:
+
+- The frame (its `REEL_FRAME.bounds`, not just the board) is fitted between the top of the window and the top of the HUD, then centred in that band. The empty margins around the main layout are used too.
+- The HUD's height comes from `hudHeightPx()`, a copy of the HTML HUD's sizes (`--hud-gap`, `--hud-bar-h`, `--hud-spin` and their breakpoints in `components-ui-html/src/hud/GremoryHud.svelte`). **If you change the HUD's size, update `hudHeightPx()` too.**
+- `BOARD_STAGE` sets, per layout type, the largest scale (desktop 0.8), the gap above the frame, and the space kept above it in portrait and tablet for the Akita. In practice: about 0.8 on desktop and phone landscape, 0.87 on a phone held upright.
+- `boardLayout()` returns `x`, `y` (board centre in the main layout), `scale` (BoardStage's scale) and, as before, `width`, `height`, `pivot` in board units.
+
+Where things sit:
+
+| What | Desktop and phone landscape | Portrait and tablet |
+| --- | --- | --- |
+| The Akita | On the ground by the frame's bottom-left corner, in front of the dog house | Standing on the snow on top of the frame, left of the bell |
+| The gift | Further left, by the dog house | On top of the frame, right of the bell |
+| Ornament pile | On the snow along the frame's bottom ledge, between the paw-print corners (`PILE_FLOOR` in `SantaFxLayer.svelte`) | Same |
+| Free-spins counter | Left of the frame, level with the top of the board (`FreeSpinCounter.svelte`, outside BoardStage) | Not shown |
+| Win banners | Centred on the board, not scaled (`Win.svelte`, outside BoardStage) | Same |
+
+The Akita and gift positions (`SantaScene.svelte`) are worked out in on-screen units and converted into BoardStage units, so they stay the same size whatever the stage's scale. The free-spins glow behind the frame is sized from the frame's bounds (`BoardFrame.svelte`).
+
+**Frames:** A wood/red · K wood/purple · Q wood/yellow · J wood/green · Santa Dog gold/red sunburst · Teddy gold/red · Bell gold/purple · Star gold/green · Bow gold/green · Bone gold/gold · Dog Food gold/green sunburst · Scatter light string/red · Wilds no frame.
+
+**What plays when** (all frontend; the math and books are unchanged):
+
+| Event | Animation | Where |
+| --- | --- | --- |
+| Win, 3 reels | A K Q J wiggle · Bone flips · Bells jingle · Teddy grows out of the frame and back · Star shines · Bow drops onto a gift · Dog Food drops in and fills with coins | `game/symbolView.ts` |
+| Win, 4 reels | ... plus snow covers the top of the frame | `symbolView.ts` |
+| Win, 5-6 reels | ... plus it fills with snow, cracks and breaks | `symbolView.ts` |
+| Santa Dog win | 3: Santa hat · 4: hat + bone · 5-6: hat + food bowl filling with coins | `symbolView.ts` |
+| Winners clear (base game) | Paw prints run across them row by row and they vanish, then the tumble | `symbolView.ts`, `TumbleBoard.svelte` |
+| Winners clear (free spins) | Snow puff | `symbolView.ts` |
+| Wild / Multiplier Wild in a win | Smashes; the pieces fall into a pile on the reel frame's bottom ledge in the ornament's colours (kept between spins) | `santaFx.ts`, `SantaFxLayer.svelte` |
+| Scatter lands | Its lights glow; the Akita perks his ears (1st), wags his tail (2nd), barks (3rd) | `symbolView.ts`, `SantaScene.svelte` |
+| Spin ends with exactly 2 Scatters | Their lights flicker and go dark (near miss) | `bookEventHandlerMap.ts` (reveal) |
+| Bonus starts (Normal / Super / Legendary) | He barks twice and turns a circle, then the bonus screen shows him in his Santa hat | `SantaScene.svelte`, `FreeSpinIntro.svelte` |
+| Hidden bonus (6 Scatters) | He hops to the gift, rips it open, the Santa hat flies onto his head | `SantaScene.svelte` |
+| Free spins | He wears the hat; the night gets darker; the reel frame glows | `SantaScene.svelte`, `Background.svelte`, `BoardFrame.svelte` |
+| Retrigger, big wins | He barks; the tree lights cascade | `SantaScene.svelte`, `Background.svelte` |
+| A feature ends | He hops onto the frame's bottom ledge by the smashed ornaments and kicks snow on them until they're buried; the pieces are removed, the snow melts, he hops home | `SantaScene.svelte`, `santaFx.ts` (`startPileBurial`), `bookEventHandlerMap.ts` (`freeSpinEnd`) |
+| Big wins | Banners: WIN (nice, substantial) · BIG WIN · PAWSOME (super, mega) · DIGGIN FOR GOLD (epic, max) | `SantaWinBanner.svelte`, `Win.svelte` |
+
+How it hooks in: `Symbol.svelte` draws every symbol through `SymbolView`; the `win` and `explosion` states are marked `type: 'santa'` in `SYMBOL_INFO_MAP` so they animate above the board mask. `bookEventHandlerMap.ts` records each winning cell's tier in `cellFx` (`santaFx.ts`), which the tumble board reads to keep each symbol's end pose (snow cap, broken, Santa hat) and the paw-run order. `BoardStage.svelte` scales the board and its scene to fit above the HUD (see Layout above). `PixiNode.svelte` hands a plain PixiJS container to GSAP code (the studio `animations-gsap` package). Santa Paws events (`santaScatterLand`, `santaFeatureIntro`, `santaRetrigger`, `santaPileCleanup`) are in `game/typesSanta.ts`.
+
 ## Math
 
 **All math documentation is in [README-MATH.md](../../README-MATH.md):** the rules, symbols and paytable, Multiplier Wilds, bonuses and their odds, the seven modes (all 96.70% RTP, 91,500× max win), setup, how to run and check the math, and which files to upload to Stake.
@@ -229,7 +298,8 @@ Do these in order once the final design is agreed.
 1. **Math.** ✅ Built and confirmed (see [README-MATH.md](../../README-MATH.md) and SPEC.md v1.1). Upload `math/santa_paws/library/publish_files/` to Stake.
 2. **Frontend config.** ✅ `src/game/config.ts` matches the math (`gameID: 'santa_paws'`, 6×4, symbols, paytable, seven modes); `betModeMeta.ts` puts the seven modes in the bet / buy menu.
 3. **Sample books.** ✅ `src/stories/data/` holds real rounds of every mode and the eight test books.
-4. **Art and sound.** To do: replace the placeholder assets in `static/assets` with the Santa Paws art ([READMEART.md](../../READMEART.md)): symbols H1–H7, A K Q J, the Wild (gift), the Multiplier Wild ornaments for 2×–1,000×, the Scatter (Christmas tree), the background and big-win screens. Then update `src/game/assets.ts`, `constants.ts` (`SYMBOL_INFO_MAP`; remove the `PLACEHOLDER_ART` entries) and `sound.ts`. For the HUD and game info: replace the pictures in `src/assets/paytable/`, set the tile colours in `SYMBOL_TILE`, and add card art through `SANTA_PAWS_BONUS_EXTRAS` in `hudInfo.ts` (local files only).
+4. **Art.** ✅ Symbols, frames, the Akita, backyard scene, reel frame, banners and paytable pictures (see [Art and animation](#art-and-animation)). Still to replace: the free-spins outro panel and the transition (SDK sample spines).
+5. **Sound.** To do: replace `static/assets/audio` and `sound.ts` (still the SDK sample's sounds). Good cue points: Scatter land, the Akita's bark, the gift rip, the Santa Paws song on the bonus screen (`FreeSpinIntro.svelte`), snow break, ornament smash.
 
 ## Troubleshooting
 

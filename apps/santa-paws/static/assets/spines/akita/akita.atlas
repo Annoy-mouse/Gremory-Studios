@@ -1,0 +1,11 @@
+akita.png
+size:2048,1024
+format:RGBA8888
+filter:Linear,Linear
+repeat:none
+akita_hero
+  bounds:4,4,624,742
+  orig:624,742
+akita_santa
+  bounds:636,4,578,767
+  orig:578,767

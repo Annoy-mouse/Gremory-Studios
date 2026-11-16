@@ -8,12 +8,15 @@
 
 	type Props = {
 		onpress: () => void;
+		/** false: only listen for the press (the screen draws its own prompt) */
+		showText?: boolean;
 	};
 
 	const props: Props = $props();
 	const context = getContext();
 </script>
 
+{#if props.showText !== false}
 <MainContainer alignVertical="bottom">
 	<Sprite
 		key="pressToContinueText_{stateUrlDerived.lang()}.png"
@@ -24,5 +27,6 @@
 		y={context.stateLayoutDerived.mainLayout().height}
 	/>
 </MainContainer>
+{/if}
 <OnHotkey hotkey="Space" onpress={() => props.onpress()} />
 <OnPressFullScreen onpress={() => props.onpress()} />

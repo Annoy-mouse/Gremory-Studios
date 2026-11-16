@@ -1,0 +1,273 @@
+{
+"frames": {
+"sp_reel_frame": {
+"frame": {
+"x": 0,
+"y": 0,
+"w": 1844,
+"h": 1728
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 1844,
+"h": 1728
+},
+"sourceSize": {
+"w": 1844,
+"h": 1728
+}
+},
+"sp_tree": {
+"frame": {
+"x": 1846,
+"y": 0,
+"w": 600,
+"h": 1487
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 600,
+"h": 1487
+},
+"sourceSize": {
+"w": 600,
+"h": 1487
+}
+},
+"sp_doghouse": {
+"frame": {
+"x": 2448,
+"y": 0,
+"w": 661,
+"h": 660
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 661,
+"h": 660
+},
+"sourceSize": {
+"w": 661,
+"h": 660
+}
+},
+"sp_akita_body": {
+"frame": {
+"x": 3111,
+"y": 0,
+"w": 420,
+"h": 448
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 420,
+"h": 448
+},
+"sourceSize": {
+"w": 420,
+"h": 448
+}
+},
+"sp_gift_w_lid": {
+"frame": {
+"x": 3533,
+"y": 0,
+"w": 360,
+"h": 368
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 360,
+"h": 368
+},
+"sourceSize": {
+"w": 360,
+"h": 368
+}
+},
+"sp_gift_w_box": {
+"frame": {
+"x": 0,
+"y": 1730,
+"w": 360,
+"h": 368
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 360,
+"h": 368
+},
+"sourceSize": {
+"w": 360,
+"h": 368
+}
+},
+"sp_akita_head": {
+"frame": {
+"x": 362,
+"y": 1730,
+"w": 350,
+"h": 350
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 350,
+"h": 350
+},
+"sourceSize": {
+"w": 350,
+"h": 350
+}
+},
+"sp_akita_ear_left": {
+"frame": {
+"x": 714,
+"y": 1730,
+"w": 350,
+"h": 350
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 350,
+"h": 350
+},
+"sourceSize": {
+"w": 350,
+"h": 350
+}
+},
+"sp_akita_hat": {
+"frame": {
+"x": 1066,
+"y": 1730,
+"w": 350,
+"h": 350
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 350,
+"h": 350
+},
+"sourceSize": {
+"w": 350,
+"h": 350
+}
+},
+"sp_akita_ear_right": {
+"frame": {
+"x": 1418,
+"y": 1730,
+"w": 350,
+"h": 350
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 350,
+"h": 350
+},
+"sourceSize": {
+"w": 350,
+"h": 350
+}
+},
+"sp_gift_box": {
+"frame": {
+"x": 1770,
+"y": 1730,
+"w": 300,
+"h": 240
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 300,
+"h": 240
+},
+"sourceSize": {
+"w": 300,
+"h": 240
+}
+},
+"sp_akita_tail": {
+"frame": {
+"x": 2072,
+"y": 1730,
+"w": 210,
+"h": 210
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 210,
+"h": 210
+},
+"sourceSize": {
+"w": 210,
+"h": 210
+}
+},
+"sp_gift_lid": {
+"frame": {
+"x": 2284,
+"y": 1730,
+"w": 330,
+"h": 90
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 330,
+"h": 90
+},
+"sourceSize": {
+"w": 330,
+"h": 90
+}
+}
+},
+"meta": {
+"image": "santa_scene.png",
+"format": "RGBA8888",
+"size": {
+"w": 4096,
+"h": 2098
+},
+"scale": "1"
+}
+}

@@ -1,0 +1,93 @@
+{
+"frames": {
+"sp_banner_win": {
+"frame": {
+"x": 0,
+"y": 0,
+"w": 1000,
+"h": 564
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 1000,
+"h": 564
+},
+"sourceSize": {
+"w": 1000,
+"h": 564
+}
+},
+"sp_banner_big_win": {
+"frame": {
+"x": 1002,
+"y": 0,
+"w": 1000,
+"h": 564
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 1000,
+"h": 564
+},
+"sourceSize": {
+"w": 1000,
+"h": 564
+}
+},
+"sp_banner_pawsome": {
+"frame": {
+"x": 0,
+"y": 566,
+"w": 1000,
+"h": 564
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 1000,
+"h": 564
+},
+"sourceSize": {
+"w": 1000,
+"h": 564
+}
+},
+"sp_banner_diggin_for_gold": {
+"frame": {
+"x": 1002,
+"y": 566,
+"w": 1000,
+"h": 564
+},
+"rotated": false,
+"trimmed": false,
+"spriteSourceSize": {
+"x": 0,
+"y": 0,
+"w": 1000,
+"h": 564
+},
+"sourceSize": {
+"w": 1000,
+"h": 564
+}
+}
+},
+"meta": {
+"image": "santa_banners.png",
+"format": "RGBA8888",
+"size": {
+"w": 2048,
+"h": 1130
+},
+"scale": "1"
+}
+}

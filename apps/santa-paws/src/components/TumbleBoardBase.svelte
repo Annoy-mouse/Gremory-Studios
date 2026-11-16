@@ -6,7 +6,8 @@
 </script>
 
 {#each context.stateGameDerived.tumbleBoardCombined() as tumbleSymbols, reelIndex (reelIndex)}
-	{#each tumbleSymbols as tumbleSymbol}
-		<TumbleSymbol {reelIndex} {tumbleSymbol} />
+	{@const adding = context.stateGame.tumbleBoardAdding[reelIndex]?.length ?? 0}
+	{#each tumbleSymbols as tumbleSymbol, index (tumbleSymbol)}
+		<TumbleSymbol {reelIndex} rowIndex={index >= adding ? index - adding : undefined} {tumbleSymbol} />
 	{/each}
 {/each}

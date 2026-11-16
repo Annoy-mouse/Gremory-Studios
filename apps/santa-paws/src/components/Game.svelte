@@ -18,6 +18,7 @@
 	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import SantaPawsTitle from './SantaPawsTitle.svelte';
+	import BoardStage from './BoardStage.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
 	import Anticipations from './Anticipations.svelte';
@@ -33,10 +34,16 @@
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
 	import Transition from './Transition.svelte';
 	import SantaPawsInfo from './SantaPawsInfo.svelte';
+	import SantaScene from './SantaScene.svelte';
+	import SantaFxLayer from './SantaFxLayer.svelte';
+	import { loadSantaFont } from '../game/santaFx';
 
 	const context = getContext();
 
-	onMount(() => (context.stateLayout.showLoadingScreen = true));
+	onMount(() => {
+		context.stateLayout.showLoadingScreen = true;
+		loadSantaFont();
+	});
 
 	// title screen (HTML, over the canvas) -> transition -> game
 	let titlePressed = $state(false);
@@ -72,26 +79,43 @@
 		-->
 		<Sound />
 
+		<!-- BoardStage scales the board, its painted frame and the scene around it to fit above the HUD -->
 		<MainContainer>
-			<BoardFrame />
+			<BoardStage>
+				<BoardFrame />
+			</BoardStage>
 		</MainContainer>
 
 		<MainContainer>
-			<Board />
-			<Anticipations />
-			<TumbleWinAmount />
-			<GlobalMultiplier />
+			<BoardStage>
+				<Board />
+				<Anticipations />
+				<TumbleWinAmount />
+				<GlobalMultiplier />
+			</BoardStage>
 		</MainContainer>
 
 		<MainContainer>
-			<TumbleBoard />
-			<!-- <TumbleAnticipations /> -->
-			<ClusterWinAmounts />
+			<BoardStage>
+				<TumbleBoard />
+				<!-- <TumbleAnticipations /> -->
+				<ClusterWinAmounts />
+			</BoardStage>
 		</MainContainer>
 
 		<MainContainer>
-			<MultiplierBoard />
-			<MultiplierTotal />
+			<BoardStage>
+				<MultiplierBoard />
+				<MultiplierTotal />
+			</BoardStage>
+		</MainContainer>
+
+		<!-- Santa Paws: the Akita and the gift beside the reels; particles and the shard pile on the frame's bottom ledge -->
+		<MainContainer>
+			<BoardStage>
+				<SantaScene />
+				<SantaFxLayer />
+			</BoardStage>
 		</MainContainer>
 
 		<Win />

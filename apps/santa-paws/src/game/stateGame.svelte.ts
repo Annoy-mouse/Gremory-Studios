@@ -10,6 +10,7 @@ import type { BonusTier } from './typesBookEvent';
 import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
+import { REEL_FRAME } from './santaArt';
 import {
 	SYMBOL_SIZE,
 	BOARD_SIZES,
@@ -23,6 +24,8 @@ import {
 
 const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
 	if (rawSymbol.name === 'S') {
+		stateGame.santaScatterCount += 1;
+		eventEmitter.broadcast({ type: 'santaScatterLand', count: stateGame.santaScatterCount });
 		eventEmitter.broadcast({ type: 'soundScatterCounterIncrease' });
 		eventEmitter.broadcast({
 			type: 'soundOnce',
@@ -88,15 +91,73 @@ export const stateGame = $state({
 	multiplierBoard: [] as (MultiplierSymbol | undefined)[][],
 	scatterCounter: 0,
 	bonusTier: undefined as BonusTier | undefined,
+	// Santa Paws scene: Scatters landed this spin (the Akita's reactions), and the near-miss light flicker
+	santaScatterCount: 0,
+	scatterLightsOff: false,
 });
 
-const boardLayout = () => ({
-	x: stateLayoutDerived.mainLayout().width * 0.5,
-	y: stateLayoutDerived.mainLayout().height * 0.5,
-	anchor: { x: 0.5, y: 0.5 },
-	pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
-	...BOARD_SIZES,
-});
+/**
+ * How tall the Gremory HUD is (components-ui-html/src/hud/GremoryHud.svelte), in CSS px from the bottom of the window,
+ * spin button included. Mirrors its --hud-gap, --hud-bar-h and --hud-spin breakpoints; update both together.
+ */
+const hudHeightPx = (width: number, height: number) => {
+	if (height <= 500 && width > height) return 8 + 62 + 2 * 10; // phones on their side
+	if (width < 600) return 8 + 156; // phones: two rows
+	if (width < 900) return 12 + 78 + 2 * 9;
+	return 12 + 78 + 2 * 14;
+};
+
+/**
+ * BoardStage fitting per layout. The painted reel frame is much bigger than the 600 x 400 board, so the frame, the board
+ * and everything drawn around it are scaled together to fit between the top of the window and the HUD.
+ * top: gap above the frame; roomAbove: space kept above it for the Akita and the gift (portrait and tablet stand them on
+ * top of the frame); maxScale: largest the stage gets.
+ */
+const BOARD_STAGE = {
+	desktop: { maxScale: 0.8, top: 10, roomAbove: 120 }, // room above the frame for the Akita and the gift
+	landscape: { maxScale: 0.85, top: 8, roomAbove: 120 },
+	tablet: { maxScale: 0.85, top: 10, roomAbove: 170 },
+	portrait: { maxScale: 0.9, top: 10, roomAbove: 170 },
+} as const;
+
+const boardStage = () => {
+	const main = stateLayoutDerived.mainLayout();
+	const canvas = stateLayoutDerived.canvasSizes();
+	const option = BOARD_STAGE[stateLayoutDerived.layoutType()];
+	// the canvas fills the window, so the letterbox around the main layout can be used too
+	const extraX = Math.max(0, (canvas.width / main.scale - main.width) / 2);
+	const extraY = Math.max(0, (canvas.height / main.scale - main.height) / 2);
+	const top = -extraY + option.top + option.roomAbove;
+	const bottom = main.height + extraY - (hudHeightPx(canvas.width, canvas.height) + 8) / main.scale;
+	const frame = REEL_FRAME.bounds;
+	const scale = Math.max(
+		0.3,
+		Math.min(
+			option.maxScale,
+			(bottom - top) / (frame.bottom - frame.top),
+			(main.width + 2 * extraX - 20) / (frame.right - frame.left),
+		),
+	);
+	// centre the frame (not the board) in the free band
+	const y = (top + bottom) / 2 - ((frame.top + frame.bottom) / 2) * scale;
+	return { scale, y };
+};
+
+/**
+ * x, y: the board's centre in the main layout. scale: BoardStage's scale (the board, its frame and the scene around it).
+ * width, height, pivot: the board in BoardStage units (600 x 400), as before.
+ */
+const boardLayout = () => {
+	const stage = boardStage();
+	return {
+		x: stateLayoutDerived.mainLayout().width * 0.5,
+		y: stage.y,
+		scale: stage.scale,
+		anchor: { x: 0.5, y: 0.5 },
+		pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
+		...BOARD_SIZES,
+	};
+};
 
 const boardRaw = () =>
 	board.map((reel) => reel.reelState.symbols.map((reelSymbol) => reelSymbol.rawSymbol));

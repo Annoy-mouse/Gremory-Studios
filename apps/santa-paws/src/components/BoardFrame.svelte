@@ -5,78 +5,105 @@
 </script>
 
 <script lang="ts">
-	import { Sprite, SpineProvider, SpineTrack } from 'pixi-svelte';
+	// The reel frame: a dark panel behind the symbols and the painted frame (sp_reel_frame), centred on the board.
+	// During free spins a warm glow pulses behind it. Drawn inside BoardStage, so in unscaled board units.
+	import type * as PIXI from 'pixi.js';
+	import { Rectangle } from 'pixi-svelte';
 
+	import PixiNode from './PixiNode.svelte';
 	import { getContext } from '../game/context';
+	import { gsap, sprite } from '../game/santaFx';
+	import { REEL_FRAME } from '../game/santaArt';
+	import { FrameLights } from '../game/frameLights';
 
 	const context = getContext();
-	const SPINE_SCALE = { width: 0.59, height: 0.62 };
-	const SPRITE_SCALE = { width: 1.07, height: 1 };
-	const BG_RATIO = 937 / 806;
-	const POSITION_ADJUSTMENT = 1.01;
+	const layout = $derived(context.stateGameDerived.boardLayout());
 
-	type AnimationName = 'reelhouse_glow_start' | 'reelhouse_glow_idle' | 'reelhouse_glow_exit';
-
-	let animationName = $state<AnimationName | undefined>(undefined);
-	let loop = $state(false);
+	let glow: PIXI.Sprite | undefined;
 
 	context.eventEmitter.subscribeOnMount({
 		boardFrameGlowShow: () => {
-			animationName = 'reelhouse_glow_start';
-			loop = false;
+			frameGlowOn = true;
+			if (!glow) return;
+			gsap.killTweensOf(glow);
+			gsap.to(glow, { alpha: 0.9, duration: 0.6 });
+			gsap.to(glow.scale, { x: glow.scale.x * 1.03, y: glow.scale.y * 1.03, duration: 1.2, yoyo: true, repeat: -1, ease: 'sine.inOut' });
 		},
 		boardFrameGlowHide: () => {
-			if (animationName) animationName = 'reelhouse_glow_exit';
+			frameGlowOn = false;
+			if (!glow) return;
+			gsap.killTweensOf(glow.scale);
+			gsap.to(glow, { alpha: 0, duration: 0.6 });
+		},
+		// the string of bulbs round the frame: Scatters light it up and build anticipation (game/frameLights.ts)
+		santaRevealStart: () => {
+			lights?.setMode('idle');
+			anticipation(0);
+		},
+		santaScatterLand: ({ count }) => {
+			lights?.scatterLanded(count);
+			anticipation(count >= 3 ? 0 : count);
+		},
+		santaRevealDone: ({ scatters }) => {
+			anticipation(0);
+			// short of a bonus: the lights calm down; a bonus keeps them blazing until the next spin
+			if (scatters < 3) gsap.delayedCall(0.9, () => lights?.current !== 'blaze' && lights?.setMode('idle'));
 		},
 	});
+
+	let lights: FrameLights | undefined;
+	const setupLights = (node: PIXI.Container) => {
+		lights = new FrameLights();
+		node.addChild(lights);
+		return () => {
+			lights?.destroy({ children: true });
+			lights = undefined;
+		};
+	};
+
+	/** 1-2 Scatters: a warm glow swells behind the frame and breathes faster with each one. */
+	const anticipation = (level: number) => {
+		if (!glow || frameGlowOn) return;
+		gsap.killTweensOf(glow);
+		gsap.killTweensOf(glow.scale);
+		if (!level) {
+			gsap.to(glow, { alpha: 0, duration: 0.5 });
+			return;
+		}
+		const peak = level === 1 ? 0.35 : 0.7;
+		gsap.fromTo(glow, { alpha: peak * 0.4 }, { alpha: peak, duration: level === 1 ? 0.9 : 0.45, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+	};
+	let frameGlowOn = false;
+
+	const bounds = REEL_FRAME.bounds;
+
+	const setupGlow = (node: PIXI.Container) => {
+		glow = sprite('sp_glow', 100, node);
+		glow.position.set((bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2);
+		glow.width = (bounds.right - bounds.left) * 1.15;
+		glow.height = (bounds.bottom - bounds.top) * 1.15;
+		glow.blendMode = 'add';
+		glow.tint = 0xffd46b;
+		glow.alpha = 0;
+	};
+
+	const setupFrame = (node: PIXI.Container) => {
+		const frame = sprite('sp_reel_frame', undefined, node);
+		frame.scale.set(REEL_FRAME.scale);
+	};
 </script>
 
-{#if animationName}
-	<SpineProvider
-		zIndex={-1}
-		key="reelhouse"
-		x={context.stateGameDerived.boardLayout().x * POSITION_ADJUSTMENT}
-		y={context.stateGameDerived.boardLayout().y * POSITION_ADJUSTMENT}
-		width={context.stateGameDerived.boardLayout().width * SPINE_SCALE.width}
-		height={context.stateGameDerived.boardLayout().height * SPINE_SCALE.height}
-	>
-		<SpineTrack
-			trackIndex={0}
-			{animationName}
-			{loop}
-			listener={{
-				complete: (entry) => {
-					if (entry.animation) {
-						if (entry.animation.name === 'reelhouse_glow_start') {
-							animationName = 'reelhouse_glow_idle';
-							loop = true;
-						}
+<PixiNode x={layout.x} y={layout.y} setup={setupGlow} zIndex={-1} />
 
-						if (entry.animation.name === 'reelhouse_glow_exit') {
-							animationName = undefined;
-							loop = false;
-						}
-					}
-				},
-			}}
-		/>
-	</SpineProvider>
-{/if}
-
-<Sprite
-	key="frame_bg.png"
-	anchor={0.5}
-	x={context.stateGameDerived.boardLayout().x * POSITION_ADJUSTMENT}
-	y={context.stateGameDerived.boardLayout().y * POSITION_ADJUSTMENT}
-	width={context.stateGameDerived.boardLayout().width * BG_RATIO * SPRITE_SCALE.width}
-	height={context.stateGameDerived.boardLayout().width * SPRITE_SCALE.height}
+<Rectangle
+	x={layout.x - layout.width / 2 - 6}
+	y={layout.y - layout.height / 2 - 6}
+	width={layout.width + 12}
+	height={layout.height + 12}
+	borderRadius={6}
+	backgroundColor={0x1a0c08}
+	backgroundAlpha={0.92}
 />
 
-<Sprite
-	key="frame_edge.png"
-	anchor={0.5}
-	x={context.stateGameDerived.boardLayout().x * POSITION_ADJUSTMENT}
-	y={context.stateGameDerived.boardLayout().y * POSITION_ADJUSTMENT}
-	width={context.stateGameDerived.boardLayout().width * BG_RATIO * SPRITE_SCALE.width}
-	height={context.stateGameDerived.boardLayout().width * SPRITE_SCALE.height}
-/>
+<PixiNode x={layout.x} y={layout.y} setup={setupFrame} />
+<PixiNode x={layout.x} y={layout.y} setup={setupLights} />

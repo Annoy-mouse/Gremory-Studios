@@ -27,6 +27,7 @@
 	import BoardMask from './BoardMask.svelte';
 	import { getSymbolY } from '../game/utils';
 	import { getContext } from '../game/context';
+	import { cellFx, cellKey, setCellFx } from '../game/santaFx';
 
 	const context = getContext();
 
@@ -80,8 +81,18 @@
 		tumbleBoardReset: () => {
 			context.stateGame.tumbleBoardAdding = [];
 			context.stateGame.tumbleBoardBase = [];
+			cellFx.clear();
 		},
 		tumbleBoardExplode: async ({ explodingPositions }) => {
+			// Santa Paws: the dog's paw run clears the winners row by row, alternating direction (symbolView.ts).
+			// Wilds smash instead, and symbols that already broke (5-6 of a kind) are gone.
+			const runners = explodingPositions
+				.filter((p) => {
+					const name = context.stateGame.tumbleBoardBase[p.reel]?.[p.row]?.rawSymbol.name as string | undefined;
+					return name && !['W', 'M'].includes(name) && !cellFx.get(cellKey(p.reel, p.row))?.broken;
+				})
+				.sort((a, b) => a.row - b.row || (a.row % 2 === 1 ? a.reel - b.reel : b.reel - a.reel));
+			runners.forEach((p, i) => setCellFx(cellKey(p.reel, p.row), { exitIndex: i, exitCount: runners.length }));
 			const getPromises = () =>
 				explodingPositions.map(async (position) => {
 					const tumbleSymbol = context.stateGame.tumbleBoardBase[position.reel][position.row];
