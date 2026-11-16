@@ -1,0 +1,18 @@
+{
+	"description": "Mode is both a feature and a buy (warning only: the repo has no rule)",
+	"expect": [
+		"W_BETMODE_FEATURE_AND_BUY"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"feature": true
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,45 @@
+{
+	"$schema": "../schema/game.schema.json",
+	"$comment": "Only what differs from \"ways\". See everything inherited with: node soul/cli.mjs show santa-paws",
+	"extends": "ways",
+	"app": "santa-paws",
+	"gameName": "Santa Paws",
+	"gameID": "santa_paws",
+	"wincap": 91500,
+	"numReels": 6,
+	"numRows": 4,
+	"betModes": {
+		"base": { "description": "Base game" },
+		"bonus": null,
+		"enhancer": { "cost": 3, "feature": true, "buyBonus": false, "description": "Bonus Enhancer: any bonus 5x as likely" },
+		"buy_normal": { "cost": 100, "feature": false, "buyBonus": true, "description": "Buy the Normal bonus (3 Scatters)" },
+		"buy_super": { "cost": 200, "feature": false, "buyBonus": true, "description": "Buy the Super bonus (4 Scatters)" },
+		"buy_legendary": { "cost": 1000, "feature": false, "buyBonus": true, "description": "Buy the Legendary bonus (5 Scatters)" },
+		"mult_drop": { "cost": 75, "feature": false, "buyBonus": true, "description": "Multiplier Drop: two Multiplier Wilds on the opening grid" },
+		"degen": { "cost": 1000, "feature": false, "buyBonus": true, "description": "Degen Spin: two 50x-1,000x Multiplier Wilds, premiums only" }
+	},
+	"symbols": {
+		"H6": {},
+		"H7": {},
+		"M": { "special_properties": ["wild", "multiplier"] }
+	},
+	"symbolOrder": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "L1", "L2", "L3", "L4", "W", "M", "S"],
+	"paytable": {
+		"H1": { "3": 0.5, "4": 1.5, "5": 4, "6": 10 },
+		"H2": { "3": 0.4, "4": 1.2, "5": 3, "6": 7.5 },
+		"H3": { "3": 0.3, "4": 1, "5": 2.5, "6": 6 },
+		"H4": { "3": 0.3, "4": 0.8, "5": 2, "6": 5 },
+		"H5": { "3": 0.2, "4": 0.6, "5": 1.5, "6": 4 },
+		"H6": { "3": 0.2, "4": 0.5, "5": 1.2, "6": 3 },
+		"H7": { "3": 0.1, "4": 0.4, "5": 1, "6": 2.5 },
+		"L1": { "3": 0.1, "4": 0.3, "5": 0.6, "6": 1.5 },
+		"L2": { "3": 0.1, "4": 0.2, "5": 0.5, "6": 1.2 },
+		"L3": { "3": 0.1, "4": 0.2, "5": 0.4, "6": 1 },
+		"L4": { "3": 0.1, "4": 0.1, "5": 0.3, "6": 0.8 }
+	},
+	"paddingReels": {
+		"$comment": "Base symbol weights from apps/santa-paws/math/santa_paws/math_settings.json, as its game_config.py uses for padding.",
+		"basegame": { "weights": { "H1": 4, "H2": 5, "H3": 6, "H4": 7, "H5": 8, "H6": 9, "H7": 10, "L1": 11, "L2": 11, "L3": 12, "L4": 12, "W": 0.6 } },
+		"freegame": { "weights": { "H1": 4, "H2": 5, "H3": 6, "H4": 7, "H5": 8, "H6": 9, "H7": 10, "L1": 11, "L2": 11, "L3": 12, "L4": 12, "W": 0.6 }, "seed": 2 }
+	}
+}

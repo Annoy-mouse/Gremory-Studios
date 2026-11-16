@@ -1,0 +1,28 @@
+{
+	"description": "Inherited 5-reel paylines after cutting the game to 4 reels",
+	"expect": [
+		"E_PAYLINE_LENGTH"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"numReels": 4,
+			"paddingReels": {
+				"basegame": {
+					"weights": {
+						"H1": 1,
+						"L1": 2
+					}
+				},
+				"freegame": {
+					"weights": {
+						"H1": 1,
+						"L1": 2
+					}
+				}
+			}
+		}
+	}
+}
