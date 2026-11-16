@@ -14,7 +14,7 @@ export const TOP_LEVEL_KEYS = {
 	winType: 'math-sdk win_type: lines | ways | cluster | scatter | other',
 	reelMotion: 'spinning | cascading (which utils-slots reel the app uses)',
 	wincap: 'math-sdk wincap: default max_win for every bet mode',
-	socialSafe: 'warn about stake.us social-mode terms in mode names',
+	socialSafe: 'check mode names and descriptions for stake.us social-mode terms (unset warns, true errors, false off)',
 	released: 'the game is live: build refuses to change its output without --force (never inherited)',
 	symbolOrder: 'order of symbols in the engine config (apps list paying symbols in this order)',
 	// engine config keys (math-sdk make_fe_config / apps/<game>/src/game/config.ts)
