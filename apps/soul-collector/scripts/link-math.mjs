@@ -1,4 +1,4 @@
-// Links the studio-owned Soul Collector math (apps/soul-collector/math/soul_collector) into the
+// Links the studio-owned Soul Collector math (apps/soul-collector/math/soul) into the
 // pinned Stake Engine math-sdk submodule. The SDK only looks for games in its own
 // `games/` folder, so this exposes ours there without modifying the upstream SDK.
 //
@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const gameId = 'soul_collector';
+const gameId = 'soul';
 const source = path.join(appDir, 'math', gameId);
 const sdkDir = path.join(appDir, 'math-sdk');
 const linkPath = path.join(sdkDir, 'games', gameId);

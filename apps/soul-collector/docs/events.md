@@ -10,4 +10,4 @@ Books: one `books_<mode>.jsonl.zst` per mode. Each line is one round. All amount
 | `freegame_trigger` | Feature starts | Includes `tieBreak` for 5-scatter Pearly/River draw |
 | `featureSpin` | Each free spin | |
 
-Full field definitions: `SCATTER_EVENTS_REV4.md` from `soul_rev4.zip` (copy into this folder).
+Full field definitions for the rev 4 Scatter events: [SCATTER_EVENTS_REV4.md](SCATTER_EVENTS_REV4.md) (from `soul_rev4.zip`). The other events are defined in `math/soul/run.py`.

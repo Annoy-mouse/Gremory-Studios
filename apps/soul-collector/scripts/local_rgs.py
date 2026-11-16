@@ -4,7 +4,7 @@ It speaks the same API as Stake Engine's RGS (math-sdk/docs/rgs_docs/RGS.md), so
 exactly as it will talk to Stake:
     POST /wallet/authenticate   POST /wallet/balance   POST /wallet/play   POST /wallet/end-round
     POST /bet/event             GET  /bet/replay/{game}/{version}/{mode}/{event}
-Rounds are real books from math/soul_collector/library/publish_files, picked by their published weights, so the
+Rounds are real books from math/soul/library/publish_files, picked by their published weights, so the
 game plays the same outcomes (and RTP) Stake will serve. This is a development tool only; Stake runs the real RGS.
 
 Run (from apps/soul-collector, with the math SDK's Python):
@@ -39,8 +39,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import zstandard
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PUBLISH = os.path.join(APP, "math", "soul_collector", "library", "publish_files")
-CACHE = os.path.join(APP, "math", "soul_collector", "library", "local_rgs")
+PUBLISH = os.path.join(APP, "math", "soul", "library", "publish_files")
+CACHE = os.path.join(APP, "math", "soul", "library", "local_rgs")
 UNIT = 1_000_000  # Stake amounts: 6 decimal places
 
 # Stake's usual bet ladder, cut to this game's limits ($0.01 to $500, as Santa Paws; change once Soul Collector's bet limits are set)

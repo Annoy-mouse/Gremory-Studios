@@ -1,6 +1,6 @@
 """Soul Collector RTP verification, straight from the published files.
 
-    python scripts/verify_rtp.py math/soul_collector/library/publish_files      (needs numpy, zstandard)
+    python scripts/verify_rtp.py math/soul/library/publish_files      (needs numpy, zstandard)
 
 
 For every mode:

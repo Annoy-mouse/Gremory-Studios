@@ -2,7 +2,7 @@
 // docs/rules-text.md.
 //
 // config.ts is still the cluster sample's. Replace it with the one generated from Soul Collector's math
-// (config_fe_soul_collector.json) and the paytable here follows. Symbol names and pictures are added once the
+// (config_fe_soul.json) and the paytable here follows. Symbol names and pictures are added once the
 // symbol art exists (src/assets/paytable/<ID>.png, as in Santa Paws).
 import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
 

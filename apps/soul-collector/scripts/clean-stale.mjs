@@ -1,10 +1,10 @@
 // Removes files left over from earlier mode names before upload.
 // Usage (from apps/soul-collector): node scripts/clean-stale.mjs [libraryFolder]
-// Default: math/soul_collector/library (its publish_files and configs folders).
+// Default: math/soul/library (its publish_files and configs folders).
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
-const root = process.argv[2] ?? 'math/soul_collector/library';
+const root = process.argv[2] ?? 'math/soul/library';
 const stale = ['buy_3_scatter', 'buy_4_scatter', 'mystery_buy'];
 
 for (const dir of ['publish_files', 'configs']) {
