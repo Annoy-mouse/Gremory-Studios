@@ -1,0 +1,19 @@
+{
+	"description": "numRows lists 4 reels, numReels is 5",
+	"expect": [
+		"E_GRID"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"numRows": [
+				3,
+				3,
+				3,
+				3
+			]
+		}
+	}
+}

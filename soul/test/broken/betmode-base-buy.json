@@ -1,0 +1,18 @@
+{
+	"description": "Base mode marked as a bonus buy",
+	"expect": [
+		"E_BETMODE_BASE_BUY"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"base": {
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

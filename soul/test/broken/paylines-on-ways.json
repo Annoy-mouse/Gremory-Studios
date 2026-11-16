@@ -1,0 +1,22 @@
+{
+	"description": "Paylines on a ways game",
+	"expect": [
+		"E_PAYLINES_WINTYPE"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paylines": {
+				"1": [
+					1,
+					1,
+					1,
+					1,
+					1
+				]
+			}
+		}
+	}
+}

@@ -1,0 +1,21 @@
+{
+	"description": "Padding weights name a symbol that does not exist",
+	"expect": [
+		"E_DANGLING_SYMBOL"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paddingReels": {
+				"freegame": {
+					"weights": {
+						"H1": 3,
+						"H9": 1
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"description": "Pays written inside the symbol instead of the paytable",
+	"expect": [
+		"E_UNKNOWN_KEY"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"symbols": {
+				"H1": {
+					"paytable": {
+						"3": 9
+					}
+				}
+			}
+		}
+	}
+}

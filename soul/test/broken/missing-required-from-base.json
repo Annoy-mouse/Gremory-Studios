@@ -1,0 +1,13 @@
+{
+	"description": "Extends only base: no grid, symbols, paytable, padding, winType",
+	"expect": [
+		"E_REQUIRED"
+	],
+	"games": {
+		"g": {
+			"extends": "base",
+			"gameName": "Test",
+			"gameID": "test_game"
+		}
+	}
+}

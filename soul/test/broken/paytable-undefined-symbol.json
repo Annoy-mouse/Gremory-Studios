@@ -1,0 +1,20 @@
+{
+	"description": "Paytable has pays for a symbol that was never defined",
+	"expect": [
+		"E_PAYTABLE_UNDEFINED_SYMBOL"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paytable": {
+				"X1": {
+					"3": 1,
+					"4": 2,
+					"5": 5
+				}
+			}
+		}
+	}
+}
