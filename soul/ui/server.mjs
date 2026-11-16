@@ -1,0 +1,422 @@
+#!/usr/bin/env node
+// soul ui: a local web page for editing soul's game files.  node soul/ui/server.mjs [--port 4747]
+//
+// soul stays the source of truth. The page only ever writes soul/games/<game>.json (in soul's own
+// JSON format); validation, diffs and build previews come from soul's modules, and builds run
+// soul's own CLI (`node soul/cli.mjs build`), so every generated file is written by soul itself.
+//
+// Listens on 127.0.0.1 only, answers only requests addressed to 127.0.0.1/localhost, and refuses
+// writes from other web pages (Origin check, JSON bodies only), so a site open in the same browser
+// can't drive it.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { REPO_ROOT, SOUL_ROOT, dirs, rel, appConfigPath } from '../lib/paths.mjs';
+import { SoulError, listGames, listTemplates, readJson, resolveGame } from '../lib/load.mjs';
+import { validate, validateAcross } from '../schema/validate.mjs';
+import { toEngine } from '../lib/generate.mjs';
+import { parseConfigFile } from '../lib/emit.mjs';
+import { diffConfigs } from '../lib/diff.mjs';
+import { formatJson } from '../lib/json.mjs';
+import { isPlaceholder, expandPays } from '../lib/model.mjs';
+import { isPlainObject } from '../lib/merge.mjs';
+import { Refusal, checkStates, planBuild } from '../lib/build.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC = path.join(HERE, 'public');
+const CLI = path.join(HERE, '..', 'cli.mjs');
+const HOST = '127.0.0.1';
+const NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
+const MAX_BODY = 1 << 20;
+
+class HttpError extends Error {
+	constructor(status, message, extra = {}) {
+		super(message);
+		this.status = status;
+		this.extra = extra;
+	}
+}
+
+// --- soul helpers ---------------------------------------------------------------------------------
+
+const gameFile = (name) => path.join(dirs.games, `${name}.json`);
+
+function checkName(name) {
+	if (!NAME_RE.test(name || '')) throw new HttpError(400, `game name "${name}" must be lowercase letters, digits and - (it becomes games/<name>.json)`);
+	return name;
+}
+
+function existingGame(name) {
+	checkName(name);
+	if (!fs.existsSync(gameFile(name))) throw new HttpError(404, `no game file games/${name}.json`);
+	return name;
+}
+
+/** resolve + validate one game the way the CLI does, cross-game checks included. data = unsaved edits. */
+function evaluate(name, data) {
+	let game;
+	try {
+		game = resolveGame(name, data === undefined ? {} : { data });
+	} catch (e) {
+		if (!(e instanceof SoulError)) throw e;
+		return { game: null, errors: [{ code: e.code, path: '', message: e.message }], warnings: [] };
+	}
+	const result = validate(game);
+	const everyone = listGames()
+		.filter((n) => n !== name)
+		.map((n) => {
+			try {
+				return resolveGame(n);
+			} catch {
+				return null;
+			}
+		})
+		.filter(Boolean);
+	for (const err of validateAcross([...everyone, game])) if (err.game === name) result.errors.push(err);
+	return { game, ...result };
+}
+
+/**
+ * Where each value of the resolved game comes from: path → layer label ("games/x" for the game
+ * itself, or the template / parent it inherits from). Paths go one level into the keyed sections
+ * (betModes.base, symbols.H1, paytable.H1, paddingReels.basegame), which is where games override.
+ */
+const KEYED = ['betModes', 'symbols', 'paytable', 'paddingReels', 'paylines'];
+function origins(game) {
+	const out = {};
+	const own = game.layers[0];
+	for (const [k, v] of Object.entries(game.resolved)) {
+		const from = game.layers.find((l) => l.data[k] !== undefined);
+		out[k] = from ? from.label : own.label;
+		if (KEYED.includes(k) && isPlainObject(v))
+			for (const sub of Object.keys(v)) {
+				const l = game.layers.find((x) => isPlainObject(x.data[k]) && x.data[k][sub] !== undefined);
+				out[`${k}.${sub}`] = l ? l.label : out[k];
+			}
+	}
+	return out;
+}
+
+/** Paytable rows expanded the way the generator reads them: { H1: [[3, 0.5], ...] } or { H1: "error" } */
+function expandedPaytable(resolved) {
+	const out = {};
+	for (const [sym, pays] of Object.entries(resolved.paytable || {})) {
+		if (!isPlainObject(pays)) continue;
+		try {
+			out[sym] = expandPays(pays);
+		} catch (msg) {
+			out[sym] = String(msg);
+		}
+	}
+	return out;
+}
+
+function placeholders(data) {
+	return Object.entries(data || {}).filter(([, v]) => isPlaceholder(v)).map(([k]) => k);
+}
+
+function checkSummary(game) {
+	try {
+		const { files, notes } = checkStates(game);
+		return { ok: files.every((f) => f.state === 'ok'), files: files.map((f) => ({ file: rel(f.file), state: f.state })), notes };
+	} catch (e) {
+		if (e instanceof Refusal || e instanceof SoulError) return { ok: false, files: [], notes: [e.message] };
+		throw e;
+	}
+}
+
+function describeGame(name, data) {
+	const ev = evaluate(name, data);
+	const raw = data ?? readJson(gameFile(name));
+	if (!ev.game) return { name, raw, errors: ev.errors, warnings: ev.warnings, placeholders: placeholders(raw) };
+	const g = ev.game;
+	return {
+		name,
+		raw,
+		extends: raw.extends ?? null,
+		chain: g.chain,
+		layers: g.layers.map((l) => ({ kind: l.kind, name: l.name, label: l.label })),
+		own: g.own,
+		parent: g.parent,
+		resolved: g.resolved,
+		notInherited: g.notInherited,
+		origins: origins(g),
+		paytableExpanded: expandedPaytable(g.resolved),
+		errors: ev.errors,
+		warnings: ev.warnings,
+		placeholders: placeholders(raw),
+	};
+}
+
+/** Run soul's own CLI; it does every write to a generated file. */
+function runCli(args) {
+	return new Promise((resolve) => {
+		const child = spawn(process.execPath, [CLI, ...args], { cwd: REPO_ROOT, env: { ...process.env, NO_COLOR: '1' } });
+		let output = '';
+		child.stdout.on('data', (d) => (output += d));
+		child.stderr.on('data', (d) => (output += d));
+		child.on('close', (code) => resolve({ code, output }));
+	});
+}
+
+/** A file the diff may read: inside the repository, a config.ts / config_fe JSON, existing. */
+function repoFile(p) {
+	if (typeof p !== 'string' || !p) throw new HttpError(400, 'file is required');
+	const abs = path.resolve(REPO_ROOT, p);
+	const inside = path.relative(REPO_ROOT, abs);
+	if (inside.startsWith('..') || path.isAbsolute(inside)) throw new HttpError(400, 'file must be inside the repository');
+	if (!/\.(ts|json)$/.test(abs)) throw new HttpError(400, 'file must be a config.ts or a config_fe_*.json');
+	if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) throw new HttpError(404, `no file ${rel(abs)}`);
+	return abs;
+}
+
+/** config_fe_*.json files under apps/<app>/math (the math SDK's output), for the diff picker. */
+function mathConfigs() {
+	const found = [];
+	const walk = (dir, depth) => {
+		if (depth > 8) return;
+		let entries;
+		try {
+			entries = fs.readdirSync(dir, { withFileTypes: true });
+		} catch {
+			return;
+		}
+		for (const e of entries) {
+			if (e.isSymbolicLink() || ['node_modules', 'math-sdk', '.git', 'env', 'books', 'publish_files'].includes(e.name)) continue;
+			const p = path.join(dir, e.name);
+			if (e.isDirectory()) walk(p, depth + 1);
+			else if (/^config_fe_.*\.json$/.test(e.name)) found.push(rel(p));
+		}
+	};
+	const apps = path.join(REPO_ROOT, 'apps');
+	if (fs.existsSync(apps)) for (const a of fs.readdirSync(apps)) walk(path.join(apps, a, 'math'), 0);
+	return found.sort();
+}
+
+// --- API ------------------------------------------------------------------------------------------
+
+const routes = [];
+const route = (method, pattern, fn) => routes.push({ method, re: new RegExp(`^${pattern}$`), fn });
+
+route('GET', '/api/schema', () => readJson(path.join(dirs.schema, 'game.schema.json')));
+
+route('GET', '/api/templates', () => ({
+	templates: listTemplates().map((t) => ({ name: t, comment: readJson(path.join(dirs.templates, `${t}.json`)).$comment || '' })),
+	games: listGames(),
+}));
+
+route('GET', '/api/games', () =>
+	listGames().map((name) => {
+		const ev = evaluate(name);
+		let raw = {};
+		try {
+			raw = readJson(gameFile(name));
+		} catch {}
+		return {
+			name,
+			extends: raw.extends ?? null,
+			chain: ev.game?.chain ?? [],
+			app: ev.game?.resolved.app ?? null,
+			released: !!ev.game?.resolved.released,
+			errors: ev.errors.length,
+			warnings: ev.warnings.length,
+			check: ev.game && !ev.errors.length ? checkSummary(ev.game) : { ok: false, files: [], notes: ['fix the errors first'] },
+		};
+	}),
+);
+
+route('GET', '/api/games/([a-z0-9-]+)', (req, [name]) => describeGame(existingGame(name)));
+
+route('POST', '/api/games/([a-z0-9-]+)/validate', (req, [name], body) => {
+	checkName(name);
+	if (!isPlainObject(body?.data)) throw new HttpError(400, 'body must be { "data": { ...game file... } }');
+	return describeGame(name, body.data);
+});
+
+route('PUT', '/api/games/([a-z0-9-]+)', (req, [name], body) => {
+	existingGame(name);
+	if (!isPlainObject(body?.data)) throw new HttpError(400, 'body must be { "data": { ...game file... } }');
+	fs.writeFileSync(gameFile(name), formatJson(body.data));
+	return { saved: rel(gameFile(name)), ...describeGame(name) };
+});
+
+route('GET', '/api/games/([a-z0-9-]+)/check', (req, [name]) => {
+	const ev = evaluate(existingGame(name));
+	return ev.game && !ev.errors.length ? checkSummary(ev.game) : { ok: false, files: [], notes: ev.errors.map((e) => e.message) };
+});
+
+route('GET', '/api/math-configs', () => mathConfigs());
+
+route('GET', '/api/games/([a-z0-9-]+)/diff', (req, [name], _b, query) => {
+	const ev = evaluate(existingGame(name));
+	if (ev.errors.length) throw new HttpError(422, 'fix the validation errors before comparing', { errors: ev.errors });
+	let abs;
+	if (query.get('against') === 'app') {
+		if (!ev.game.resolved.app) throw new HttpError(400, `games/${name}.json has no "app"`);
+		abs = appConfigPath(ev.game.resolved.app);
+		if (!fs.existsSync(abs)) throw new HttpError(404, `no ${rel(abs)} on this branch`);
+	} else abs = repoFile(query.get('file'));
+	const other = parseConfigFile(fs.readFileSync(abs, 'utf8'), abs);
+	const engine = toEngine(ev.game.resolved);
+	const order = !abs.endsWith('.json');
+	const loose = diffConfigs(engine, other, { strict: false, order });
+	const strict = diffConfigs(engine, other, { strict: true, order });
+	const real = new Set(loose.differences.map((d) => d.path));
+	return {
+		against: rel(abs),
+		differences: loose.differences,
+		// differences that only count with --strict (padding strip contents): expected, the math writes its own
+		expected: strict.differences.filter((d) => !real.has(d.path)),
+		notes: loose.notes,
+	};
+});
+
+function buildFlags(src) {
+	const on = (k) => src[k] === true || src[k] === '1' || src[k] === 'true';
+	return { install: on('install'), force: on('force'), adopt: on('adopt') };
+}
+
+function preview(name, flags) {
+	const ev = evaluate(name);
+	if (ev.errors.length) return { ok: false, errors: ev.errors, warnings: ev.warnings, steps: [] };
+	let steps;
+	try {
+		steps = planBuild(ev.game, flags);
+	} catch (e) {
+		if (e instanceof Refusal) return { ok: false, errors: [{ code: 'REFUSED', path: '', message: e.message }], warnings: ev.warnings, steps: [] };
+		throw e;
+	}
+	const released = !!ev.game.resolved.released;
+	return {
+		ok: !steps.some((s) => s.action === 'refuse'),
+		released,
+		flags,
+		warnings: ev.warnings,
+		errors: [],
+		steps: steps.map((s) => ({ file: rel(s.file), action: s.action, why: s.why, frozen: !!s.frozen })),
+		// a released game whose files would change needs --force, which needs its own confirm
+		needsReleasedConfirm: released && (flags.force || steps.some((s) => s.frozen)),
+	};
+}
+
+route('GET', '/api/games/([a-z0-9-]+)/build', (req, [name], _b, query) => preview(existingGame(name), buildFlags(Object.fromEntries(query))));
+
+route('POST', '/api/games/([a-z0-9-]+)/build', async (req, [name], body) => {
+	existingGame(name);
+	const flags = buildFlags(body || {});
+	if (body?.confirm !== true) throw new HttpError(400, 'preview first, then send { "confirm": true }');
+	const p = preview(name, flags);
+	if (p.released && flags.force && body.confirmReleased !== true)
+		throw new HttpError(409, `${name} is released: --force changes a live game's output. Confirm that separately ({ "confirmReleased": true }).`, { preview: p });
+	const args = ['build', name, ...(flags.install ? ['--install'] : []), ...(flags.force ? ['--force'] : []), ...(flags.adopt ? ['--adopt'] : [])];
+	const r = await runCli(args);
+	return { command: `node soul/cli.mjs ${args.join(' ')}`, code: r.code, output: r.output, check: checkSummary(resolveGame(name)) };
+});
+
+route('POST', '/api/new', async (req, _m, body) => {
+	const name = checkName(body?.name);
+	const from = body?.from;
+	if (typeof from !== 'string' || (!listTemplates().includes(from) && !listGames().includes(from))) throw new HttpError(400, `choose a template or game to start from`);
+	if (body.app !== undefined && body.app !== '' && !/^[a-z0-9][a-z0-9_-]*$/.test(body.app)) throw new HttpError(400, `app "${body.app}" must be a folder name under apps/`);
+	if (fs.existsSync(gameFile(name))) throw new HttpError(409, `games/${name}.json already exists`);
+	const args = ['new', name, '--from', from, ...(body.app ? ['--app', body.app] : [])];
+	const r = await runCli(args);
+	if (r.code !== 0) throw new HttpError(400, r.output.trim());
+	return { command: `node soul/cli.mjs ${args.join(' ')}`, output: r.output, ...describeGame(name) };
+});
+
+// --- HTTP -----------------------------------------------------------------------------------------
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+
+function send(res, status, body, type = 'application/json; charset=utf-8') {
+	const text = type.startsWith('application/json') ? JSON.stringify(body) : body;
+	res.writeHead(status, {
+		'Content-Type': type,
+		'Cache-Control': 'no-store',
+		'X-Content-Type-Options': 'nosniff',
+		'X-Frame-Options': 'DENY',
+		'Content-Security-Policy': "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'",
+	});
+	res.end(text);
+}
+
+function readBody(req) {
+	return new Promise((resolve, reject) => {
+		let size = 0;
+		const chunks = [];
+		req.on('data', (c) => {
+			size += c.length;
+			if (size > MAX_BODY) {
+				reject(new HttpError(413, 'body too large'));
+				req.destroy();
+			} else chunks.push(c);
+		});
+		req.on('end', () => {
+			if (!size) return resolve(undefined);
+			try {
+				resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+			} catch {
+				reject(new HttpError(400, 'body is not valid JSON'));
+			}
+		});
+		req.on('error', reject);
+	});
+}
+
+export function createServer() {
+	let port = 0;
+	const allowedHosts = () => [`127.0.0.1:${port}`, `localhost:${port}`];
+	const server = http.createServer(async (req, res) => {
+		try {
+			// DNS rebinding: only answer requests addressed to this machine by name
+			if (!allowedHosts().includes(req.headers.host)) throw new HttpError(403, 'unexpected Host header');
+			const url = new URL(req.url, `http://${req.headers.host}`);
+			if (req.method !== 'GET') {
+				const origin = req.headers.origin;
+				if (origin !== undefined && !allowedHosts().map((h) => `http://${h}`).includes(origin)) throw new HttpError(403, 'cross-origin request refused');
+				if (!/^application\/json\b/.test(req.headers['content-type'] || '')) throw new HttpError(415, 'send JSON (Content-Type: application/json)');
+			}
+			if (url.pathname.startsWith('/api/')) {
+				const r = routes.find((x) => x.method === req.method && x.re.test(url.pathname));
+				if (!r) throw new HttpError(routes.some((x) => x.re.test(url.pathname)) ? 405 : 404, 'no such endpoint');
+				const body = req.method === 'GET' ? undefined : await readBody(req);
+				const out = await r.fn(req, url.pathname.match(r.re).slice(1), body, url.searchParams);
+				return send(res, 200, out);
+			}
+			if (req.method !== 'GET') throw new HttpError(405, 'method not allowed');
+			const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+			if (!/^[a-z0-9-]+\.(html|js|css)$/.test(file) || !fs.existsSync(path.join(PUBLIC, file))) throw new HttpError(404, 'not found');
+			return send(res, 200, fs.readFileSync(path.join(PUBLIC, file), 'utf8'), TYPES[path.extname(file)]);
+		} catch (e) {
+			if (e instanceof HttpError) return send(res, e.status, { error: e.message, ...e.extra });
+			if (e instanceof SoulError) return send(res, 400, { error: e.message, code: e.code });
+			console.error(e);
+			return send(res, 500, { error: String(e?.message || e) });
+		}
+	});
+	const listen = (wanted = 4747) =>
+		new Promise((resolve, reject) => {
+			server.once('error', reject);
+			server.listen(wanted, HOST, () => {
+				port = server.address().port;
+				resolve(port);
+			});
+		});
+	return { server, listen };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+	const i = process.argv.indexOf('--port');
+	const wanted = i > 0 ? Number(process.argv[i + 1]) : Number(process.env.SOUL_UI_PORT || 4747);
+	const { listen } = createServer();
+	listen(wanted).then(
+		(port) => console.log(`soul ui: http://${HOST}:${port}/  (soul folder: ${rel(SOUL_ROOT) || 'soul'}; Ctrl+C to stop)`),
+		(e) => {
+			console.error(`soul ui: cannot listen on ${HOST}:${wanted}: ${e.message}`);
+			process.exit(1);
+		},
+	);
+}
