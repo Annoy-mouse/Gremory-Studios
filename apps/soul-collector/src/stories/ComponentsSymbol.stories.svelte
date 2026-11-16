@@ -18,24 +18,15 @@
 	import { StoryPixiApp } from 'components-storybook';
 
 	import Symbol from '../components/Symbol.svelte';
-	import { SYMBOL_STATES } from '../game/types';
+	import { SYMBOL_STATES, type RawSymbol, type SymbolName } from '../game/types';
 	import assets from '../game/assets';
 
 	const BASE = 180;
 
-	const SYMBOLS_LEFT = [{ name: 'S' }, { name: 'W' }];
+	const SYMBOLS_LEFT: RawSymbol[] = [{ name: 'S' }];
 
-	const SYMBOLS_RIGHT = [
-		{ name: 'H1' },
-		{ name: 'H2' },
-		{ name: 'H3' },
-		{ name: 'H4' },
-		{ name: 'H5' },
-		{ name: 'L2' },
-		{ name: 'L1' },
-		{ name: 'L4' },
-		{ name: 'L3' },
-	];
+	const PAYING: SymbolName[] = ['J', 'Q', 'K', 'A', 'L1', 'L2', 'M1', 'M2', 'H1', 'H2'];
+	const SYMBOLS_RIGHT: RawSymbol[] = PAYING.map((name) => ({ name }));
 </script>
 
 <Story name="component">

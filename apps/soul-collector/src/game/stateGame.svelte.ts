@@ -29,12 +29,7 @@ const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
 		});
 	}
 
-	if (rawSymbol.name === 'W') {
-		eventEmitter.broadcast({
-			type: 'soundOnce',
-			name: 'sfx_multiplier_landing',
-		});
-	}
+	// (the sample's Wild landing sound is gone: Soul Collector has no Wild symbol)
 };
 
 const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {

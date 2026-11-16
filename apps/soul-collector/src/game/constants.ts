@@ -1,215 +1,139 @@
 import _ from 'lodash';
 
-import type { RawSymbol, SymbolState } from './types';
+import type { RawSymbol, SymbolName, SymbolState } from './types';
 
 export const SYMBOL_SIZE = 80;
 
 export const REEL_PADDING = 0.53;
 
-// initial board (padded top and bottom)
+// initial board (padded top and bottom): 7 reels x 14 rows, the math's MAX_COLS x MAX_ROWS (math/soul/run.py).
+// Symbols step so that no two neighbours match, so the opening display never shows a cluster.
 export const INITIAL_BOARD: RawSymbol[][] = [
 	[
-		{
-			name: 'L1',
-		},
-		{
-			name: 'H1',
-		},
-		{
-			name: 'L1',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'H3',
-		},
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
 	],
 	[
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'H2',
-		},
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
 	],
 	[
-		{
-			name: 'L3',
-		},
-		{
-			name: 'H3',
-		},
-		{
-			name: 'L1',
-		},
-		{
-			name: 'L1',
-		},
-		{
-			name: 'H4',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'H4',
-		},
-		{
-			name: 'H4',
-		},
-		{
-			name: 'H2',
-		},
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
 	],
 	[
-		{
-			name: 'H4',
-		},
-		{
-			name: 'L1',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'H4',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L3',
-		},
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
 	],
 	[
-		{
-			name: 'L1',
-		},
-		{
-			name: 'L1',
-		},
-		{
-			name: 'H3',
-		},
-		{
-			name: 'H1',
-		},
-		{
-			name: 'H1',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L3',
-		},
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
 	],
 	[
-		{
-			name: 'L1',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'L2',
-		},
-		{
-			name: 'H1',
-		},
-		{
-			name: 'H4',
-		},
-		{
-			name: 'H4',
-		},
-		{
-			name: 'H2',
-		},
-		{
-			name: 'H3',
-		},
-		{
-			name: 'H2',
-		},
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
 	],
 	[
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'H3',
-		},
-		{
-			name: 'H1',
-		},
-		{
-			name: 'L3',
-		},
-		{
-			name: 'H3',
-		},
-		{
-			name: 'H3',
-		},
-		{
-			name: 'H2',
-		},
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
+		{ name: 'J' },
+		{ name: 'A' },
+		{ name: 'M1' },
+		{ name: 'H2' },
+		{ name: 'K' },
+		{ name: 'L2' },
+		{ name: 'H1' },
+		{ name: 'Q' },
+		{ name: 'L1' },
+		{ name: 'M2' },
 	],
 ];
 
@@ -239,7 +163,7 @@ export const PORTRAIT_MAIN_SIZES = {
 	height: PORTRAIT_HEIGHT,
 };
 
-export const HIGH_SYMBOLS = ['H1', 'H2', 'H3', 'H4', 'H5'];
+export const HIGH_SYMBOLS = ['H1', 'H2'];
 
 export const INITIAL_SYMBOL_STATE: SymbolState = 'static';
 
@@ -323,7 +247,9 @@ const m10Static = { type: 'sprite', assetKey: 'm3_10x.png', sizeRatios: { width:
 const wSizeRatios = { width: 1.5 * 0.9, height: SPECIAL_SYMBOL_SIZE * 1.15 };
 const sSizeRatios = { width: 2.5, height: SPECIAL_SYMBOL_SIZE * 2.3 };
 
-export const SYMBOL_INFO_MAP = {
+// The cluster sample's symbol art, under the sample's names. Soul Collector has no symbol art yet
+// (docs/TODO.md), so SYMBOL_INFO_MAP below borrows these until the real art lands.
+const SAMPLE_SYMBOL_ART = {
 	H1: {
 		explosion,
 		win: {
@@ -477,6 +403,24 @@ export const SYMBOL_INFO_MAP = {
 		},
 	},
 } as const;
+
+// PLACEHOLDER ART: one entry per math symbol (config.ts), borrowing the sample's art by tier.
+// L1 and L2 share one picture (the sample has 9 paying pictures for 10 paying symbols), and the
+// sample's Wild art is unused (Soul Collector has no Wild). Replace each line when its art exists.
+// `satisfies` makes a symbol missing here a type error instead of a crash at runtime.
+export const SYMBOL_INFO_MAP = {
+	J: SAMPLE_SYMBOL_ART.L4,
+	Q: SAMPLE_SYMBOL_ART.L3,
+	K: SAMPLE_SYMBOL_ART.L2,
+	A: SAMPLE_SYMBOL_ART.L1,
+	L1: SAMPLE_SYMBOL_ART.H5,
+	L2: SAMPLE_SYMBOL_ART.H5,
+	M1: SAMPLE_SYMBOL_ART.H4,
+	M2: SAMPLE_SYMBOL_ART.H3,
+	H1: SAMPLE_SYMBOL_ART.H1,
+	H2: SAMPLE_SYMBOL_ART.H2,
+	S: SAMPLE_SYMBOL_ART.S,
+} as const satisfies Record<SymbolName, unknown>;
 
 export const SCATTER_LAND_SOUND_MAP = {
 	1: 'sfx_scatter_stop_1',
