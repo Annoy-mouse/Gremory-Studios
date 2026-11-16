@@ -1,7 +1,7 @@
 {
   "name": "gremory-studio",
   "productName": "Gremory Studio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Visual slot game development platform by Gremory Studios",
   "author": "Gremory Studios",
   "private": true,

@@ -53,11 +53,11 @@ export async function missingSdkEntries(root: string): Promise<string[]> {
 export async function detectSdks(extraRoots: string[] = []): Promise<string[]> {
   const home = homedir();
   const roots: { dir: string; depth: number }[] = [
+    ...extraRoots.map((d) => ({ dir: d, depth: 3 })),
     { dir: join(home, 'Downloads'), depth: 3 },
     { dir: join(home, 'Documents'), depth: 2 },
     { dir: join(home, 'Desktop'), depth: 2 },
     { dir: home, depth: 1 },
-    ...extraRoots.map((d) => ({ dir: d, depth: 3 })),
   ];
   const found = new Set<string>();
   const seen = new Set<string>();

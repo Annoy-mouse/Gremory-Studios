@@ -115,6 +115,10 @@ async function start(): Promise<void> {
       const s = await settings.get();
       return { sdkPath: s.mathSdkPath, pythonPath: s.mathPythonPath, workspaceRoot: s.mathWorkspaceRoot };
     },
+    extraSearchRoots: async () => {
+      const s = await settings.get();
+      return s.engineRepositoryPath ? [s.engineRepositoryPath] : [];
+    },
     updateSettings: async (patch) => {
       const map: Partial<Settings> = {};
       if (patch.sdkPath !== undefined) map.mathSdkPath = patch.sdkPath;

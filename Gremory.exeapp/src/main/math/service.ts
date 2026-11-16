@@ -35,6 +35,8 @@ export interface MathSettings {
 
 export interface MathDeps {
   getSettings: () => Promise<MathSettings>;
+  /** Extra folders Detect SDK searches (e.g. the Gremory Engine repository). */
+  extraSearchRoots: () => Promise<string[]>;
   updateSettings: (patch: Partial<MathSettings>) => Promise<void>;
   /** Folder of a Studio game project (throws if unknown). */
   projectPath: (projectId: string) => Promise<string>;
@@ -78,8 +80,8 @@ export class MathService {
     return this.status;
   }
 
-  detect(): Promise<string[]> {
-    return detectSdks();
+  async detect(): Promise<string[]> {
+    return detectSdks(await this.d.extraSearchRoots());
   }
 
   async setSdkPath(path: string): Promise<SdkConnectionStatus> {
