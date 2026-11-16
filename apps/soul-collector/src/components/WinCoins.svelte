@@ -14,9 +14,9 @@
 
 	const props: Props = $props();
 	const context = getContext();
-	const extraConfig = $derived(
-		props?.levelAlias ? LEVEL_PARTICLE_COIN_MAP[props.levelAlias] : null,
-	);
+	// the shared map stops at Epic and Max; Eternal Fortune (500x+) borrows Epic's shower for now
+	const COIN_MAP = { ...LEVEL_PARTICLE_COIN_MAP, eternal: LEVEL_PARTICLE_COIN_MAP.epic };
+	const extraConfig = $derived(props?.levelAlias ? COIN_MAP[props.levelAlias] : null);
 	const config = $derived({ ...baseConfig, ...extraConfig });
 </script>
 

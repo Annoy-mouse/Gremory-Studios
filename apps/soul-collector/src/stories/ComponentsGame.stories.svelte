@@ -64,3 +64,52 @@
 	})}
 	{template}
 />
+
+<!-- Soul Collector board zones (BoardZones.svelte). Positions are [row, col], as the math writes them. -->
+<Story
+	name="emitterEvent: boardUnlock (cluster opens Heaven and Hell)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+			eventEmitter.broadcast({
+				type: 'boardUnlock',
+				positions: [
+					[4, 2],
+					[4, 3],
+					[3, 3],
+					[10, 1],
+					[10, 2],
+					[11, 2],
+					[7, 6],
+				],
+			});
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="emitterEvent: boardUnlockAll (full grid, gold rim)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			eventEmitter.broadcast({ type: 'boardUnlockAll' });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="emitterEvent: boardUnlockReset (opening 30)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+		},
+	})}
+	{template}
+/>

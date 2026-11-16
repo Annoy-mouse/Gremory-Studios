@@ -2,7 +2,9 @@ import _ from 'lodash';
 
 import type { RawSymbol, SymbolName, SymbolState } from './types';
 
-export const SYMBOL_SIZE = 80;
+// 14 rows have to fit the 800-high desktop layout with room for the top and bottom bars:
+// 14 x 46 = 644. The brief's phone cells are 40-55 px, and every piece must read at 48 px.
+export const SYMBOL_SIZE = 46;
 
 export const REEL_PADDING = 0.53;
 

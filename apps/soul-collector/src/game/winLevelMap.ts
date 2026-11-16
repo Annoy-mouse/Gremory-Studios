@@ -77,13 +77,25 @@ export const winLevelMap = {
 		level: 9,
 		alias: 'epic',
 		type: 'big',
-		text: 'EPIC WIN!',
+		text: 'EPIC WIN',
 		presentDuration: 26 * SECOND,
 		sound: { sfx: undefined, bgm: 'bgm_winlevel_epic' },
 		animation: { intro: 'epic_win_intro', idle: 'epic_win_idle', outro: 'epic_win_exit' },
 	},
+	// Soul Collector's top tier (front-end brief): 500x and up. PLACEHOLDER: plays the sample's Epic
+	// animation and music until the Eternal Fortune art and sound exist.
 	10: {
 		level: 10,
+		alias: 'eternal',
+		type: 'big',
+		text: 'ETERNAL FORTUNE',
+		presentDuration: 30 * SECOND,
+		sound: { sfx: undefined, bgm: 'bgm_winlevel_epic' },
+		animation: { intro: 'epic_win_intro', idle: 'epic_win_idle', outro: 'epic_win_exit' },
+	},
+	// the 250,000x cap: Eternal Fortune's MAX WIN variant
+	11: {
+		level: 11,
 		alias: 'max',
 		type: 'big',
 		text: 'MAX WIN',

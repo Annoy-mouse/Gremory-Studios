@@ -9,6 +9,7 @@ import type { GameType, RawSymbol, SymbolState } from './types';
 import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
+import { countOpen, openingMask, POSITIONS } from './soulBoard';
 import {
 	SYMBOL_SIZE,
 	BOARD_SIZES,
@@ -81,7 +82,13 @@ export const stateGame = $state({
 	tumbleBoardBase: [] as TumbleSymbol[][],
 	multiplierBoard: [] as (MultiplierSymbol | undefined)[][],
 	scatterCounter: 0,
+	// [reel][row]: which of the 98 positions are open. A round starts on the opening 30 (soulBoard.ts);
+	// winning clusters, Golden Souls and some features open more. Locked positions are see-through.
+	unlocked: openingMask(),
 });
+
+const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row] ?? false;
+const isFullGrid = () => countOpen(stateGame.unlocked) === POSITIONS;
 
 const boardLayout = () => ({
 	x: stateLayoutDerived.mainLayout().width * 0.5,
@@ -120,6 +127,8 @@ export const { getWinLevelDataByWinLevelAlias } = createGetWinLevelDataByWinLeve
 
 export const stateGameDerived = {
 	onSymbolLand,
+	isUnlocked,
+	isFullGrid,
 	boardLayout,
 	boardRaw,
 	tumbleBoardCombined,

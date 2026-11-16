@@ -1,9 +1,9 @@
 // Soul Collector game info for the Gremory HUD's Info panel. Pays come straight from config.ts; rules text follows
 // docs/rules-text.md.
 //
-// config.ts is still the cluster sample's. Replace it with the one generated from Soul Collector's math
-// (config_fe_soul.json) and the paytable here follows. Symbol names and pictures are added once the
-// symbol art exists (src/assets/paytable/<ID>.png, as in Santa Paws).
+// config.ts is generated from Soul Collector's math (soul/games/soul-collector.json), so the paytable here
+// follows it. Paytable pictures are added once the symbol art exists (src/assets/paytable/<ID>.png, as in
+// Santa Paws).
 import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
 
 import config from './config';
@@ -12,8 +12,20 @@ const RTP = '96.00%';
 const MAX_WIN = '250,000× bet';
 const MIN_CLUSTER = 6;
 
-/** symbol id -> display name; fill in with the final symbol set */
-const NAMES: Record<string, string> = {};
+/** symbol id -> display name (front-end brief; the ids match math/soul/run.py) */
+const NAMES: Record<string, string> = {
+	H1: 'Devil',
+	H2: 'Angel',
+	L1: 'Wings',
+	L2: 'Trident',
+	M1: 'Red Book',
+	M2: 'Purple Book',
+	A: 'A',
+	K: 'K',
+	Q: 'Q',
+	J: 'J',
+	S: 'Soul Scatter',
+};
 
 /** turn the per-size pays into rows, joining neighbouring sizes that pay the same (e.g. 13-36) */
 const payRows = (paytable: Record<string, number>[]) => {
@@ -109,7 +121,10 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 					type: 'text',
 					text: `The theoretical return to player is ${RTP} in every mode. Malfunction voids all pays and plays. Wins are shown in your currency.`,
 				},
-				{ type: 'text', text: 'Space or Enter spins when no button has focus. Tab moves between controls; Esc closes a panel.' },
+				{
+					type: 'text',
+					text: 'Space or Enter spins when no button has focus. Tab moves between controls; Esc closes a panel.',
+				},
 			],
 		},
 	],

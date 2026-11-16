@@ -29,9 +29,10 @@ const mode = (
 		title,
 		dialog,
 		description,
-		button: type === 'buy' ? 'BUY' : type === 'activate' ? 'ACTIVATE' : '',
+		// Social mode: never write "bet" or "buy" on a banner (front-end brief), so these work in both modes.
+		button: type === 'buy' ? 'PLAY' : type === 'activate' ? 'ACTIVATE' : '',
 		betAmountLabel: type === 'activate' ? title : '',
-		tickerIdle: type === 'activate' ? `${title} IS ACTIVE` : 'PLACE YOUR BET',
+		tickerIdle: type === 'activate' ? `${title} IS ACTIVE` : 'EVERY SOUL HAS A DESTINY',
 		tickerSpin: type === 'buy' ? `${title} ACTIVATED` : 'GOOD LUCK',
 		bannerText: '',
 	},
@@ -45,7 +46,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		189_273.6,
 		'buy',
 		'SOUL COLLECT 3',
-		`Starts the Soul Collect 3 feature for 30x the bet. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
+		`Starts Soul Collect 3 (3 spins) at 30x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
 		'Soul Collect with 3 Scatters.',
 	),
 	soul_collect_4: mode(
@@ -54,7 +55,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		250_000,
 		'buy',
 		'SOUL COLLECT 4',
-		`Starts the Soul Collect 4 feature for 100x the bet. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
+		`Starts Soul Collect 4 (5 spins) at 100x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
 		'Soul Collect with 4 Scatters.',
 	),
 	souls_choice: mode(
@@ -63,7 +64,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		250_000,
 		'buy',
 		"SOUL'S CHOICE",
-		`Starts Soul's Choice for 200x the bet: the feature can become Pearly Gates, River Styx or Six to Heaven, and Scatters can still upgrade it. RTP ${RTP}.`,
+		`A mystery card at 200x: Nothing 40%, Pearly Gates 27%, River Styx 27%, Six to Heaven 6%. Scatter upgrades inside the feature stay in it. RTP ${RTP}.`,
 		'A chance at Pearly Gates, River Styx or Six to Heaven.',
 	),
 	eternal_soul_collect: mode(
@@ -72,7 +73,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		250_000,
 		'buy',
 		'ETERNAL SOUL COLLECT',
-		`Starts Eternal Soul Collect for 500x the bet. RTP ${RTP}.`,
+		`Starts Eternal Soul Collect at 500x: 8 spins on the full 98-position grid. RTP ${RTP}.`,
 		'The top Soul Collect feature.',
 	),
 };

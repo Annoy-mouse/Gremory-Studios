@@ -19,6 +19,7 @@
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardMask from './BoardMask.svelte';
 	import BoardBase from './BoardBase.svelte';
+	import BoardZones from './BoardZones.svelte';
 
 	const context = getContext();
 
@@ -49,6 +50,7 @@
 	<BoardContext animate={false}>
 		<BoardContainer>
 			<BoardMask />
+			<BoardZones />
 			<BoardBase />
 		</BoardContainer>
 	</BoardContext>
