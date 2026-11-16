@@ -1,5 +1,5 @@
 {
-  "_readme": "Single source of truth for Santa Paws math (see SPEC.md). game_config.py reads this file. Pays are x base bet PER WAY and must be multiples of 0.1. Weights are relative chances per cell. Contexts: base, enhancer, mult_drop, degen (paid spins) and normal, super, legendary, hidden (bonus tiers). Buys play their trigger spin with base weights.",
+  "_readme": "Single source of truth for Santa Paws math (see SPEC.md). game_config.py reads this file. Pays are x base bet PER WAY and must be multiples of 0.1. Weights are relative chances per cell. Contexts: base, enhancer, bonus_xdrop, bonus_degen (paid spins) and normal, super, legendary, hidden (bonus tiers). Buys play their trigger spin with base weights.",
   "target_rtp": 0.967,
   "wincap": 91500,
   "reels": 6,
@@ -7,11 +7,11 @@
   "costs": {
     "base": 1,
     "enhancer": 3,
-    "buy_normal": 100,
-    "buy_super": 200,
-    "buy_legendary": 1000,
-    "mult_drop": 75,
-    "degen": 1000
+    "bonus_normal": 100,
+    "bonus_super": 200,
+    "bonus_epic": 1000,
+    "bonus_xdrop": 75,
+    "bonus_degen": 1000
   },
   "pays": {
     "H1": {
@@ -126,7 +126,7 @@
       "L4": 12,
       "W": 0.6
     },
-    "mult_drop": {
+    "bonus_xdrop": {
       "H1": 4,
       "H2": 5,
       "H3": 6,
@@ -140,7 +140,7 @@
       "L4": 12,
       "W": 0.8
     },
-    "degen": {
+    "bonus_degen": {
       "H1": 4,
       "H2": 5,
       "H3": 6,
@@ -234,7 +234,7 @@
       0.4,
       0.15
     ],
-    "mult_drop": [
+    "bonus_xdrop": [
       55,
       55,
       55,
@@ -247,7 +247,7 @@
       2.1,
       0.8
     ],
-    "degen": [
+    "bonus_degen": [
       0,
       0,
       0,
@@ -313,7 +313,7 @@
       0.5
     ]
   },
-  "_mult_drops": "How many Multiplier Wilds are added: on the opening grid of a spin, and in each refill. Keys are counts, values relative chances. 'guaranteed' contexts always add at least one in a refill after a win (if a reel is eligible). mult_drop and degen opening grids always hold exactly two.",
+  "_mult_drops": "How many Multiplier Wilds are added: on the opening grid of a spin, and in each refill. Keys are counts, values relative chances. 'guaranteed' contexts always add at least one in a refill after a win (if a reel is eligible). bonus_xdrop and bonus_degen opening grids always hold exactly two.",
   "mult_drop_open": {
     "base": {
       "0": 97.2,
@@ -355,12 +355,12 @@
       "1": 2.0,
       "2": 0.2
     },
-    "mult_drop": {
+    "bonus_xdrop": {
       "0": 92,
       "1": 7,
       "2": 1
     },
-    "degen": {
+    "bonus_degen": {
       "0": 97,
       "1": 3
     },
@@ -403,8 +403,8 @@
     "6": "hidden"
   },
   "buy_modes": {
-    "buy_normal": 3,
-    "buy_super": 4,
-    "buy_legendary": 5
+    "bonus_normal": 3,
+    "bonus_super": 4,
+    "bonus_epic": 5
   }
 }

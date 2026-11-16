@@ -43,40 +43,40 @@ export const SANTA_PAWS_BET_MODE_META: BetModeMeta = {
 		'Makes a bonus 5x as likely (1 in 50 spins instead of 1 in 250) for 3x the bet. Stays active until switched off. RTP 96.70%.',
 		'Any bonus 5x as likely.',
 	),
-	BUY_NORMAL: mode(
-		'BUY_NORMAL',
+	BONUS_NORMAL: mode(
+		'BONUS_NORMAL',
 		100,
 		'buy',
 		'BONUS',
 		'Starts the Normal bonus (10 free spins, more Multiplier Wilds) for 100x the bet. RTP 96.70%.',
 		'10 free spins with more Multiplier Wilds.',
 	),
-	BUY_SUPER: mode(
-		'BUY_SUPER',
+	BONUS_SUPER: mode(
+		'BONUS_SUPER',
 		200,
 		'buy',
 		'SUPER BONUS',
 		'Starts the Super bonus (10 free spins; every refill after a win drops a new Multiplier Wild) for 200x the bet. RTP 96.70%.',
 		'Guaranteed Multiplier Wild in every refill after a win.',
 	),
-	BUY_LEGENDARY: mode(
-		'BUY_LEGENDARY',
+	BONUS_EPIC: mode(
+		'BONUS_EPIC',
 		1000,
 		'buy',
 		'LEGENDARY BONUS',
 		'Starts the Legendary bonus (10 free spins, no A K Q J, guaranteed Multiplier Wild refills) for 1,000x the bet. RTP 96.70%.',
 		'Premium symbols only, guaranteed Multiplier Wild refills.',
 	),
-	MULT_DROP: mode(
-		'MULT_DROP',
+	BONUS_XDROP: mode(
+		'BONUS_XDROP',
 		75,
 		'activate',
 		'MULTIPLIER DROP',
 		'Every spin opens with two Multiplier Wilds (2x-1,000x) on different reels, for 75x the bet. No bonus. RTP 96.70%.',
 		'Two Multiplier Wilds on every opening grid.',
 	),
-	DEGEN: mode(
-		'DEGEN',
+	BONUS_DEGEN: mode(
+		'BONUS_DEGEN',
 		1000,
 		'activate',
 		'DEGEN SPIN',

@@ -32,7 +32,7 @@ class GameCalculations(Executables):
         """Which weight set applies: the bonus tier in free spins, otherwise the paid mode."""
         if self.gametype == self.config.freegame_type:
             return self.bonus_kind
-        if self.betmode in ("enhancer", "mult_drop", "degen"):
+        if self.betmode in ("enhancer", "bonus_xdrop", "bonus_degen"):
             return self.betmode
         return "base"  # base game, and the trigger spin of every bonus buy
 

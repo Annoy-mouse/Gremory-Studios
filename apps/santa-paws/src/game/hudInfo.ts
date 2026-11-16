@@ -141,9 +141,9 @@ export const SANTA_PAWS_HUD_INFO: HudGameInfo = {
 /** card details for the HUD's Bonus panel (volatility 1–5) */
 export const SANTA_PAWS_BONUS_EXTRAS: Record<string, { volatility?: number }> = {
 	ENHANCER: { volatility: 3 },
-	BUY_NORMAL: { volatility: 3 },
-	BUY_SUPER: { volatility: 4 },
-	BUY_LEGENDARY: { volatility: 5 },
-	MULT_DROP: { volatility: 4 },
-	DEGEN: { volatility: 5 },
+	BONUS_NORMAL: { volatility: 3 },
+	BONUS_SUPER: { volatility: 4 },
+	BONUS_EPIC: { volatility: 5 },
+	BONUS_XDROP: { volatility: 4 },
+	BONUS_DEGEN: { volatility: 5 },
 };

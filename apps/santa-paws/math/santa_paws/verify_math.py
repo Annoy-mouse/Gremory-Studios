@@ -3,7 +3,7 @@
 Run from the math-sdk folder:   .\\env\\Scripts\\python.exe games/santa_paws/verify_math.py
 Checks per book: board rebuilt from reveal/tumbleBoard events; every win recomputed with ADDITIVE Multiplier Wilds;
 at most one Multiplier Wild per reel at all times; no Scatters in refills; Scatter limits; mode symbol sets and
-multiplier ranges; exactly two opening Multiplier Wilds on different reels (mult_drop / degen); guaranteed refill
+multiplier ranges; exactly two opening Multiplier Wilds on different reels (bonus_xdrop / bonus_degen); guaranteed refill
 drops (Super / Legendary / Hidden); retriggers only on exactly 3 Scatters; Hidden rounds pay exactly 91,500x; payouts
 add up and never pass 91,500x. Then each mode's RTP from its lookup table (must read 96.70% at Studio rounding).
 """
@@ -110,7 +110,7 @@ def check_book(book, mode, cfg, stats):
             if gametype == "freegame" and scatters_on_reveal > 3:
                 raise Fail("more than 3 Scatters in a bonus")
             ms = [(ri, c) for ri, r in enumerate(board) for c in r if c["name"] == "M"]
-            if gametype == "basegame" and mode in ("mult_drop", "degen"):
+            if gametype == "basegame" and mode in ("bonus_xdrop", "bonus_degen"):
                 if len(ms) != 2 or len({ri for ri, _ in ms}) != 2:
                     raise Fail("paid feature spin must open with exactly two Multiplier Wilds on different reels")
                 if scatters_on_reveal:
@@ -179,11 +179,11 @@ def check_book(book, mode, cfg, stats):
             if any(c["name"] in ("W", "M") for c in board[0]):
                 raise Fail("Wild on reel 1")
             ctx = kind if gametype == "freegame" else mode
-            if ctx in ("legendary", "degen", "hidden") and names & LOWS:
+            if ctx in ("legendary", "bonus_degen", "hidden") and names & LOWS:
                 raise Fail(f"{ctx}: A/K/Q/J on the board")
             if ctx == "hidden" and names - {"H1", "H2", "H3", "W", "M", "S"}:
                 raise Fail("hidden: symbol outside the top three")
-            if ctx in ("hidden", "degen") and mults and min(mults) < 50:
+            if ctx in ("hidden", "bonus_degen") and mults and min(mults) < 50:
                 raise Fail(f"{ctx}: Multiplier Wild below 50x")
             if mults and (min(mults) < 2 or max(mults) > 1000):
                 raise Fail("Multiplier Wild outside 2x-1,000x")

@@ -2,7 +2,7 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 
 	const { Story } = defineMeta({
-		title: 'MODE_DEGEN/book',
+		title: 'MODE_BONUS_DEGEN/book',
 	});
 </script>
 
@@ -18,7 +18,7 @@
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
 	import { playBet } from '../game/utils';
-	import books from './data/books_degen';
+	import books from './data/books_bonus_degen';
 
 	const play = async (book: (typeof books)[number]) => {
 		console.log('Playing book', book.id, 'paying', book.payoutMultiplier, 'x');

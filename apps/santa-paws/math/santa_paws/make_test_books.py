@@ -92,15 +92,15 @@ def main():
         out.append({"name": name, "mode": mode, "note": note, "payoutMultiplier": book["payoutMultiplier"], "book": book})
         print(f"  {name}: {mode} book {book['id']}, pays {book['payoutMultiplier'] / 100:,.2f}x")
 
-    mode, b = first(cfg, ["mult_drop", "degen"], lambda b: b["payoutMultiplier"] == 0)
+    mode, b = first(cfg, ["bonus_xdrop", "bonus_degen"], lambda b: b["payoutMultiplier"] == 0)
     add("paid_feature_two_mults_zero_pay", mode, b, "Opening grid holds exactly two Multiplier Wilds on different reels; no win.")
-    mode, b = first(cfg, ["buy_super", "buy_legendary"], lambda b: any(spin_has_guaranteed_end(s) for s in free_spins(b)))
+    mode, b = first(cfg, ["bonus_super", "bonus_epic"], lambda b: any(spin_has_guaranteed_end(s) for s in free_spins(b)))
     add("guaranteed_refill_ends_chain", mode, b, "A win, then a refill with a guaranteed new Multiplier Wild that forms no win: the spin ends.")
-    mode, b = first(cfg, ["mult_drop", "buy_super", "base"], used_mult_cleared)
+    mode, b = first(cfg, ["bonus_xdrop", "bonus_super", "base"], used_mult_cleared)
     add("used_mult_clears", mode, b, "A Multiplier Wild pays, clears in the next tumble, and the next win is paid without its value.")
-    mode, b = first(cfg, ["buy_normal"], lambda b: teaser_spin(b) and not ev(b, "freeSpinRetrigger"))
+    mode, b = first(cfg, ["bonus_normal"], lambda b: teaser_spin(b) and not ev(b, "freeSpinRetrigger"))
     add("bonus_one_or_two_scatters_nothing", mode, b, "Free spins showing one or two Scatters: teases, no award.")
-    mode, b = first(cfg, ["buy_normal", "buy_super", "buy_legendary"], lambda b: bool(ev(b, "freeSpinRetrigger")))
+    mode, b = first(cfg, ["bonus_normal", "bonus_super", "bonus_epic"], lambda b: bool(ev(b, "freeSpinRetrigger")))
     add("bonus_three_scatters_retrigger", mode, b, "Exactly three Scatters in a free spin retrigger the same tier (+5 spins).")
     mode, b = first(cfg, ["base", "enhancer"], lambda b: any(e.get("bonus") == "hidden" for e in ev(b, "bonusStart")))
     add("six_scatters_enter_hidden", mode, b, "Six Scatters (one per reel) on a base spin enter the Hidden Bonus.")
@@ -109,7 +109,7 @@ def main():
     add("hidden_pays_guaranteed_max", mode, b,
         "Hidden is the guaranteed max-win bonus: the trigger spin's win plus Hidden end exactly on 91,500x "
         "(replaces the brief's 'Hidden pays exactly 4,000x', which cannot happen under SPEC D12).")
-    mode, b = first(cfg, ["degen", "buy_legendary", "base", "enhancer"], lambda b: b["payoutMultiplier"] == int(cfg.wincap * 100))
+    mode, b = first(cfg, ["bonus_degen", "bonus_epic", "base", "enhancer"], lambda b: b["payoutMultiplier"] == int(cfg.wincap * 100))
     add("round_reaches_cap", mode, b, "The round reaches 91,500x: play stops and the book carries the wincap event.")
 
     path = os.path.join(HERE, "test_books")

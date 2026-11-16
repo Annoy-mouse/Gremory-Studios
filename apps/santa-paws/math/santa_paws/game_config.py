@@ -143,9 +143,9 @@ class GameConfig(Config):
         self.bet_modes = [
             mode("base", True, False, spin_groups(0.3, 0.45) + [tier(3, 0.15), tier(4, 0.06), tier(5, 0.03), tier(6, 0.01)]),
             mode("enhancer", True, False, spin_groups(0.25, 0.4) + [tier(3, 0.2), tier(4, 0.09), tier(5, 0.045), tier(6, 0.015)]),
-            mode("buy_normal", False, True, [tier(3, 1.0)]),
-            mode("buy_super", False, True, [tier(4, 1.0)]),
-            mode("buy_legendary", False, True, [tier(5, 1.0)]),
-            mode("mult_drop", False, True, spin_groups(0.4, 0.6)),
-            mode("degen", False, True, spin_groups(0.4, 0.6)),
+            mode("bonus_normal", False, True, [tier(3, 1.0)]),
+            mode("bonus_super", False, True, [tier(4, 1.0)]),
+            mode("bonus_epic", False, True, [tier(5, 1.0)]),
+            mode("bonus_xdrop", False, True, spin_groups(0.4, 0.6)),
+            mode("bonus_degen", False, True, spin_groups(0.4, 0.6)),
         ]

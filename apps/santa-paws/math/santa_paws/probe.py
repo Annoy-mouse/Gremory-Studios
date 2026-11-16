@@ -82,14 +82,14 @@ def main():
         print(f"bonus {kind:9} n={cnt:5}: avg {t['avg']:10.1f}x  median {t['median']:9.1f}x  "
               f"min {t['min']:8.1f}x  max {t['max']:9.1f}x  capped {t['capped']:.2%}")
 
-    targets = {"normal": target * m["costs"]["buy_normal"], "super": target * m["costs"]["buy_super"],
-               "legendary": target * m["costs"]["buy_legendary"]}
+    targets = {"normal": target * m["costs"]["bonus_normal"], "super": target * m["costs"]["bonus_super"],
+               "legendary": target * m["costs"]["bonus_epic"]}
     for kind, tval in targets.items():
         if kind in tiers:
             print(f"  {kind}: needs {tval:.1f}x (buy price x RTP); natural {tiers[kind]['avg']:.1f}x "
                   f"({100 * (tiers[kind]['avg'] / tval - 1):+.1f}%)")
 
-    for mode in ("base", "enhancer", "mult_drop", "degen"):
+    for mode in ("base", "enhancer", "bonus_xdrop", "bonus_degen"):
         if only and mode not in only:
             continue
         s = probe_spins(gs, mode, spins if mode in ("base", "enhancer") else max(2000, spins // 10))

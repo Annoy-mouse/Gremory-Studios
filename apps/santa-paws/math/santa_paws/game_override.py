@@ -34,10 +34,10 @@ class GameStateOverride(GameExecutables):
         """Opening grid of a paid spin, following the round's criteria:
         fgN   -> exactly N Scatters on N different reels (a bonus trigger, or a bonus buy);
         0 / basegame in base or enhancer -> natural Scatters, drawn again until fewer than 3;
-        mult_drop / degen -> no Scatters and exactly two Multiplier Wilds on different reels."""
+        bonus_xdrop / bonus_degen -> no Scatters and exactly two Multiplier Wilds on different reels."""
         cond = self.get_current_distribution_conditions()
         ctx = self.context()
-        if self.betmode in ("mult_drop", "degen"):
+        if self.betmode in ("bonus_xdrop", "bonus_degen"):
             self.draw_grid(ctx, scatter_reels=(), opening_mults=2)
             return
         if cond.get("scatter_count"):

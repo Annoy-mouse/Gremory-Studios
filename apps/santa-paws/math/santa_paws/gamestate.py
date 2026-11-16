@@ -21,7 +21,7 @@ class GameState(GameStateOverride):
             self.play_tumble_chain()
             self.win_manager.update_gametype_wins(self.gametype)
             n = self.count_scatters()
-            if n >= 3 and not self.wincap_triggered and self.betmode not in ("mult_drop", "degen"):
+            if n >= 3 and not self.wincap_triggered and self.betmode not in ("bonus_xdrop", "bonus_degen"):
                 if self.get_current_distribution_conditions()["force_freegame"]:
                     self.bonus_kind = self.config.bonus_tiers[n]
                     self.run_freespin_from_base()
@@ -61,7 +61,7 @@ class GameState(GameStateOverride):
         """One natural paid spin: returns (spin win, Scatter count). Bonuses are not played."""
         self.reset_book()
         ctx = self.context()
-        if betmode in ("mult_drop", "degen"):
+        if betmode in ("bonus_xdrop", "bonus_degen"):
             self.draw_grid(ctx, opening_mults=2)
         else:
             self.draw_grid(ctx, scatter_reels=self.natural_scatter_reels(self.config.scatter_q[ctx]))

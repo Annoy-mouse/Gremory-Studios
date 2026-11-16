@@ -11,7 +11,7 @@ Rules (every mode lands on target_rtp, as close to 96.70% as the weights allow):
   - base / enhancer: each bonus tier happens at its exact natural Scatter odds (binomial, one Scatter per reel,
     Enhancer = any bonus x enhancer_factor). Only the base-game win rate absorbs the rest (factor k, reported).
   - buys: every round is the bought tier.
-  - mult_drop / degen: the zero-win rate stays natural; winning spins are tilted to hit target_rtp.
+  - bonus_xdrop / bonus_degen: the zero-win rate stays natural; winning spins are tilted to hit target_rtp.
 Inside a group, rounds are tilted smoothly (weight ~ exp(theta * win)) only as far as needed; theta = 0 means
 every round in the group is equally likely.
 """
@@ -113,7 +113,7 @@ def apply_natural_weights(config, target_modes, probe_spins=400000):
     m = config.math
     target = float(m["target_rtp"])
     costs = {k: float(v) for k, v in m["costs"].items()}
-    tier_target = {3: target * costs["buy_normal"], 4: target * costs["buy_super"], 5: target * costs["buy_legendary"]}
+    tier_target = {3: target * costs["bonus_normal"], 4: target * costs["bonus_super"], 5: target * costs["bonus_epic"]}
     groups_by_mode = {mode: read_mode(config, mode) for mode in target_modes}
     report = [f"tier averages: Normal {tier_target[3]:.2f}x, Super {tier_target[4]:.2f}x, Legendary {tier_target[5]:.2f}x, Hidden natural"]
     results = {}
@@ -164,7 +164,7 @@ def apply_natural_weights(config, target_modes, probe_spins=400000):
                 f"Legendary 1 in {1 / p[5]:,.0f}, Hidden 1 in {1 / p[6]:,.0f}), base-game win rate {p_bg:.4f} "
                 f"(natural {p_bg0:.4f}, {100 * (k - 1):+.2f}%), bonus RTP share {bonus_rtp / (target * cost):.1%}"
             )
-        else:  # mult_drop / degen: natural zero rate, winning spins tilted
+        else:  # bonus_xdrop / bonus_degen: natural zero rate, winning spins tilted
             p_win0, p_zero0 = natural_rates(config, mode, probe_spins // 4)
             need = target * cost / p_win0
             w, theta = tilt(groups["basegame"], need)

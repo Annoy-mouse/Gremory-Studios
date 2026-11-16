@@ -5,7 +5,7 @@ Variants:
   run.py smoke        a few thousand rounds per mode (code check, ~1 min)
   run.py raw          simulate only (no weighting / analysis / checks)
   run.py nosims       re-weight and re-check the existing books
-  run.py only=degen   re-simulate some modes only (weighting / checks still cover every mode)
+  run.py only=bonus_degen   re-simulate some modes only (weighting / checks still cover every mode)
 The game's numbers live in math_settings.json; rules in SPEC.md.
 """
 
@@ -32,11 +32,11 @@ if __name__ == "__main__":
     num_sim_args = {
         "base": int(3e5),
         "enhancer": int(3e5),
-        "buy_normal": int(1e5),
-        "buy_super": int(1e5),
-        "buy_legendary": int(5e4),
-        "mult_drop": int(2e5),
-        "degen": int(2e5),
+        "bonus_normal": int(1e5),
+        "bonus_super": int(1e5),
+        "bonus_epic": int(5e4),
+        "bonus_xdrop": int(2e5),
+        "bonus_degen": int(2e5),
     }
     probe_spins = 400000
     if "smoke" in sys.argv:

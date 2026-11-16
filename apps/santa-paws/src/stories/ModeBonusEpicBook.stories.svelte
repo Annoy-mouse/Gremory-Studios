@@ -2,7 +2,7 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 
 	const { Story } = defineMeta({
-		title: 'MODE_BUY_NORMAL/book',
+		title: 'MODE_BONUS_EPIC/book',
 	});
 </script>
 
@@ -18,7 +18,7 @@
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
 	import { playBet } from '../game/utils';
-	import books from './data/books_buy_normal';
+	import books from './data/books_bonus_epic';
 
 	const play = async (book: (typeof books)[number]) => {
 		console.log('Playing book', book.id, 'paying', book.payoutMultiplier, 'x');

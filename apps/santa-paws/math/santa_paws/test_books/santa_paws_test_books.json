@@ -1,7 +1,7 @@
 [
  {
   "name": "paid_feature_two_mults_zero_pay",
-  "mode": "mult_drop",
+  "mode": "bonus_xdrop",
   "note": "Opening grid holds exactly two Multiplier Wilds on different reels; no win.",
   "payoutMultiplier": 0,
   "book": {
@@ -137,7 +137,7 @@
  },
  {
   "name": "guaranteed_refill_ends_chain",
-  "mode": "buy_super",
+  "mode": "bonus_super",
   "note": "A win, then a refill with a guaranteed new Multiplier Wild that forms no win: the spin ends.",
   "payoutMultiplier": 20340,
   "book": {
@@ -4931,7 +4931,7 @@
  },
  {
   "name": "used_mult_clears",
-  "mode": "mult_drop",
+  "mode": "bonus_xdrop",
   "note": "A Multiplier Wild pays, clears in the next tumble, and the next win is paid without its value.",
   "payoutMultiplier": 6420,
   "book": {
@@ -5487,7 +5487,7 @@
  },
  {
   "name": "bonus_one_or_two_scatters_nothing",
-  "mode": "buy_normal",
+  "mode": "bonus_normal",
   "note": "Free spins showing one or two Scatters: teases, no award.",
   "payoutMultiplier": 1350,
   "book": {
@@ -7565,7 +7565,7 @@
  },
  {
   "name": "bonus_three_scatters_retrigger",
-  "mode": "buy_normal",
+  "mode": "bonus_normal",
   "note": "Exactly three Scatters in a free spin retrigger the same tier (+5 spins).",
   "payoutMultiplier": 87930,
   "book": {

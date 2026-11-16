@@ -58,11 +58,11 @@ Everything about the Santa Paws math lives here. The game itself is described in
 |---|---:|---|
 | Base (`base`) | 1× | Normal spin |
 | Bonus Enhancer (`enhancer`) | 3× | A bonus (any tier) is **5× as likely**: 1 in 50 instead of 1 in 250 |
-| Normal buy (`buy_normal`) | 100× | Starts the Normal bonus |
-| Super buy (`buy_super`) | 200× | Starts the Super bonus |
-| Legendary buy (`buy_legendary`) | 1,000× | Starts the Legendary bonus |
-| Multiplier Drop (`mult_drop`) | 75× | Opens with exactly two Multiplier Wilds (2×–1,000×) on different reels; no Scatters, no bonus |
-| Degen Spin (`degen`) | 1,000× | Opens with exactly two Multiplier Wilds (50×–1,000×); no A K Q J, no regular Wild; may pay 0; no bonus |
+| Normal buy (`bonus_normal`) | 100× | Starts the Normal bonus |
+| Super buy (`bonus_super`) | 200× | Starts the Super bonus |
+| Legendary buy (`bonus_epic`) | 1,000× | Starts the Legendary bonus |
+| Multiplier Drop (`bonus_xdrop`) | 75× | Opens with exactly two Multiplier Wilds (2×–1,000×) on different reels; no Scatters, no bonus |
+| Degen Spin (`bonus_degen`) | 1,000× | Opens with exactly two Multiplier Wilds (50×–1,000×); no A K Q J, no regular Wild; may pay 0; no bonus |
 
 **Bonus odds** (exact)
 
@@ -167,7 +167,7 @@ From `apps/santa-paws/math-sdk` (open a terminal there first: `cd apps/santa-paw
 .\env\Scripts\python.exe games/santa_paws/rtp_check.py        # 10 M rounds per mode from the published files
 ```
 
-Variants: `run.py smoke` (4,000 rounds per mode, about a minute), `run.py raw` (simulate only), `run.py nosims` (re-weight and re-check existing books), `run.py only=degen` (re-simulate some modes). `probe.py` gives quick natural numbers while tuning.
+Variants: `run.py smoke` (4,000 rounds per mode, about a minute), `run.py raw` (simulate only), `run.py nosims` (re-weight and re-check existing books), `run.py only=bonus_degen` (re-simulate some modes). `probe.py` gives quick natural numbers while tuning.
 
 What to read at the end of a run (`last_run.log`):
 

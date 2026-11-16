@@ -91,7 +91,7 @@ Shared engine code, such as `pixi-svelte`, `components-*`, `utils-*`, and `state
 | --- | --- |
 | `MODE_BASE / book / random` | Play a random base-game round end to end. |
 | `MODE_BASE / book / normal · super · legendary · hidden bonus` | A base round that triggers that bonus tier. |
-| `MODE_ENHANCER`, `MODE_BUY_NORMAL`, `MODE_BUY_SUPER`, `MODE_BUY_LEGENDARY`, `MODE_MULT_DROP`, `MODE_DEGEN` / `book / random` | A random round of that mode. |
+| `MODE_ENHANCER`, `MODE_BONUS_NORMAL`, `MODE_BONUS_SUPER`, `MODE_BONUS_EPIC`, `MODE_BONUS_XDROP`, `MODE_BONUS_DEGEN` / `book / random` | A random round of that mode. |
 | `TEST_BOOKS / scenario / …` | The eight test outcomes: two Multiplier Wilds paying 0, guaranteed refill ending the chain, used Multiplier Wild clearing, 1–2 bonus Scatters (no award), 3 bonus Scatters retriggering, six Scatters entering Hidden, Hidden paying 91,500×, a round reaching the cap. |
 | `COMPONENTS / <Game>` | The loading screen and full game shell. |
 | `COMPONENTS / <Symbol>` | Every symbol in every state. |
@@ -235,7 +235,7 @@ Then open <http://localhost:3001/?sessionID=local&rgs_url=localhost:7080&lang=en
 In development builds, plain <http://localhost:3001/> works too: if the address has no `rgs_url` (and isn't a replay link), the game reloads once with these local settings added. Without them the game would fail with "Failed to fetch" after the loading screen. Production builds never do this; on Stake the address always comes from Stake.
 
 - The demo balance is **$1,000** (`--balance`, `--currency`) and resets on every page load (each `/wallet/authenticate`). The one exception is a round that is still open: then the balance and the round are kept, so reloading shows the Resume / Skip to result prompt as on Stake.
-- Bet ladder $0.01–$500 (Santa Paws' max-bet template), all seven modes (`BASE`, `ENHANCER`, `BUY_NORMAL`, `BUY_SUPER`, `BUY_LEGENDARY`, `MULT_DROP`, `DEGEN`) with their real costs.
+- Bet ladder $0.01–$500 (Santa Paws' max-bet template), all seven modes (`BASE`, `ENHANCER`, `BONUS_NORMAL`, `BONUS_SUPER`, `BONUS_EPIC`, `BONUS_XDROP`, `BONUS_DEGEN`) with their real costs.
 - Errors as on Stake: `ERR_IPB` (not enough balance), `ERR_BE` (a round is still open), `ERR_VAL` (bad mode or bet).
 - The server log prints every bet: mode, cost, which book was played, its payout and the balance.
 - HTTPS: Stake requires the game to call the RGS over HTTPS. In **development builds only**, `src/game/devLocalRgs.ts` sends `https://localhost` calls over plain HTTP (port 7080), so no certificate is needed. Production builds don't include it. The server also listens on `https://localhost:7443` with a self-signed certificate, for tools that need HTTPS.
