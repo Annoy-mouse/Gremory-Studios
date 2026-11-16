@@ -1,13 +1,13 @@
 Drawing 10,000,000 rounds per mode from the published lookup tables (seed 20261112)
 
 mode             cost   exact RTP   drawn RTP             95% range      z  agrees  hit rate  top win drawn  max-win rounds
-base                1    96.7000%    98.5059%     96.57%-100.45%    +1.82     yes     38.3%      91,500.0x               4   (1s)
-enhancer            3    96.7000%    98.2646%     95.60%-100.93%    +1.15     yes     39.0%      91,500.0x              21   (1s)
-buy_normal        100    96.7000%    96.7500%     96.60%-96.90%     +0.66     yes     99.9%      12,029.4x               0   (1s)
-buy_super         200    96.7000%    96.6365%     96.41%-96.86%     -0.56     yes    100.0%      36,010.6x               0   (1s)
-buy_legendary   1,000    96.7000%    96.7243%     96.68%-96.77%     +0.97     yes    100.0%      73,785.1x               0   (1s)
-mult_drop          75    96.7000%    96.6634%     96.42%-96.91%     -0.30     yes     70.1%      30,700.0x               0   (1s)
-degen           1,000    96.7000%    96.8453%     96.74%-96.95%     +2.63     yes     82.8%      68,128.0x               0   (1s)
+base                1    96.7000%    98.5059%     96.57%-100.45%    +1.82     yes     38.3%      91,500.0x               4   (2s)
+enhancer            3    96.7000%    98.2646%     95.60%-100.93%    +1.15     yes     39.0%      91,500.0x              21   (2s)
+bonus_normal      100    96.7000%    96.7500%     96.60%-96.90%     +0.66     yes     99.9%      12,029.4x               0   (1s)
+bonus_super       200    96.7000%    96.6365%     96.41%-96.86%     -0.56     yes    100.0%      36,010.6x               0   (1s)
+bonus_epic      1,000    96.7000%    96.7243%     96.68%-96.77%     +0.97     yes    100.0%      73,785.1x               0   (1s)
+bonus_xdrop        75    96.7000%    96.6634%     96.42%-96.91%     -0.30     yes     70.1%      30,700.0x               0   (2s)
+bonus_degen     1,000    96.7000%    96.8453%     96.74%-96.95%     +2.63     yes     82.8%      68,128.0x               0   (2s)
 
 Exact RTP = weighted average over the whole published table (what Stake computes at publish time).
 Drawn RTP = average of the rounds drawn above; 95% range = drawn +/- 1.96 x SD / sqrt(rounds).
