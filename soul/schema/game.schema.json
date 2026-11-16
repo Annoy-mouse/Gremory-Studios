@@ -1,0 +1,105 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "gremory-soul-game",
+	"title": "Gremory soul game definition",
+	"description": "Editor help (autocomplete, hover text, typos) for soul/games/*.json and soul/_template/*.json. The full rules (cross-references, paylines vs reels, bet modes, inheritance) are in schema/validate.mjs and run with `node soul/cli.mjs validate`. Every field is optional here because a file may inherit it; validate checks the merged result.",
+	"type": "object",
+	"additionalProperties": false,
+	"definitions": {
+		"positive": { "type": "number", "exclusiveMinimum": 0 },
+		"fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+		"symbolName": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+		"strip": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+		"betMode": {
+			"description": "A math-sdk BetMode. null removes an inherited mode.",
+			"type": ["object", "null"],
+			"additionalProperties": false,
+			"properties": {
+				"$comment": { "type": "string" },
+				"cost": { "$ref": "#/definitions/positive", "description": "Price in multiples of the base bet. The base mode costs 1." },
+				"feature": { "type": "boolean", "description": "Stays active spin after spin (e.g. a bonus enhancer). math-sdk is_feature." },
+				"buyBonus": { "type": "boolean", "description": "A one-off bonus buy. math-sdk is_buybonus." },
+				"rtp": { "$ref": "#/definitions/fraction", "description": "Defaults to the game rtp." },
+				"max_win": { "$ref": "#/definitions/positive", "description": "Defaults to the game wincap. Documented ceiling: 1,000,000x." },
+				"description": { "type": "string", "description": "Frontend note; nothing in the engine reads it." }
+			}
+		},
+		"padding": {
+			"oneOf": [
+				{ "const": "", "description": "No strips. Only for reelMotion \"cascading\"." },
+				{ "type": "array", "description": "One strip of symbol names per reel.", "items": { "$ref": "#/definitions/strip" } },
+				{
+					"type": "object",
+					"description": "Generate strips from symbol weights (deterministic).",
+					"additionalProperties": false,
+					"required": ["weights"],
+					"properties": {
+						"$comment": { "type": "string" },
+						"weights": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
+						"length": { "type": "integer", "minimum": 1, "description": "Symbols per strip (default 60)." },
+						"seed": { "type": "integer", "description": "Change to get a different shuffle (default 1)." }
+					}
+				},
+				{ "type": "null", "description": "Remove an inherited gameType." }
+			]
+		}
+	},
+	"properties": {
+		"$schema": { "type": "string" },
+		"$comment": { "type": "string" },
+		"extends": { "type": "string", "description": "Template in _template/ or another game in games/ to inherit from." },
+		"app": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*$", "description": "Folder under apps/ that `build --install` writes src/game/config.ts into. Never inherited." },
+		"winType": { "enum": ["lines", "ways", "cluster", "scatter", "other"], "description": "math-sdk win_type." },
+		"reelMotion": { "enum": ["spinning", "cascading"], "description": "Which utils-slots reel the app uses: createReelForSpinning (needs padding strips) or createReelForCascading." },
+		"wincap": { "$ref": "#/definitions/positive", "description": "math-sdk wincap, x bet. Default max_win of every bet mode." },
+		"socialSafe": { "type": "boolean", "description": "Mode names are checked for terms restricted in social (stake.us) mode: unset warns, true makes it an error (the game must ship on stake.us), false turns it off (stake.com only)." },
+		"released": { "type": "boolean", "description": "The game is live: build refuses to change its output without --force. Never inherited." },
+		"providerName": { "type": "string" },
+		"gameName": { "type": "string", "description": "Display name. Must be set in the game file itself." },
+		"gameID": { "type": "string", "pattern": "^([A-Za-z0-9_]+|<fill in.*)$", "description": "math-sdk game_id. Must be set in the game file itself." },
+		"rtp": { "$ref": "#/definitions/fraction" },
+		"numReels": { "type": "integer", "minimum": 1 },
+		"numRows": {
+			"description": "Rows per reel: one number for every reel, or a list with one per reel.",
+			"oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "array", "items": { "type": "integer", "minimum": 1 } }]
+		},
+		"betModes": { "type": "object", "additionalProperties": { "$ref": "#/definitions/betMode" } },
+		"paylines": {
+			"description": "winType lines only: id → row index per reel. null removes inherited paylines.",
+			"type": ["object", "null"],
+			"additionalProperties": { "type": ["array", "null"], "items": { "type": "integer", "minimum": 0 } }
+		},
+		"symbols": {
+			"description": "Symbol name → {} or { \"special_properties\": [...] }. null removes an inherited symbol.",
+			"type": "object",
+			"propertyNames": { "$ref": "#/definitions/symbolName" },
+			"additionalProperties": {
+				"type": ["object", "null"],
+				"additionalProperties": false,
+				"properties": {
+					"$comment": { "type": "string" },
+					"special_properties": { "type": "array", "items": { "enum": ["wild", "scatter", "multiplier", "prize"] } }
+				}
+			}
+		},
+		"symbolOrder": {
+			"description": "Optional: every symbol name, in the order the engine config lists them. Apps iterate config.symbols, e.g. to list paying symbols in an info panel.",
+			"type": "array",
+			"items": { "$ref": "#/definitions/symbolName" }
+		},
+		"paytable": {
+			"description": "Symbol → { count: pay (x bet) }. Counts may be ranges like \"13-36\". null removes an entry.",
+			"type": "object",
+			"additionalProperties": {
+				"type": ["object", "null"],
+				"propertyNames": { "pattern": "^(\\d+(-\\d+)?|\\$comment)$" },
+				"additionalProperties": { "type": ["number", "string", "null"] }
+			}
+		},
+		"paddingReels": {
+			"description": "gameType (basegame, freegame, ...) → padding strips shown while reels spin.",
+			"type": "object",
+			"additionalProperties": { "$ref": "#/definitions/padding" }
+		}
+	}
+}

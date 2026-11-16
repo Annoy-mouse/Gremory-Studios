@@ -1,0 +1,22 @@
+{
+	"description": "Payline uses row 3 on a 3-row grid (rows are 0-2)",
+	"expect": [
+		"E_PAYLINE_ROW"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paylines": {
+				"21": [
+					0,
+					1,
+					3,
+					1,
+					0
+				]
+			}
+		}
+	}
+}

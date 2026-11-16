@@ -1,0 +1,32 @@
+{
+	"description": "Words that only contain a term are fine: paylines, stakeholder, budget",
+	"expect": [],
+	"absent": [
+		"W_SOCIAL_NAME",
+		"E_SOCIAL_NAME"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"paylines": {
+					"cost": 10,
+					"feature": true,
+					"buyBonus": false
+				},
+				"stakeholder": {
+					"cost": 20,
+					"feature": true,
+					"buyBonus": false
+				},
+				"budget": {
+					"cost": 30,
+					"feature": true,
+					"buyBonus": false
+				}
+			}
+		}
+	}
+}

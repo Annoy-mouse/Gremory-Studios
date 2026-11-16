@@ -1,0 +1,20 @@
+{
+	"description": "A 33-character mode name",
+	"expect": [
+		"E_BETMODE_NAME_LEN"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+					"cost": 10,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

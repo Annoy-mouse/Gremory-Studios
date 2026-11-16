@@ -1,0 +1,20 @@
+{
+	"description": "A docs-only term: pay_day",
+	"expect": [
+		"W_SOCIAL_NAME"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"pay_day": {
+					"cost": 10,
+					"feature": true,
+					"buyBonus": false
+				}
+			}
+		}
+	}
+}

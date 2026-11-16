@@ -1,0 +1,21 @@
+{
+	"description": "A multi-word phrase in a mode name: win_feature",
+	"expect": [
+		"E_SOCIAL_NAME"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"socialSafe": true,
+			"betModes": {
+				"win_feature": {
+					"cost": 10,
+					"feature": true,
+					"buyBonus": false
+				}
+			}
+		}
+	}
+}

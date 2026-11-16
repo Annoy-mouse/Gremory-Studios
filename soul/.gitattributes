@@ -1,0 +1,2 @@
+# Shell hooks must keep LF endings, or Git for Windows' sh fails on the trailing \r.
+hooks/* text eol=lf
