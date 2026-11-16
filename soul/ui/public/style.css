@@ -70,6 +70,9 @@ a { color: var(--accent); }
 .top nav a { text-decoration: none; color: var(--text); }
 .top nav a:hover { color: var(--accent); }
 .hint { color: var(--muted); font-size: 12.5px; }
+/* a game with only the base mode: point at where modes are added */
+tr.empty-modes td { background: var(--own); color: var(--own-text); border-radius: 6px; padding: 10px 12px; }
+.add-mode-first { margin-top: 8px; }
 
 main { max-width: 1100px; margin: 0 auto; padding: 16px; }
 h1 { font-size: 20px; margin: 4px 0 12px; }
@@ -99,7 +102,7 @@ input, select, textarea {
 	font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 4px 6px; max-width: 100%;
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-input.num { width: 7em; }
+input.num { width: 9em; } /* room for placeholders like "7 (inherited)" */
 /* a value with a unit: the box, then its "%" or "x" label */
 .unit { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .unit input.num { width: 11.5em; font-variant-numeric: tabular-nums; }
@@ -107,7 +110,7 @@ input.num { width: 7em; }
 .pair .unit input.num { width: 6em; }
 .pair .unit input.num:placeholder-shown { width: 9.5em; } /* room for "0.5x (inherited)" */
 .pair .remove-count { margin-left: 6px; font-weight: 700; }
-input.short { width: 6em; }
+input.short { width: 9em; }
 textarea { width: 100%; min-height: 90px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
 input.inherited, textarea.inherited, select.inherited { color: var(--muted); }
 

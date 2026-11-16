@@ -77,7 +77,7 @@ Engine fields keep the engine's own names (from the math SDK's `make_fe_config()
 **Inheritance rules:**
 - Objects merge key by key.
 - Lists and values replace.
-- `null` deletes an inherited key (`"bonus": null` drops the preset's bonus mode).
+- `null` deletes an inherited key (`"H5": null` in `symbols` drops a preset's symbol).
 - One symbol's pay row and one gameType's padding are replaced whole, never merged count by count. Otherwise a template edit could change a game's pays without the game file showing it.
 - `$comment` keys are notes and are ignored.
 
@@ -106,6 +106,8 @@ The game file is the only place a value is written. The generated files enforce 
 | `ways` | `apps/ways` sample: 5x3, cascading. |
 | `cluster` | `apps/cluster` sample: 7x7, pays 5–36, cascading. |
 | `scatter` | `apps/scatter` sample: 6x5, pays 8–30 (the sample's 31–36 can't happen on 30 cells), cascading. |
+
+Every template gives a new game only the `base` bet mode. Bonus buys and feature modes are the game designer's, so each game adds its own in `betModes`.
 
 ## Games
 

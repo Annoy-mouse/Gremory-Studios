@@ -10,6 +10,9 @@
 			"gameID": "test_game",
 			"betModes": {
 				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
 					"rtp": 1.5
 				}
 			}

@@ -10,7 +10,9 @@
 			"gameID": "test_game",
 			"betModes": {
 				"bonus": {
-					"cost": 0.5
+					"cost": 0.5,
+					"feature": false,
+					"buyBonus": true
 				}
 			}
 		}

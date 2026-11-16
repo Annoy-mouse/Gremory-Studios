@@ -6,9 +6,6 @@
 	"reelMotion": "spinning",
 	"numReels": 5,
 	"numRows": 3,
-	"betModes": {
-		"bonus": { "cost": 100, "feature": false, "buyBonus": true }
-	},
 	"paylines": {
 		"1": [0, 0, 0, 0, 0],
 		"2": [1, 1, 1, 1, 1],

@@ -11,6 +11,9 @@
 			"rtp": 0.96,
 			"betModes": {
 				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
 					"rtp": 0.967
 				}
 			}
