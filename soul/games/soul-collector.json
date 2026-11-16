@@ -1,6 +1,6 @@
 {
 	"$schema": "../schema/game.schema.json",
-	"$comment": "Values from the math (apps/soul-collector/math/soul/run.py, rev 4) via the SDK's own config_fe_soul.json. Not installed yet: the app's code still uses the cluster sample's symbols.",
+	"$comment": "Values from the math (apps/soul-collector/math/soul/run.py, rev 4) via the SDK's own config_fe_soul.json. Installed into apps/soul-collector; the app shows placeholder art until the symbol art exists.",
 	"extends": "base",
 	"app": "soul-collector",
 	"gameName": "Soul Collector",
