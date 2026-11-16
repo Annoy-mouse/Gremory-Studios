@@ -11,7 +11,6 @@
 	"numRows": 4,
 	"betModes": {
 		"base": { "description": "Base game" },
-		"bonus": null,
 		"enhancer": { "cost": 3, "feature": true, "buyBonus": false, "description": "Bonus Enhancer: any bonus 5x as likely" },
 		"bonus_normal": { "cost": 100, "feature": false, "buyBonus": true, "description": "Get the Normal bonus (3 Scatters)" },
 		"bonus_super": { "cost": 200, "feature": false, "buyBonus": true, "description": "Get the Super bonus (4 Scatters)" },

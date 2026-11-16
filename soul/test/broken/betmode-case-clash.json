@@ -9,6 +9,11 @@
 			"gameName": "Test",
 			"gameID": "test_game",
 			"betModes": {
+				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true
+				},
 				"Bonus": {
 					"cost": 10,
 					"feature": false,

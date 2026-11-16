@@ -103,6 +103,11 @@
 					"cost": 28,
 					"feature": false,
 					"buyBonus": true
+				},
+				"buy_19": {
+					"cost": 29,
+					"feature": false,
+					"buyBonus": true
 				}
 			}
 		}

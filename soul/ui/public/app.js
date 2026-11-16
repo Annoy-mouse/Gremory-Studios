@@ -339,10 +339,17 @@ async function editorView(name) {
 			slotsForRows.push({ prefix: `betModes.${mode}`, el: modeFindings });
 			return [h('tr', {}, h('td', {}, h('strong', { class: 'mono' }, mode), h('div', { class: 'expanded' }, origin)), cols.map(([k, kind]) => cell(k, kind)), actions), h('tr', {}, h('td', { colspan: cols.length + 2 }, modeFindings))];
 		});
-		const newName = h('input', { placeholder: 'new_mode', class: 'mono', size: 18 });
+		// templates give only the base mode: bonus buys and feature modes are the designer's to add
+		const onlyBase = names.every((n) => n === 'base' || own[n] === null);
+		const newName = h('input', { placeholder: onlyBase ? 'mode name, e.g. bonus_normal' : 'new_mode', class: 'mono', size: 26, 'aria-label': 'new mode name' });
+		const add = () => { const n = newName.value.trim(); if (n) setMode(n, { cost: 1, feature: false, buyBonus: false }, true); };
+		newName.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+		const hint = onlyBase
+			? h('tr', { class: 'empty-modes' }, h('td', { colspan: cols.length + 2 }, h('strong', {}, 'Add your bonus and feature modes here.'), ' Templates give a new game only the base mode. Name a mode below, then set its cost and whether it is a bonus buy or a feature.'))
+			: null;
 		return h('div', {},
-			h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Mode'), cols.map(([k]) => h('th', {}, k)), h('th', {}, ''))), h('tbody', {}, rows))),
-			h('div', { class: 'row' }, newName, h('button', { class: 'small', onclick: () => { const n = newName.value.trim(); if (n) setMode(n, { cost: 1, feature: false, buyBonus: false }, true); } }, 'Add mode')));
+			h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Mode'), cols.map(([k]) => h('th', {}, k)), h('th', {}, ''))), h('tbody', {}, rows, hint))),
+			h('div', { class: `row${onlyBase ? ' add-mode-first' : ''}` }, newName, h('button', { class: onlyBase ? 'small primary' : 'small', onclick: add }, 'Add mode')));
 	}
 
 	// symbols ---------------------------------------------------------------------------------------
