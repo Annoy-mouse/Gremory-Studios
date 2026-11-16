@@ -21,7 +21,7 @@
 - [x] Gremory HUD, bonus buy menu (5 modes, `src/game/betModeMeta.ts`), game info (`src/game/hudInfo.ts`)
 - [x] Stake: Gremory ident (CSP-safe sound), WebGL renderer, resume / skip to result, local RGS, dev HTTP shim
 - [x] `SCATTER_EVENTS_REV4.md` in `docs/`; rev 4 math (`soul_rev4.zip`) in `math/soul/`, 148 tests passing
-- [ ] Find `make_configs.py`, `run_optimizer.py`, `report.py`, `check_books.py`, `scatter_stats.py` (not in the zip)
+- [x] Pipeline scripts (`make_configs.py`, `run_optimizer.py`, `report.py`, `check_books.py`, `scatter_stats.py`) from the Drive working folder
 - [ ] `src/game/config.ts` from the math's `config_fe_soul.json` (still the cluster sample's)
 - [ ] Book adapter / event handlers: `reveal`, `cascade`, `featureSpin`, `scatterLanding`, `freegame_trigger` (incl. `tieBreak`); the app still plays the sample's events
 - [ ] Storybook sample books per mode from the published math (`src/stories/data`)

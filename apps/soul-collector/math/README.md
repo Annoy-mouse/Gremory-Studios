@@ -8,13 +8,19 @@ writes its `library/` under `games/<game_id>/`.
 
 ```
 math/
-├── soul/                     the SDK game folder (linked to math-sdk/games/soul); from soul_rev4.zip
+├── soul/                     the SDK game folder (linked to math-sdk/games/soul); soul_rev4.zip plus the
+│                             pipeline scripts from the "soul - Copy" working folder in Drive
 │   ├── run.py                game rules, config, modes and the book generator (entry point)
+│   ├── make_configs.py       writes the SDK configs (event_config, config_fe_soul.json, ...)
+│   ├── run_optimizer.py      runs the Rust optimizer for all five modes
 │   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode
 │   ├── test_soul.py          rules test suite (148 tests; runs without the SDK)
 │   ├── test_optimization.py  optimizer setup tests
 │   ├── check_fences.py       checks every fence's target average win against its smallest win
 │   ├── ancestor_check.py     checks the optimizer's create_ancestors step converges
+│   ├── report.py             RTP, hit rate, max win and each criterion's share, per mode
+│   ├── check_books.py        books vs lookup tables: payouts, setTotalWin, finalWin, cap ("ALL MODES OK")
+│   ├── scatter_stats.py      how often late Scatters land and features upgrade (weighted)
 │   ├── pacing.py             pacing report from the published books
 │   └── library/              generated: books, configs, optimization_files, publish_files (gitignored)
 ├── optimizer/
@@ -44,12 +50,16 @@ python games/soul/check_fences.py       # from the SDK root: needs the SDK on th
 ## Generating books (from the SDK root)
 
 ```
-python games/soul/run.py
+python games/soul/run.py              # 1. generate books
+python games/soul/make_configs.py     # 2. generate_configs (after OptimizationSetup)
+python games/soul/run_optimizer.py    # 3. optimize the lookup tables
+python games/soul/report.py           # 4. checks: RTP / hit rate / criteria per mode
+python games/soul/check_books.py      #    books match the lookup tables ("ALL MODES OK")
+python games/soul/scatter_stats.py    #    late Scatter and upgrade rates
+python games/soul/pacing.py
 ```
 
-This writes the books to `games/soul/library/` (here: `math/soul/library/`). The rest of the rev 4 pipeline
-(`make_configs.py`, `run_optimizer.py`, `report.py`, `check_books.py`, `scatter_stats.py`, listed in
-[docs/math-status.md](../docs/math-status.md)) was not in `soul_rev4.zip`. Add those scripts here when they turn up.
+The report scripts read `games/soul/library/...`, so run them from the SDK root.
 
 The final files land in `math/soul/library/publish_files/` (`index.json`, `books_<mode>.jsonl.zst`,
 `lookUpTable_<mode>_0.csv`). That folder is what the local RGS serves and what gets uploaded to Stake. Expected
