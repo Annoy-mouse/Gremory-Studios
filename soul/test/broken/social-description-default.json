@@ -1,0 +1,24 @@
+{
+	"description": "No socialSafe: a description saying \"Buy the bonus\" warns",
+	"expect": [
+		"W_SOCIAL_DESCRIPTION"
+	],
+	"absent": [
+		"E_SOCIAL_DESCRIPTION"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus_normal": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"description": "Buy the Normal bonus"
+				}
+			}
+		}
+	}
+}

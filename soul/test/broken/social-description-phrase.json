@@ -1,0 +1,21 @@
+{
+	"description": "A multi-word phrase in a description: \"win feature\"",
+	"expect": [
+		"W_SOCIAL_DESCRIPTION"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus_normal": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"description": "A guaranteed win   feature"
+				}
+			}
+		}
+	}
+}

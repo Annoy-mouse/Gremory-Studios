@@ -1,0 +1,24 @@
+{
+	"description": "socialSafe false (stake.com only): the description is not flagged",
+	"expect": [],
+	"absent": [
+		"W_SOCIAL_DESCRIPTION",
+		"E_SOCIAL_DESCRIPTION"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"socialSafe": false,
+			"betModes": {
+				"bonus_normal": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"description": "Buy the Normal bonus"
+				}
+			}
+		}
+	}
+}
