@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { LayoutDashboard, SlidersHorizontal, Play, ChartColumn, Bot, Package, Settings as SettingsIcon, Plus, LoaderCircle } from '@lucide/svelte';
+  import { LayoutDashboard, SlidersHorizontal, Play, ChartColumn, Bot, Package, Settings as SettingsIcon, Plus, LoaderCircle, ScrollText, Gauge } from '@lucide/svelte';
   import type { MathProject } from '@shared/math.ts';
   import { api, errorMessage, unwrap } from '../lib/api.ts';
   import { math } from '../lib/math.svelte.ts';
@@ -12,6 +12,8 @@
   import MathMechanics from './math/MathMechanics.svelte';
   import SimulationCentre from './math/SimulationCentre.svelte';
   import MathAnalytics from './math/MathAnalytics.svelte';
+  import SimulationHistory from './math/SimulationHistory.svelte';
+  import MathOptimizer from './math/MathOptimizer.svelte';
   import MathDesigner from './math/MathDesigner.svelte';
   import PublishCentre from './math/PublishCentre.svelte';
 
@@ -27,13 +29,15 @@
   let loading = $state(false);
   let loadError = $state<string | null>(null);
 
-  const TABS: { id: MathTab; label: string; icon: typeof LayoutDashboard }[] = [
+  const TABS: { id: MathTab; label: string; icon: typeof LayoutDashboard; planned?: boolean }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'mechanics', label: 'Mechanics', icon: SlidersHorizontal },
     { id: 'simulation', label: 'Simulation', icon: Play },
-    { id: 'analytics', label: 'Analytics', icon: ChartColumn },
-    { id: 'designer', label: 'AI Designer', icon: Bot },
-    { id: 'publishing', label: 'Publishing', icon: Package },
+    { id: 'results', label: 'Results', icon: ChartColumn },
+    { id: 'history', label: 'History', icon: ScrollText },
+    { id: 'builder', label: 'Math Builder', icon: SlidersHorizontal, planned: true },
+    { id: 'optimizer', label: 'Optimizer', icon: Gauge, planned: true },
+    { id: 'designer', label: 'AI Designer', icon: Bot, planned: true },
+    { id: 'publishing', label: 'Publish Centre', icon: Package },
   ];
 
   onMount(() => {
@@ -70,6 +74,15 @@
     if (t !== lastTick) {
       lastTick = t;
       if (selected) void load(selected);
+    }
+  });
+
+  let lastJobId: string | null = null;
+  $effect(() => {
+    const id = math.job?.id ?? null;
+    if (id && id !== lastJobId) {
+      lastJobId = id;
+      if (selected && math.job?.projectId === selected) void load(selected);
     }
   });
 
@@ -140,18 +153,23 @@
             <t.icon size={16} />
             {t.label}
             {#if t.id === 'simulation' && math.job?.projectId === selected}<span class="live" title="Running"></span>{/if}
+            {#if t.planned}<span class="planned" title="Partly built: more arrives in a later phase" aria-label="planned"></span>{/if}
           </button>
         {/each}
       </nav>
       {#key selected}
         {#if tab === 'dashboard'}
           <MathDashboard projectId={selected} {game} {project} {localRuns} go={(t: MathTab) => (tab = t)} />
-        {:else if tab === 'mechanics'}
+        {:else if tab === 'builder'}
           <MathMechanics projectId={selected} {project} {advanced} onChange={(p: MathProject) => (project = p)} />
         {:else if tab === 'simulation'}
-          <SimulationCentre projectId={selected} {project} {localRuns} {advanced} go={(t: MathTab) => (tab = t)} />
-        {:else if tab === 'analytics'}
+          <SimulationCentre projectId={selected} {game} {project} {localRuns} {advanced} go={(t: MathTab) => (tab = t)} />
+        {:else if tab === 'results'}
           <MathAnalytics projectId={selected} {project} {localRuns} {advanced} initialRunId={runId} />
+        {:else if tab === 'history'}
+          <SimulationHistory projectId={selected} {project} {localRuns} {advanced} onChange={reload} go={(t: MathTab) => (tab = t)} />
+        {:else if tab === 'optimizer'}
+          <MathOptimizer {project} {advanced} go={(t: MathTab) => (tab = t)} />
         {:else if tab === 'designer'}
           <MathDesigner projectId={selected} {project} />
         {:else}
@@ -244,6 +262,8 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    max-width: 100%;
+    flex-wrap: wrap;
     width: max-content;
   }
   .tab {
@@ -252,14 +272,14 @@
     align-items: center;
     gap: 7px;
     height: 34px;
-    padding: 0 14px;
+    padding: 0 12px;
     border: 0;
     border-radius: var(--radius-sm);
     background: none;
     color: var(--text-2);
     font: inherit;
     font-weight: 500;
-    font-size: 13.5px;
+    font-size: 13px;
     cursor: pointer;
   }
   .tab:hover {
@@ -271,6 +291,12 @@
   }
   .tab.on :global(svg) {
     color: var(--brand);
+  }
+  .planned {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-3);
   }
   .live {
     width: 7px;

@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { createZstdDecompress } from 'node:zlib';
-import type { ModeResult, OutcomeRecord, PayoutBand, RawStats, WeightedStats } from '../../shared/math.ts';
+import type { EventFrequency, ModeResult, OutcomeRecord, PayoutBand, RawStats, WeightedStats } from '../../shared/math.ts';
 
 /**
  * Statistics calculated by Studio directly from the SDK's output files.
@@ -181,6 +181,47 @@ async function exists(p: string): Promise<boolean> {
   );
 }
 
+/**
+ * Streams a mode's books and measures, with the published weights, how often
+ * each event type occurs and how often a feature is triggered.
+ */
+export async function eventFrequencies(
+  booksPath: string,
+  lutPath: string,
+): Promise<{ events: EventFrequency[]; bonus: { probability: number; eventTypes: string[] } | null }> {
+  const weights = new Map<number, number>();
+  let total = 0;
+  for await (const r of readLut(lutPath)) {
+    const w = Number(r.weight);
+    weights.set(r.id, w);
+    total += w;
+  }
+  const counts = new Map<string, { n: number; w: number }>();
+  let bonusW = 0;
+  const triggerTypes = new Set<string>();
+  for await (const line of readBookLines(booksPath)) {
+    const rec = JSON.parse(line) as { id: number; events?: { type?: string }[] };
+    const w = weights.get(rec.id) ?? 0;
+    const types = new Set((rec.events ?? []).map((e) => String(e.type ?? '?')));
+    let triggered = false;
+    for (const t of types) {
+      const c = counts.get(t) ?? { n: 0, w: 0 };
+      c.n++;
+      c.w += w;
+      counts.set(t, c);
+      if (/Trigger$/.test(t)) {
+        triggered = true;
+        triggerTypes.add(t);
+      }
+    }
+    if (triggered) bonusW += w;
+  }
+  const events = [...counts.entries()]
+    .map(([type, c]) => ({ type, outcomes: c.n, probability: total > 0 ? c.w / total : 0 }))
+    .sort((a, b) => b.probability - a.probability);
+  return { events, bonus: triggerTypes.size ? { probability: total > 0 ? bonusW / total : 0, eventTypes: [...triggerTypes] } : null };
+}
+
 /** Collect per-mode results for a finished run's library folder. */
 export async function collectResults(libraryDir: string): Promise<ModeResult[]> {
   const publishDir = join(libraryDir, 'publish_files');
@@ -197,12 +238,23 @@ export async function collectResults(libraryDir: string): Promise<ModeResult[]> 
     const lut = join(publishDir, m.weights);
     const seg = join(libraryDir, 'lookup_tables', `lookUpTableSegmented_${m.name}.csv`);
     const rawLut = join(libraryDir, 'lookup_tables', `lookUpTable_${m.name}.csv`);
+    const books = join(publishDir, m.events);
+    let ev: Awaited<ReturnType<typeof eventFrequencies>> | null = null;
+    if ((await exists(lut)) && (await exists(books))) {
+      try {
+        ev = await eventFrequencies(books, lut);
+      } catch {
+        ev = null; // reported by validation; results still show the lookup-table statistics
+      }
+    }
     out.push({
       name: m.name,
       cost: Number(m.cost),
       sdk: sdkStats[m.name] ?? null,
       weighted: (await exists(lut)) ? await weightedStats(lut, Number(m.cost), (await exists(seg)) ? seg : undefined) : null,
       raw: (await exists(rawLut)) ? await rawStats(rawLut, Number(m.cost)) : null,
+      events: ev?.events ?? null,
+      bonus: ev?.bonus ?? null,
     });
   }
   return out;

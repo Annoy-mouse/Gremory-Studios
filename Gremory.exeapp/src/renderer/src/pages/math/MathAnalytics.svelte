@@ -82,7 +82,7 @@
     return Array.isArray(e.board) && Array.isArray(e.board[0]) ? (e.board as { name: string }[][]) : null;
   };
   const firstBoard = $derived(outcome?.events.map(boardOf).find(Boolean) ?? null);
-  const featureEvents = $derived(vMode?.eventTypes.filter((t) => t.probability < 0.999) ?? []);
+  const featureEvents = $derived((mode?.events ?? vMode?.eventTypes ?? []).filter((t) => t.probability < 0.999));
 </script>
 
 {#if !runs.length}
@@ -117,16 +117,22 @@
     <div class="stats">
       <div class="card stat"><span class="k"><Term term="rtp">Target RTP</Term></span><strong>{target ? pct(target) : '—'}</strong><span class="s">your target</span></div>
       <div class="card stat"><span class="k">Configured RTP</span><strong>{configured ? pct(configured.rtp, 3) : '—'}</strong><span class="s">game_config.py</span></div>
-      <div class="card stat main"><span class="k"><Term term="weightedRtp">Weighted RTP</Term></span><strong data-testid="stat-rtp">{pct(w?.rtp, 3)}</strong><span class="s">{configured && w ? `${w.rtp - configured.rtp >= 0 ? '+' : ''}${((w.rtp - configured.rtp) * 100).toFixed(3)} pts vs configured` : 'Studio, from published weights'}</span></div>
+      <div class="card stat main"><span class="k"><Term term="weightedRtp">Weighted RTP</Term></span><strong data-testid="stat-rtp">{pct(w?.rtp, 3)}</strong><span class="s" data-testid="stat-deviation"><Term term="rtpDeviation">{configured && w ? `${w.rtp - configured.rtp >= 0 ? '+' : ''}${((w.rtp - configured.rtp) * 100).toFixed(3)} pts vs configured` : 'calculated from published weights'}{target && w ? ` · ${w.rtp - target >= 0 ? '+' : ''}${((w.rtp - target) * 100).toFixed(3)} vs target` : ''}</Term></span></div>
       <div class="card stat"><span class="k">SDK RTP</span><strong>{mode.sdk ? pct(Number(mode.sdk.rtp), 3) : '—'}</strong><span class="s">{mode.sdk ? 'stats_summary.json' : 'format checks not run'}</span></div>
-      <div class="card stat"><span class="k"><Term term="rawRtp">Raw simulation RTP</Term></span><strong>{pct(mode.raw?.rtp, 2)}</strong><span class="s">unweighted, before optimisation</span></div>
+      <div class="card stat"><span class="k"><Term term="rawRtp">Simulated RTP (raw)</Term></span><strong>{pct(mode.raw?.rtp, 2)}</strong><span class="s">unweighted, before optimisation</span></div>
     </div>
     <div class="stats">
       <div class="card stat"><span class="k"><Term term="hitFrequency">Hit frequency</Term></span><strong>{pct(w?.hitFrequency)}</strong><span class="s">{oneIn(w?.hitFrequency)}</span></div>
       <div class="card stat"><span class="k"><Term term="stdDev">Std deviation</Term></span><strong>{num(w?.stdDev, 3)}</strong><span class="s">variance {num(w?.variance, 1)}</span></div>
       <div class="card stat"><span class="k">Average win</span><strong>{xMult(w?.averageWinX)}</strong><span class="s">per round, base bets</span></div>
       <div class="card stat"><span class="k"><Term term="maxWin">Max observed win</Term></span><strong>{xMult(w?.maxWinX)}</strong><span class="s">cap {xMult(configured?.wincap)}</span></div>
-      <div class="card stat"><span class="k">Outcomes</span><strong>{sims(w?.outcomes ?? 0)}</strong><span class="s"><Term term="cost">cost {xMult(mode.cost)}</Term></span></div>
+      <div class="card stat"><span class="k"><Term term="bonusFrequency">Bonus frequency</Term></span><strong data-testid="stat-bonus">{mode.bonus ? prob(mode.bonus.probability) : mode.events ? 'None' : '—'}</strong><span class="s">{mode.bonus ? mode.bonus.eventTypes.join(', ') : 'from recorded events'}</span></div>
+    </div>
+    <div class="stats four">
+      <div class="card stat"><span class="k">Simulated rounds</span><strong data-testid="stat-outcomes">{sims(w?.outcomes ?? 0)}</strong><span class="s"><Term term="cost">cost {xMult(mode.cost)} per round</Term></span></div>
+      <div class="card stat"><span class="k">Simulation duration</span><strong>{duration(run.durationMs)}</strong><span class="s">whole run, all modes</span></div>
+      <div class="card stat"><span class="k">Variance</span><strong>{num(w?.variance, 2)}</strong><span class="s">of win per round, in base bets²</span></div>
+      <div class="card stat"><span class="k">SDK std dev</span><strong>{mode.sdk ? num(Number(mode.sdk.std), 3) : '—'}</strong><span class="s">{mode.sdk ? 'stats_summary.json' : 'format checks not run'}</span></div>
     </div>
 
     <div class="charts">
@@ -155,12 +161,12 @@
         </section>
       {/if}
       <section class="card">
-        <h3>Feature frequencies</h3>
-        {#if vMode}
-          <p class="hint">Weighted share of rounds whose events include each event type (from validation).</p>
-          <BarChart ariaLabel="Feature frequencies" bars={featureEvents.map((t) => ({ label: t.type, value: t.probability, colour: '#f472b6' }))} format={(v) => prob(v)} />
+        <h3>Event frequencies</h3>
+        {#if featureEvents.length}
+          <p class="hint">Weighted share of rounds whose recorded events include each event type (events present in every round are hidden).</p>
+          <BarChart ariaLabel="Event frequencies" bars={featureEvents.map((t) => ({ label: t.type, value: t.probability, colour: '#f472b6' }))} format={(v) => prob(v)} />
         {:else}
-          <p class="hint">Validate this run in Publishing to measure feature frequencies from the books.</p>
+          <p class="hint">No feature events were recorded for this mode{mode.events ? '' : ' (the books weren’t readable)'}.</p>
         {/if}
       </section>
     </div>
@@ -289,6 +295,9 @@
     border: 1px solid rgba(240, 180, 41, 0.3);
     color: var(--text-2);
     font-size: 13px;
+  }
+  .stats.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .stats {
     display: grid;

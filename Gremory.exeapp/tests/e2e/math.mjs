@@ -103,8 +103,8 @@ assert.ok(existsSync(join(gameDir, 'game_config.py')));
 assert.ok(!existsSync(join(gameDir, 'library')));
 await shot(page, 'm03-dashboard');
 
-log('Mechanics shows the configuration loaded by the SDK');
-await page.getByTestId('math-tab-mechanics').click();
+log('Math Builder shows the configuration loaded by the SDK');
+await page.getByTestId('math-tab-builder').click();
 await page.getByText('Bet modes and simulation criteria').waitFor({ timeout: 120_000 });
 await shot(page, 'm04-mechanics');
 
@@ -114,7 +114,7 @@ await page.getByTestId('math-tab-simulation').click();
 await page.getByTestId('size-base').selectOption('1000');
 await page.getByTestId('size-bonus').selectOption('1000');
 await page.getByTestId('sim-start').click();
-await page.getByTestId('sim-log').waitFor({ timeout: 30_000 });
+await page.getByTestId('sim-log').waitFor({ state: 'attached', timeout: 30_000 });
 await shot(page, 'm05-sim-running');
 await waitForJob(page, 300_000);
 await page.getByTestId('sim-summary').waitFor({ timeout: 30_000 });
@@ -161,12 +161,15 @@ await waitForJob(page, 900_000);
 await page.getByTestId('sim-summary').waitFor();
 await shot(page, 'm09-official');
 
-const history = await page.getByTestId('run-history').innerText();
-assert.equal((history.match(/Cancelled|cancelled/g) ?? []).length >= 0, true);
+await page.getByTestId('math-tab-history').click();
+const history = await page.getByTestId('history-table').innerText();
+assert.match(history, /Cancelled/);
+assert.match(history, /Completed/);
 
 // ------------------------------------------------------------------ Analytics
 log('Analytics: weighted RTP and the outcome inspector');
-await page.getByTestId('math-tab-analytics').click();
+await page.getByTestId('math-tab-results').click();
+await page.getByTestId('analytics-run').waitFor();
 const runOpts = await page.getByTestId('analytics-run').locator('option').allInnerTexts();
 const optimisedIdx = runOpts.findIndex((o) => o.includes('optimised'));
 assert.ok(optimisedIdx >= 0);
@@ -229,8 +232,8 @@ log('Restart: the maths project, run history, results and exports are still ther
 ({ app, page, errors } = await launch());
 await page.getByTestId('nav-math').click();
 await page.getByTestId('math-tab-dashboard').waitFor({ timeout: 60_000 });
-await page.getByTestId('math-tab-simulation').click();
-const rows = await page.getByTestId('run-history').locator('tbody tr').count();
+await page.getByTestId('math-tab-history').click();
+const rows = await page.getByTestId('history-table').locator('tbody tr').count();
 assert.ok(rows >= 4, `history rows ${rows}`);
 await page.getByTestId('math-tab-publishing').click();
 await page.getByText('Export history').waitFor();

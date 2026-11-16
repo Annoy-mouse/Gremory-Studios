@@ -18,7 +18,7 @@
 
 <div class="chart" role="table" aria-label={ariaLabel}>
   {#each bars as b (b.label)}
-    <div class="row" role="row">
+    <div class="row" role="row" title="{b.label}: {format(b.value)}{b.note ? ` ${b.note}` : ''}">
       <span class="label" role="rowheader">{b.label}</span>
       <span class="track" role="cell">
         <span class="bar" style:width="{top > 0 ? Math.max(0, (b.value / top) * 100) : 0}%" style:background={b.colour ?? 'var(--brand)'}></span>
@@ -35,11 +35,15 @@
     gap: 6px;
   }
   .row {
+    border-radius: 4px;
     display: grid;
     grid-template-columns: 120px minmax(0, 1fr) 190px;
     align-items: center;
     gap: var(--s3);
     font-size: 12.5px;
+  }
+  .row:hover {
+    background: var(--surface-2);
   }
   .label {
     color: var(--text-2);

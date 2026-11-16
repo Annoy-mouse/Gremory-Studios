@@ -1,0 +1,68 @@
+{
+    "workingName": "sample ways game",
+    "frontendConfig": {
+        "file": "fe_config.json",
+        "sha256": "ca7a3c6c646b664b3fd815fcc27186099024bcb01c5c8a6f9d498aec3c04d5af"
+    },
+    "gameID": "0_0_ways",
+    "rtp": 96.7,
+    "betDenomination": 1000,
+    "minDenomination": 10,
+    "providerNumber": 0,
+    "standardForceFile": {
+        "file": "force.json",
+        "sha256": "a5c2b317197d765fd9099a3b7a02f7dce292ed81ca020d30edf932e52f716f05"
+    },
+    "bookShelfConfig": [
+        {
+            "name": "base",
+            "tables": [
+                {
+                    "file": "lookUpTable_base_0.csv",
+                    "sha256": "0d66bc59bf74681504ec1040784409e20704065acd4cdc8df39e9b7c0cc8b631"
+                }
+            ],
+            "cost": 1.0,
+            "rtp": 0.967,
+            "std": 498.14,
+            "bookLength": 100,
+            "feature": true,
+            "autoEndRoundDisabled": false,
+            "buyBonus": false,
+            "maxWin": 5000,
+            "booksFile": {
+                "file": "books_base.jsonl.zst",
+                "sha256": "878654d40569b07ae8b47e00353a6aadbd863e6c167dd61bf3200a2dbb2c1b3c"
+            },
+            "forceFile": {
+                "file": "force_record_base.json",
+                "sha256": "43432ed66a6ebcd57856eae40a24e68099ca36d64447b5c3644f0a40238a638a"
+            }
+        },
+        {
+            "name": "bonus",
+            "tables": [
+                {
+                    "file": "lookUpTable_bonus_0.csv",
+                    "sha256": "969304565dd7224e585e9d0dffc187261be6489cb26b332eb68de71ce24f9d04"
+                }
+            ],
+            "cost": 100.0,
+            "rtp": 0.967,
+            "std": 9.13,
+            "bookLength": 100,
+            "feature": false,
+            "autoEndRoundDisabled": false,
+            "buyBonus": true,
+            "maxWin": 5000,
+            "booksFile": {
+                "file": "books_bonus.jsonl.zst",
+                "sha256": "081cb05809fbdbadcbad754a3ffeddf13e31465cf173478ff0ea88dec54eaa6f"
+            },
+            "forceFile": {
+                "file": "force_record_bonus.json",
+                "sha256": "380c8f418db611aeaa2feec85b59c8bd1968e4dbbff06135e23c08e147d1cf31"
+            }
+        }
+    ]
+}

@@ -68,7 +68,16 @@ Math Studio runs the **official Python Math SDK** on your computer. Studio never
 2. Studio uses the SDK's own `env\` (or `.venv\`) Python. If anything is missing, use **Configure Python** → **Install requirements** to create a separate Studio environment. Your SDK folder is not touched.
 3. Optimisation needs Rust (`cargo`). Install it from rustup.rs. The first optimised run compiles the optimiser, which takes a few minutes.
 
-**Workflow:** Math Studio → choose the game → *Set up maths* from an official example (or one of your SDK games) → Simulation → Analytics → Publishing → **Save Publish Files** / **Export Publish ZIP**.
+**Workflow:** Math Studio → choose the game → *Set up maths* from an official example, or connect one of your SDK games (it's validated by loading it with the SDK before linking) → **Run Simulation** → Results → History → Publish Centre → **Save Publish Files** / **Export Publish ZIP**.
+
+Math Studio sections:
+- **Dashboard:** current game, mathematical overview (target / configured / calculated / simulated figures, each labelled) and system status.
+- **Simulation:** settings, live monitor with real stages and worker progress, warning and error counts, and a developer console (collapsed in Beginner mode).
+- **Results:** every statistic labelled with its source, plus charts and the outcome inspector.
+- **History:** every run, including failed and cancelled ones. You can compare two runs, run one again with its saved settings, open its logs or output, approve it, or remove it.
+- **Planned sections:** Math Builder, Optimizer and AI Designer, marked with a small ring in the tab bar. Each shows what already works with the SDK.
+
+Unit tests in `tests/unit/fixtures.test.ts` check the parsers against **real SDK output** (`tests/fixtures/sdk-0_0_ways-100`) and against truncated or malformed copies of it.
 
 | What | Where | In Git? |
 | --- | --- | --- |
@@ -137,7 +146,8 @@ src/
 pnpm typecheck     # tsc (main/preload/shared) + svelte-check (renderer), warnings fail
 pnpm test:unit     # schema + project service (create/rename/remove/import/persistence/concurrency)
 pnpm test:e2e      # builds, then drives the real app with Playwright across 3 launches
-GS_MATH_SDK=C:\path\to\math-sdk pnpm test:e2e:math   # Math Studio against a real SDK (takes several minutes)
+GS_MATH_SDK=C:\path\to\math-sdk pnpm test:e2e:phase2 # Phase 2: dashboard, 100/1,000 sims, results = SDK output, history, cancel, invalid paths (~30 s)
+GS_MATH_SDK=C:\path\to\math-sdk pnpm test:e2e:math   # Full workflow incl. optimisation, validation and export (several minutes)
 pnpm package:win   # NSIS installer + zip in release/
 ```
 

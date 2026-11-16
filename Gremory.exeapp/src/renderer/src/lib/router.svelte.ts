@@ -1,6 +1,6 @@
 import type { ModuleId } from './modules.ts';
 
-export type MathTab = 'dashboard' | 'mechanics' | 'simulation' | 'analytics' | 'designer' | 'publishing';
+export type MathTab = 'dashboard' | 'builder' | 'simulation' | 'results' | 'history' | 'optimizer' | 'designer' | 'publishing';
 
 export type Route =
   | { page: Exclude<ModuleId, 'project' | 'create' | 'math'> }

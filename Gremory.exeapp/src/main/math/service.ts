@@ -256,10 +256,20 @@ export class MathService {
     return this.adopt(projectId, dir, 'folder', basename(dir), null);
   }
 
+  /** Structural check of a Math SDK game folder before it is linked to a Studio game. */
+  private async checkGameFolder(dir: string): Promise<void> {
+    const required = ['game_config.py', 'gamestate.py'];
+    const missing: string[] = [];
+    for (const f of required) if (!(await stat(join(dir, f)).then((x) => x.isFile(), () => false))) missing.push(f);
+    if (missing.length) throw fail(`That folder isn’t a Math SDK game: ${missing.join(' and ')} not found.`);
+  }
+
   private async adopt(projectId: string, sourceDir: string, kind: MathProject['source']['kind'], name: string, rev: string | null): Promise<MathProject> {
     return this.lock(projectId).run(async () => {
       if (await this.load(projectId)) throw fail('This game already has a maths project.', 'ALREADY_EXISTS');
+      await this.checkGameFolder(sourceDir);
       const mathDir = await this.mathDir(projectId);
+      const mathDirExisted = await stat(mathDir).then(() => true, () => false);
       const gameId = basename(sourceDir);
       if (!/^[A-Za-z0-9_\-]+$/.test(gameId)) throw fail('The game folder name may only contain letters, numbers, - and _.');
       const target = join(mathDir, 'game', gameId);
@@ -288,12 +298,21 @@ export class MathService {
         updatedAt: now,
       };
       await this.save(projectId, mp);
+      // Validate before linking: the SDK must be able to load the game's configuration.
       try {
         mp.description = await this.describeInternal(projectId, mp);
         mp.describedAt = new Date().toISOString();
+        for (const bm of mp.description.betModes) mp.targets.rtpByMode[bm.name] = null;
         await this.save(projectId, mp);
-      } catch {
-        /* surfaced when the user opens the Mechanics tab */
+      } catch (err) {
+        // Roll back only what this call created.
+        if (mathDirExisted) {
+          await removeDir(target);
+          await removeDir(join(mathDir, MATH_PROJECT_FILE));
+        } else {
+          await removeDir(mathDir);
+        }
+        throw fail(`The SDK could not load this game, so it was not linked.\n${(err as Error).message}`);
       }
       return mp;
     });
@@ -593,6 +612,29 @@ export class MathService {
     const dir = await this.runDir(projectId, runId);
     if (typeof mode !== 'string') throw fail('Missing mode.');
     return notableOutcomes(join(dir, 'library', 'publish_files'), mode);
+  }
+
+  /** Removes a run record (and optionally its local output). Approved runs and exported packages are never deleted. */
+  async deleteRun(projectId: string, runId: unknown, deleteOutput: unknown): Promise<MathProject> {
+    if (typeof runId !== 'string' || !/^[0-9A-Za-z-]+$/.test(runId)) throw fail('Invalid run id.');
+    if (this.d.jobs.active?.runId === runId) throw fail('This run is still in progress. Cancel it first.');
+    const mp = await this.mutate(projectId, (m) => {
+      const r = m.simulationHistory.find((x) => x.id === runId);
+      if (!r) throw fail('Run not found.', 'NOT_FOUND');
+      if (m.approvedRunId === runId) throw fail('This run is approved. Remove the approval before deleting it.');
+      m.simulationHistory = m.simulationHistory.filter((x) => x.id !== runId);
+      m.validations = m.validations.filter((v) => v.runId !== runId);
+      // Export records stay: they document packages saved outside Studio, which are never touched.
+      return m;
+    });
+    if (deleteOutput === true) await removeDir(join(await this.localDir(projectId), 'runs', runId));
+    return mp;
+  }
+
+  async runPaths(projectId: string, runId: unknown): Promise<{ outputDir: string; logFile: string; available: boolean }> {
+    if (typeof runId !== 'string' || !/^[0-9A-Za-z-]+$/.test(runId)) throw fail('Invalid run id.');
+    const dir = join(await this.localDir(projectId), 'runs', runId);
+    return { outputDir: join(dir, 'library'), logFile: join(dir, 'run.log'), available: await stat(join(dir, 'library')).then(() => true, () => false) };
   }
 
   async approveRun(projectId: string, runId: unknown, approve: unknown): Promise<MathProject> {

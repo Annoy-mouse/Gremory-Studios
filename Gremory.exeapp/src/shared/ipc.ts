@@ -154,6 +154,8 @@ export interface GremoryApi {
     inspectOutcome(projectId: string, runId: string, mode: string, id: number): Promise<Result<OutcomeRecord>>;
     notableOutcomes(projectId: string, runId: string, mode: string): Promise<Result<{ id: number; payoutX: number; probability: number }[]>>;
     approveRun(projectId: string, runId: string, approve: boolean): Promise<Result<MathProject>>;
+    deleteRun(projectId: string, runId: string, deleteOutput: boolean): Promise<Result<MathProject>>;
+    runPaths(projectId: string, runId: string): Promise<Result<{ outputDir: string; logFile: string; available: boolean }>>;
     exportReport(projectId: string, runId: string, format: 'csv' | 'json'): Promise<Result<string | null>>;
     validateRun(projectId: string, runId: string): Promise<Result<JobState>>;
     savePublishFiles(projectId: string, runId: string): Promise<Result<{ path: string; files: number; bytes: number } | null>>;
@@ -213,6 +215,8 @@ export const CHANNELS = {
   'math.inspectOutcome': 'gs:math:inspectOutcome',
   'math.notableOutcomes': 'gs:math:notableOutcomes',
   'math.approveRun': 'gs:math:approveRun',
+  'math.deleteRun': 'gs:math:deleteRun',
+  'math.runPaths': 'gs:math:runPaths',
   'math.exportReport': 'gs:math:exportReport',
   'math.validateRun': 'gs:math:validateRun',
   'math.savePublishFiles': 'gs:math:savePublishFiles',

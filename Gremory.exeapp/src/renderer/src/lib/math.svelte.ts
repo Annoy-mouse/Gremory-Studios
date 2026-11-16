@@ -1,4 +1,4 @@
-import type { JobLogLine, JobState, SdkConnectionStatus } from '@shared/math.ts';
+import type { JobLogLine, JobState, SdkConnectionStatus, SimulationSettings } from '@shared/math.ts';
 import { api, errorMessage, unwrap } from './api.ts';
 import { toasts } from './toasts.svelte.ts';
 
@@ -13,6 +13,8 @@ class MathStore {
   log = $state<JobLogLine[]>([]);
   /** Increments when a job finishes so pages can reload project data. */
   finishedTick = $state(0);
+  /** Settings handed from History (“Run again”) to the Simulation Centre. */
+  pendingSettings = $state<{ settings: SimulationSettings; from: string } | null>(null);
   private subscribed = false;
 
   async loadConnection(refresh = false): Promise<void> {
@@ -88,6 +90,10 @@ export const GLOSSARY: Record<string, string> = {
   optimisation:
     'The SDK’s Rust optimiser re-weights simulated outcomes so each mode hits its target RTP and feature frequencies. Without it, published RTPs are usually far from target.',
   criteria: 'The simulation category an outcome was generated under (from the game’s distributions, e.g. basegame, freegame, wincap, 0).',
+  bonusFrequency:
+    'How often a round triggers a feature, measured from the recorded books: the weighted share of outcomes containing a trigger event (e.g. freeSpinTrigger). Bonus-buy modes always trigger.',
+  seed: 'The SDK seeds every simulation from its index (and criteria assignment from a fixed seed), so the same settings and game code always produce the same books. It has no seed setting to change.',
+  rtpDeviation: 'Difference between the measured RTP and the RTP configured in game_config.py (or your target, where shown).',
   riskChecks: 'Stake Studio’s volatility and tail-risk limits from the SDK (utils/rgs_verification.py). Failing them lowers the maximum bet template, but does not block submission.',
   submission: 'Hard limits from the SDK that Stake Studio enforces on upload, e.g. RTP between 96.0% and 96.7% and a 1× base mode.',
 };

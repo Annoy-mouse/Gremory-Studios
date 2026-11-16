@@ -111,6 +111,8 @@ export function registerIpcHandlers(deps: HandlerDeps): void {
     'math.inspectOutcome': async (_e, id, run, mode, oid) => math.inspectOutcome(await pid(id), run, mode, oid),
     'math.notableOutcomes': async (_e, id, run, mode) => math.notable(await pid(id), run, mode),
     'math.approveRun': async (_e, id, run, approve) => math.approveRun(await pid(id), run, approve),
+    'math.deleteRun': async (_e, id, run, del) => math.deleteRun(await pid(id), run, del),
+    'math.runPaths': async (_e, id, run) => math.runPaths(await pid(id), run),
     'math.exportReport': async (_e, id, run, fmt) => math.exportReport(await pid(id), run, fmt),
     'math.validateRun': async (_e, id, run) => math.validateRun(await pid(id), run),
     'math.savePublishFiles': async (_e, id, run) => math.savePublishFiles(await pid(id), run),

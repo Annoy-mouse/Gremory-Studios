@@ -197,6 +197,19 @@ export interface ModeResult {
   weighted: WeightedStats | null;
   /** Unweighted average of the raw simulated lookup table (before optimisation). */
   raw: RawStats | null;
+  /** Weighted share of outcomes containing each event type, measured from the books. */
+  events?: EventFrequency[] | null;
+  /**
+   * Bonus/feature trigger frequency: weighted share of outcomes whose events
+   * include an event type ending in "Trigger" (e.g. freeSpinTrigger). Null if none occur.
+   */
+  bonus?: { probability: number; eventTypes: string[] } | null;
+}
+
+export interface EventFrequency {
+  type: string;
+  probability: number;
+  outcomes: number;
 }
 
 export interface WeightedStats {
