@@ -58,6 +58,36 @@
   let createError = $state<string | undefined>();
   let leaveTarget = $state<Route | null>(null);
 
+  // Optional set-up after the project is created (Review step).
+  let setup = $state<{ engine: boolean; engineReady: boolean; math: boolean; mathGame: string | null; github: boolean; githubUser: string | null; gitFound: boolean }>({
+    engine: false,
+    engineReady: false,
+    math: false,
+    mathGame: null,
+    github: false,
+    githubUser: null,
+    gitFound: false,
+  });
+  let setupLoaded = false;
+  let progress = $state<string | null>(null);
+
+  async function loadSetup(): Promise<void> {
+    if (setupLoaded) return;
+    setupLoaded = true;
+    const [eng, mc, gh] = await Promise.all([
+      unwrap(api.engine.status(false)).catch(() => null),
+      unwrap(api.math.connection(false)).catch(() => null),
+      unwrap(api.git.account()).catch(() => null),
+    ]);
+    setup.engineReady = !!eng && (eng.state === 'ready' || eng.state === 'running');
+    setup.mathGame = mc?.inspection?.games.map((g) => g.id).find((g) => gameType && g === `0_0_${gameType}`) ?? null;
+    setup.githubUser = gh?.auth.loggedIn ? gh.auth.user : null;
+    setup.gitFound = !!gh?.git.found;
+  }
+  $effect(() => {
+    if (STEPS[step].id === 'review') void loadSetup();
+  });
+
   const reels = $derived(gameType ? reelsByType[gameType] : null);
   const reelErrors = $derived<FieldErrors>(gameType && reels ? validateReels(gameType, reels) : {});
   const nameError = $derived(validateGameName(name));
@@ -154,6 +184,27 @@
       );
       projects.upsert(created);
       toasts.success(`“${created.name}” was created.`);
+      // Optional set-up, in order. Each step reports its own problem without undoing the project.
+      if (setup.math && setup.mathGame) {
+        progress = 'Linking the maths project…';
+        await unwrap(api.math.createFromSdkGame(created.id, setup.mathGame)).catch((e) => toasts.error(`Maths: ${errorMessage(e)}`));
+      }
+      if (setup.github && setup.githubUser) {
+        progress = 'Creating the private GitHub repository…';
+        await unwrap(api.git.createRepo(created.id, created.path.split(/[\\/]/).pop() ?? created.name, `Gremory Studio game: ${created.name}`)).catch((e) => toasts.error(`GitHub: ${errorMessage(e)}`));
+      } else if (setup.github && setup.gitFound) {
+        progress = 'Starting a Git repository…';
+        await unwrap(api.git.init(created.id)).catch((e) => toasts.error(`Git: ${errorMessage(e)}`));
+      }
+      if (setup.engine && setup.engineReady && gameType) {
+        progress = 'Creating the frontend…';
+        const ok = await unwrap(api.frontend.generate(created.id, { app: created.path.split(/[\\/]/).pop() ?? '', mechanic: gameType, hud: true, runId: null })).then(
+          () => true,
+          (e) => (toasts.error(`Frontend: ${errorMessage(e)}`), false),
+        );
+        router.force({ page: 'project', id: created.id, tab: ok ? 'frontend' : 'overview' });
+        return;
+      }
       router.force({ page: 'project', id: created.id });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -385,8 +436,24 @@
                 <div><dt>Folder</dt><dd class="selectable path">{targetPath}</dd><button class="btn ghost sm" onclick={() => goTo(4)}><Pencil size={13} /> Edit</button></div>
               </dl>
               <div class="note">
-                This creates a <strong>draft project</strong>: a folder containing a validated <code>gremory.project.json</code> and empty asset folders. The game is not playable yet. Playable builds arrive with the engine integration.
+                This creates a project folder with a validated <code>gremory.project.json</code> (the game’s shared identifier) and empty asset folders.
               </div>
+              <div class="setup" data-testid="wizard-setup">
+                <p class="label">Also set up (optional)</p>
+                <label class="opt" class:off={!setup.mathGame}>
+                  <input type="checkbox" bind:checked={setup.math} disabled={!setup.mathGame} data-testid="setup-math" />
+                  <span><strong>Maths project</strong> <span class="hint">{setup.mathGame ? `Start from the Math SDK example ${setup.mathGame}.` : 'Connect the Math SDK in Settings to use this.'}</span></span>
+                </label>
+                <label class="opt" class:off={!setup.engineReady}>
+                  <input type="checkbox" bind:checked={setup.engine} disabled={!setup.engineReady} data-testid="setup-engine" />
+                  <span><strong>Frontend in the engine</strong> <span class="hint">{setup.engineReady ? `Copy the ${GAME_TYPE_LABEL[gameType]} template to apps/${targetPath.split(/[\\/]/).pop()} with the Gremory HUD and run pnpm install. It uses the template’s board layout.` : 'Connect the Gremory Engine in Settings to use this.'}</span></span>
+                </label>
+                <label class="opt" class:off={!setup.gitFound}>
+                  <input type="checkbox" bind:checked={setup.github} disabled={!setup.gitFound} data-testid="setup-github" />
+                  <span><strong>{setup.githubUser ? 'Private GitHub repository' : 'Git repository'}</strong> <span class="hint">{setup.githubUser ? `Create a private repository under ${setup.githubUser} and link it. Nothing is pushed until you choose Push.` : setup.gitFound ? 'A local Git repository. Sign in to GitHub in Settings to create one on GitHub.' : 'Install Git to use this.'}</span></span>
+                </label>
+              </div>
+              {#if progress && creating}<p class="hint" data-testid="wizard-progress">{progress}</p>{/if}
               {#if createError}
                 <p class="error-text" role="alert" data-testid="create-error">{createError}</p>
               {/if}
@@ -450,6 +517,21 @@
 </Modal>
 
 <style>
+  .setup {
+    margin-top: var(--s4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+  }
+  .opt {
+    display: flex;
+    gap: var(--s2);
+    align-items: flex-start;
+    font-size: 13.5px;
+  }
+  .opt.off {
+    opacity: 0.6;
+  }
   .layout {
     max-width: 1180px;
     margin: 0 auto;

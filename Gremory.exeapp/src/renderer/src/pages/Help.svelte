@@ -57,19 +57,22 @@
 
     <section class="card block">
       <h2>What works today</h2>
-      <p>Games are not playable in Studio yet. Their maths can be built, simulated and exported for real.</p>
+      <p>One game, one identifier: the project id in <code>gremory.project.json</code> is also written into the frontend’s <code>gremory.game.json</code>, and <code>gremory.links.json</code> records its engine app, GitHub repository and animations.</p>
       <ul class="plain">
-        <li>✓ Create, open, rename and remove game projects</li>
+        <li>✓ Create, open, rename and remove game projects (the wizard can also set up maths, the frontend and a repository)</li>
         <li>✓ Math Studio: connect the Stake Engine Math SDK, run real simulations and optimisation, analyse results, validate and save publish files</li>
-        <li>✓ Theme presets and read-only Gremory Engine detection</li>
-        <li>○ Visual maths editor, in-app Claude edits, game preview, Asset Library, Animation Studio, Sound Studio and Testing are coming</li>
+        <li>✓ Frontend (game → Frontend): create the game’s app in the Gremory Engine from the Ways, Lines, Cluster or Scatter template, build it with Turborepo and save the build</li>
+        <li>✓ Preview and Storybook: run the game’s Storybook inside Studio; book stories replay recorded Math SDK outcomes (development data, not live RGS responses)</li>
+        <li>✓ Animation Studio: PixiJS canvas and GSAP timeline, presets, sprite-sheet baking from real rendered frames, Add to game</li>
+        <li>✓ GitHub (game → GitHub): sign in with the GitHub CLI, create or link a private repository, commit, push and pull, with secret and large-file checks</li>
+        <li>○ Visual maths editor, in-app Claude edits, Asset Library, Sound Studio and live RGS testing are coming</li>
       </ul>
     </section>
 
     <section class="card block">
       <h2>Where your files live</h2>
       <dl>
-        <div><dt>Each game</dt><dd>Its own folder, wherever you chose in the wizard. It contains <code>gremory.project.json</code>, a README and empty <code>assets/</code> and <code>exports/</code> folders.</dd></div>
+        <div><dt>Each game</dt><dd>Its own folder, wherever you chose in the wizard. It contains <code>gremory.project.json</code>, <code>gremory.links.json</code>, a README, <code>math/</code>, <code>animations/</code> and the asset folders. The frontend lives in the engine at <code>apps/&lt;game&gt;</code>.</dd></div>
         {#if appInfo.value}
           <div><dt>Default location</dt><dd class="mono selectable">{appInfo.value.paths.defaultProjects}</dd></div>
           <div><dt>Project list</dt><dd class="mono selectable">{appInfo.value.paths.registry}</dd></div>

@@ -8,6 +8,13 @@ import { MATH_EVENT_CHANNEL, type AppInfo, type Settings } from '../shared/ipc.t
 import { JobManager } from './math/jobs.ts';
 import { MathService } from './math/service.ts';
 import { scriptsDir } from './math/sdk.ts';
+import { STUDIO_EVENT_CHANNEL, type StudioEvent } from '../shared/studio-events.ts';
+import { TaskRunner } from './engine/tasks.ts';
+import { StorybookManager } from './engine/storybook.ts';
+import { EngineService } from './engine/service.ts';
+import { PreviewView } from './engine/preview-view.ts';
+import { GitService } from './git/service.ts';
+import { AnimationService } from './animation/service.ts';
 
 // ---------------------------------------------------------------------------
 // Paths. GREMORY_STUDIO_USER_DATA lets automated tests use an isolated folder.
@@ -77,6 +84,8 @@ async function start(): Promise<void> {
     mathPythonPath: '',
     mathWorkspaceRoot: join(process.env.LOCALAPPDATA || userData, 'Gremory Studio', 'Math'),
     mathAdvanced: false,
+    engineNodePath: '',
+    enginePnpmPath: '',
   };
   const settings = new SettingsService(settingsFile, defaults);
   const projects = new ProjectService({
@@ -154,10 +163,114 @@ async function start(): Promise<void> {
     },
     appVersion: app.getVersion(),
   });
-  // Never leave Python worker processes behind.
-  app.on('before-quit', () => void jobs.shutdown());
+  const sendStudio = (e: StudioEvent) => {
+    for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send(STUDIO_EVENT_CHANNEL, e);
+  };
+  const tasks = new TaskRunner(sendStudio);
+  const storybooks = new StorybookManager(sendStudio);
+  const preview = new PreviewView();
+  const openUrl = async (url: string) => {
+    // Only web pages and the local Storybook servers Studio started.
+    if (!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1):\d+\//.test(url)) throw new Error('That link is not allowed.');
+    if (testDialogs) return;
+    await shell.openExternal(url);
+  };
+  const logDir = join(userData, 'logs');
+  await import('node:fs/promises').then((fs) => fs.mkdir(logDir, { recursive: true }));
+  const chooseFolder = async (title: string, defaultPath?: string) => {
+    const t = await nextTestAnswer();
+    if (t !== undefined) return t;
+    const res = await dialog.showOpenDialog(focused(), { title, defaultPath, properties: ['openDirectory', 'createDirectory'] });
+    return res.canceled || !res.filePaths[0] ? null : res.filePaths[0];
+  };
+  const chooseFile = async (title: string, filters: { name: string; extensions: string[] }[]) => {
+    const t = await nextTestAnswer();
+    if (t !== undefined) return t;
+    const res = await dialog.showOpenDialog(focused(), { title, filters, properties: ['openFile'] });
+    return res.canceled || !res.filePaths[0] ? null : res.filePaths[0];
+  };
+  const chooseSaveFile = async (title: string, defaultPath: string, ext: string) => {
+    const t = await nextTestAnswer();
+    if (t !== undefined) return t;
+    const res = await dialog.showSaveDialog(focused(), { title, defaultPath, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    return res.canceled || !res.filePath ? null : res.filePath;
+  };
+  const openPath = async (p: string) => {
+    if (testDialogs) return;
+    const err = await shell.openPath(p);
+    if (err) throw new Error(err);
+  };
+  const engine = new EngineService({
+    getSettings: async () => {
+      const s = await settings.get();
+      return { enginePath: s.engineRepositoryPath, nodePath: s.engineNodePath, pnpmPath: s.enginePnpmPath };
+    },
+    updateSettings: async (p) => {
+      const map: Partial<Settings> = {};
+      if (p.enginePath !== undefined) map.engineRepositoryPath = p.enginePath;
+      if (p.nodePath !== undefined) map.engineNodePath = p.nodePath;
+      if (p.pnpmPath !== undefined) map.enginePnpmPath = p.pnpmPath;
+      await settings.update(map);
+    },
+    projectPath: (id) => projects.pathOf(id),
+    projectConfig: async (id) => (await projects.get(id)).config,
+    mathProject: async (id) => (await math.getProject(id)).project,
+    runPublishDir: async (id, runId) => {
+      const r = await math.runPaths(id, runId);
+      return r.available ? join(r.outputDir, 'publish_files') : null;
+    },
+    tasks,
+    storybooks,
+    chooseFolder,
+    chooseFile,
+    openPath,
+    openUrl,
+    appVersion: app.getVersion(),
+    logDir,
+  });
+  const git = new GitService({
+    projectPath: (id) => projects.pathOf(id),
+    enginePath: async () => (await settings.get()).engineRepositoryPath,
+    frontendApp: async (id) => (await engine.links(id)).frontend?.app ?? null,
+    saveGithubLink: async (id, link) => {
+      await engine.saveLinks(id, { github: link ? { ...link, linkedAt: new Date().toISOString() } : undefined });
+    },
+    chooseFolder: (title) => chooseFolder(title),
+    openUrl,
+    importProject: async (dir) => {
+      try {
+        await projects.importExisting(dir);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  });
+  const animation = new AnimationService({
+    projectPath: (id) => projects.pathOf(id),
+    frontendDir: async (id) => {
+      const f = await engine.frontend(id);
+      return f && !(f as { missing?: boolean }).missing ? { app: f.app, dir: f.dir } : null;
+    },
+    chooseFile,
+    chooseSaveFile,
+    onAdded: async (id, animId) => {
+      const l = await engine.links(id);
+      await engine.saveLinks(id, { animations: [...new Set([...(l.animations ?? []), animId])] });
+    },
+  });
 
-  registerIpcHandlers({ projects, settings, appInfo, isTrustedSender, math, jobs });
+  // Never leave Python workers, pnpm/vite builds or Storybook servers behind.
+  let quitting = false;
+  app.on('before-quit', (e) => {
+    if (quitting) return;
+    e.preventDefault();
+    quitting = true;
+    preview.destroy();
+    void Promise.allSettled([jobs.shutdown(), tasks.shutdown(), storybooks.shutdown()]).then(() => app.quit());
+  });
+
+  registerIpcHandlers({ projects, settings, appInfo, isTrustedSender, math, jobs, engine, tasks, storybooks, preview, git, animation, sendStudio });
   hardenSession();
   createWindow();
 

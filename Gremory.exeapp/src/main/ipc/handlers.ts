@@ -8,6 +8,13 @@ import type { SettingsService } from '../services/settings.ts';
 import { inspectEngine } from '../services/engine.ts';
 import type { MathService } from '../math/service.ts';
 import type { JobManager } from '../math/jobs.ts';
+import type { EngineService } from '../engine/service.ts';
+import type { TaskRunner } from '../engine/tasks.ts';
+import type { StorybookManager } from '../engine/storybook.ts';
+import { validBounds, type PreviewView } from '../engine/preview-view.ts';
+import type { GitService } from '../git/service.ts';
+import type { AnimationService } from '../animation/service.ts';
+import type { StudioEvent } from '../../shared/studio-events.ts';
 
 export interface HandlerDeps {
   projects: ProjectService;
@@ -16,6 +23,13 @@ export interface HandlerDeps {
   isTrustedSender: (event: IpcMainInvokeEvent) => boolean;
   math: MathService;
   jobs: JobManager;
+  engine: EngineService;
+  tasks: TaskRunner;
+  storybooks: StorybookManager;
+  preview: PreviewView;
+  git: GitService;
+  animation: AnimationService;
+  sendStudio: (e: StudioEvent) => void;
 }
 
 type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => Promise<unknown> | unknown;
@@ -25,7 +39,16 @@ type Handler = (event: IpcMainInvokeEvent, ...args: unknown[]) => Promise<unknow
  * own window, and every result is wrapped so the renderer receives a Result.
  */
 export function registerIpcHandlers(deps: HandlerDeps): void {
-  const { projects, settings, math, jobs } = deps;
+  const { projects, settings, math, jobs, engine, tasks, storybooks, preview, git, animation } = deps;
+  const sbId = (id: unknown): string => {
+    if (typeof id !== 'string' || !storybooks.get(id)) throw new AppFailure('NOT_FOUND', 'That Storybook isn’t running.');
+    return id;
+  };
+  const bounds = (b: unknown) => {
+    const v = validBounds(b);
+    if (!v) throw new AppFailure('INVALID_INPUT', 'Invalid preview area.');
+    return v;
+  };
   const pid = async (id: unknown): Promise<string> => {
     if (typeof id !== 'string') throw new AppFailure('INVALID_INPUT', 'Missing project id.');
     await projects.pathOf(id); // must be a registered project
@@ -84,6 +107,95 @@ export function registerIpcHandlers(deps: HandlerDeps): void {
       const p = typeof path === 'string' && path ? path : (await settings.get()).engineRepositoryPath;
       return inspectEngine(p);
     },
+
+    'engine.status': (_e, refresh) => engine.status(refresh === true),
+    'engine.detect': () => engine.detect(),
+    'engine.connect': (_e, p) => engine.connect(p),
+    'engine.browse': () => engine.browse(),
+    'engine.openFolder': () => engine.openFolder(),
+    'engine.setTool': (_e, kind, p) => engine.setTool(kind, p),
+    'engine.browseTool': (_e, kind) => engine.browseTool(kind),
+    'engine.install': () => engine.install(),
+    'tasks.current': () => tasks.snapshot(),
+    'tasks.cancel': (_e, id) => (typeof id === 'string' ? tasks.cancel(id) : false),
+    'frontend.get': async (_e, id) => engine.frontend(await pid(id)),
+    'frontend.options': async (_e, id) => engine.generationOptions(await pid(id)),
+    'frontend.generate': async (_e, id, input) => engine.generate(await pid(id), input),
+    'frontend.build': async (_e, id) => engine.build(await pid(id)),
+    'frontend.buildLog': async (_e, id) => engine.buildLog(await pid(id)),
+    'frontend.exportBuild': async (_e, id) => engine.exportBuild(await pid(id)),
+    'frontend.openFolder': async (_e, id) => engine.openAppFolder(await pid(id)),
+    'frontend.linkExisting': async (_e, id, appName) => engine.linkExisting(await pid(id), appName),
+    'frontend.unlink': async (_e, id) => engine.unlinkFrontend(await pid(id)),
+    'frontend.revealExport': async (_e, p) => {
+      if (typeof p !== 'string' || !isAbsolute(p)) throw new AppFailure('INVALID_INPUT', 'Invalid path.');
+      const err = await shell.openPath(p);
+      if (err) throw new AppFailure('IO_ERROR', err);
+    },
+    'storybook.list': () => storybooks.list(),
+    'storybook.start': async (_e, target) => {
+      const t = (target ?? {}) as { projectId?: unknown; app?: unknown };
+      if (typeof t.projectId === 'string') await pid(t.projectId);
+      return engine.startStorybook(t);
+    },
+    'storybook.stop': async (_e, id) => {
+      preview.hide();
+      return storybooks.stop(sbId(id));
+    },
+    'storybook.restart': async (_e, id) => {
+      const s = storybooks.get(sbId(id))!;
+      preview.hide();
+      await storybooks.stop(s.id);
+      return engine.startStorybook({ app: s.app });
+    },
+    'storybook.logs': (_e, id) => storybooks.logs(sbId(id)),
+    'storybook.stories': (_e, id) => engine.stories(sbId(id)),
+    'storybook.openInBrowser': (_e, id, storyId) => engine.openStorybookInBrowser(sbId(id), storyId),
+    'storybook.showView': (e, id, storyId, b) => {
+      const s = storybooks.get(sbId(id))!;
+      if (s.status !== 'running' || !s.url) throw new AppFailure('INVALID_INPUT', 'Storybook isn’t ready yet.');
+      if (storyId !== null && (typeof storyId !== 'string' || !/^[a-z0-9-_]+$/i.test(storyId))) throw new AppFailure('INVALID_INPUT', 'Invalid story.');
+      const win = BrowserWindow.fromWebContents(e.sender);
+      if (!win) throw new AppFailure('INTERNAL', 'No window.');
+      return preview.show(win, s.url, storyId as string | null, bounds(b));
+    },
+    'storybook.setViewBounds': (_e, b) => preview.setBounds(bounds(b)),
+    'storybook.hideView': () => preview.hide(),
+    'storybook.reloadView': () => preview.reload(),
+
+    'git.account': () => git.account(),
+    'git.login': () =>
+      git.login((okk, detail) => {
+        deps.sendStudio({ type: 'task', state: { id: 'github-login', kind: 'github-login', title: 'GitHub sign-in', projectId: null, app: null, status: okk ? 'succeeded' : 'failed', stage: detail, startedAt: new Date().toISOString(), finishedAt: new Date().toISOString(), error: okk ? null : detail, result: null } });
+      }),
+    'git.logout': () => git.logout(),
+    'git.repos': () => git.repos(),
+    'git.clone': (_e, n) => git.clone(n),
+    'git.status': async (_e, id, t, f) => git.status(await pid(id), t, f === true),
+    'git.init': async (_e, id) => git.init(await pid(id)),
+    'git.createRepo': async (_e, id, n, d) => git.createRepo(await pid(id), n, d),
+    'git.linkRepo': async (_e, id, n) => git.linkRepo(await pid(id), n),
+    'git.branches': async (_e, id, t) => git.branches(await pid(id), t),
+    'git.switchBranch': async (_e, id, t, b, c) => git.switchBranch(await pid(id), t, b, c),
+    'git.checkCommit': async (_e, id, t, f) => git.checkCommit(await pid(id), t, f),
+    'git.commit': async (_e, id, t, f, m, a) => git.commit(await pid(id), t, f, m, a),
+    'git.push': async (_e, id, t) => git.push(await pid(id), t),
+    'git.pull': async (_e, id, t) => git.pull(await pid(id), t),
+    'git.log': async (_e, id, t) => git.log(await pid(id), t),
+    'git.openOnGitHub': async (_e, id, t) => git.openOnGitHub(await pid(id), t),
+
+    'animation.list': async (_e, id) => animation.list(await pid(id)),
+    'animation.load': async (_e, id, a) => animation.load(await pid(id), a),
+    'animation.save': async (_e, id, doc) => animation.save(await pid(id), doc),
+    'animation.duplicate': async (_e, id, a) => animation.duplicate(await pid(id), a),
+    'animation.remove': async (_e, id, a) => animation.remove(await pid(id), a),
+    'animation.importAsset': async (_e, id) => animation.importAsset(await pid(id)),
+    'animation.importAssetBytes': async (_e, id, n, b) => animation.importAssetBytes(await pid(id), n, b),
+    'animation.assets': async (_e, id) => animation.assets(await pid(id)),
+    'animation.readAsset': async (_e, id, f) => animation.readAsset(await pid(id), f),
+    'animation.exportConfig': async (_e, id, a) => animation.exportConfig(await pid(id), a),
+    'animation.bakeSpriteSheet': async (_e, id, a, b) => animation.bakeSpriteSheet(await pid(id), a, b),
+    'animation.addToGame': async (_e, id, a) => animation.addToGame(await pid(id), a),
 
     'math.connection': (_e, refresh) => math.connection(refresh === true),
     'math.detectSdk': () => math.detect(),

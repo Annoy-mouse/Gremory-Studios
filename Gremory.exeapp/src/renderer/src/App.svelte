@@ -13,6 +13,10 @@
   import ComingSoon from './pages/ComingSoon.svelte';
   import MathStudio from './pages/MathStudio.svelte';
   import { math } from './lib/math.svelte.ts';
+  import { studio } from './lib/studio.svelte.ts';
+  import ConfirmDialog from './components/ConfirmDialog.svelte';
+  import AnimationStudio from './pages/AnimationStudio.svelte';
+  import StorybookPage from './pages/StorybookPage.svelte';
   import { router } from './lib/router.svelte.ts';
   import { appInfo, projects, settings } from './lib/stores.svelte.ts';
   import { errorMessage } from './lib/api.ts';
@@ -27,6 +31,7 @@
       await Promise.all([settings.load(), appInfo.load()]);
       ready = true;
       void math.init();
+      void studio.init();
       await projects.refresh();
     } catch (err) {
       fatal = errorMessage(err);
@@ -34,7 +39,9 @@
   });
 
   function routeKey(r: typeof router.current): string {
-    if (r.page === 'project') return `project:${r.id}`;
+    if (r.page === 'project') return `project:${r.id}:${r.tab ?? ''}`;
+    if (r.page === 'animation') return `animation:${r.projectId ?? ''}:${r.animationId ?? ''}`;
+    if (r.page === 'testing') return `testing:${r.app ?? ''}`;
     if (r.page === 'math') return `math:${r.projectId ?? ''}:${r.tab ?? ''}:${r.runId ?? ''}`;
     return r.page;
   }
@@ -81,7 +88,11 @@
         {:else if r.page === 'create'}
           <CreateGame initialThemeId={r.themePresetId} />
         {:else if r.page === 'project'}
-          <ProjectView id={r.id} />
+          <ProjectView id={r.id} tab={r.tab} />
+        {:else if r.page === 'animation'}
+          <AnimationStudio projectId={r.projectId} animationId={r.animationId} />
+        {:else if r.page === 'testing'}
+          <StorybookPage app={r.app} />
         {:else if r.page === 'math'}
           <MathStudio projectId={r.projectId} tab={r.tab} runId={r.runId} />
         {:else if r.page === 'themes'}
@@ -97,6 +108,7 @@
     </main>
   </div>
   <ProjectDialogs />
+  <ConfirmDialog />
 {/if}
 <Toasts />
 

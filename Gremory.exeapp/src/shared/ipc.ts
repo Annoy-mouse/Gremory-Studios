@@ -18,6 +18,10 @@ import type {
   SdkConnectionStatus,
   SimulationSettings,
 } from './math.ts';
+import type { EngineStatus, FrontendInfo, Mechanic, StorybookState, StoryEntry } from './engine.ts';
+import type { StudioEvent, StudioTaskLine, StudioTaskState } from './studio-events.ts';
+import { GIT_CHANNELS, type GitApi } from './git.ts';
+import { ANIMATION_CHANNELS, type AnimationApi } from './animation.ts';
 
 export type ErrorCode =
   | 'INVALID_INPUT'
@@ -59,6 +63,26 @@ export interface Settings {
   mathWorkspaceRoot: string;
   /** Show Python paths, logs and raw data in Math Studio. */
   mathAdvanced: boolean;
+  /** Node.js executable override for the engine. Empty = detect (PATH, fnm, nvm, installer). */
+  engineNodePath: string;
+  /** pnpm override (pnpm.exe or pnpm.cjs). Empty = detect. */
+  enginePnpmPath: string;
+}
+
+export interface GenerateFrontendInput {
+  app: string;
+  mechanic: Mechanic;
+  hud: boolean;
+  /** Math run whose recorded outcomes drive the development preview; null = the template's samples. */
+  runId: string | null;
+  install?: boolean;
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export type ProjectHealth = 'ok' | 'missing' | 'invalid';
@@ -130,6 +154,50 @@ export interface GremoryApi {
     list(): Promise<Result<IntegrationDescriptor[]>>;
     inspectEngine(path?: string): Promise<Result<EngineInspection>>;
   };
+  engine: {
+    status(refresh?: boolean): Promise<Result<EngineStatus>>;
+    detect(): Promise<Result<string[]>>;
+    connect(path: string): Promise<Result<EngineStatus>>;
+    browse(): Promise<Result<EngineStatus | null>>;
+    openFolder(): Promise<Result<void>>;
+    setTool(kind: 'node' | 'pnpm', path: string): Promise<Result<EngineStatus>>;
+    browseTool(kind: 'node' | 'pnpm'): Promise<Result<EngineStatus | null>>;
+    install(): Promise<Result<StudioTaskState>>;
+  };
+  tasks: {
+    current(): Promise<Result<{ state: StudioTaskState; log: StudioTaskLine[] } | null>>;
+    cancel(taskId: string): Promise<Result<boolean>>;
+  };
+  frontend: {
+    get(projectId: string): Promise<Result<FrontendInfo | null>>;
+    options(projectId: string): Promise<Result<{ mechanic: Mechanic | null; suggestedName: string; runs: { id: string; label: string; approved: boolean }[]; hud: boolean; templates: Mechanic[] }>>;
+    generate(projectId: string, input: GenerateFrontendInput): Promise<Result<StudioTaskState>>;
+    build(projectId: string): Promise<Result<StudioTaskState>>;
+    buildLog(projectId: string): Promise<Result<string>>;
+    exportBuild(projectId: string): Promise<Result<{ path: string; files: number; bytes: number } | null>>;
+    openFolder(projectId: string): Promise<Result<void>>;
+    linkExisting(projectId: string, app: string): Promise<Result<FrontendInfo | null>>;
+    unlink(projectId: string): Promise<Result<unknown>>;
+    revealExport(path: string): Promise<Result<void>>;
+  };
+  storybook: {
+    list(): Promise<Result<StorybookState[]>>;
+    start(target: { projectId?: string; app?: string }): Promise<Result<StorybookState>>;
+    stop(id: string): Promise<Result<boolean>>;
+    restart(id: string): Promise<Result<StorybookState>>;
+    logs(id: string): Promise<Result<string[]>>;
+    stories(id: string): Promise<Result<StoryEntry[]>>;
+    openInBrowser(id: string, storyId?: string): Promise<Result<void>>;
+    showView(id: string, storyId: string | null, bounds: Rect): Promise<Result<string>>;
+    setViewBounds(bounds: Rect): Promise<Result<void>>;
+    hideView(): Promise<Result<void>>;
+    reloadView(): Promise<Result<void>>;
+  };
+  git: GitApi;
+  animation: AnimationApi;
+  studio: {
+    onEvent(listener: (e: StudioEvent) => void): () => void;
+  };
   math: {
     connection(refresh?: boolean): Promise<Result<SdkConnectionStatus>>;
     detectSdk(): Promise<Result<string[]>>;
@@ -192,6 +260,39 @@ export const CHANNELS = {
   'system.openExternal': 'gs:system:openExternal',
   'integrations.list': 'gs:integrations:list',
   'integrations.inspectEngine': 'gs:integrations:inspectEngine',
+  'engine.status': 'gs:engine:status',
+  'engine.detect': 'gs:engine:detect',
+  'engine.connect': 'gs:engine:connect',
+  'engine.browse': 'gs:engine:browse',
+  'engine.openFolder': 'gs:engine:openFolder',
+  'engine.setTool': 'gs:engine:setTool',
+  'engine.browseTool': 'gs:engine:browseTool',
+  'engine.install': 'gs:engine:install',
+  'tasks.current': 'gs:tasks:current',
+  'tasks.cancel': 'gs:tasks:cancel',
+  'frontend.get': 'gs:frontend:get',
+  'frontend.options': 'gs:frontend:options',
+  'frontend.generate': 'gs:frontend:generate',
+  'frontend.build': 'gs:frontend:build',
+  'frontend.buildLog': 'gs:frontend:buildLog',
+  'frontend.exportBuild': 'gs:frontend:exportBuild',
+  'frontend.openFolder': 'gs:frontend:openFolder',
+  'frontend.linkExisting': 'gs:frontend:linkExisting',
+  'frontend.unlink': 'gs:frontend:unlink',
+  'frontend.revealExport': 'gs:frontend:revealExport',
+  'storybook.list': 'gs:storybook:list',
+  'storybook.start': 'gs:storybook:start',
+  'storybook.stop': 'gs:storybook:stop',
+  'storybook.restart': 'gs:storybook:restart',
+  'storybook.logs': 'gs:storybook:logs',
+  'storybook.stories': 'gs:storybook:stories',
+  'storybook.openInBrowser': 'gs:storybook:openInBrowser',
+  'storybook.showView': 'gs:storybook:showView',
+  'storybook.setViewBounds': 'gs:storybook:setViewBounds',
+  'storybook.hideView': 'gs:storybook:hideView',
+  'storybook.reloadView': 'gs:storybook:reloadView',
+  ...GIT_CHANNELS,
+  ...ANIMATION_CHANNELS,
   'math.connection': 'gs:math:connection',
   'math.detectSdk': 'gs:math:detectSdk',
   'math.setSdkPath': 'gs:math:setSdkPath',

@@ -2,10 +2,14 @@ import type { ModuleId } from './modules.ts';
 
 export type MathTab = 'dashboard' | 'builder' | 'simulation' | 'results' | 'history' | 'optimizer' | 'designer' | 'publishing';
 
+export type ProjectTab = 'overview' | 'frontend' | 'preview' | 'git';
+
 export type Route =
-  | { page: Exclude<ModuleId, 'project' | 'create' | 'math'> }
+  | { page: Exclude<ModuleId, 'project' | 'create' | 'math' | 'animation' | 'testing'> }
   | { page: 'create'; themePresetId?: string }
-  | { page: 'project'; id: string }
+  | { page: 'project'; id: string; tab?: ProjectTab }
+  | { page: 'animation'; projectId?: string; animationId?: string }
+  | { page: 'testing'; app?: string }
   | { page: 'math'; projectId?: string; tab?: MathTab; runId?: string };
 
 /** Return false to block navigation (e.g. to ask the user first). */

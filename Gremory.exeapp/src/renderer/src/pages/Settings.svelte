@@ -1,28 +1,15 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { CircleCheck, CircleAlert, FolderOpen, HardDrive, Plug, RefreshCw } from '@lucide/svelte';
+  import { FolderOpen, HardDrive } from '@lucide/svelte';
   import PageHeader from '../components/PageHeader.svelte';
   import MathSdkSettings from '../components/MathSdkSettings.svelte';
-  import type { EngineInspection } from '@shared/ipc.ts';
-  import type { IntegrationDescriptor } from '@shared/integrations.ts';
+  import EngineSettings from '../components/integrations/EngineSettings.svelte';
+  import GitHubSettings from '../components/integrations/GitHubSettings.svelte';
+  import IntegrationHealth from '../components/integrations/IntegrationHealth.svelte';
   import { api, errorMessage, unwrap } from '../lib/api.ts';
   import { appInfo, settings } from '../lib/stores.svelte.ts';
   import { toasts } from '../lib/toasts.svelte.ts';
 
-  let engine = $state<EngineInspection | null>(null);
-  let inspecting = $state(false);
-  let integrations = $state<IntegrationDescriptor[]>([]);
-  let enginePath = $state(settings.value?.engineRepositoryPath ?? '');
   let projectsDir = $state(settings.value?.defaultProjectsDirectory ?? '');
-
-  onMount(async () => {
-    try {
-      integrations = await unwrap(api.integrations.list());
-    } catch (err) {
-      toasts.error(errorMessage(err));
-    }
-    await inspect();
-  });
 
   async function save(patch: Parameters<typeof settings.update>[0], message = 'Settings saved.'): Promise<boolean> {
     try {
@@ -43,25 +30,6 @@
     }
   }
 
-  async function pickEngine(): Promise<void> {
-    const dir = await unwrap(api.system.chooseDirectory(enginePath)).catch((e) => (toasts.error(errorMessage(e)), null));
-    if (dir) {
-      enginePath = dir;
-      if (await save({ engineRepositoryPath: dir }, 'Engine location updated.')) await inspect();
-    }
-  }
-
-  async function inspect(): Promise<void> {
-    inspecting = true;
-    try {
-      engine = await unwrap(api.integrations.inspectEngine(enginePath));
-    } catch (err) {
-      toasts.error(errorMessage(err));
-    } finally {
-      inspecting = false;
-    }
-  }
-
   async function openData(): Promise<void> {
     try {
       await unwrap(api.system.openDataFolder());
@@ -70,7 +38,6 @@
     }
   }
 
-  const STATUS_LABEL = { available: 'Available', 'detect-only': 'Detection only', planned: 'Planned' } as const;
 </script>
 
 <div class="page">
@@ -113,54 +80,13 @@
       </label>
     </section>
 
-    <section class="card group">
-      <h2>Gremory Engine</h2>
-      <p class="hint">Studio reads the engine repository to detect templates and versions. It never changes anything in it.</p>
-      <div class="field">
-        <label for="engine-path">Engine repository</label>
-        <div class="row">
-          <input id="engine-path" class="input mono" value={enginePath} readonly />
-          <button class="btn" onclick={pickEngine}><FolderOpen size={16} /> Change…</button>
-          <button class="btn icon" onclick={inspect} disabled={inspecting} title="Check again" aria-label="Check engine again">
-            <span class:spin={inspecting}><RefreshCw size={16} /></span>
-          </button>
-        </div>
-      </div>
-      {#if engine}
-        {#if engine.found}
-          <div class="engine ok" data-testid="engine-found">
-            <p class="status"><CircleCheck size={16} /> Engine found{engine.packageName ? ` (${engine.packageName})` : ''}</p>
-            <dl>
-              {#if engine.packageManager}<div><dt>Package manager</dt><dd>{engine.packageManager}</dd></div>{/if}
-              {#if engine.nodeEngine}<div><dt>Node.js</dt><dd>{engine.nodeEngine}</dd></div>{/if}
-              <div><dt>Game templates</dt><dd>{engine.gameApps.join(', ') || 'none'}</dd></div>
-              <div><dt>Packages</dt><dd>{engine.packages.length}</dd></div>
-              {#each Object.entries(engine.versions) as [k, v] (k)}<div><dt>{k}</dt><dd>{v}</dd></div>{/each}
-            </dl>
-          </div>
-        {:else}
-          <p class="engine bad status" data-testid="engine-missing"><CircleAlert size={16} /> {engine.message}</p>
-        {/if}
-      {/if}
-    </section>
+    <EngineSettings />
+
+    <GitHubSettings />
 
     <MathSdkSettings />
 
-    <section class="card group">
-      <h2><Plug size={18} /> Integrations</h2>
-      <p class="hint">Connection points prepared for upcoming phases. None of these send data anywhere yet.</p>
-      <ul class="integrations">
-        {#each integrations as i (i.id)}
-          <li>
-            <div>
-              <strong>{i.name}</strong>
-              <p>{i.description}</p>
-            </div>
-            <span class="badge {i.status === 'planned' ? '' : 'ok'}">{STATUS_LABEL[i.status]}{i.status === 'planned' ? ` · Phase ${i.phase}` : ''}</span>
-          </li>
-        {/each}
-      </ul>
-    </section>
+    <IntegrationHealth />
 
     <section class="card group">
       <h2><HardDrive size={18} /> Storage & about</h2>
@@ -242,24 +168,6 @@
   input[role='switch']:checked::after {
     transform: translateX(18px);
   }
-  .engine {
-    padding: var(--s3) var(--s4);
-    border-radius: var(--radius);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-  }
-  .status {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-    font-weight: 600;
-  }
-  .ok .status {
-    color: var(--ok);
-  }
-  .bad {
-    color: var(--warn);
-  }
   dl {
     margin: var(--s3) 0 0;
     display: flex;
@@ -284,36 +192,5 @@
   }
   .group > .btn {
     align-self: flex-start;
-  }
-  .integrations {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .integrations li {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: var(--s4);
-    padding: var(--s3) 0;
-  }
-  .integrations li + li {
-    border-top: 1px solid var(--border);
-  }
-  .integrations p {
-    font-size: 12.5px;
-    color: var(--text-3);
-  }
-  .integrations .badge {
-    flex-shrink: 0;
-  }
-  .spin {
-    display: inline-flex;
-    animation: spin 0.8s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 </style>

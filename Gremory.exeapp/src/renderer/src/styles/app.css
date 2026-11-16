@@ -356,3 +356,140 @@ code,
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------------------------------------------------------------- Integrations (shared) */
+.gs-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: var(--s6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
+}
+.gs-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+}
+.gs-tab:hover {
+  color: var(--text);
+}
+.gs-tab.on {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.gs-tab.on svg {
+  color: var(--brand);
+}
+.gs-section {
+  padding: var(--s6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+}
+.gs-section > h2,
+.gs-section > header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.gs-row {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.gs-log {
+  margin: 0;
+  padding: var(--s3);
+  max-height: 320px;
+  overflow: auto;
+  background: #08090c;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+.gs-log .err {
+  color: #ff9a9a;
+}
+.gs-log .studio {
+  color: #9ec5ff;
+}
+.gs-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gs-checks li {
+  display: grid;
+  grid-template-columns: 20px 150px 1fr;
+  gap: var(--s2);
+  align-items: start;
+  font-size: 13px;
+}
+.gs-checks .ok {
+  color: var(--ok);
+}
+.gs-checks .warning {
+  color: var(--warn);
+}
+.gs-checks .error {
+  color: var(--danger);
+}
+.gs-kv {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 6px var(--s3);
+  font-size: 13px;
+  margin: 0;
+}
+.gs-kv dt {
+  color: var(--text-3);
+}
+.gs-kv dd {
+  margin: 0;
+  min-width: 0;
+  word-break: break-word;
+}
+.gs-empty {
+  padding: var(--s8);
+  text-align: center;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+}
+.spin {
+  display: inline-flex;
+  animation: gs-spin 1s linear infinite;
+}
+@keyframes gs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

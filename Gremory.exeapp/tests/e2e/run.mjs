@@ -72,7 +72,7 @@ const expectations = {
   animation: 'Animation Studio',
   sound: 'Sound Studio',
   themes: 'Theme Library',
-  testing: 'Testing',
+  testing: 'Storybook',
   settings: 'Settings',
   help: 'Help & Docs',
   dashboard: 'What will you build today?',
@@ -81,12 +81,13 @@ for (const [id, heading] of Object.entries(expectations)) {
   await page.getByTestId(`nav-${id}`).click();
   await page.getByRole('heading', { level: 1, name: heading }).waitFor();
   assert.equal(await page.getByTestId(`nav-${id}`).getAttribute('aria-current'), 'page');
-  if (['assets', 'animation', 'sound', 'testing'].includes(id)) {
+  if (['assets', 'sound'].includes(id)) {
     await page.getByText('This area isn’t built yet').waitFor();
-    if (id === 'animation') await shot(page, '02-coming-soon');
+    if (id === 'sound') await shot(page, '02-coming-soon');
   }
   if (id === 'settings') {
-    await page.getByTestId('engine-found').or(page.getByTestId('engine-missing')).waitFor();
+    await page.getByTestId('engine-settings').waitFor();
+    await page.getByTestId('engine-checks').waitFor();
     await shot(page, '03-settings');
   }
 }

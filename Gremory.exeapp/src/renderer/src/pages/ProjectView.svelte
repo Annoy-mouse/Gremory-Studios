@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { ArrowLeft, FolderOpen, Pencil, Trash2, TriangleAlert, Clapperboard, Images, AudioLines, FlaskConical, Sigma } from '@lucide/svelte';
+  import { untrack } from 'svelte';
+  import { ArrowLeft, FolderOpen, Pencil, Trash2, TriangleAlert, Clapperboard, Images, AudioLines, Sigma, LayoutGrid, Boxes, MonitorPlay, GitBranch } from '@lucide/svelte';
+  import FrontendPanel from '../components/integrations/FrontendPanel.svelte';
+  import StorybookPanel from '../components/integrations/StorybookPanel.svelte';
+  import GitPanel from '../components/integrations/GitPanel.svelte';
+  import type { FrontendInfo } from '@shared/engine.ts';
+  import type { ProjectTab } from '../lib/router.svelte.ts';
+  import { studio } from '../lib/studio.svelte.ts';
   import GridPreview from '../components/GridPreview.svelte';
   import type { ProjectDetail } from '@shared/ipc.ts';
   import { api, errorMessage, unwrap } from '../lib/api.ts';
@@ -10,7 +17,24 @@
   import { GAME_TYPE_LABEL, fullDate, relativeTime } from '../lib/format.ts';
   import { describeReels } from '@shared/game-config.ts';
 
-  let { id }: { id: string } = $props();
+  let { id, tab: initialTab = 'overview' }: { id: string; tab?: ProjectTab } = $props();
+  let tab = $state<ProjectTab>(untrack(() => initialTab));
+  let frontend = $state<FrontendInfo | null>(null);
+
+  async function loadFrontend(): Promise<void> {
+    frontend = await unwrap(api.frontend.get(id)).catch(() => null);
+  }
+  $effect(() => {
+    void studio.tick;
+    void loadFrontend();
+  });
+
+  const TABS: { id: ProjectTab; label: string; icon: typeof LayoutGrid }[] = [
+    { id: 'overview', label: 'Overview', icon: LayoutGrid },
+    { id: 'frontend', label: 'Frontend', icon: Boxes },
+    { id: 'preview', label: 'Preview', icon: MonitorPlay },
+    { id: 'git', label: 'GitHub', icon: GitBranch },
+  ];
 
   let detail = $state<ProjectDetail | null>(null);
   let loadError = $state<string | null>(null);
@@ -44,9 +68,7 @@
 
   const NEXT = [
     { icon: Images, label: 'Add artwork', page: 'assets' },
-    { icon: Clapperboard, label: 'Animate symbols', page: 'animation' },
     { icon: AudioLines, label: 'Add sound', page: 'sound' },
-    { icon: FlaskConical, label: 'Test the game', page: 'testing' },
   ] as const;
 </script>
 
@@ -63,7 +85,7 @@
         <div class="title-block">
           <div class="badges">
             {#if summary.gameType}<span class="badge brand">{GAME_TYPE_LABEL[summary.gameType]}</span>{/if}
-            <span class="badge">Draft · not playable yet</span>
+            {#if frontend}<span class="badge ok">Frontend: apps/{frontend.app}</span>{:else}<span class="badge">No frontend yet</span>{/if}
           </div>
           <h1 data-testid="project-title">{summary.name}</h1>
           <p class="sub">Created {fullDate(summary.createdAt)} · edited {relativeTime(summary.updatedAt)}</p>
@@ -86,7 +108,25 @@
         </div>
       {/if}
 
-      {#if config}
+      <nav class="gs-tabs" aria-label="Game sections">
+        {#each TABS as t (t.id)}
+          <button class="gs-tab" class:on={tab === t.id} onclick={() => (tab = t.id)} data-testid="project-tab-{t.id}"><t.icon size={15} /> {t.label}</button>
+        {/each}
+        <button class="gs-tab" onclick={() => router.go({ page: 'math', projectId: id })}><Sigma size={15} /> Maths</button>
+        <button class="gs-tab" onclick={() => router.go({ page: 'animation', projectId: id })} data-testid="project-tab-animation"><Clapperboard size={15} /> Animation</button>
+      </nav>
+
+      {#if tab === 'frontend'}
+        <FrontendPanel projectId={id} onpreview={() => (tab = 'preview')} />
+      {:else if tab === 'preview'}
+        {#if frontend}
+          <StorybookPanel app={frontend.app} projectId={id} />
+        {:else}
+          <div class="card gs-empty"><p>Create the game’s frontend first.</p><button class="btn primary" onclick={() => (tab = 'frontend')}>Go to Frontend</button></div>
+        {/if}
+      {:else if tab === 'git'}
+        <GitPanel projectId={id} projectName={summary.name} hasFrontend={!!frontend} />
+      {:else if config}
         <div class="cols">
           <section class="card stage-card">
             <div class="stage" style:background={config.theme.palette.background}>
@@ -123,6 +163,21 @@
             <button class="card next-item ready" onclick={() => router.go({ page: 'math', projectId: id })} data-testid="project-math">
               <Sigma size={18} />
               <span>Design the maths</span>
+              <span class="badge ok">Ready</span>
+            </button>
+            <button class="card next-item ready" onclick={() => (tab = 'frontend')} data-testid="project-frontend">
+              <Boxes size={18} />
+              <span>{frontend ? 'Build the frontend' : 'Create the frontend'}</span>
+              <span class="badge ok">Ready</span>
+            </button>
+            <button class="card next-item ready" onclick={() => router.go({ page: 'animation', projectId: id })}>
+              <Clapperboard size={18} />
+              <span>Animate symbols</span>
+              <span class="badge ok">Ready</span>
+            </button>
+            <button class="card next-item ready" onclick={() => (tab = 'git')}>
+              <GitBranch size={18} />
+              <span>Share on GitHub</span>
               <span class="badge ok">Ready</span>
             </button>
             {#each NEXT as n (n.page)}
