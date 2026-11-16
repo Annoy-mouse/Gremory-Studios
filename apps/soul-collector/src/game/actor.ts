@@ -1,23 +1,27 @@
 import _ from 'lodash';
 
 import { stateBet } from 'state-shared';
-import { checkIsMultipleRevealEvents } from 'utils-book';
 import { createPrimaryMachines, createIntermediateMachines, createGameActor } from 'utils-xstate';
 
 import type { Bet } from './typesBookEvent';
 import { stateXstateDerived } from './stateXstate';
 import { playBet, convertTorResumableBet } from './utils';
-import { stateGameDerived } from './stateGame.svelte';
+import { stateGame, stateGameDerived } from './stateGame.svelte';
+import { maskFromBoard, toEngineBoard } from './soulBoard';
 
 const primaryMachines = createPrimaryMachines<Bet>({
 	onResumeGameActive: (betToResume) => convertTorResumableBet(betToResume),
 	onResumeGameInactive: (betToResume) => {
-		const lastRevealEvent = _.findLast(
+		// show the round's last board (its reveal, or the last cascade) with its open positions
+		const reveal = _.findLast(betToResume.state, (e) => e?.type === 'reveal');
+		const last = _.findLast(
 			betToResume.state,
-			(bookEvent) => bookEvent?.type === 'reveal',
+			(e) => e?.type === 'reveal' || e?.type === 'cascade',
 		);
-
-		if (lastRevealEvent) stateGameDerived.enhancedBoard.settle(lastRevealEvent.board);
+		if (reveal?.type === 'reveal' && (last?.type === 'reveal' || last?.type === 'cascade')) {
+			stateGame.unlocked = maskFromBoard(last.board);
+			stateGameDerived.enhancedBoard.settle(toEngineBoard(last.board));
+		}
 	},
 	onNewGameStart: async () => {
 		if ((stateBet.isTurbo && stateXstateDerived.isAutoBetting()) || stateBet.isSpaceHold) return;
@@ -26,7 +30,9 @@ const primaryMachines = createPrimaryMachines<Bet>({
 	},
 	onNewGameError: () => stateGameDerived.enhancedBoard.settle(),
 	onPlayGame: async (bet) => await playBet(bet),
-	checkIsBonusGame: (bet) => checkIsMultipleRevealEvents({ bookEvents: bet.state }),
+	// Decides when end-round is called (README FAQ: bonusWin rounds end after they play, so they can be
+	// resumed). The sample counted reveals; a Soul Collector feature round has one reveal and a freegame_trigger.
+	checkIsBonusGame: (bet) => bet.state.some((e) => e?.type === 'freegame_trigger'),
 });
 
 const intermediateMachines = createIntermediateMachines(primaryMachines);

@@ -1,107 +1,161 @@
+// Soul Collector book events, exactly as the math writes them (math/soul/run.py, docs/SCATTER_EVENTS_REV4.md).
+// The RGS sends these unchanged; the handlers in bookEventHandlerMap.ts adapt them to the engine.
+//
+// Conventions from the math:
+//   - every amount is an integer in hundredths of the bet (150 = 1.5x), like payoutMultiplier
+//   - positions are [row, col] on a 14 x 7 board, row first (soulBoard.ts converts)
+//   - boards are 14 rows of 7; a locked position is null
 import type { BetType } from 'rgs-requests';
 
-import type { SymbolName, RawSymbol, GameType, Position } from './types';
+import type { MathBoard } from './soulCascade';
+
+export type MathPosition = [row: number, col: number];
+export type FeatureName =
+	| 'SOUL_COLLECT_3'
+	| 'SOUL_COLLECT_4'
+	| 'PEARLY_GATES'
+	| 'RIVER_STYX'
+	| 'SIX_TO_HEAVEN'
+	| 'ETERNAL_SOUL_COLLECT';
+
+type ScatterSplit = {
+	scatterCount: number;
+	heavenScatterCount: number;
+	earthScatterCount: number;
+	hellScatterCount: number;
+};
+
+type BookEventMysterySelection = {
+	index: number;
+	type: 'mystery_selection';
+	selectedBranch: 'nothing' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
+};
 
 type BookEventReveal = {
 	index: number;
 	type: 'reveal';
-	board: RawSymbol[][];
-	paddingPositions: number[];
-	anticipation: number[];
-	gameType: GameType;
+	board: MathBoard;
+	scatterPositions: MathPosition[];
+	unlockedPositions: number;
 };
 
 type BookEventWinInfo = {
 	index: number;
 	type: 'winInfo';
-	totalWin: number;
+	cascadeIndex: number;
+	cascadeMultiplier: number;
+	rawTotalWin: number;
 	wins: {
-		symbol: SymbolName;
+		symbol: string;
+		kind: number;
 		win: number;
-		positions: Position[];
-		meta: {
-			globalMult: number;
-			clusterMult: number;
-			winWithoutMult: number;
-			overlay: Position;
-		};
+		rawWin: number;
+		positions: MathPosition[];
+		meta: object;
 	}[];
+	totalWin: number;
+	runningRoundPayout: number;
 };
 
-type BookEventSetTumbleWin = {
+type BookEventUnlock = {
 	index: number;
-	type: 'updateTumbleWin';
-	amount: number;
+	type: 'unlock';
+	positions: MathPosition[];
+	unlockedPositions: number;
 };
 
-type BookEventSetTotalWin = {
+type BookEventCascade = {
 	index: number;
-	type: 'setTotalWin';
-	amount: number;
+	type: 'cascade';
+	cascadeIndex: number;
+	removed: MathPosition[];
+	board: MathBoard;
 };
 
-type BookEventFreeSpinTrigger = {
+type ScatterUpgrade = {
+	from: FeatureName;
+	to: FeatureName;
+	tieBreak: boolean;
+	addedSpins: number;
+	remainingSpins: number;
+	fullGrid: boolean;
+	openedPositions: MathPosition[];
+	unlockedPositions: number;
+};
+
+type BookEventScatterLanding = {
 	index: number;
-	type: 'freeSpinTrigger';
-	totalFs: number;
-	positions: Position[];
-};
+	type: 'scatterLanding';
+	positions: MathPosition[];
+} & ScatterSplit &
+	(
+		| { context: 'cascade'; cascadeIndex: number }
+		| { context: 'feature'; spin: number; upgrade: ScatterUpgrade | null }
+	);
 
-type BookEventUpdateFreeSpin = {
+type BookEventFreegameTrigger = {
 	index: number;
-	type: 'updateFreeSpin';
-	amount: number;
-	total: number;
-};
+	type: 'freegame_trigger';
+	feature: FeatureName;
+	tieBreak: boolean;
+	startingSpins: number;
+	remainingSpins: number;
+	fullGrid: boolean;
+	unlockedPositions: number;
+	mystery_selected?: string;
+} & ScatterSplit;
 
-type BookEventUpdateGlobalMult = {
+type BookEventFeatureSpin = {
 	index: number;
-	type: 'updateGlobalMult';
-	globalMult: number;
+	type: 'featureSpin';
+	spin: number;
+	remainingSpins: number;
 };
 
-type BookEventFreeSpinEnd = {
+type SoulBase = { index: number; type: 'soul'; remainingSpins: number };
+type BookEventSoul = SoulBase &
+	(
+		| { orb: 'BLUE'; position: MathPosition; value: number }
+		| { orb: 'PURPLE'; position: MathPosition; addedSpins: number }
+		| { orb: 'GOLDEN'; position: MathPosition; opened: number; positions: MathPosition[] }
+		| { orb: 'PRISM'; position: MathPosition; multiplier: number }
+		| {
+				orb: 'GREEN';
+				position: MathPosition | null;
+				multiplier: number;
+				targets: MathPosition[];
+				affectedSouls: { position: MathPosition; before: number; after: number }[];
+		  }
+		| {
+				orb: 'BLACK';
+				position: MathPosition | null;
+				collected: number;
+				reopened: MathPosition[];
+				storedValue: number;
+		  }
+	);
+
+type BookEventGoldenReplace = {
 	index: number;
-	type: 'freeSpinEnd';
-	amount: number;
-	winLevel: number;
+	type: 'golden_replace';
+	position: MathPosition;
+	replacementOrb: 'BLUE';
 };
 
-type BookEventTumbleBoard = {
+type BookEventPrismResolution = {
 	index: number;
-	type: 'tumbleBoard';
-	explodingSymbols: Position[];
-	newSymbols: RawSymbol[][];
+	type: 'prism_resolution';
+	featureWinBeforePrism: number;
+	prismMultipliers: number[];
+	combinedPrismMultiplier: number;
+	featureWinAfterPrism: number;
+	cappedFeatureWin: number;
 };
 
-type BookEventFinalWin = {
-	index: number;
-	type: 'finalWin';
-	amount: number;
-};
+type BookEventSetTotalWin = { index: number; type: 'setTotalWin'; amount: number };
+type BookEventFinalWin = { index: number; type: 'finalWin'; amount: number };
 
-type BookEventSetWin = {
-	index: number;
-	type: 'setWin';
-	amount: number;
-	winLevel: number;
-};
-
-// new
-type BookEventUpdateGrid = {
-	index: number;
-	type: 'updateGrid';
-	gridMultipliers: number[][];
-};
-
-type BookEventFreeSpinRetrigger = {
-	index: number;
-	type: 'freeSpinRetrigger';
-	totalFs: number;
-	positions: Position[];
-};
-
-// customised
+// front end only: replays the state before a resumed round's next event (utils.ts)
 type BookEventCreateBonusSnapshot = {
 	index: number;
 	type: 'createBonusSnapshot';
@@ -109,22 +163,19 @@ type BookEventCreateBonusSnapshot = {
 };
 
 export type BookEvent =
+	| BookEventMysterySelection
 	| BookEventReveal
 	| BookEventWinInfo
-	| BookEventSetTumbleWin
+	| BookEventUnlock
+	| BookEventCascade
+	| BookEventScatterLanding
+	| BookEventFreegameTrigger
+	| BookEventFeatureSpin
+	| BookEventSoul
+	| BookEventGoldenReplace
+	| BookEventPrismResolution
 	| BookEventSetTotalWin
-	| BookEventFreeSpinTrigger
-	| BookEventUpdateFreeSpin
-	| BookEventUpdateGlobalMult
-	| BookEventTumbleBoard
-	| BookEventCreateBonusSnapshot
 	| BookEventFinalWin
-	| BookEventSetWin
-	| BookEventFreeSpinEnd
-	// new
-	| BookEventUpdateGrid
-	| BookEventFreeSpinRetrigger
-	// customised
 	| BookEventCreateBonusSnapshot;
 
 export type Bet = BetType<BookEvent>;

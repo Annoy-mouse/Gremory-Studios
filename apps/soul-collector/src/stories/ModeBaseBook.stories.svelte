@@ -17,7 +17,7 @@
 
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
-	import { playBet } from '../game/utils';
+	import { playBet, playBookEvent } from '../game/utils';
 	import books from './data/base_books';
 
 	setContext();
@@ -46,6 +46,25 @@
 			const data = books[index];
 			console.log('Running a book at index', index);
 			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<!-- Every book in order, logging each event as it starts: if the game stalls, the console shows where. -->
+<Story
+	name="all in order"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			for (const [index, book] of books.entries()) {
+				console.log('Running a book at index', index);
+				for (const bookEvent of book.events) {
+					console.log(`[book ${index}] ${bookEvent.type}`);
+					await playBookEvent(bookEvent, { bookEvents: book.events });
+				}
+			}
 		},
 	})}
 	{template}

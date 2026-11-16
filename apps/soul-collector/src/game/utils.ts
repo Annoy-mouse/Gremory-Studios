@@ -19,10 +19,12 @@ export const playBet = async (bet: Bet) => {
 };
 
 // resume bet
-const BOOK_EVENT_TYPES_TO_RESERVE_FOR_SNAPSHOT = [
-	'updateGlobalMult',
-	'freeSpinTrigger',
-	'updateFreeSpin',
+// what createBonusSnapshot (bookEventHandlerMap.ts) needs to rebuild the board as it stood
+const BOOK_EVENT_TYPES_TO_RESERVE_FOR_SNAPSHOT: string[] = [
+	'reveal',
+	'unlock',
+	'cascade',
+	'scatterLanding',
 	'setTotalWin',
 ];
 

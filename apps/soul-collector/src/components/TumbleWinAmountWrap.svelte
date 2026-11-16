@@ -16,16 +16,20 @@
 	const props: Props = $props();
 	const context = getContext();
 
+	// Soul Collector (front-end brief): the cascade plate sits over the board, in the Heaven rows above the
+	// opening window, so the top bar keeps the cascade multiplier plaque. The sample put it above the board.
+	const PLATE_Y = SYMBOL_SIZE * 2.6;
+
 	const desktopPosition = $derived({
 		x: context.stateGameDerived.boardLayout().width * 0.5,
-		y: -SYMBOL_SIZE * 0.8 * 0.58,
+		y: PLATE_Y,
 	});
 
 	const portraitPosition = $derived({
 		x:
 			context.stateGameDerived.boardLayout().width *
 			(context.stateGame.gameType === 'basegame' ? 0.5 : 0.37),
-		y: -SYMBOL_SIZE * 0.8 * 0.68,
+		y: PLATE_Y,
 	});
 
 	const position = $derived(

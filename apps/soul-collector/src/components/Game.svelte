@@ -21,6 +21,8 @@
 	import BoardFrame from './BoardFrame.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
+	import CascadePlaque from './CascadePlaque.svelte';
+	import ScatterMeter from './ScatterMeter.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
@@ -77,6 +79,8 @@
 
 		<MainContainer>
 			<Board />
+			<CascadePlaque />
+			<ScatterMeter />
 			<Anticipations />
 			<TumbleWinAmount />
 			<GlobalMultiplier />
@@ -94,7 +98,6 @@
 		{/if}
 		<FreeSpinOutro />
 		<Transition />
-
 	{/if}
 </App>
 

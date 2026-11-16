@@ -4,11 +4,11 @@
 	// engine's resumeBet flow plays it and closes the round through the RGS as usual.
 	import { onMount } from 'svelte';
 	import { stateBet, stateMeta } from 'state-shared';
-	import { checkIsMultipleRevealEvents } from 'utils-book';
 
 	import { getContext } from '../game/context';
 	import { resumeState, skipToResult } from '../game/resume.svelte';
 	import type { Bet } from '../game/typesBookEvent';
+	import { toEngineBoard } from '../game/soulBoard';
 
 	const context = getContext();
 	const { stateGameDerived } = context;
@@ -30,7 +30,8 @@
 			context.eventEmitter.broadcast({ type: 'resumeBet' });
 		};
 		if (!bet?.active || !bet.state?.length) return go();
-		const bonus = checkIsMultipleRevealEvents({ bookEvents: bet.state });
+		// Soul Collector: a feature round is the one with a freegame_trigger (it has a single reveal)
+		const bonus = bet.state.some((e) => e?.type === 'freegame_trigger');
 		resumeState.prompt = {
 			title: title(bet.mode ?? 'BASE', bonus),
 			bet: stateBet.betAmount,
@@ -39,7 +40,8 @@
 				? () => {
 						const skipped = skipToResult(bet);
 						// show the bonus's final grid under the outro
-						if (skipped.lastReveal?.type === 'reveal') stateGameDerived.enhancedBoard.settle(skipped.lastReveal.board);
+						if (skipped.lastBoard)
+							stateGameDerived.enhancedBoard.settle(toEngineBoard(skipped.lastBoard));
 						stateBet.betToResume = skipped.bet as unknown as typeof stateBet.betToResume;
 						go();
 					}

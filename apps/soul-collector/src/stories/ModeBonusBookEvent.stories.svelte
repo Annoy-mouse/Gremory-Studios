@@ -35,16 +35,117 @@
 	</StoryGameTemplate>
 {/snippet}
 
+<!-- TODO(adapter step 2): not presented yet -->
 <Story
-	name="reveal"
+	name="freegame_trigger"
 	args={templateArgs({
 		skipLoadingScreen: true,
-		data: events.reveal,
+		data: events.freegame_trigger,
 		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
 	})}
 	{template}
 />
 
+<!-- TODO(adapter step 2) -->
+<Story
+	name="featureSpin"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.featureSpin,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="soul BLUE"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.soulBlue,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="soul PURPLE"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.soulPurple,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="soul GOLDEN"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.soulGolden,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="soul GREEN"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.soulGreen,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="soul BLACK"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.soulBlack,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="soul PRISM"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.soulPrism,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="scatterLanding (upgrade)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.scatterLandingUpgrade,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- TODO(adapter step 2) -->
+<Story
+	name="prism_resolution"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.prism_resolution,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- sets the round total -->
 <Story
 	name="setTotalWin"
 	args={templateArgs({
@@ -55,106 +156,7 @@
 	{template}
 />
 
-<Story
-	name="freeSpinTrigger"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.freeSpinTrigger,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="freeSpinRetrigger"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.freeSpinRetrigger,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="updateFreeSpin"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.updateFreeSpin,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="winInfo"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.winInfo,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="updateTumbleWin"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.updateTumbleWin,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="tumbleBoard"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.tumbleBoard,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="updateGlobalMult"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.updateGlobalMult,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="updateGrid"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.updateGrid,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="setWin"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.setWin,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="freeSpinEnd"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.freeSpinEnd,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
+<!-- the round ends; Big+ wins count up -->
 <Story
 	name="finalWin"
 	args={templateArgs({

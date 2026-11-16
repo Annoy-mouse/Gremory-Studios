@@ -9,28 +9,24 @@ import type { Bet, BookEvent } from './typesBookEvent';
 export const resumeState = $state({ prompt: null as HudResume | null });
 
 /**
- * Skip to the result: the same round, shortened to its ending - the free spins trigger, the final running total, the
- * free-spins outro counting up the real total, and the round's final event. The free spins are not replayed (the
- * trigger is kept so the game switches into free spins first); the payout is the book's own, and the round is then
- * closed through the RGS as usual. Base-game rounds keep their final win events. Returns the shortened bet and the
- * last grid to show under it.
+ * Skip to the result: the same round, shortened to its ending (the final total and the round's last
+ * events). The payout is the book's own, and the round is then closed through the RGS as usual. Returns
+ * the shortened bet and the last board to show under it.
  *
- * Written for the cluster sample's book events. Revisit once Soul Collector's own events (reveal, cascade,
- * scatterLanding, freegame_trigger, featureSpin; see docs/events.md) are wired in.
+ * Soul Collector: a round with a feature has one reveal followed by `freegame_trigger` / `featureSpin`
+ * events. TODO(adapter step 4): keep the feature's ending (prism_resolution, Feature End plate) once
+ * step 2 presents features.
  */
-export const skipToResult = (bet: Bet): { bet: Bet; lastReveal?: BookEvent } => {
+export const skipToResult = (bet: Bet): { bet: Bet; lastBoard?: (string | null)[][] } => {
 	const state = bet.state;
-	const end = _.findLastIndex(state, (e) => e?.type === 'freeSpinEnd');
-	const from = end >= 0 ? end : _.findLastIndex(state, (e) => e?.type === 'setTotalWin');
+	const from = _.findLastIndex(state, (e) => e?.type === 'setTotalWin');
 	if (from < 0) return { bet };
 	const before = state.slice(0, from);
-	const keep = [
-		_.findLast(before, (e) => e?.type === 'freeSpinTrigger'),
-		_.findLast(before, (e) => e?.type === 'setTotalWin'),
-		...state.slice(from),
-	].filter(Boolean) as BookEvent[];
+	const lastBoard = _.findLast(before, (e) => e?.type === 'cascade' || e?.type === 'reveal') as
+		| Extract<BookEvent, { type: 'cascade' | 'reveal' }>
+		| undefined;
 	return {
-		bet: { ...bet, state: keep, event: '0' } as Bet,
-		lastReveal: _.findLast(before, (e) => e?.type === 'reveal') as BookEvent | undefined,
+		bet: { ...bet, state: state.slice(from), event: '0' } as Bet,
+		lastBoard: lastBoard?.board,
 	};
 };

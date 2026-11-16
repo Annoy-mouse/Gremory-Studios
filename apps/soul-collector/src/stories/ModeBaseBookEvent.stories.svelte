@@ -35,6 +35,7 @@
 	</StoryGameTemplate>
 {/snippet}
 
+<!-- the opening 30 positions; this example has 2+ Scatters, so the meter fills -->
 <Story
 	name="reveal"
 	args={templateArgs({
@@ -45,46 +46,7 @@
 	{template}
 />
 
-<Story
-	name="setTotalWin"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.setTotalWin,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="freeSpinTrigger"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.freeSpinTrigger,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="freeSpinRetrigger"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.freeSpinRetrigger,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
-<Story
-	name="updateFreeSpin"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.updateFreeSpin,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-	{template}
-/>
-
+<!-- a cluster win in a later wave: plaque at x2 or more, the win plate counts up -->
 <Story
 	name="winInfo"
 	args={templateArgs({
@@ -95,70 +57,67 @@
 	{template}
 />
 
+<!-- queued: the cells open with the next cascade (play "cascade" after it) -->
 <Story
-	name="updateTumbleWin"
+	name="unlock"
 	args={templateArgs({
 		skipLoadingScreen: true,
-		data: events.updateTumbleWin,
+		data: events.unlock,
 		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
 	})}
 	{template}
 />
 
+<!-- winners explode, opened cells flash, survivors and fresh symbols fall (play "reveal" first, for the falls) -->
 <Story
-	name="tumbleBoard"
+	name="cascade"
 	args={templateArgs({
 		skipLoadingScreen: true,
-		data: events.tumbleBoard,
+		data: events.cascade,
 		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
 	})}
 	{template}
 />
 
+<!-- a late Scatter lands on a refill; the meter fills -->
 <Story
-	name="updateGlobalMult"
+	name="scatterLanding"
 	args={templateArgs({
 		skipLoadingScreen: true,
-		data: events.updateGlobalMult,
+		data: events.scatterLanding,
 		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
 	})}
 	{template}
 />
 
+<!-- sets the round total -->
 <Story
-	name="updateGrid"
+	name="setTotalWin"
 	args={templateArgs({
 		skipLoadingScreen: true,
-		data: events.updateGrid,
-		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
-	})}
-/>
-
-<Story
-	name="setWin"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: events.setWin,
+		data: events.setTotalWin,
 		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
 	})}
 	{template}
 />
 
+<!-- 15x or more: the Big / Super / Mega tier count-up -->
 <Story
-	name="freeSpinEnd"
+	name="finalWin (Big+)"
 	args={templateArgs({
 		skipLoadingScreen: true,
-		data: events.freeSpinEnd,
+		data: events.finalWinBig,
 		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
 	})}
 	{template}
 />
 
+<!-- 100x or more: Epic, or Eternal Fortune from 500x -->
 <Story
-	name="finalWin"
+	name="finalWin (Epic+)"
 	args={templateArgs({
 		skipLoadingScreen: true,
-		data: events.finalWin,
+		data: events.finalWinEpic,
 		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
 	})}
 	{template}

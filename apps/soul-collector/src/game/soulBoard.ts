@@ -39,3 +39,34 @@ export const countOpen = (mask: boolean[][]) =>
 
 /** math [row, col] -> engine { reel, row } */
 export const fromMath = ([row, col]: MathPosition) => ({ reel: col, row });
+
+/**
+ * math [row, col] -> the engine's symbol slot { reel, row }. Each reel holds one padding symbol above
+ * the board, so the slot's row is the board row + 1 (what boardWithAnimateSymbols indexes).
+ */
+export const toSlot = ([row, col]: MathPosition) => ({ reel: col, row: row + 1 });
+
+import type { RawSymbol, SymbolName } from './types';
+
+// What fills locked cells and the padding rows in the engine board. Never shown: locked cells are hidden.
+const FILLER = 'J' as const;
+
+/** a math board (14 rows of 7, row first, null = locked) -> the engine's padded, reel-first board */
+export const toEngineBoard = (board: (string | null)[][]): RawSymbol[][] =>
+	Array.from({ length: COLS }, (_, col) => [
+		{ name: FILLER },
+		...board.map((row) => ({ name: (row[col] ?? FILLER) as SymbolName })),
+		{ name: FILLER },
+	]);
+
+/** [reel][row] open mask from a math board (null = locked) */
+export const maskFromBoard = (board: (string | null)[][]): boolean[][] =>
+	Array.from({ length: COLS }, (_, col) => board.map((row) => row[col] !== null));
+
+/** which side of the Earth row most of these positions are on (Earth-only: undefined) */
+export const sideOf = (positions: MathPosition[]): 'heaven' | 'hell' | undefined => {
+	const heaven = positions.filter(([r]) => zoneOf(r) === 'heaven').length;
+	const hell = positions.filter(([r]) => zoneOf(r) === 'hell').length;
+	if (heaven === hell) return heaven ? 'heaven' : undefined;
+	return heaven > hell ? 'heaven' : 'hell';
+};

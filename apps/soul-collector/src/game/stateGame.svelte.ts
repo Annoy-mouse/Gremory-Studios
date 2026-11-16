@@ -85,6 +85,13 @@ export const stateGame = $state({
 	// [reel][row]: which of the 98 positions are open. A round starts on the opening 30 (soulBoard.ts);
 	// winning clusters, Golden Souls and some features open more. Locked positions are see-through.
 	unlocked: openingMask(),
+	// the round so far, in the math's own terms (bookEventHandlerMap.ts keeps these up to date)
+	mathBoard: null as (string | null)[][] | null,
+	scatterCount: 0,
+	heavenWin: 0, // x100, from clusters mostly above the Earth row (picks Mega/Epic's Heaven or Hell version)
+	hellWin: 0,
+	feature: undefined as string | undefined,
+	winScene: undefined as 'heaven' | 'hell' | undefined, // for the Heaven / Hell Mega and Epic art
 });
 
 const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row] ?? false;
