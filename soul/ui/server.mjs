@@ -27,6 +27,7 @@ import { Refusal, checkStates, planBuild } from '../lib/build.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
 const CLI = path.join(HERE, '..', 'cli.mjs');
+const UNITS = path.join(HERE, '..', 'lib', 'units.mjs');
 const HOST = '127.0.0.1';
 const NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
 const MAX_BODY = 1 << 20;
@@ -387,6 +388,8 @@ export function createServer() {
 				return send(res, 200, out);
 			}
 			if (req.method !== 'GET') throw new HttpError(405, 'method not allowed');
+			// the page formats values with soul's own rules, so it and the validator always agree
+			if (url.pathname === '/units.js') return send(res, 200, fs.readFileSync(UNITS, 'utf8'), TYPES['.js']);
 			const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
 			if (!/^[a-z0-9-]+\.(html|js|css)$/.test(file) || !fs.existsSync(path.join(PUBLIC, file))) throw new HttpError(404, 'not found');
 			return send(res, 200, fs.readFileSync(path.join(PUBLIC, file), 'utf8'), TYPES[path.extname(file)]);

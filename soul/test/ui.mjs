@@ -73,6 +73,8 @@ try {
 		const r = await call('GET', '/');
 		ok(r.status === 200 && r.text.includes('<main id="view"') && /script-src 'self'/.test(r.headers.get('content-security-policy')), 'GET / serves the page with a strict CSP');
 		ok((await call('GET', '/app.js')).status === 200 && (await call('GET', '/style.css')).status === 200, 'serves app.js and style.css');
+		const units = await call('GET', '/units.js');
+		ok(units.status === 200 && /javascript/.test(units.headers.get('content-type')) && units.text === fs.readFileSync(path.join(SOUL, 'lib', 'units.mjs'), 'utf8'), 'serves soul\'s own lib/units.mjs as /units.js (page and validator share one format)');
 		ok((await call('GET', '/../server.mjs')).status === 404 && (await call('GET', '/%2e%2e/server.mjs')).status === 404, 'no files outside soul/ui/public');
 		const hostStatus = await new Promise((resolve) => http.get({ host: '127.0.0.1', port, path: '/api/games', headers: { Host: 'evil.example' } }, (res) => (res.resume(), resolve(res.statusCode))).on('error', () => resolve(0)));
 		ok(hostStatus === 403, 'a request for another Host is refused (DNS rebinding)', hostStatus);
@@ -108,6 +110,10 @@ try {
 		ok(readGame('demo').includes('"wincap": 5000'), 'validating does not write the file');
 		const dup = await call('POST', '/api/games/demo/validate', { data: { ...g.json.raw, gameID: 'live' } });
 		ok(dup.json.errors.some((e) => e.code === 'E_DUPLICATE_GAMEID'), 'POST validate: cross-game checks (duplicate gameID) run too');
+		const band = await call('POST', '/api/games/demo/validate', { data: { ...g.json.raw, rtp: 0.95, betModes: { base: { rtp: 0.95 } } } });
+		const bandMsg = band.json.errors.find((e) => e.code === 'E_RTP_BAND')?.message || '';
+		ok(/95\.0%/.test(bandMsg) && /96\.0%–96\.7%/.test(bandMsg) && !/0\.95/.test(bandMsg), 'POST validate: findings show RTP as a percent (95.0%), not 0.95', bandMsg);
+		ok(g.json.resolved.rtp === 0.967 && typeof g.json.resolved.rtp === 'number', 'the API still carries the stored fraction (the page converts for display)');
 		const put = await call('PUT', '/api/games/demo', { data: { ...g.json.raw, wincap: 8000, paytable: { H1: { 3: 0.5, '4-5': 2 }, H2: { '8-10': 1 } } } });
 		const text = readGame('demo');
 		ok(put.status === 200 && text.includes('"wincap": 8000') && text.includes('"8-10": 1') && text.startsWith('{\n\t"extends"'), 'PUT saves the game file in soul\'s JSON format', text);

@@ -100,6 +100,13 @@ input, select, textarea {
 }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 input.num { width: 7em; }
+/* a value with a unit: the box, then its "%" or "x" label */
+.unit { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.unit input.num { width: 11.5em; font-variant-numeric: tabular-nums; }
+.unit-label { color: var(--muted); font-weight: 600; min-width: 0.9em; }
+.pair .unit input.num { width: 6em; }
+.pair .unit input.num:placeholder-shown { width: 9.5em; } /* room for "0.5x (inherited)" */
+.pair .remove-count { margin-left: 6px; font-weight: 700; }
 input.short { width: 6em; }
 textarea { width: 100%; min-height: 90px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
 input.inherited, textarea.inherited, select.inherited { color: var(--muted); }

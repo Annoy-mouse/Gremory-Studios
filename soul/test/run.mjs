@@ -191,8 +191,8 @@ console.log('\n# The real games in soul/games');
 	ok(c.status === 0, 'every generated file matches its game file (check)', c.stdout);
 }
 
-// --- 6. the library hooks and the local UI server (their own files; counted here too) -------------
-for (const suite of ['hooks.mjs', 'ui.mjs']) {
+// --- 6. units, the library hooks and the local UI server (their own files; counted here too) ------
+for (const suite of ['units.mjs', 'hooks.mjs', 'ui.mjs']) {
 	const r = spawnSync(process.execPath, [path.join(SOUL, 'test', suite)], { env: { ...process.env, NO_COLOR: '1' }, encoding: 'utf8' });
 	const out = (r.stdout + r.stderr).replace(/\n\d+ passed, \d+ failed\s*$/, '');
 	process.stdout.write(out.endsWith('\n') ? out : `${out}\n`);

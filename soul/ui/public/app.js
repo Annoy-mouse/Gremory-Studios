@@ -1,7 +1,28 @@
 // soul ui: plain browser JavaScript, no dependencies. Every value shown comes from the local soul
 // server (soul/ui/server.mjs); the page never builds config files itself.
 
+import { formatMultiplier, inheritedPlaceholder, multiplierInput, parseMultiplier, parsePercent, percentInput } from './units.js';
+
 const view = document.getElementById('view');
+
+/**
+ * One input for a value with a unit, used everywhere: RTP as a percent ("96.4" + "%"), multipliers
+ * as "30" + "x". Typing converts to what the game file stores (0.964, 30); leaving the box shows the
+ * stored value back in the standard form (so "0.964" becomes "96.4"). Empty = inherit, and the
+ * placeholder shows the inherited value in the same format: "96.0% (inherited)".
+ */
+function unitInput(unit, value, inherited, onValue, attrs = {}) {
+	const toText = unit === 'percent' ? percentInput : multiplierInput;
+	const parse = unit === 'percent' ? parsePercent : parseMultiplier;
+	const input = h('input', { type: 'text', inputmode: 'decimal', class: `num ${attrs.class || ''}`, value: toText(value), placeholder: inheritedPlaceholder(unit, inherited), title: attrs.title, disabled: attrs.disabled,
+		oninput: (e) => onValue(parse(e.target.value)),
+		onblur: (e) => {
+			const v = parse(e.target.value);
+			if (typeof v === 'number') e.target.value = toText(v);
+		} });
+	return h('span', { class: 'unit' }, input, h('span', { class: 'unit-label' }, unit === 'percent' ? '%' : 'x'));
+}
+const UNIT_KEYS = { rtp: 'percent', wincap: 'multiplier', cost: 'multiplier', max_win: 'multiplier' };
 
 // --- tiny DOM helpers (no innerHTML: game data is always text) -------------------------------------
 function h(tag, attrs = {}, ...kids) {
@@ -60,6 +81,7 @@ window.addEventListener('beforeunload', (e) => {
 async function route() {
 	const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
 	leaveGuard = null;
+	document.title = 'soul';
 	clear(view, h('p', { class: 'muted' }, 'Loading…'));
 	try {
 		if (!parts.length) return await gamesView();
@@ -76,9 +98,9 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 
-const gameNav = (name, here) =>
+const gameNav = (name, here, heading) =>
 	h('div', { class: 'row' },
-		h('h1', {}, name),
+		heading || h('h1', {}, name),
 		h('span', { class: 'spacer' }),
 		['edit', 'diff', 'build'].map((v) => (v === here ? h('strong', {}, { edit: 'Editor', diff: 'Diff', build: 'Build' }[v]) : h('a', { class: 'btn', href: `#/game/${name}${v === 'edit' ? '' : `/${v}`}` }, { edit: 'Editor', diff: 'Diff', build: 'Build' }[v]))),
 	);
@@ -117,6 +139,8 @@ async function editorView(name) {
 	leaveGuard = dirty;
 
 	const status = h('span', { class: 'muted' });
+	const headingName = h('span', { class: 'editing-name' });
+	const heading = h('h1', {}, h('span', { class: 'muted' }, 'Editing: '), headingName);
 	const topFindings = h('div');
 	const fieldSlots = {}; // key -> { badge, findings }
 	const saveBtn = h('button', { class: 'primary', onclick: save }, 'Save');
@@ -140,6 +164,15 @@ async function editorView(name) {
 	function updateStatus() {
 		status.textContent = dirty() ? 'Unsaved changes' : 'Saved';
 		status.className = dirty() ? 'warn-text' : 'muted';
+		updateHeading();
+	}
+
+	// "Editing: Soul Collector": the game's display name, as typed; the file name until it has one
+	function updateHeading() {
+		const gn = data.gameName;
+		const shown = typeof gn === 'string' && gn.trim() && !gn.startsWith('<fill in') ? gn.trim() : name;
+		headingName.textContent = shown;
+		document.title = `Editing: ${shown} · soul`;
 	}
 
 	async function save() {
@@ -214,7 +247,7 @@ async function editorView(name) {
 			return sel;
 		}
 		if (key === 'numRows') {
-			const input = h('input', { class: 'short', placeholder: show(inheritedValue(key)), value: data[key] === undefined ? '' : Array.isArray(data[key]) ? data[key].join(', ') : String(data[key]),
+			const input = h('input', { class: 'short', placeholder: inheritedPlaceholder('plain', Array.isArray(inheritedValue(key)) ? inheritedValue(key).join(', ') : inheritedValue(key)), value: data[key] === undefined ? '' : Array.isArray(data[key]) ? data[key].join(', ') : String(data[key]),
 				oninput: (e) => {
 					const t = e.target.value.trim();
 					if (!t) return setKey(key, undefined);
@@ -223,12 +256,13 @@ async function editorView(name) {
 				} });
 			return h('span', {}, input, h('span', { class: 'muted' }, '  one number, or one per reel: 4, 4, 5, 4, 4'));
 		}
+		if (UNIT_KEYS[key]) return unitInput(UNIT_KEYS[key], data[key], inheritedValue(key), (v) => setKey(key, v));
 		const numeric = type === 'number' || type === 'integer' || prop.$ref === '#/definitions/positive' || prop.$ref === '#/definitions/fraction';
 		const input = h('input', {
 			class: numeric ? 'num' : '',
 			type: numeric ? 'number' : 'text',
 			step: numeric ? 'any' : undefined,
-			placeholder: show(inheritedValue(key)),
+			placeholder: inheritedPlaceholder('plain', inheritedValue(key)),
 			value: data[key] === undefined ? '' : String(data[key]),
 			oninput: (e) => {
 				const t = e.target.value;
@@ -284,12 +318,16 @@ async function editorView(name) {
 				if (removed) return h('td', { class: 'muted' }, '—');
 				const v = editable && mine[k] !== undefined ? mine[k] : undefined;
 				const inh = parent[mode]?.[k];
-				if (!editable) return h('td', { class: 'muted' }, show(effective[k]));
+				if (!editable) return h('td', { class: 'muted' }, effective[k] === undefined ? '' : UNIT_KEYS[k] === 'percent' ? `${percentInput(effective[k])}%` : UNIT_KEYS[k] ? formatMultiplier(effective[k]) : show(effective[k]));
 				if (kind === 'bool')
 					return h('td', {}, h('select', { onchange: (e) => { const m = { ...mine }; if (e.target.value === '') delete m[k]; else m[k] = e.target.value === 'true'; setMode(mode, m); } },
 						h('option', { value: '' }, inh === undefined ? '—' : `(${inh})`), h('option', { value: 'true', selected: v === true }, 'true'), h('option', { value: 'false', selected: v === false }, 'false')));
-				return h('td', {}, h('input', { class: kind === 'number' ? 'num' : '', type: kind === 'number' ? 'number' : 'text', step: 'any', size: kind === 'text' ? 28 : undefined, placeholder: show(inh), value: v === undefined ? '' : String(v),
-					oninput: (e) => { const m = { ...mine }; const t = e.target.value; if (t === '') delete m[k]; else m[k] = kind === 'number' && !Number.isNaN(Number(t)) ? Number(t) : t; setMode(mode, m); } }));
+				if (UNIT_KEYS[k])
+					// a mode without its own rtp / max_win uses the game's: show that as the inherited value
+					return h('td', {}, unitInput(UNIT_KEYS[k], v, inh ?? (k === 'rtp' ? last.resolved?.rtp : k === 'max_win' ? last.resolved?.wincap : undefined),
+						(val) => { const m = { ...mine }; if (val === undefined) delete m[k]; else m[k] = val; setMode(mode, m); }));
+				return h('td', {}, h('input', { type: 'text', size: 28, placeholder: inheritedPlaceholder('plain', inh), value: v === undefined ? '' : String(v),
+					oninput: (e) => { const m = { ...mine }; const t = e.target.value; if (t === '') delete m[k]; else m[k] = t; setMode(mode, m); } }));
 			};
 			const actions = h('td', {},
 				!editable && !removed ? h('button', { class: 'small', onclick: () => setMode(mode, {}, true) }, 'Override') : null,
@@ -360,7 +398,7 @@ async function editorView(name) {
 			const x = last.paytableExpanded?.[sym];
 			if (x === undefined) return '';
 			if (typeof x === 'string') return h('span', { class: 'bad-text' }, x);
-			return x.map(([n, pay]) => `${n}: ${pay}`).join(' · ');
+			return x.map(([n, pay]) => `${n}: ${formatMultiplier(pay)}`).join(' · ');
 		};
 		const rows = names.map((sym) => {
 			const mine = own[sym];
@@ -375,8 +413,8 @@ async function editorView(name) {
 				h('span', { class: 'pair' },
 					h('input', { class: 'count mono', value: pair[0], disabled: !editable, title: 'count, or a range like 8-10', oninput: (e) => { current[i][0] = e.target.value.trim(); rebuild(current); } }),
 					h('span', { class: 'muted' }, '→'),
-					h('input', { class: 'pay mono', value: show(pair[1]), disabled: !editable, title: 'pay (x bet)', oninput: (e) => { const t = e.target.value.trim(); current[i][1] = t !== '' && !Number.isNaN(Number(t)) ? Number(t) : t; rebuild(current); } }),
-					editable ? h('button', { class: 'small', title: 'remove this count', onclick: () => { current.splice(i, 1); rebuild(current); renderForm(); } }, '×') : null));
+					unitInput('multiplier', editable ? pair[1] : undefined, editable ? undefined : pair[1], (v) => { current[i][1] = v === undefined ? '' : v; rebuild(current); }, { class: 'pay mono', disabled: !editable, title: 'pay, as a multiplier of the bet' }),
+					editable ? h('button', { class: 'small remove-count', title: 'remove this count', 'aria-label': `remove count ${pair[0]}`, onclick: () => { current.splice(i, 1); rebuild(current); renderForm(); } }, '−') : null));
 			slotsForRows.push({ prefix: `paytable.${sym}`, el: exp, refresh: () => clear(exp, expandedText(sym)) });
 			clear(exp, expandedText(sym));
 			return h('tr', {},
@@ -431,7 +469,7 @@ async function editorView(name) {
 	};
 
 	clear(view,
-		gameNav(name, 'edit'),
+		gameNav(name, 'edit', heading),
 		h('p', { class: 'sub' }, `games/${name}.json`, info.chain?.length ? ` inherits ${info.chain.join(' → ')}` : ''),
 		h('div', { class: 'savebar row' }, saveBtn, revertBtn, status, h('span', { class: 'spacer' }), h('a', { href: `#/game/${name}/build` }, 'Build and install →')),
 		topFindings,
