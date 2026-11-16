@@ -1,0 +1,178 @@
+import { app, BrowserWindow, dialog, session, shell, type IpcMainInvokeEvent } from 'electron';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { registerIpcHandlers } from './ipc/handlers.ts';
+import { ProjectService } from './services/projects.ts';
+import { SettingsService } from './services/settings.ts';
+import type { AppInfo, Settings } from '../shared/ipc.ts';
+
+// ---------------------------------------------------------------------------
+// Paths. GREMORY_STUDIO_USER_DATA lets automated tests use an isolated folder.
+// ---------------------------------------------------------------------------
+app.setName('Gremory Studio');
+if (process.env.GREMORY_STUDIO_USER_DATA) app.setPath('userData', process.env.GREMORY_STUDIO_USER_DATA);
+if (process.platform === 'win32') app.setAppUserModelId('com.gremorystudios.studio');
+
+// One window only: a second launch focuses the existing one.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win) {
+      if (win.isMinimized()) win.restore();
+      win.focus();
+    }
+  });
+  void app.whenReady().then(start).catch((err) => {
+    console.error('[gremory-studio] failed to start', err);
+    dialog.showErrorBox('Gremory Studio could not start', String(err?.stack ?? err));
+    app.quit();
+  });
+}
+
+const devServerUrl = !app.isPackaged ? process.env.ELECTRON_RENDERER_URL : undefined;
+const rendererFile = join(__dirname, '../renderer/index.html');
+const rendererFileUrl = pathToFileURL(rendererFile).href;
+
+/** Compares file URLs regardless of percent-encoding, slashes and (on Windows) letter case. */
+function normaliseFileUrl(url: string): string {
+  let u = url.split(/[?#]/)[0];
+  try {
+    u = decodeURIComponent(u);
+  } catch {
+    /* keep as-is */
+  }
+  u = u.replace(/\\/g, '/');
+  return process.platform === 'win32' ? u.toLowerCase() : u;
+}
+const trustedRendererUrl = normaliseFileUrl(rendererFileUrl);
+
+/** Only our own bundled page (or the local dev server) may call IPC. */
+function isTrustedUrl(url: string | undefined): boolean {
+  if (!url) return false;
+  if (devServerUrl && url.startsWith(devServerUrl)) return true;
+  return url.startsWith('file:') && normaliseFileUrl(url) === trustedRendererUrl;
+}
+
+function isTrustedSender(event: IpcMainInvokeEvent): boolean {
+  return isTrustedUrl(event.senderFrame?.url);
+}
+
+async function start(): Promise<void> {
+  const userData = app.getPath('userData');
+  const defaultProjects = join(app.getPath('documents'), 'Gremory Studio Projects');
+  const settingsFile = join(userData, 'settings.json');
+  const registryFile = join(userData, 'projects.json');
+
+  const defaults: Settings = {
+    defaultProjectsDirectory: defaultProjects,
+    sidebarCollapsed: false,
+    reduceMotion: false,
+    engineRepositoryPath: join(app.getPath('home'), 'gremory-engine'),
+  };
+  const settings = new SettingsService(settingsFile, defaults);
+  const projects = new ProjectService({
+    registryFile,
+    defaultProjectsDirectory: async () => (await settings.get()).defaultProjectsDirectory,
+    trash: (p) => shell.trashItem(p),
+    appVersion: app.getVersion(),
+  });
+
+  const appInfo = (): AppInfo => ({
+    name: app.getName(),
+    version: app.getVersion(),
+    platform: process.platform,
+    versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
+    paths: { userData, registry: registryFile, settings: settingsFile, defaultProjects },
+  });
+
+  registerIpcHandlers({ projects, settings, appInfo, isTrustedSender });
+  hardenSession();
+  createWindow();
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+}
+
+function hardenSession(): void {
+  // The app needs no camera, microphone, notifications, geolocation, etc.
+  session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  session.defaultSession.setPermissionCheckHandler(() => false);
+
+  // Content Security Policy for the packaged app (the dev server needs inline HMR).
+  if (!devServerUrl) {
+    session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+      callback({
+        responseHeaders: {
+          ...details.responseHeaders,
+          'Content-Security-Policy': [
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          ],
+        },
+      });
+    });
+  }
+}
+
+function createWindow(): void {
+  const win = new BrowserWindow({
+    width: 1360,
+    height: 860,
+    minWidth: 980,
+    minHeight: 640,
+    show: false,
+    backgroundColor: '#0d0e13',
+    title: 'Gremory Studio',
+    autoHideMenuBar: true,
+    icon: join(__dirname, '../../resources/icon.png'),
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      webSecurity: true,
+      spellcheck: false,
+      devTools: !app.isPackaged,
+    },
+  });
+  win.setMenuBarVisibility(false);
+
+  win.once('ready-to-show', () => win.show());
+
+  // Never open new windows; send allowed https links to the default browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://')) void shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  // Never navigate the app window away from our page.
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!isTrustedUrl(url)) event.preventDefault();
+  });
+  win.webContents.on('will-attach-webview', (event) => event.preventDefault());
+
+  win.webContents.on('render-process-gone', (_e, details) => {
+    console.error('[gremory-studio] renderer exited', details);
+    if (details.reason !== 'clean-exit') {
+      void dialog
+        .showMessageBox(win, {
+          type: 'error',
+          title: 'Gremory Studio',
+          message: 'The interface stopped unexpectedly.',
+          detail: 'Your projects are saved on disk. Reload to continue.',
+          buttons: ['Reload', 'Close'],
+        })
+        .then(({ response }) => (response === 0 ? win.reload() : win.close()));
+    }
+  });
+
+  if (devServerUrl) void win.loadURL(devServerUrl);
+  else void win.loadFile(rendererFile);
+}
+
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit();
+});
+
+process.on('unhandledRejection', (reason) => console.error('[gremory-studio] unhandled rejection', reason));
