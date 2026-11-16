@@ -1,0 +1,27 @@
+{
+	"description": "symbolOrder names an unknown symbol (Q9) and leaves out a real one (L5)",
+	"expect": [
+		"E_DANGLING_SYMBOL",
+		"E_REQUIRED"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"symbolOrder": [
+				"H1",
+				"H2",
+				"H3",
+				"H4",
+				"L1",
+				"L2",
+				"L3",
+				"L4",
+				"W",
+				"S",
+				"Q9"
+			]
+		}
+	}
+}

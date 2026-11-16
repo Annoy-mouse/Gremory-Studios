@@ -1,0 +1,13 @@
+{
+	"description": "Scaffold placeholder never filled in",
+	"expect": [
+		"E_PLACEHOLDER"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "<fill in: display name>",
+			"gameID": "test_game"
+		}
+	}
+}

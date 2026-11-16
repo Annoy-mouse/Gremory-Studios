@@ -1,0 +1,18 @@
+#!/bin/sh
+# Refuse a commit whose soul game files are invalid, or whose generated configs are missing,
+# stale or hand-edited. `soul check` validates every game first, then compares each generated
+# file's values with a fresh build (line endings and formatting don't count).
+# Skip once with: git commit --no-verify
+
+[ -f soul/cli.mjs ] || exit 0
+if ! command -v node >/dev/null 2>&1; then
+	echo "pre-commit: node not found, skipping soul check" >&2
+	exit 0
+fi
+
+node soul/cli.mjs check || {
+	echo "" >&2
+	echo "soul check failed (see above)." >&2
+	echo "Edit soul/games/<game>.json, then run: node soul/cli.mjs build <game> --install" >&2
+	exit 1
+}

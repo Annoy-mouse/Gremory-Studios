@@ -1,0 +1,21 @@
+{
+	"description": "Payline with 4 positions on a 5-reel game",
+	"expect": [
+		"E_PAYLINE_LENGTH"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paylines": {
+				"21": [
+					0,
+					1,
+					2,
+					1
+				]
+			}
+		}
+	}
+}

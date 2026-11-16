@@ -1,0 +1,16 @@
+{
+	"description": "A reskin that tries to inherit its parent's gameID and gameName",
+	"expect": [
+		"E_REQUIRED"
+	],
+	"games": {
+		"parent": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game"
+		},
+		"g": {
+			"extends": "parent"
+		}
+	}
+}

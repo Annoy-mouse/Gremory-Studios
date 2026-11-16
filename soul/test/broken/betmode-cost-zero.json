@@ -1,0 +1,20 @@
+{
+	"description": "A mode that costs 0",
+	"expect": [
+		"E_BETMODE_COST"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"free": {
+					"cost": 0,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,42 @@
+{
+	"description": "A padding strip names a symbol that does not exist",
+	"expect": [
+		"E_DANGLING_SYMBOL"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paddingReels": {
+				"basegame": [
+					[
+						"H1",
+						"L1",
+						"ZZ"
+					],
+					[
+						"H1",
+						"L1",
+						"ZZ"
+					],
+					[
+						"H1",
+						"L1",
+						"ZZ"
+					],
+					[
+						"H1",
+						"L1",
+						"ZZ"
+					],
+					[
+						"H1",
+						"L1",
+						"ZZ"
+					]
+				]
+			}
+		}
+	}
+}

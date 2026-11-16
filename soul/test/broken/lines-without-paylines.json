@@ -1,0 +1,14 @@
+{
+	"description": "Lines game whose paylines were removed",
+	"expect": [
+		"E_PAYLINES_MISSING"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paylines": null
+		}
+	}
+}
