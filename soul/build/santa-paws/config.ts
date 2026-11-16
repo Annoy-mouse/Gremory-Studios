@@ -2,7 +2,7 @@
 // Source of truth: soul/games/santa-paws.json (inherits ways → base)
 // To change it, edit the game file and run: node soul/cli.mjs build santa-paws
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: 460bfee2f78e526abdac663dd08768820f4d42655d860c4f82d66b34f93e015f
+// soul-body-sha256: 9e588439bdeea0e90881ae8b8bf7a081af346669789fdd2d4b4abb0b9a5a588d
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Santa Paws',
@@ -27,31 +27,31 @@ export default {
 			max_win: 91500,
 			description: 'Bonus Enhancer: any bonus 5x as likely',
 		},
-		buy_normal: {
+		bonus_normal: {
 			cost: 100,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.967,
 			max_win: 91500,
-			description: 'Buy the Normal bonus (3 Scatters)',
+			description: 'Get the Normal bonus (3 Scatters)',
 		},
-		buy_super: {
+		bonus_super: {
 			cost: 200,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.967,
 			max_win: 91500,
-			description: 'Buy the Super bonus (4 Scatters)',
+			description: 'Get the Super bonus (4 Scatters)',
 		},
-		buy_legendary: {
+		bonus_epic: {
 			cost: 1000,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.967,
 			max_win: 91500,
-			description: 'Buy the Legendary bonus (5 Scatters)',
+			description: 'Get the Legendary bonus (5 Scatters)',
 		},
-		mult_drop: {
+		bonus_xdrop: {
 			cost: 75,
 			feature: false,
 			buyBonus: true,
@@ -59,7 +59,7 @@ export default {
 			max_win: 91500,
 			description: 'Multiplier Drop: two Multiplier Wilds on the opening grid',
 		},
-		degen: {
+		bonus_degen: {
 			cost: 1000,
 			feature: false,
 			buyBonus: true,

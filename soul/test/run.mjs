@@ -177,7 +177,6 @@ console.log('\n# The real games in soul/games');
 	// Warnings each real game is known to have, with the reason. Anything else fails, so a new
 	// warning is noticed; when a game is fixed, take its line out.
 	const KNOWN = {
-		'santa-paws': ['W_SOCIAL_NAME'], // buy_normal, buy_super, buy_legendary: rename for stake.us
 		'soul-collector': ['W_BETMODE_MAXWIN_EXPOSURE'], // 250,000x max win, above the 100,000x non-critical limit
 	};
 	const v = run('validate', '--json');

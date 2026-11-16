@@ -1,0 +1,24 @@
+{
+	"description": "Words that only contain a term are fine, and a phrase needs all its words: paylines, budget, stakeholders, a win and a feature",
+	"expect": [],
+	"absent": [
+		"W_SOCIAL_DESCRIPTION",
+		"E_SOCIAL_DESCRIPTION"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"socialSafe": true,
+			"betModes": {
+				"bonus_normal": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"description": "Get the bonus: 20 paylines, any budget, for stakeholders; a win and a feature"
+				}
+			}
+		}
+	}
+}
