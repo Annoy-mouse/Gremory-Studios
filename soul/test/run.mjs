@@ -54,6 +54,8 @@ for (const f of fs.readdirSync(brokenDir).filter((x) => x.endsWith('.json')).sor
 	const errors = results.flatMap((x) => x.errors.map((e) => e.code));
 	const warnings = results.flatMap((x) => x.warnings.map((e) => e.code));
 	const missing = fx.expect.filter((c) => !(c.startsWith('W_') ? warnings : errors).includes(c));
+	// "absent": codes that must not fire (for a rule that has an off switch)
+	missing.push(...(fx.absent || []).filter((c) => [...errors, ...warnings].includes(c)).map((c) => `${c} (should not fire)`));
 	const warnOnly = fx.expect.every((c) => c.startsWith('W_'));
 	const exitRight = warnOnly ? r.code === 0 && errors.length === 0 : r.code === 1;
 	const first = results.flatMap((x) => [...x.errors, ...x.warnings]).find((e) => fx.expect.includes(e.code));
@@ -151,12 +153,40 @@ console.log('\n# Reskin: a game extending a game');
 	fs.rmSync(sb.root, { recursive: true, force: true });
 }
 
+// --- 4b. released games ----------------------------------------------------------------------------
+console.log('\n# Released: a live game is frozen, a reskin of it is not');
+{
+	const game = { extends: 'ways', gameName: 'Test', gameID: 'test_game', released: true };
+	const sb = sandbox({ g: game, child: { extends: 'g', gameName: 'Child', gameID: 'child' } });
+	ok(sb.run('build', 'g').code === 0, 'a released game builds the first time');
+	ok(sb.run('build', 'g').code === 0, 'an unchanged rebuild is allowed');
+	fs.writeFileSync(sb.file('games', 'g.json'), JSON.stringify({ ...game, wincap: 6000 }, null, '\t'));
+	const r = sb.run('build', 'g');
+	ok(r.code === 2 && /released/.test(r.out), 'a change to a released game is refused', r.out);
+	ok(sb.run('build', 'g', '--force').code === 0, '--force rebuilds it');
+	const shown = JSON.parse(sb.run('show', 'child').out.split('\n').slice(1).join('\n'));
+	ok(shown.released === undefined, 'a reskin does not inherit released');
+	fs.rmSync(sb.root, { recursive: true, force: true });
+}
+
 // --- 5. the real games ----------------------------------------------------------------------------
 console.log('\n# The real games in soul/games');
 {
 	const run = (...args) => spawnSync(process.execPath, [CLI, ...args], { env: { ...process.env, NO_COLOR: '1' }, encoding: 'utf8' });
-	const v = run('validate', '--strict');
-	ok(v.status === 0, 'every game in soul/games validates with --strict', v.stdout);
+	// Warnings each real game is known to have, with the reason. Anything else fails, so a new
+	// warning is noticed; when a game is fixed, take its line out.
+	const KNOWN = {
+		'santa-paws': ['W_SOCIAL_NAME'], // buy_normal, buy_super, buy_legendary: rename for stake.us
+		'soul-collector': ['W_BETMODE_MAXWIN_EXPOSURE'], // 250,000x max win, above the 100,000x non-critical limit
+	};
+	const v = run('validate', '--json');
+	let res = [];
+	try {
+		res = JSON.parse(v.stdout);
+	} catch {}
+	ok(res.length > 0 && res.every((g) => g.errors.length === 0), 'every game in soul/games is valid', v.stdout.slice(0, 600));
+	const unknown = res.flatMap((g) => g.warnings.filter((w) => !(KNOWN[g.game] || []).includes(w.code)).map((w) => `${g.game} ${w.code} ${w.path}`));
+	ok(unknown.length === 0, 'the real games have no warnings beyond the known ones', unknown.join('\n      '));
 	const c = run('check');
 	ok(c.status === 0, 'every generated file matches its game file (check)', c.stdout);
 }

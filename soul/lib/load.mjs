@@ -13,7 +13,7 @@ export class SoulError extends Error {
 
 // Keys that belong to one game only. They are never inherited from a parent, so a reskin that
 // extends another game can't silently reuse its gameID or install over its app.
-export const OWN_ONLY_KEYS = ['gameID', 'gameName', 'app'];
+export const OWN_ONLY_KEYS = ['gameID', 'gameName', 'app', 'released'];
 const NOT_MERGED = ['$schema', '$comment', 'extends'];
 
 export function readJson(file) {

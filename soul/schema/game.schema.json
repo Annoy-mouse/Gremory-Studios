@@ -20,7 +20,7 @@
 				"feature": { "type": "boolean", "description": "Stays active spin after spin (e.g. a bonus enhancer). math-sdk is_feature." },
 				"buyBonus": { "type": "boolean", "description": "A one-off bonus buy. math-sdk is_buybonus." },
 				"rtp": { "$ref": "#/definitions/fraction", "description": "Defaults to the game rtp." },
-				"max_win": { "$ref": "#/definitions/positive", "description": "Defaults to the game wincap." },
+				"max_win": { "$ref": "#/definitions/positive", "description": "Defaults to the game wincap. Documented ceiling: 1,000,000x." },
 				"description": { "type": "string", "description": "Frontend note; nothing in the engine reads it." }
 			}
 		},
@@ -52,6 +52,8 @@
 		"winType": { "enum": ["lines", "ways", "cluster", "scatter", "other"], "description": "math-sdk win_type." },
 		"reelMotion": { "enum": ["spinning", "cascading"], "description": "Which utils-slots reel the app uses: createReelForSpinning (needs padding strips) or createReelForCascading." },
 		"wincap": { "$ref": "#/definitions/positive", "description": "math-sdk wincap, x bet. Default max_win of every bet mode." },
+		"socialSafe": { "type": "boolean", "description": "Mode names are checked for terms restricted in social (stake.us) mode: unset warns, true makes it an error (the game must ship on stake.us), false turns it off (stake.com only)." },
+		"released": { "type": "boolean", "description": "The game is live: build refuses to change its output without --force. Never inherited." },
 		"providerName": { "type": "string" },
 		"gameName": { "type": "string", "description": "Display name. Must be set in the game file itself." },
 		"gameID": { "type": "string", "pattern": "^([A-Za-z0-9_]+|<fill in.*)$", "description": "math-sdk game_id. Must be set in the game file itself." },

@@ -21,7 +21,8 @@ const HELP = `soul: define a Gremory game by filling in values
         Validate, then write soul/build/<game>/config.ts and config_fe_<gameID>.json.
         --install also writes apps/<app>/src/game/config.ts (the game file's "app").
         --adopt   lets --install replace an app config.ts that soul did not write yet.
-        --force   overwrites generated files that were edited by hand.
+        --force   overwrites generated files that were edited by hand, and changes the output
+                  of a released game ("released": true).
   node soul/cli.mjs check [game ...]
         Fail if any generated file is missing, stale or hand-edited (for CI / pre-commit).
   node soul/cli.mjs diff <game> <config.ts | config_fe_*.json> [--strict]
@@ -129,6 +130,13 @@ function plan(outs, { force, adopt }) {
 const firstLines = (t) => t.replace(/\r\n/g, '\n').split('\n').slice(0, 3).join('\n');
 const tsHeaderSame = (a, b) => firstLines(a) === firstLines(b) || a.trimStart().startsWith('{');
 
+// "released": true freezes a live game (Stake allows only cosmetic changes after approval).
+// Creating a missing file is fine; changing an existing one needs --force.
+function frozen(game, s, force) {
+	if (!game.resolved.released || force || !['update', 'overwrite', 'adopt'].includes(s.action)) return s;
+	return { ...s, action: 'refuse', why: `${rel(s.file)} belongs to ${game.name}, which is released ("released": true), so its output is frozen. Rebuild with --force only for a change Stake has agreed to.` };
+}
+
 function writeReadOnly(file, content) {
 	fs.mkdirSync(path.dirname(file), { recursive: true });
 	if (fs.existsSync(file)) fs.chmodSync(file, 0o644);
@@ -209,7 +217,9 @@ function cmdBuild(args) {
 	for (const r of results) if (r.result.warnings.length) printFindings(r.name, r.result);
 
 	const steps = results.flatMap((r) =>
-		plan(outputsFor(r.game, { install: args.flags.has('install') }), { force: args.flags.has('force'), adopt: args.flags.has('adopt') }).map((s) => ({ ...s, game: r.name })),
+		plan(outputsFor(r.game, { install: args.flags.has('install') }), { force: args.flags.has('force'), adopt: args.flags.has('adopt') })
+			.map((s) => frozen(r.game, s, args.flags.has('force')))
+			.map((s) => ({ ...s, game: r.name })),
 	);
 	const refused = steps.filter((s) => s.action === 'refuse');
 	if (refused.length) {

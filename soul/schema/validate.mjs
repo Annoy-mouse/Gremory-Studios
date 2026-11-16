@@ -4,14 +4,27 @@
 // Every finding has a stable code, the path of the offending value and a message saying how to fix it.
 // Errors block the build. Warnings don't (unless --strict).
 //
-// Where the repository does not say what Stake Engine allows, the rule is a warning and is marked
-// TODO(soul) below, rather than an invented hard limit.
+// Stake Engine's limits live in lib/model.mjs, each with the docs page it comes from. Where neither
+// the docs nor the repository say what Stake Engine allows, the rule is a warning, not an invented
+// hard limit.
 
 import { deepEqual, isAtomic, isPlainObject, stripComments } from '../lib/merge.mjs';
 import {
 	BET_MODE_KEYS,
+	FORBIDDEN_MODE_KEYS,
 	KNOWN_SPECIALS,
+	MAX_COST_MULTIPLIER,
+	MAX_MODES,
+	MAX_PAYOUT_MULTIPLIER,
+	EXPOSURE_COST_MULTIPLIER,
+	EXPOSURE_PAYOUT_MULTIPLIER,
+	MODE_MAX_LEN,
+	MODE_RE,
 	REEL_MOTIONS,
+	RTP_SPREAD,
+	SOCIAL_RESTRICTED,
+	STUDIO_MAX_RTP,
+	STUDIO_MIN_RTP,
 	SYMBOL_KEYS,
 	TOP_LEVEL_KEYS,
 	WIN_TYPES,
@@ -20,12 +33,8 @@ import {
 	rowsArray,
 } from '../lib/model.mjs';
 
-// README-MATH.md (game/santa-paws): "96.70% in every mode (Stake Studio's maximum ...)".
-const STUDIO_MAX_RTP = 0.967;
-
 const NAME_RE = /^[A-Za-z][A-Za-z0-9_]*$/; // symbols become TypeScript keys (type SymbolName)
 const GAME_ID_RE = /^[A-Za-z0-9_]+$/; // math-sdk uses game_id as a folder name under games/
-const MODE_RE = /^[A-Za-z0-9_]+$/; // the frontend upper-cases mode names (betModeMeta keys)
 const APP_RE = /^[a-z0-9][a-z0-9_-]*$/;
 
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -57,6 +66,9 @@ export function validate(game) {
 		if (d[k] === undefined)
 			E('E_REQUIRED', k, game.notInherited?.includes(k) ? `"${k}" must be set in games/${game.name}.json itself; it is never inherited from ${game.chain[0]}` : `missing required field "${k}"`);
 
+	for (const k of ['socialSafe', 'released'])
+		if (d[k] !== undefined && typeof d[k] !== 'boolean') E('E_TYPE', k, `"${k}" must be true or false`);
+
 	for (const k of ['providerName', 'gameName'])
 		if (d[k] !== undefined && ready(k) && (typeof d[k] !== 'string' || !d[k].trim())) E('E_TYPE', k, `"${k}" must be a non-empty string`);
 	if (d.gameID !== undefined && ready('gameID') && (typeof d.gameID !== 'string' || !GAME_ID_RE.test(d.gameID)))
@@ -66,10 +78,16 @@ export function validate(game) {
 
 	if (d.rtp !== undefined && ready('rtp')) {
 		if (!isNum(d.rtp) || d.rtp <= 0 || d.rtp > 1) E('E_RANGE', 'rtp', `rtp ${show(d.rtp)} must be a fraction between 0 and 1 (e.g. 0.967)`);
-		else if (d.rtp > STUDIO_MAX_RTP) W('W_RTP', 'rtp', `rtp ${d.rtp} is above 0.967, which README-MATH.md calls Stake Studio's maximum`);
+		// math-verification critical test: every mode's RTP must sit between 96.0% and 96.7%.
+		// soul sees the declared target, not the RTP the math produces; a target outside the band fails.
+		else if (d.rtp < STUDIO_MIN_RTP || d.rtp > STUDIO_MAX_RTP)
+			E('E_RTP_BAND', 'rtp', `declared rtp ${d.rtp} is outside Stake's ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band (a critical test: submission is blocked)`);
 	}
 	if (d.wincap !== undefined && ready('wincap') && (!isNum(d.wincap) || d.wincap <= 0))
 		E('E_RANGE', 'wincap', `wincap ${show(d.wincap)} must be a positive number (x bet)`);
+	// math-verification critical test: no mode's max win above 1,000,000x; wincap is every mode's default
+	else if (isNum(d.wincap) && d.wincap > MAX_PAYOUT_MULTIPLIER)
+		E('E_WINCAP_CEILING', 'wincap', `wincap ${d.wincap}x is above Stake's ${MAX_PAYOUT_MULTIPLIER}x ceiling (it is every mode's default max_win)`);
 	if (d.winType !== undefined && !WIN_TYPES.includes(d.winType))
 		E('E_ENUM', 'winType', `winType ${show(d.winType)} must be one of ${WIN_TYPES.join(', ')}`);
 	if (d.reelMotion !== undefined && !REEL_MOTIONS.includes(d.reelMotion))
@@ -198,11 +216,16 @@ export function validate(game) {
 	if (d.betModes !== undefined && !modes) E('E_TYPE', 'betModes', 'betModes must be an object of mode name → settings');
 	if (modes) {
 		if (Object.keys(modes).length === 0) E('E_BETMODE_NONE', 'betModes', 'a game needs at least the base bet mode');
+		// math file format + general requirements: at most 20 modes
+		else if (Object.keys(modes).length > MAX_MODES)
+			E('E_BETMODE_COUNT', 'betModes', `${Object.keys(modes).length} bet modes; the limit is ${MAX_MODES}`);
 		const folded = new Map();
 		for (const [name, m] of Object.entries(modes)) {
 			const p = `betModes.${name}`;
 			if (!MODE_RE.test(name)) E('E_BETMODE_NAME', p, `mode name "${name}" must be letters, digits and _ only (it is the math-sdk BetMode name)`);
 			else if (name !== name.toLowerCase()) W('W_BETMODE_NAME', p, `mode names are lowercase in every game in the repo; the frontend upper-cases them itself`);
+			if (MODE_RE.test(name) && name.length > MODE_MAX_LEN)
+				E('E_BETMODE_NAME_LEN', p, `mode name "${name}" is ${name.length} characters; the limit is ${MODE_MAX_LEN}`);
 			const f = name.toUpperCase();
 			if (folded.has(f)) E('E_BETMODE_NAME', p, `"${name}" and "${folded.get(f)}" are the same mode to the frontend, which upper-cases mode names`);
 			folded.set(f, name);
@@ -210,37 +233,83 @@ export function validate(game) {
 				E('E_TYPE', p, `bet mode ${name} must be an object`);
 				continue;
 			}
-			for (const k of Object.keys(m)) if (!BET_MODE_KEYS.includes(k)) E('E_UNKNOWN_KEY', `${p}.${k}`, `unknown bet mode key "${k}"; allowed: ${BET_MODE_KEYS.filter((x) => x[0] !== '$').join(', ')}`);
+			for (const k of Object.keys(m)) if (!BET_MODE_KEYS.includes(k) && !FORBIDDEN_MODE_KEYS.includes(k)) E('E_UNKNOWN_KEY', `${p}.${k}`, `unknown bet mode key "${k}"; allowed: ${BET_MODE_KEYS.filter((x) => x[0] !== '$').join(', ')}`);
 			if (m.cost === undefined) E('E_REQUIRED', `${p}.cost`, `bet mode ${name} needs a cost (x base bet)`);
-			else if (ready(`${p}.cost`) && (!isNum(m.cost) || m.cost <= 0)) E('E_BETMODE_COST', `${p}.cost`, `cost ${show(m.cost)} must be a positive number (x base bet)`);
+			// math file format: cost must be >= 1
+			else if (ready(`${p}.cost`) && (!isNum(m.cost) || m.cost < 1)) E('E_BETMODE_COST', `${p}.cost`, `cost ${show(m.cost)} must be at least 1 (x base bet)`);
+			// math-verification: no mode's cost multiplier may exceed 50,000x
+			else if (isNum(m.cost) && m.cost > MAX_COST_MULTIPLIER) E('E_BETMODE_COST_MAX', `${p}.cost`, `cost ${m.cost}x is above the documented ${MAX_COST_MULTIPLIER}x limit`);
 			for (const k of ['feature', 'buyBonus']) {
 				if (m[k] === undefined) E('E_REQUIRED', `${p}.${k}`, `bet mode ${name} needs "${k}": true or false`);
 				else if (typeof m[k] !== 'boolean') E('E_TYPE', `${p}.${k}`, `"${k}" must be true or false`);
 			}
 			if (m.rtp !== undefined && ready(`${p}.rtp`)) {
 				if (!isNum(m.rtp) || m.rtp <= 0 || m.rtp > 1) E('E_BETMODE_RTP', `${p}.rtp`, `rtp ${show(m.rtp)} must be a fraction between 0 and 1`);
-				// TODO(soul): the repo does not say whether Stake requires every mode's RTP to equal the game's.
-				// Both Gremory games use one RTP for all modes, so a difference is only flagged.
-				else if (isNum(d.rtp) && m.rtp !== d.rtp) W('W_BETMODE_RTP', `${p}.rtp`, `mode rtp ${m.rtp} differs from the game rtp ${d.rtp}`);
+				// math-verification: every mode's RTP must sit between 96.0% and 96.7%. Modes may differ
+				// from each other, within 0.5% of base (checked below, E_BETMODE_RTP_SPREAD). This is a
+				// declared value, not the real RTP (expected payout / cost), which soul cannot see.
+				else if (m.rtp < STUDIO_MIN_RTP || m.rtp > STUDIO_MAX_RTP)
+					E('E_BETMODE_RTP_BAND', `${p}.rtp`, `declared rtp ${m.rtp} is outside Stake's ${STUDIO_MIN_RTP}–${STUDIO_MAX_RTP} band (a critical test: submission is blocked)`);
 			}
 			if (m.max_win !== undefined && ready(`${p}.max_win`)) {
 				if (!isNum(m.max_win) || m.max_win <= 0) E('E_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${show(m.max_win)} must be a positive number (x bet)`);
-				// TODO(soul): unknown whether a mode may cap above the game's wincap; flagged only.
+				// math-verification: no mode's maximum win may exceed 1,000,000x.
+				else if (m.max_win > MAX_PAYOUT_MULTIPLIER)
+					E('E_BETMODE_MAXWIN_CEILING', `${p}.max_win`, `max_win ${m.max_win}x is above the documented ${MAX_PAYOUT_MULTIPLIER}x ceiling`);
+				// still worth a warning above the game's own wincap, but that is not the rule
 				else if (isNum(d.wincap) && m.max_win > d.wincap) W('W_BETMODE_MAXWIN', `${p}.max_win`, `max_win ${m.max_win} is above the game's wincap ${d.wincap}`);
 			}
+			// math-verification, non-critical tests: allowed, but each failed class lowers the game's
+			// maximum exposure and bet cost. A mode without its own max_win uses the game's wincap.
+			{
+				const maxWin = isNum(m.max_win) ? m.max_win : d.wincap;
+				if (isNum(maxWin) && maxWin > EXPOSURE_PAYOUT_MULTIPLIER && maxWin <= MAX_PAYOUT_MULTIPLIER)
+					W('W_BETMODE_MAXWIN_EXPOSURE', `${p}.max_win`, `${name} can win ${maxWin}x, above Stake's ${EXPOSURE_PAYOUT_MULTIPLIER}x non-critical limit: allowed, but it lowers the game's maximum exposure and bet size`);
+				if (isNum(m.cost) && m.cost > EXPOSURE_COST_MULTIPLIER && m.cost <= MAX_COST_MULTIPLIER)
+					W('W_BETMODE_COST_EXPOSURE', `${p}.cost`, `${name} costs ${m.cost}x, above Stake's ${EXPOSURE_COST_MULTIPLIER}x non-critical limit: allowed, but it lowers the game's maximum bet cost`);
+			}
 			if (m.description !== undefined && typeof m.description !== 'string') E('E_TYPE', `${p}.description`, 'description must be a string');
-			// TODO(soul): the repo has no rule against a mode being both a persistent feature and a one-off buy;
-			// every example sets at most one of them, so both together is flagged, not refused.
+			// The docs never forbid a mode being both a persistent feature and a one-off buy, and
+			// math-sdk keeps is_feature and is_buybonus separate; every example sets at most one.
 			if (m.feature === true && m.buyBonus === true)
 				W('W_BETMODE_FEATURE_AND_BUY', p, `${name} is both a feature mode and a bonus buy; every mode in the repo is at most one of these`);
 			if (m.buyBonus === true && isNum(m.cost) && m.cost <= 1)
 				W('W_BETMODE_CHEAP_BUY', `${p}.cost`, `${name} is a bonus buy costing ${m.cost}x, no more than a base spin`);
+			// general requirements: Engine games are strictly stateless
+			for (const k of Object.keys(m))
+				if (FORBIDDEN_MODE_KEYS.includes(k))
+					E('E_STATELESS', `${p}.${k}`, `"${k}" makes the game stateful; Engine games must be stateless (no jackpots, gamble features, continuation or early cashout)`);
+			// jurisdiction-requirements: mode names must not contain restricted terms, and must match in
+			// the game, the replay window and the math files. Every game is considered for stake.us, so
+			// this runs unless the game opts out ("socialSafe": false); "socialSafe": true makes it an error.
+			if (d.socialSafe !== false)
+				for (const term of SOCIAL_RESTRICTED) {
+					const words = term.split(' ').join('[_-]');
+					if (new RegExp(`(^|[_-])${words}($|[_-])`, 'i').test(name)) {
+						const msg = `mode name "${name}" contains "${term}", restricted in social (stake.us) mode; rename the mode in the math too, since names must match everywhere`;
+						if (d.socialSafe === true) E('E_SOCIAL_NAME', p, msg);
+						else W('W_SOCIAL_NAME', p, `${msg} (set "socialSafe": false if the game is stake.com only)`);
+						break;
+					}
+				}
 		}
 		const base = modes.base;
 		if (!base) E('E_BETMODE_NO_BASE', 'betModes', 'there is no "base" bet mode (every game in the repo has one; it is the normal 1x spin)');
 		else if (isPlainObject(base)) {
 			if (isNum(base.cost) && base.cost !== 1) E('E_BETMODE_BASE_COST', 'betModes.base.cost', `the base mode costs ${base.cost}x; it must cost 1 (every other cost is a multiple of it)`);
 			if (base.buyBonus === true) E('E_BETMODE_BASE_BUY', 'betModes.base.buyBonus', 'the base mode cannot be a bonus buy');
+			// FAQ: "All game modes must fall within a 0.5% RTP variation of the base game", whatever the mechanic.
+			// A mode without its own rtp uses the game rtp, as the build does.
+			const rtpOf = (m) => (isNum(m.rtp) ? m.rtp : d.rtp);
+			const validRtp = (r) => isNum(r) && r > 0 && r <= 1;
+			const baseRtp = rtpOf(base);
+			if (validRtp(baseRtp))
+				for (const [name, m] of Object.entries(modes)) {
+					if (name === 'base' || !isPlainObject(m) || !validRtp(rtpOf(m))) continue;
+					const gap = Math.abs(rtpOf(m) - baseRtp);
+					if (gap > RTP_SPREAD + 1e-9)
+						E('E_BETMODE_RTP_SPREAD', `betModes.${name}.rtp`, `${name} rtp ${rtpOf(m)} is ${(gap * 100).toFixed(2)}% from the base game's ${baseRtp}; every mode must be within ${RTP_SPREAD * 100}%`);
+				}
 		}
 	}
 

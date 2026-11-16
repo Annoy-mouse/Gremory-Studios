@@ -14,6 +14,8 @@ export const TOP_LEVEL_KEYS = {
 	winType: 'math-sdk win_type: lines | ways | cluster | scatter | other',
 	reelMotion: 'spinning | cascading (which utils-slots reel the app uses)',
 	wincap: 'math-sdk wincap: default max_win for every bet mode',
+	socialSafe: 'warn about stake.us social-mode terms in mode names',
+	released: 'the game is live: build refuses to change its output without --force (never inherited)',
 	symbolOrder: 'order of symbols in the engine config (apps list paying symbols in this order)',
 	// engine config keys (math-sdk make_fe_config / apps/<game>/src/game/config.ts)
 	providerName: '',
@@ -35,6 +37,41 @@ export const SYMBOL_KEYS = ['special_properties', '$comment'];
 export const KNOWN_SPECIALS = ['wild', 'scatter', 'multiplier', 'prize'];
 
 export const DEFAULT_STRIP_LENGTH = 60;
+
+// Limits from stake-engine.com/docs (page named per rule).
+export const STUDIO_MIN_RTP = 0.96; // math-verification: RTP band, every mode
+export const STUDIO_MAX_RTP = 0.967;
+export const MODE_MAX_LEN = 32; // math file format: BetMode name length
+export const MAX_MODES = 20; // math file format + general requirements
+export const MAX_COST_MULTIPLIER = 50000; // math-verification: critical test
+export const MAX_PAYOUT_MULTIPLIER = 1000000; // math-verification: critical test
+// FAQ "Does the 0.5% RTP variation rule apply to all game modes?": every mode, any mechanic,
+// must be within 0.5% RTP of the base game.
+export const RTP_SPREAD = 0.005;
+
+// math file format: a mode name may only contain letters, digits, - and _
+export const MODE_RE = /^[A-Za-z0-9_-]+$/;
+
+// math-verification, non-critical tests: failing one does not block submission, but lowers the
+// game's maximum exposure and bet cost (so the largest bet it will accept).
+export const EXPOSURE_PAYOUT_MULTIPLIER = 100000;
+export const EXPOSURE_COST_MULTIPLIER = 5000;
+
+// jurisdiction-requirements, "Restricted Phrases": not allowed anywhere in social (stake.us) mode,
+// and "game mode names must not contain restricted terms such as buy, bet or pay".
+// In a mode name, a space in a phrase matches _ or -.
+export const SOCIAL_RESTRICTED = [
+	'at the cost of', 'be awarded to', 'bet', 'bets', 'betting', 'bonus buy', 'bought', 'buy',
+	'buy bonus', 'cash', 'cost of', 'credit', 'currency', 'deposit', 'fund', 'gamble', 'money',
+	'paid', 'paid out', 'pay', 'pay out', 'payer', 'pays', 'pays out', 'place your bets', 'purchase',
+	'rebet', 'stake', 'total bet', 'wager', 'withdraw', 'win feature',
+];
+
+// general requirements: Engine games are strictly stateless.
+export const FORBIDDEN_MODE_KEYS = [
+	'jackpot', 'gamble', 'gambleFeature', 'continue', 'continuation',
+	'cashout', 'earlyCashout', 'betAgain', 'repeatLast',
+];
 
 export const isPlaceholder = (v) => typeof v === 'string' && v.startsWith('<fill in');
 

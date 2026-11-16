@@ -1,3 +1,10 @@
+# Gremory-Studios
+Games and development
+
+The engine below came from XAkenoX/gremory-engine on 16 November 2026, with every branch and its history.
+
+---
+
 # Gremory Engine
 
 **Gremory Studios — Private Slot Development Framework**
