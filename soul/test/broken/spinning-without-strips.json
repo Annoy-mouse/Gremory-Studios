@@ -1,0 +1,16 @@
+{
+	"description": "Spinning reels with '' padding",
+	"expect": [
+		"E_PADDING"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paddingReels": {
+				"basegame": ""
+			}
+		}
+	}
+}

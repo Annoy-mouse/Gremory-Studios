@@ -1,0 +1,22 @@
+{
+	"description": "Game file restates inherited values (warning)",
+	"expect": [
+		"W_REDUNDANT"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"rtp": 0.967,
+			"numReels": 5,
+			"paytable": {
+				"H1": {
+					"3": 5,
+					"4": 10,
+					"5": 20
+				}
+			}
+		}
+	}
+}

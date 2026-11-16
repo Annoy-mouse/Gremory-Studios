@@ -1,0 +1,16 @@
+{
+	"description": "The base mode was deleted",
+	"expect": [
+		"E_BETMODE_NO_BASE"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"base": null
+			}
+		}
+	}
+}

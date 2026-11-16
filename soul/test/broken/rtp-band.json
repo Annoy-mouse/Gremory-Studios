@@ -1,0 +1,20 @@
+{
+	"description": "Game RTP of 95%, below the documented band",
+	"expect": [
+		"W_RTP_BAND",
+		"W_BETMODE_RTP_BAND"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"rtp": 0.95,
+			"betModes": {
+				"base": {
+					"rtp": 0.95
+				}
+			}
+		}
+	}
+}

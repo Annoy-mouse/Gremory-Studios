@@ -1,0 +1,16 @@
+{
+	"description": "Symbol removed with null but its inherited paytable row left behind",
+	"expect": [
+		"E_PAYTABLE_UNDEFINED_SYMBOL"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"symbols": {
+				"L5": null
+			}
+		}
+	}
+}

@@ -1,0 +1,14 @@
+{
+	"description": "socialSafe given as a string",
+	"expect": [
+		"E_TYPE"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"socialSafe": "yes"
+		}
+	}
+}

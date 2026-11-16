@@ -1,0 +1,18 @@
+{
+	"description": "Two games with the same gameID",
+	"expect": [
+		"E_DUPLICATE_GAMEID"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game"
+		},
+		"twin": {
+			"extends": "lines",
+			"gameName": "Twin",
+			"gameID": "test_game"
+		}
+	}
+}

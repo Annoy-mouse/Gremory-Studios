@@ -51,6 +51,8 @@ class GameConfig(Config):
         self.math = m
         self.game_id = "santa_paws"
         self.provider_number = 0
+        self.provider_name = "gremory_studios"
+        self.game_name = "Santa Paws"
         self.working_name = "Santa Paws"
         self.wincap = float(m["wincap"])
         self.win_type = "ways"

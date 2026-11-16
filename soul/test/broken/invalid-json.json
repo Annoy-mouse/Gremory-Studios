@@ -1,0 +1,9 @@
+{
+	"description": "Trailing comma: not valid JSON",
+	"expect": [
+		"E_JSON"
+	],
+	"games": {
+		"g": "RAW:{ \"extends\": \"lines\", \"gameID\": \"x\", }"
+	}
+}
