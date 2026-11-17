@@ -88,6 +88,7 @@ if (!fs.existsSync(path.join(SOUL, 'pack', 'node_modules', '@assetpack', 'core')
 	r0.put('raw-assets/fx{tps}/glow.png', png(96, 96));
 	r0.put('raw-assets/bg/backdrop.png', png(320, 200));
 	r0.put('raw-assets/sfx/ding.mp3', Buffer.from('ID3'));
+	r0.put('raw-assets/README.md', '# notes');
 	let r = r0.run('pack', 'demo');
 	const ts = r0.app('src', 'game', 'packedAssets.ts');
 	const text = fs.existsSync(ts) ? fs.readFileSync(ts, 'utf8') : '';
@@ -97,6 +98,7 @@ if (!fs.existsSync(path.join(SOUL, 'pack', 'node_modules', '@assetpack', 'core')
 	ok(/packedAssetsLow[\s\S]*@0\.5x/.test(text), 'half-size variants listed in packedAssetsLow');
 	ok(/"fx": \["glow\.png","spark\.png"\]/.test(text), 'packedFrames lists every frame name');
 	ok(/W_PACK_AUDIO[\s\S]*soul audio/.test(r.out), 'audio in raw-assets: pointed at soul audio');
+	ok(!/README/.test(r.out) && !fs.existsSync(r0.app('static', 'assets', 'packed', 'README.md')), 'a README in raw-assets/ is neither flagged nor packed', r.out);
 	const packed = fs.readdirSync(r0.app('static', 'assets', 'packed'));
 	ok(packed.some((f) => /^fx-.*\.webp$/.test(f)) && packed.some((f) => /^fx-.*\.png$/.test(f)), 'WebP and PNG both written', packed.join(' '));
 	const before = fs.readFileSync(ts, 'utf8');

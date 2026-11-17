@@ -41,6 +41,7 @@ export function rawFindings(paths) {
 		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
 			const p = path.join(dir, e.name);
 			const r = path.relative(paths.raw, p).split(path.sep).join('/');
+			if (e.name === '.gitkeep' || /\.md$/i.test(e.name)) continue; // notes for people (AssetPack skips them too)
 			if (e.isDirectory()) walk(p);
 			else if (AUDIO.test(e.name)) out.push({ code: 'W_PACK_AUDIO', path: `raw-assets/${r}`, message: 'audio is not packed here: list it in audio/soundlist.json and run `soul audio`' });
 			else if (!IMAGE.test(e.name)) out.push({ code: 'W_PACK_SKIPPED', path: `raw-assets/${r}`, message: 'not an image; AssetPack copies it but packedAssets.ts does not list it' });

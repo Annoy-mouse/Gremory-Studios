@@ -22,6 +22,7 @@ const pack = new AssetPack({
 	cache: false, // the same inputs always give the same outputs; nothing to go stale between machines
 	cacheLocation: fs.mkdtempSync(path.join(os.tmpdir(), 'soul-assetpack-')), // scratch, never in the repo
 	logLevel: 'warn',
+	ignore: ['**/*.md', '**/.gitkeep'], // notes for people, not assets
 	pipes: [
 		...pixiPipes({
 			// default = as painted; low = half size for phones and low-power devices
