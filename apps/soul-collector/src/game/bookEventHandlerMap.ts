@@ -341,7 +341,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				stateGame.spinsLeft = e.remainingSpins;
 				eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
 				eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_up' });
-				await beat(400);
+				await beat(1100); // the sand pours into the Spins Left orb
 				break;
 			case 'GOLDEN':
 				hold(e.position, { orb: 'GOLDEN', opened: e.opened });

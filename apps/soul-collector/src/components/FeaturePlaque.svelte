@@ -7,7 +7,8 @@
 </script>
 
 <script lang="ts">
-	// During a feature, the top bar shows the feature name, Spins Left and the feature's running total:
+	// During a feature, the top bar shows the feature name and the feature's running total (Spins Left is
+	// the sand number in SpinsOrb.svelte, on the bar's left end):
 	// banked Black Soul totals + the Blue Souls on the board, before Prisms.
 	// The countdown builds tension (change list item 10): Soul Collector's features never reset, so
 	// every spin slams the counter down, an Hourglass Soul pours time back in with a flash, and the
@@ -92,22 +93,11 @@
 		/>
 		<Text
 			anchor={0.5}
+			x={SYMBOL_SIZE * 0.6}
 			y={-H * 0.24}
 			text={FEATURE_TITLES[s.feature as FeatureName] ?? ''}
 			style={{ fill: 0xf5e3a3, fontSize: H * 0.26, fontWeight: '800', fontFamily: 'Arial' }}
 		/>
-		<Container x={-W / 2 + 10} y={H * 0.2} scale={slam.current}>
-			<Text
-				anchor={{ x: 0, y: 0.5 }}
-				text={`SPINS LEFT ${s.spinsLeft}`}
-				style={{
-					fill: red ? 0xff4a4a : glow.current > 0.05 ? 0xffe39a : 0xffffff,
-					fontSize: H * 0.26,
-					fontWeight: '800',
-					fontFamily: 'Arial',
-				}}
-			/>
-		</Container>
 		<Text
 			anchor={{ x: 1, y: 0.5 }}
 			x={W / 2 - 10}
@@ -115,22 +105,6 @@
 			text={bookEventAmountToCurrencyString(total) + (prism > 1 ? `  ×${prism}` : '')}
 			style={{ fill: 0x9fe0ff, fontSize: H * 0.26, fontWeight: '800', fontFamily: 'Arial' }}
 		/>
-		{#if added}
-			<Text
-				anchor={0.5}
-				x={-W * 0.18}
-				y={H * 0.95 - glow.current * H * 0.2}
-				alpha={Math.min(1, glow.current * 1.5)}
-				text={`+${added} TIME`}
-				style={{
-					fill: 0xffe39a,
-					fontSize: H * 0.34,
-					fontWeight: '900',
-					fontFamily: 'Arial',
-					stroke: { color: 0x2a1446, width: 4 },
-				}}
-			/>
-		{/if}
 		{#if lastAlpha.current > 0.02}
 			<Text
 				anchor={0.5}

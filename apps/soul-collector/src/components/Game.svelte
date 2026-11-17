@@ -24,6 +24,7 @@
 	import CascadePlaque from './CascadePlaque.svelte';
 	import ScatterMeter from './ScatterMeter.svelte';
 	import FeaturePlaque from './FeaturePlaque.svelte';
+	import SpinsOrb from './SpinsOrb.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
 	import SoulWisps from './SoulWisps.svelte';
 	import Anticipations from './Anticipations.svelte';
@@ -85,6 +86,7 @@
 			<Board />
 			<CascadePlaque />
 			<FeaturePlaque />
+			<SpinsOrb />
 			<SoulWisps />
 			<ScatterMeter />
 			<Anticipations />

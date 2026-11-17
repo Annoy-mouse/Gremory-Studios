@@ -117,7 +117,7 @@
 	<Text
 		anchor={0.5}
 		x={top.x}
-		y={vertical ? top.y - S * 1.3 : top.y + S * 1.5} // phone: under the meter's labels
+		y={vertical ? top.y - S * 1.3 : top.y + S * 1.5}
 		scale={1 + 0.06 * beat}
 		text={NEXT[count] ?? ''}
 		style={{
