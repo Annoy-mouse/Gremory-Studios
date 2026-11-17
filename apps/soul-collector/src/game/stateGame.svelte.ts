@@ -99,14 +99,28 @@ export const stateGame = $state({
 	banked: 0, // x100 bet, Black Soul totals
 	spinsLeft: 0,
 	scatterPositions: [] as [number, number][], // fixed Scatters, math [row, col]
+	// base-game anticipation (BoardAnticipation.svelte): the Scatters on the board once 2 or more have
+	// landed and no feature has started yet; 0 = none
+	anticipation: 0,
 });
 
 const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row] ?? false;
 const isFullGrid = () => countOpen(stateGame.unlocked) === POSITIONS;
 
+// Portrait: the HTML control bar covers about the bottom 230 units of the main layout, and the
+// Scatter meter and the cascade / feature plaque need about 130 above the board, so the board sits in what is left.
+const PORTRAIT_TOP = 130;
+const PORTRAIT_BOTTOM_BAR = 230;
+const boardCentreY = () => {
+	const height = stateLayoutDerived.mainLayout().height;
+	if (stateLayoutDerived.layoutType() !== 'portrait') return height * 0.5;
+	const free = height - PORTRAIT_TOP - PORTRAIT_BOTTOM_BAR - BOARD_SIZES.height;
+	return PORTRAIT_TOP + Math.max(0, free) / 2 + BOARD_SIZES.height / 2;
+};
+
 const boardLayout = () => ({
 	x: stateLayoutDerived.mainLayout().width * 0.5,
-	y: stateLayoutDerived.mainLayout().height * 0.5,
+	y: boardCentreY(),
 	anchor: { x: 0.5, y: 0.5 },
 	pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
 	...BOARD_SIZES,

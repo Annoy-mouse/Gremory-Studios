@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
-	import { Circle, Container, Text } from 'pixi-svelte';
+	import { Circle, Container, Graphics, Text } from 'pixi-svelte';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -61,6 +61,20 @@
 		borderColor={look.edge}
 		borderWidth={2.5}
 	/>
+	{#if props.soul.orb === 'PURPLE'}
+		<!-- the Hourglass Soul: it buys time -->
+		<Graphics
+			draw={(g) => {
+				const w = D * 0.3, h = D * 0.26, y0 = -D * 0.12;
+				g.moveTo(-w, y0 - h).lineTo(w, y0 - h).lineTo(0, y0).closePath().fill({ color: 0xffe39a, alpha: 0.9 });
+				g.moveTo(0, y0).lineTo(w, y0 + h).lineTo(-w, y0 + h).closePath().fill({ color: 0xffe39a, alpha: 0.35 });
+				g.moveTo(-w, y0 - h).lineTo(w, y0 - h).lineTo(-w, y0 + h).lineTo(w, y0 + h).closePath()
+					.stroke({ color: 0xffd54a, width: 1.5 });
+				g.moveTo(-w * 1.15, y0 - h).lineTo(w * 1.15, y0 - h).stroke({ color: 0xffd54a, width: 2.5 });
+				g.moveTo(-w * 1.15, y0 + h).lineTo(w * 1.15, y0 + h).stroke({ color: 0xffd54a, width: 2.5 });
+			}}
+		/>
+	{/if}
 	{#if props.soul.orb === 'PRISM'}
 		<Circle
 			anchor={0.5}
@@ -73,11 +87,11 @@
 	{/if}
 	<Text
 		anchor={0.5}
-		y={props.soul.orb === 'SCATTER' ? 0 : D * 0.2}
+		y={props.soul.orb === 'SCATTER' ? 0 : props.soul.orb === 'PURPLE' ? D * 0.31 : D * 0.2}
 		text={label}
 		style={{
 			fill: look.ink,
-			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : D * 0.26,
+			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : props.soul.orb === 'PURPLE' ? D * 0.22 : D * 0.26,
 			fontWeight: '800',
 			fontFamily: 'Arial',
 		}}

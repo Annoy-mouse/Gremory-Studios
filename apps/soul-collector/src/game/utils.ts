@@ -19,12 +19,19 @@ export const playBet = async (bet: Bet) => {
 };
 
 // resume bet
-// what createBonusSnapshot (bookEventHandlerMap.ts) needs to rebuild the board as it stood
+// what createBonusSnapshot (bookEventHandlerMap.ts) replays to rebuild the round (soulReplay.ts):
+// the board, the open cells, the Scatters and, in a feature, every soul event
 const BOOK_EVENT_TYPES_TO_RESERVE_FOR_SNAPSHOT: string[] = [
 	'reveal',
+	'winInfo',
 	'unlock',
 	'cascade',
 	'scatterLanding',
+	'freegame_trigger',
+	'featureSpin',
+	'soul',
+	'golden_replace',
+	'prism_resolution',
 	'setTotalWin',
 ];
 

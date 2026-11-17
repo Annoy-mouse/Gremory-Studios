@@ -25,6 +25,7 @@
 	import ScatterMeter from './ScatterMeter.svelte';
 	import FeaturePlaque from './FeaturePlaque.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
+	import SoulWisps from './SoulWisps.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
@@ -84,6 +85,7 @@
 			<Board />
 			<CascadePlaque />
 			<FeaturePlaque />
+			<SoulWisps />
 			<ScatterMeter />
 			<Anticipations />
 			<TumbleWinAmount />

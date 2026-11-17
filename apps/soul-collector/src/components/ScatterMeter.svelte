@@ -9,6 +9,7 @@
 	// allows. Vertical beside the board on desktop, horizontal above it on phone. Slots fill as Scatters
 	// land; the rungs at 3, 4, 5 and 6 name the feature they reach.
 	// PLACEHOLDER LOOK: plates and text drawn in code until the art exists.
+	import { onMount } from 'svelte';
 	import { Container, Rectangle, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
@@ -24,6 +25,26 @@
 		scatterMeterUpdate: (e) => (count = Math.min(SLOTS, e.count)),
 	});
 
+	// anticipation (change list item 6): the next slot throbs and a caption says what one more brings
+	const NEXT: Record<number, string> = {
+		2: 'ONE MORE SOUL!',
+		3: 'ONE MORE: SOUL COLLECT 4',
+		4: 'ONE MORE: PEARLY GATES / RIVER STYX',
+		5: 'ONE MORE: SIX TO HEAVEN',
+	};
+	const waiting = $derived(
+		!context.stateGame.featureActive && context.stateGame.anticipation >= 2 && count < SLOTS,
+	);
+	let t = $state(0);
+	onMount(() => {
+		let frame = requestAnimationFrame(function tick(now) {
+			t = now / 1000;
+			frame = requestAnimationFrame(tick);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+	const beat = $derived(0.5 + 0.5 * Math.sin(t * Math.PI * (2 + count * 0.6)));
+
 	const S = SYMBOL_SIZE * 0.62;
 	const GAP = S * 0.28;
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -37,7 +58,7 @@
 				}
 			: {
 					x: layout.x + (i - (SLOTS - 1) / 2) * (S + GAP),
-					y: layout.y - layout.height / 2 - S * 2.6,
+					y: layout.y - layout.height / 2 - S * 3.6, // above the cascade / feature plaque
 				};
 </script>
 
@@ -45,7 +66,18 @@
 	{@const p = slotAt(i)}
 	{@const n = i + 1}
 	{@const filled = n <= count}
-	<Container x={p.x} y={p.y}>
+	{@const next = waiting && n === count + 1}
+	<Container x={p.x} y={p.y} scale={next ? 1 + 0.18 * beat : 1}>
+		{#if next}
+			<Rectangle
+				anchor={0.5}
+				width={S * 1.7}
+				height={S * 1.7}
+				borderRadius={S * 0.85}
+				backgroundColor={0xffd54a}
+				backgroundAlpha={0.18 + 0.3 * beat}
+			/>
+		{/if}
 		<Rectangle
 			anchor={0.5}
 			width={S}
@@ -56,6 +88,13 @@
 			borderColor={RUNGS[n] ? 0xd9b54a : 0x6b5a8e}
 			borderWidth={RUNGS[n] ? 2.5 : 1.5}
 		/>
+		{#if next}
+			<Text
+				anchor={0.5}
+				text="?"
+				style={{ fill: 0xffe39a, fontSize: S * 0.62, fontWeight: '900', fontFamily: 'Arial' }}
+			/>
+		{/if}
 		{#if RUNGS[n]}
 			<Text
 				anchor={vertical ? { x: 1, y: 0.5 } : { x: 0.5, y: 0 }}
@@ -72,3 +111,24 @@
 		{/if}
 	</Container>
 {/each}
+
+{#if waiting}
+	{@const top = vertical ? slotAt(SLOTS - 1) : { x: slotAt(0).x + (slotAt(SLOTS - 1).x - slotAt(0).x) / 2, y: slotAt(0).y }}
+	<Text
+		anchor={0.5}
+		x={top.x}
+		y={vertical ? top.y - S * 1.3 : top.y + S * 1.5} // phone: under the meter's labels
+		scale={1 + 0.06 * beat}
+		text={NEXT[count] ?? ''}
+		style={{
+			fill: 0xffe39a,
+			fontSize: S * 0.42,
+			fontWeight: '900',
+			fontFamily: 'Arial',
+			stroke: { color: 0x2a1446, width: 4 },
+			align: 'center',
+			wordWrap: true,
+			wordWrapWidth: vertical ? S * 3.4 : S * 9,
+		}}
+	/>
+{/if}

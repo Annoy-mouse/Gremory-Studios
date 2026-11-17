@@ -50,6 +50,35 @@
 	import { FEATURE_TITLES, tieBreakSide } from '../game/soulFeature';
 	import SoulScales from './SoulScales.svelte';
 	import Smoke from './Smoke.svelte';
+	import SoulOrb from './SoulOrb.svelte';
+	import type { OrbKind } from '../game/soulFeature';
+
+	// Teach as you go (change list item 9): the intro lists the souls the feature can produce
+	const SOUL_LINES: Partial<Record<OrbKind, string>> = {
+		BLUE: 'Holds a value',
+		PURPLE: 'Buys time: +spins',
+		GOLDEN: 'Opens locked cells',
+		GREEN: 'Multiplies Blue Souls',
+		BLACK: 'Banks every Blue Soul',
+		PRISM: 'Multiplies the whole win',
+	};
+	const PRISM_FEATURES = ['PEARLY_GATES', 'RIVER_STYX', 'SIX_TO_HEAVEN', 'ETERNAL_SOUL_COLLECT'];
+	const soulsOf = (feature: string): OrbKind[] => [
+		'BLUE',
+		'PURPLE',
+		...(feature === 'ETERNAL_SOUL_COLLECT' ? [] : (['GOLDEN'] as OrbKind[])), // every cell is open
+		'GREEN',
+		'BLACK',
+		...(PRISM_FEATURES.includes(feature) ? (['PRISM'] as OrbKind[]) : []),
+	];
+	const SAMPLE: Record<string, { value?: number; spins?: number; opened?: number; mult?: number }> = {
+		BLUE: { value: 500 },
+		PURPLE: { spins: 2 },
+		GOLDEN: { opened: 5 },
+		GREEN: { mult: 3 },
+		BLACK: { stored: 0 } as never,
+		PRISM: { mult: 5 },
+	};
 
 	const context = getContext();
 
@@ -59,6 +88,7 @@
 				title: string;
 				line: string;
 				note?: string;
+				souls?: OrbKind[]; // the intro teaches the souls this feature can produce
 		  }
 		| { kind: 'end'; prisms: number[]; capped: boolean }
 		| { kind: 'card'; fading?: boolean }
@@ -160,8 +190,9 @@
 					title: FEATURE_TITLES[e.feature],
 					line: `${e.spins} SPINS`,
 					note: e.fullGrid ? 'THE WHOLE GRID IS OPEN' : undefined,
+					souls: soulsOf(e.feature),
 				},
-				2000,
+				4200,
 			);
 			await hide();
 		},
@@ -333,6 +364,21 @@
 						text={panel.note}
 						style={{ fill: 0x9fe0ff, fontSize: W * 0.04, fontWeight: '700', fontFamily: 'Arial' }}
 					/>
+				{/if}
+				{#if panel.souls}
+					{#each panel.souls as orb, i}
+						{@const col = i % 2}
+						{@const row = Math.floor(i / 2)}
+						<Container x={col ? W * 0.03 : -W * 0.47} y={W * 0.24 + row * W * 0.12} scale={W / 430}>
+							<SoulOrb x={0} y={0} soul={{ orb, ...SAMPLE[orb] }} pulse={0} />
+							<Text
+								anchor={{ x: 0, y: 0.5 }}
+								x={30}
+								text={`${orb === 'PURPLE' ? 'HOURGLASS' : orb}\n${SOUL_LINES[orb]}`}
+								style={{ fill: 0xf5e3a3, fontSize: 15, fontWeight: '700', fontFamily: 'Arial', lineHeight: 18 }}
+							/>
+						</Container>
+					{/each}
 				{/if}
 			{/if}
 		</Container>

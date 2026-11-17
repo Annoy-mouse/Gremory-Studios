@@ -21,6 +21,7 @@
 	import BoardBase from './BoardBase.svelte';
 	import BoardZones from './BoardZones.svelte';
 	import SoulLayer from './SoulLayer.svelte';
+	import BoardAnticipation from './BoardAnticipation.svelte';
 
 	const context = getContext();
 
@@ -60,6 +61,7 @@
 		<BoardContainer>
 			<BoardBase />
 			<SoulLayer />
+			<BoardAnticipation />
 		</BoardContainer>
 	</BoardContext>
 {/if}

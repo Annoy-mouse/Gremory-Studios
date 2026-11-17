@@ -17,7 +17,7 @@ const NAMES: Record<string, string> = {
 	H1: 'Devil',
 	H2: 'Angel',
 	L1: 'Wings',
-	L2: 'Trident',
+	L2: 'Pitchfork',
 	M1: 'Red Book',
 	M2: 'Purple Book',
 	A: 'A',
@@ -75,6 +75,39 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{
 					type: 'text',
 					text: 'Winning clusters are removed and new symbols fall in to fill the gaps. Cascades continue until there is no new win.',
+				},
+				{ type: 'heading', text: 'The feature ladder' },
+				{ type: 'text', text: 'The number of Scatters decides the feature:' },
+				{
+					type: 'list',
+					items: [
+						'3 Scatters: Soul Collect 3, 3 spins, on the opening 30 cells.',
+						'4 Scatters: Soul Collect 4, 5 spins, on the cells the round opened.',
+						'5 Scatters, 3 or more of them in Heaven: Pearly Gates, 7 spins.',
+						'5 Scatters, 3 or more of them in Hell: River Styx, 6 spins.',
+						'5 Scatters with neither side holding 3: the scales decide between Pearly Gates and River Styx.',
+						'6 Scatters: Six to Heaven, 8 spins, the whole grid open.',
+					],
+				},
+				{ type: 'heading', text: 'Souls' },
+				{
+					type: 'text',
+					text: 'In a feature, 1 to 3 souls land on every spin and stay where they land. The feature is a countdown: spins do not reset, only the Hourglass Soul buys more time.',
+				},
+				{
+					type: 'list',
+					items: [
+						'Blue Soul: holds a value, paid at the end of the feature.',
+						'Hourglass Soul (purple): buys time, +1 to +3 spins.',
+						'Golden Soul: opens 3 to 10 locked cells.',
+						'Green Soul: multiplies up to 5 Blue Souls on the board, ×2 to ×50.',
+						'Black Soul: pulls in every Blue Soul and banks their total.',
+						'Prism Soul: multiplies the whole feature win at the end, ×2 to ×50 (Pearly Gates, River Styx, Six to Heaven and Eternal Soul Collect only).',
+					],
+				},
+				{
+					type: 'text',
+					text: 'When the spins run out, the feature pays the banked totals plus every Blue Soul on the board, times every Prism.',
 				},
 				{ type: 'heading', text: 'Scatters' },
 				{

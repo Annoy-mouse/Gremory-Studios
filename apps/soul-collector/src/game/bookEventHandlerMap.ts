@@ -19,6 +19,7 @@ import { stateGame, stateGameDerived } from './stateGame.svelte';
 import { SYMBOL_SIZE, SCATTER_LAND_SOUND_MAP } from './constants';
 import { cascadeMoves } from './soulCascade';
 import { key, type HeldSoul } from './soulFeature';
+import { replayRound } from './soulReplay';
 import { COLS, maskFromBoard, sideOf, toEngineBoard, toSlot, type MathPosition } from './soulBoard';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 
@@ -43,11 +44,24 @@ const winLevelSoundsStop = () => {
 	eventEmitter.broadcastAsync({ type: 'uiShow' });
 };
 
+// Small wins (change list item 8): under 1x the bet a win is shown, never celebrated; from 1x up to
+// Big it gets a sound that rises with its size; Big and above get the full banner.
+const SMALL_WIN_SOUND = [
+	{ from: 5, name: 'sfx_winlevel_substantial' },
+	{ from: 2, name: 'sfx_winlevel_nice' },
+	{ from: 1, name: 'sfx_winlevel_standard' },
+] as const;
+const smallWinSound = (xBet: number) => SMALL_WIN_SOUND.find((s) => xBet >= s.from)?.name;
+
 /** Big win and above: the tier's count-up. Below Big, the cascade plate has already shown the win. */
 const presentWin = async (amount: number) => {
 	const level = winLevelFor(amount / 100);
 	const winLevelData = winLevelMap[level];
-	if (winLevelData.type !== 'big') return;
+	if (winLevelData.type !== 'big') {
+		const name = smallWinSound(amount / 100);
+		if (name) eventEmitter.broadcast({ type: 'soundOnce', name });
+		return;
+	}
 	// Mega / Epic come in a Heaven and a Hell version; kept for the win-scene art (not drawn yet)
 	stateGame.winScene = winSceneFor(level, {
 		feature: stateGame.feature,
@@ -68,10 +82,30 @@ const slotSymbol = (p: MathPosition) => {
 	return stateGame.board[reel].reelState.symbols[row];
 };
 
+// anticipation (change list item 6): with 2+ Scatters on the board in the base game, cascades slow
+// down so every new symbol has a chance to be the next Scatter
+const slow = () => (stateGame.anticipation >= 2 && !stateGame.featureActive ? 1.7 : 1);
+
+/** set the anticipation level from the Scatters on the board; play it up when it rises */
+const anticipate = (count: number) => {
+	const before = stateGame.anticipation;
+	stateGame.anticipation = count >= 2 ? count : 0;
+	if (stateGame.anticipation > before && stateGame.anticipation >= 2) {
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_anticipation_start' });
+		eventEmitter.broadcast({ type: 'boardFlash', strength: before ? 0.55 : 0.35 });
+	}
+};
+
+/** reel anticipation on the deal: once 2 Scatters have landed in earlier columns, the rest spin slow */
+const dealAnticipation = (scatters: MathPosition[]) =>
+	Array.from({ length: COLS }, (_, col) =>
+		scatters.filter(([, c]) => c < col).length >= 2 ? 1 : 0,
+	);
+
 const explode = async (positions: MathPosition[]) => {
 	for (const p of positions) slotSymbol(p).symbolState = 'explosion';
 	eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
-	await wait(turbo() ? 150 : 380);
+	await wait((turbo() ? 150 : 380) * slow());
 };
 
 /**
@@ -84,7 +118,7 @@ const fall = async (next: (string | null)[][], removed: MathPosition[]) => {
 	const moves = prev ? cascadeMoves(prev, removed, isOpen) : [];
 	stateGameDerived.enhancedBoard.settle(toEngineBoard(next));
 	stateGame.mathBoard = next;
-	const perRow = turbo() ? 35 : 75;
+	const perRow = (turbo() ? 35 : 75) * slow();
 	await Promise.all(
 		moves
 			.filter((m) => m.fromRow !== m.toRow)
@@ -92,7 +126,7 @@ const fall = async (next: (string | null)[][], removed: MathPosition[]) => {
 				const symbol = stateGame.board[m.col].reelState.symbols[m.toRow + 1];
 				await symbol.symbolY.set(getSymbolY(m.fromRow), { duration: 0 });
 				await symbol.symbolY.set(getSymbolY(m.toRow), {
-					duration: Math.min(900, (m.toRow - m.fromRow) * perRow),
+					duration: Math.min(900 * slow(), (m.toRow - m.fromRow) * perRow),
 				});
 				if (m.fresh) symbol.symbolState = 'land';
 			}),
@@ -134,6 +168,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		pendingUnlock = [];
 		Object.assign(stateGame, {
 			scatterCount: 0,
+			anticipation: 0,
 			heavenWin: 0,
 			hellWin: 0,
 			feature: undefined,
@@ -151,12 +186,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				index: bookEvent.index,
 				type: 'reveal',
 				board: toEngineBoard(bookEvent.board),
-				anticipation: Array(COLS).fill(0),
+				anticipation: dealAnticipation(bookEvent.scatterPositions),
 			},
 		});
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
 		stateGame.scatterCount = bookEvent.scatterPositions.length;
 		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: stateGame.scatterCount });
+		anticipate(stateGame.scatterCount);
 	},
 
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
@@ -169,7 +205,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'cascadePlaqueUpdate',
 			multiplier: bookEvent.cascadeMultiplier,
 		});
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
+		// a cascade win only clicks once the round has reached 1x the bet; below that it is quiet
+		if (bookEvent.runningRoundPayout >= 100)
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
+		// a soul rises from each winning cluster into the Scatter meter (change list item 7)
+		eventEmitter.broadcast({ type: 'soulWisps', clusters: bookEvent.wins.map((w) => w.positions) });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
 		await Promise.all([
 			eventEmitter.broadcastAsync({
@@ -230,6 +270,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		) as keyof typeof SCATTER_LAND_SOUND_MAP;
 		eventEmitter.broadcast({ type: 'soundOnce', name: SCATTER_LAND_SOUND_MAP[n] });
 		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: bookEvent.scatterCount });
+		anticipate(bookEvent.scatterCount);
 		await wait(turbo() ? 150 : 450);
 	},
 
@@ -247,6 +288,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	freegame_trigger: async (bookEvent: BookEventOfType<'freegame_trigger'>) => {
 		flushUnlock();
+		stateGame.anticipation = 0; // the wait is over
+		eventEmitter.broadcast({ type: 'boardFlash', strength: 0.8 });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 		stateGame.feature = bookEvent.feature;
 		await eventEmitter.broadcastAsync({
@@ -279,8 +322,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	featureSpin: async (bookEvent: BookEventOfType<'featureSpin'>) => {
 		stateGame.spinsLeft = bookEvent.remainingSpins;
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_reel_stop_1' });
-		await beat(450);
+		// the countdown (change list item 10): every spin slams down; the final one is LAST SPIN
+		const last = bookEvent.remainingSpins === 0;
+		eventEmitter.broadcast({ type: 'spinsTick', last });
+		eventEmitter.broadcast({ type: 'soundOnce', name: last ? 'sfx_scatter_reveal' : 'sfx_reel_stop_1' });
+		await beat(last ? 750 : 450);
 	},
 
 	soul: async (bookEvent: BookEventOfType<'soul'>) => {
@@ -290,7 +336,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				hold(e.position, { orb: 'BLUE', value: e.value });
 				break;
 			case 'PURPLE':
+				// the Hourglass Soul buys time: its spins pour into the counter
 				hold(e.position, { orb: 'PURPLE', spins: e.addedSpins });
+				stateGame.spinsLeft = e.remainingSpins;
+				eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
+				eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_up' });
+				await beat(400);
 				break;
 			case 'GOLDEN':
 				hold(e.position, { orb: 'GOLDEN', opened: e.opened });
@@ -363,29 +414,34 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	// Resuming a round: rebuild the board as it stood (no animation), then carry on.
-	// TODO(adapter step 4): a round resumed mid-feature starts its souls from empty (spins left, held souls,
-	// banked Black totals are not rebuilt yet); the payout is still right (setTotalWin).
+	// Resume (change list item 11): the events already played are replayed silently (soulReplay.ts), so
+	// the board, the open cells, the Scatter meter and, mid-feature, the held souls, banked totals and
+	// spins left are all back; then the rest of the round plays on.
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
-		const { bookEvents } = bookEvent;
-		const reveal = _.findLast(bookEvents, (e) => e.type === 'reveal') as
-			| BookEventOfType<'reveal'>
-			| undefined;
-		if (!reveal) return;
-		const lastBoard = _.findLast(bookEvents, (e) => e.type === 'cascade' || e.type === 'reveal') as
-			| BookEventOfType<'cascade' | 'reveal'>
-			| undefined;
-		stateGame.unlocked = maskFromBoard(reveal.board);
-		for (const e of bookEvents)
-			if (e.type === 'unlock') for (const [r, c] of e.positions) stateGame.unlocked[c][r] = true;
-		const board = lastBoard?.board ?? reveal.board;
-		stateGame.mathBoard = board;
-		stateGameDerived.enhancedBoard.settle(toEngineBoard(board));
-		const landing = _.findLast(bookEvents, (e) => e.type === 'scatterLanding') as
-			| BookEventOfType<'scatterLanding'>
-			| undefined;
-		stateGame.scatterCount = landing?.scatterCount ?? reveal.scatterPositions.length;
-		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: stateGame.scatterCount });
-		const total = _.findLast(bookEvents, (e) => e.type === 'setTotalWin');
-		if (total) await playBookEvent(total, { bookEvents });
+		const round = replayRound(bookEvent.bookEvents);
+		if (!round.board) return;
+		Object.assign(stateGame, {
+			unlocked: round.mask,
+			mathBoard: round.board,
+			scatterCount: round.scatterCount,
+			heavenWin: round.heavenWin,
+			hellWin: round.hellWin,
+			feature: round.feature,
+			featureActive: round.featureActive,
+			souls: round.souls,
+			banked: round.banked,
+			spinsLeft: round.spinsLeft,
+			anticipation: !round.feature && round.scatterCount >= 2 ? round.scatterCount : 0,
+			gameType: round.featureActive ? 'freegame' : 'basegame',
+		});
+		stateGameDerived.enhancedBoard.settle(toEngineBoard(round.board));
+		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: round.scatterCount });
+		if (!round.featureActive && round.running > 0) {
+			eventEmitter.broadcast({ type: 'cascadePlaqueUpdate', multiplier: round.cascadeMultiplier });
+			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
+			eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: round.running, animate: false });
+		}
+		const total = _.findLast(bookEvent.bookEvents, (e) => e.type === 'setTotalWin');
+		if (total) await playBookEvent(total, { bookEvents: bookEvent.bookEvents });
 	},
 };
