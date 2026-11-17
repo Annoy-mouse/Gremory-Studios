@@ -81,7 +81,22 @@ jobs:
           node-version: 22.16.0
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # turbo builds the shared packages first (the app imports their dist/). Known issue: `vite build`
+      # finishes ("✔ done") but the process doesn't exit (two child processes stay open, most likely the
+      # Sass compiler), so this waits for "✔ done" and the site, then stops the build's process group.
       - name: Build
-        run: pnpm --filter ${{ matrix.app }} build
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          setsid pnpm run build --filter="$APP" > build.log 2>&1 &
+          pid=$!
+          for _ in $(seq 1 300); do
+            if grep -q "✔ done" build.log && [ -f "apps/$APP/build/index.html" ]; then sleep 5; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 5
+          done
+          kill -TERM -- "-$pid" 2>/dev/null || true # the whole build: pnpm, turbo, vite and its children
+          cat build.log
+          grep -q "✔ done" build.log && [ -f "apps/$APP/build/index.html" ]
       - name: Build size
         run: du -sh apps/${{ matrix.app }}/build && ls -la apps/${{ matrix.app }}/build
