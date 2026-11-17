@@ -57,3 +57,5 @@ packages/e2e/math-testing/*/*.json
 packages/e2e/math-testing/*/*.png
 packages/e2e/math-testing/*/*.txt
 packages/e2e/math-testing/__pycache__/*
+# Claude Code: personal settings stay local (.claude/settings.json and commands are shared)
+.claude/settings.local.json
