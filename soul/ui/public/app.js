@@ -30,6 +30,7 @@ function h(tag, attrs = {}, ...kids) {
 	for (const [k, v] of Object.entries(attrs || {})) {
 		if (v === undefined || v === null || v === false) continue;
 		if (k === 'class') el.className = v;
+		else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v); // CSSOM: allowed by the page's CSP, unlike style=
 		else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
 		else if (k === 'value') el.value = v;
 		else if (v === true) el.setAttribute(k, '');
@@ -81,7 +82,9 @@ window.addEventListener('beforeunload', (e) => {
 async function route() {
 	const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
 	leaveGuard = null;
-	document.title = 'soul';
+	document.title = 'soul · Gremory Studios';
+	for (const a of document.querySelectorAll('.top nav a')) a.toggleAttribute('aria-current', a.getAttribute('href') === (parts[0] === 'new' ? '#/new' : '#/') && (parts[0] === 'new' || !parts.length));
+	for (const a of document.querySelectorAll('.top nav a[aria-current]')) a.setAttribute('aria-current', 'page');
 	clear(view, h('p', { class: 'muted' }, 'Loading…'));
 	try {
 		if (!parts.length) return await gamesView();
@@ -102,27 +105,94 @@ const gameNav = (name, here, heading) =>
 	h('div', { class: 'row' },
 		heading || h('h1', {}, name),
 		h('span', { class: 'spacer' }),
-		['edit', 'diff', 'build'].map((v) => (v === here ? h('strong', {}, { edit: 'Editor', diff: 'Diff', build: 'Build' }[v]) : h('a', { class: 'btn', href: `#/game/${name}${v === 'edit' ? '' : `/${v}`}` }, { edit: 'Editor', diff: 'Diff', build: 'Build' }[v]))),
+		['edit', 'diff', 'build'].map((v) => (v === here ? h('strong', {}, { edit: 'Editor', diff: 'Compare', build: 'Build' }[v]) : h('a', { class: 'btn', href: `#/game/${name}${v === 'edit' ? '' : `/${v}`}` }, { edit: 'Editor', diff: 'Compare', build: 'Build' }[v]))),
 	);
 
-// --- 1. games list -----------------------------------------------------------------------------------
+// --- 1. studio overview: every game, its board, its symbols and its bet modes on one stake line ------
+const AXIS_MAX = 6; // log10 of 1,000,000x, Stake's max win ceiling
+const at = (x) => Math.min(100, Math.max(0, (Math.log10(Math.max(1, x)) / AXIS_MAX) * 100));
+const short = (x) => (x >= 1e6 ? `${x / 1e6}M` : x >= 1e3 ? `${x / 1e3}k` : String(x)).replace(/\.0+(?=[kM]|$)/, '') + 'x';
+const mult = (x) => `${Number(x).toLocaleString('en-US', { maximumFractionDigits: 2 })}x`;
+const pct = (r) => `${(r * 100).toFixed(r * 1000 % 1 ? 2 : 1)}%`;
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const WIN_TYPE = { lines: 'paylines', ways: 'ways', cluster: 'cluster pays', scatter: 'pay anywhere', other: 'custom pays' };
+
+function board(numRows, numReels) {
+	const rows = Array.isArray(numRows) ? numRows : Array.from({ length: numReels }, () => numRows);
+	const max = Math.max(...rows);
+	const size = max > 10 ? 6 : max > 6 ? 8 : 10; // tall boards get smaller cells so every board fits
+	const label = rows.every((r) => r === rows[0]) ? `${rows.length} × ${rows[0]}` : `${rows.length} reels: ${rows.join('-')}`;
+	return h('div', {},
+		h('div', { class: 'board', role: 'img', 'aria-label': `Board ${label}` },
+			rows.map((n) => h('div', { class: 'reel' }, Array.from({ length: n }, () => h('span', { class: 'cell', style: { width: `${size}px`, height: `${size}px` } }))))),
+		h('div', { class: 'board-caption' }, label));
+}
+
+function ladder(modes) {
+	const ticks = [1, 10, 100, 1e3, 1e4, 1e5, 1e6];
+	const lines = () => ticks.slice(1, -1).map((t) => h('span', { class: 'gridline', style: { left: `${at(t)}%` } }));
+	return h('div', {},
+		h('div', { class: 'ladder' },
+			h('div', { class: 'ladder-axis' },
+				h('span', { class: 'axis-pad' }),
+				h('div', { class: 'axis', 'aria-hidden': 'true' }, ticks.map((t) => h('span', { style: { left: `${at(t)}%` } }, t === 1 ? '1x' : short(t).replace(/x$/, '')))),
+				h('span', { class: 'axis-pad' })),
+			modes.map((m) => [
+				h('div', { class: 'mode-name' },
+					h('strong', {}, m.name),
+					h('span', { class: 'mode-kind' }, m.buyBonus ? h('span', { class: 'buy' }, 'Bonus buy') : m.name === 'base' ? 'Base game' : m.feature ? 'Feature bet' : 'Bet mode'),
+					m.description && m.description.toLowerCase() !== 'base game' ? h('span', { class: 'mode-desc' }, m.description) : null),
+				h('div', { class: 'track', role: 'img', 'aria-label': `${m.name}: costs ${mult(m.cost)}, pays up to ${mult(m.maxWin)}` },
+					lines(),
+					h('span', { class: 'reach', style: { left: `${at(m.cost)}%`, width: `${at(m.maxWin) - at(m.cost)}%` } }),
+					h('span', { class: 'cap', style: { left: `${at(m.maxWin)}%` } }),
+					h('span', { class: 'stake', style: { left: `${at(m.cost)}%` } })),
+				h('div', { class: 'mode-nums' }, mult(m.cost), ' to ', h('span', { class: 'win' }, mult(m.maxWin)), h('div', {}, `RTP ${pct(m.rtp)}`)),
+			])),
+		h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'l-stake' }), 'what the mode costs'), h('span', {}, h('i', { class: 'l-reach' }), 'how far it can pay (max win)'), h('span', {}, 'log scale, 1x to 1,000,000x')));
+}
+
+function gameRow(g) {
+	const s = g.summary;
+	const actions = h('div', { class: 'game-actions' },
+		h('a', { class: 'btn primary', href: `#/game/${g.name}` }, 'Edit'),
+		h('a', { class: 'btn', href: `#/game/${g.name}/diff` }, 'Compare'),
+		h('a', { class: 'btn', href: `#/game/${g.name}/build` }, 'Build'));
+	if (!s) return h('section', { class: 'game' }, h('div', { class: 'game-id' }, h('h2', { class: 'game-name' }, h('a', { href: `#/game/${g.name}` }, g.name)), actions), h('div', { class: 'game-broken bad-text' }, `${plural(g.errors, 'error')} in soul/games/${g.name}.json. Open it to see what to fix.`));
+	const checkLine = g.errors
+		? h('span', { class: 'bad-text' }, `${plural(g.errors, 'error')}: fix in the editor`)
+		: g.check.ok ? h('span', { class: 'ok-text' }, 'Generated files match the game file') : h('span', { class: 'bad-text' }, 'Generated files are out of date: rebuild');
+	return h('section', { class: 'game', 'aria-labelledby': `g-${g.name}` },
+		h('div', { class: 'game-id' },
+			h('div', {},
+				h('h2', { class: 'game-name', id: `g-${g.name}` }, h('a', { href: `#/game/${g.name}` }, s.gameName), g.released ? h('span', { class: 'badge warn' }, 'released') : null),
+				h('p', { class: 'game-facts' }, h('strong', {}, WIN_TYPE[s.winType] || s.winType), `, ${s.reelMotion}. Wincap `, h('strong', {}, mult(s.wincap)), `, RTP `, h('strong', {}, pct(s.rtp)), '.')),
+			board(s.numRows, s.numReels),
+			h('div', { class: 'symbols', 'aria-label': 'Symbols' }, s.symbols.map((y) => h('span', { class: `sym${y.special.length ? ' special' : ''}`, title: y.special.length ? y.special.join(', ') : `pays up to ${mult(y.topPay)}` }, y.name))),
+			h('div', { class: 'status' },
+				checkLine,
+				g.warnings ? h('span', { class: 'warn-text' }, plural(g.warnings, 'warning')) : null,
+				s.art ? h('span', {}, s.art.painted ? `${s.art.painted} of ${s.art.total} symbols painted` : 'No symbol art yet: placeholders in the game') : h('span', {}, g.app ? `apps/${g.app} is on its own branch` : 'No app yet'),
+				s.sounds ? h('span', {}, `${plural(s.sounds.listed, 'sound')} in the sound list${s.sounds.generated ? `, ${s.sounds.generated} from ElevenLabs` : ''}`) : null,
+				h('span', {}, s.socialSafe === true ? 'Checked for stake.us wording' : s.socialSafe === false ? 'stake.com only' : 'stake.us wording not enforced')),
+			actions),
+		h('div', { class: 'modes' }, ladder(s.modes)));
+}
+
 async function gamesView() {
 	const games = await api('GET', '/api/games');
-	const rows = games.map((g) => {
-		const status = g.errors ? h('span', { class: 'badge bad' }, `${g.errors} error${g.errors > 1 ? 's' : ''}`) : g.check.ok ? h('span', { class: 'badge ok' }, 'check ok') : h('span', { class: 'badge bad' }, 'check fails');
-		return h('tr', {},
-			h('td', {}, h('a', { href: `#/game/${g.name}` }, h('strong', {}, g.name)), g.released ? h('span', { class: 'badge warn' }, 'released') : null),
-			h('td', {}, g.chain.length ? g.chain.join(' → ') : h('span', { class: 'muted' }, '(none)')),
-			h('td', {}, g.app ? h('code', {}, `apps/${g.app}`) : h('span', { class: 'muted' }, '(no app)')),
-			h('td', {}, status, g.warnings ? h('span', { class: 'badge warn' }, `${g.warnings} warning${g.warnings > 1 ? 's' : ''}`) : null,
-				h('div', { class: 'expanded' }, g.check.files.map((f) => h('div', { class: f.state === 'ok' ? '' : 'bad-text' }, f.state === 'ok' ? '✓ ' : '✗ ', f.file, f.state === 'ok' ? '' : `: ${f.state}`)), g.check.notes.map((n) => h('div', {}, n)))),
-			h('td', {}, h('div', { class: 'row' }, h('a', { class: 'btn', href: `#/game/${g.name}` }, 'Edit'), h('a', { class: 'btn', href: `#/game/${g.name}/diff` }, 'Diff'), h('a', { class: 'btn', href: `#/game/${g.name}/build` }, 'Build'))),
-		);
-	});
+	const modes = games.reduce((n, g) => n + (g.summary?.modes.length || 0), 0);
+	const failing = games.filter((g) => g.errors || !g.check.ok).length;
 	clear(view,
-		h('div', { class: 'row' }, h('h1', {}, 'Games'), h('span', { class: 'spacer' }), h('a', { class: 'btn', href: '#/new' }, 'New game')),
-		h('p', { class: 'sub' }, 'Each game in soul/games, what it inherits from, the app it installs into, and what ', h('code', {}, 'soul check'), ' says about its generated files.'),
-		games.length ? h('div', { class: 'card scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Game', 'Template / parent', 'App', 'Check', ''].map((t) => h('th', {}, t)))), h('tbody', {}, rows))) : h('p', {}, 'No games yet. ', h('a', { href: '#/new' }, 'Create one.')),
+		h('div', { class: 'studio-head' },
+			h('div', {},
+				h('h1', {}, 'Games'),
+				h('p', { class: 'sub' }, games.length
+					? `${plural(games.length, 'game')} and ${plural(modes, 'bet mode')}. ${failing ? `${plural(failing, 'game needs', 'games need')} attention.` : 'Every generated file is current.'}`
+					: 'No games yet.')),
+			h('span', { class: 'spacer' }),
+			h('a', { class: 'btn primary', href: '#/new' }, 'New game')),
+		games.length ? games.map(gameRow) : h('div', { class: 'notice' }, 'Start the first game from a template: ', h('a', { href: '#/new' }, 'New game'), '.'),
 	);
 }
 

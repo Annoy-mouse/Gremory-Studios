@@ -10,7 +10,7 @@ Gremory Studios' slot framework: the Stake Engine web SDK (Svelte 5, PixiJS 8, S
   - `art/`: art sources and the scripts that build runtime atlases (Python/Pillow, Blender renders); `art/symbols/`: per-symbol Krita files for `soul art`
   - `math/` or `math-sdk/`: the Stake math SDK (Python). RTP, reel weights and books come from here, never from soul
 - `packages/`: shared engine code (`pixi-svelte`, `utils-*`, `components-*`, `rgs-*`). A change here affects every game: say which games it touches.
-- `soul/`: the game config tool. Read `soul/README.md` before changing anything in it.
+- `soul/`: the game config tool. `soul/SOUL.md` is the master file (every command, file and check code); read it and `soul/README.md` before changing anything in soul.
 
 ## The one rule: never hand-edit generated files
 

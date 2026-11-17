@@ -1,5 +1,7 @@
 # soul: define a Gremory game by filling in values
 
+> **Start with [SOUL.md](SOUL.md)**, the master file: setup, the whole pipeline, every command, every file and every check code on one page. This README is the detailed reference behind it.
+
 soul writes a game's **engine config**, the `apps/<game>/src/game/config.ts` that every Gremory app imports, from a short game file that holds only what makes the game different.
 
 ```
@@ -54,7 +56,7 @@ Exit codes: `0` ok, `1` validation, check or diff failures, `2` refused or usage
 
 ## Local UI
 
-`node soul/ui/server.mjs` (from the repository root) serves a page at `http://127.0.0.1:4747/` (`--port` to change it). It lists the games with their `check` status, edits a game file in a form that shows where each inherited value comes from and validates as you type, edits paytables (ranges like `8-10`), compares soul with an app's `config.ts` or a math `config_fe_*.json` (padding differences listed apart as expected), previews and runs builds, and starts new games from a template or game.
+`node soul/ui/server.mjs` (from the repository root) serves a page at `http://127.0.0.1:4747/` (`--port` to change it). Its Games page draws every game: the board as cells, the symbols, the art and sound status, `check` status, and every bet mode on one logarithmic stake line from what it costs to its max win. It edits a game file in a form that shows where each inherited value comes from and validates as you type, edits paytables (ranges like `8-10`), compares soul with an app's `config.ts` or a math `config_fe_*.json` (padding differences listed apart as expected), previews and runs builds, and starts new games from a template or game.
 
 It writes only `games/<game>.json`. Builds and new games run this CLI, so soul writes every generated file itself, and the build preview uses the same planning code as `build` (`lib/build.mjs`). It listens on 127.0.0.1 only and refuses requests from other sites. No dependencies.
 
