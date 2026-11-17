@@ -14,7 +14,7 @@
 		"enhancer": { "cost": 3, "feature": true, "buyBonus": false, "description": "Bonus Enhancer: any bonus 5x as likely" },
 		"bonus_normal": { "cost": 100, "feature": false, "buyBonus": true, "description": "Get the Normal bonus (3 Scatters)" },
 		"bonus_super": { "cost": 200, "feature": false, "buyBonus": true, "description": "Get the Super bonus (4 Scatters)" },
-		"bonus_epic": { "cost": 1000, "feature": false, "buyBonus": true, "description": "Get the Legendary bonus (5 Scatters)" },
+		"bonus_epic": { "cost": 1000, "feature": false, "buyBonus": true, "description": "Get the Epic bonus (5 Scatters)" },
 		"bonus_xdrop": { "cost": 75, "feature": false, "buyBonus": true, "description": "Multiplier Drop: two Multiplier Wilds on the opening grid" },
 		"bonus_degen": { "cost": 1000, "feature": false, "buyBonus": true, "description": "Degen Spin: two 50x-1,000x Multiplier Wilds, premiums only" }
 	},
