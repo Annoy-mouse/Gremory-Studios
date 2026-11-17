@@ -384,20 +384,23 @@ async function editorView(name) {
 			const effective = removed ? null : { ...(parent[mode] || {}), ...(isObj(mine) ? mine : {}) };
 			const editable = isObj(mine);
 			const origin = editable ? (parent[mode] ? 'set here (over inherited)' : 'set here') : removed ? 'removed here' : `inherited from ${last.origins?.[`betModes.${mode}`] || 'parent'}`;
+			// handlers start from the mode as it is now, not as it was when the row was drawn: otherwise
+			// setting cost and then buyBonus would write the old cost back
+			const now = () => ({ ...(isObj(data.betModes?.[mode]) ? data.betModes[mode] : {}) });
 			const cell = (k, kind) => {
 				if (removed) return h('td', { class: 'muted' }, '—');
 				const v = editable && mine[k] !== undefined ? mine[k] : undefined;
 				const inh = parent[mode]?.[k];
 				if (!editable) return h('td', { class: 'muted' }, effective[k] === undefined ? '' : UNIT_KEYS[k] === 'percent' ? `${percentInput(effective[k])}%` : UNIT_KEYS[k] ? formatMultiplier(effective[k]) : show(effective[k]));
 				if (kind === 'bool')
-					return h('td', {}, h('select', { onchange: (e) => { const m = { ...mine }; if (e.target.value === '') delete m[k]; else m[k] = e.target.value === 'true'; setMode(mode, m); } },
+					return h('td', {}, h('select', { onchange: (e) => { const m = now(); if (e.target.value === '') delete m[k]; else m[k] = e.target.value === 'true'; setMode(mode, m); } },
 						h('option', { value: '' }, inh === undefined ? '—' : `(${inh})`), h('option', { value: 'true', selected: v === true }, 'true'), h('option', { value: 'false', selected: v === false }, 'false')));
 				if (UNIT_KEYS[k])
 					// a mode without its own rtp / max_win uses the game's: show that as the inherited value
 					return h('td', {}, unitInput(UNIT_KEYS[k], v, inh ?? (k === 'rtp' ? last.resolved?.rtp : k === 'max_win' ? last.resolved?.wincap : undefined),
-						(val) => { const m = { ...mine }; if (val === undefined) delete m[k]; else m[k] = val; setMode(mode, m); }));
+						(val) => { const m = now(); if (val === undefined) delete m[k]; else m[k] = val; setMode(mode, m); }));
 				return h('td', {}, h('input', { type: 'text', size: 28, placeholder: inheritedPlaceholder('plain', inh), value: v === undefined ? '' : String(v),
-					oninput: (e) => { const m = { ...mine }; const t = e.target.value; if (t === '') delete m[k]; else m[k] = t; setMode(mode, m); } }));
+					oninput: (e) => { const m = now(); const t = e.target.value; if (t === '') delete m[k]; else m[k] = t; setMode(mode, m); } }));
 			};
 			const actions = h('td', {},
 				!editable && !removed ? h('button', { class: 'small', onclick: () => setMode(mode, {}, true) }, 'Override') : null,
@@ -444,7 +447,7 @@ async function editorView(name) {
 			return h('tr', {},
 				h('td', {}, h('strong', { class: 'mono' }, sym), h('div', { class: 'expanded' }, editable ? 'set here' : removed ? 'removed here' : `inherited from ${last.origins?.[`symbols.${sym}`] || 'parent'}`)),
 				h('td', {}, removed ? h('span', { class: 'muted' }, '—') : SPECIALS.map((sp) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: props.includes(sp), disabled: !editable,
-					onchange: (e) => { const list = new Set(props); e.target.checked ? list.add(sp) : list.delete(sp); const next = { ...mine }; if (list.size) next.special_properties = SPECIALS.filter((x) => list.has(x)); else delete next.special_properties; setSym(sym, next, false); } }), sp))),
+					onchange: (e) => { const next = { ...(isObj(data.symbols?.[sym]) ? data.symbols[sym] : {}) }; const list = new Set(next.special_properties || []); e.target.checked ? list.add(sp) : list.delete(sp); if (list.size) next.special_properties = SPECIALS.filter((x) => list.has(x)); else delete next.special_properties; setSym(sym, next, false); } }), sp))),
 				h('td', {},
 					!editable && !removed ? h('button', { class: 'small', onclick: () => setSym(sym, clone(parent[sym] || {})) }, 'Override') : null,
 					editable && parent[sym] !== undefined ? h('button', { class: 'small', onclick: () => setSym(sym, undefined) }, 'Reset') : null,
