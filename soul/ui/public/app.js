@@ -179,8 +179,99 @@ function gameRow(g) {
 		h('div', { class: 'modes' }, ladder(s.modes)));
 }
 
+// --- Claude panel (Games page): reads games and checks changes through the local server; it can only
+// propose a change, which the person applies here. The conversation lives in this tab only.
+const chat = { messages: [], turns: [], busy: false, status: null };
+
+/** Claude's text as plain DOM: paragraphs, "- " lists, `code` and **bold**. No HTML is ever parsed. */
+function richText(text) {
+	const inline = (line) => line.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).filter(Boolean).map((part) =>
+		part.startsWith('`') && part.endsWith('`') ? h('code', {}, part.slice(1, -1)) : part.startsWith('**') && part.endsWith('**') ? h('strong', {}, part.slice(2, -2)) : part);
+	return text.split(/\n{2,}/).map((block) => {
+		const lines = block.split('\n');
+		if (lines.every((l) => /^\s*[-*] /.test(l))) return h('ul', {}, lines.map((l) => h('li', {}, inline(l.replace(/^\s*[-*] /, '')))));
+		return h('p', {}, lines.map((l, i) => [i ? h('br') : null, inline(l)]));
+	});
+}
+
+const STEP_WORDS = { list_games: () => 'Looked at every game', show_game: (i) => `Read ${i.name}`, check_change: (i) => `Checked a change to ${i.name}`, propose_change: (i) => `Proposed a change to ${i.name}` };
+
+function proposalCard(p) {
+	const short = (v) => (v === null ? '(not set)' : v.length > 140 ? `${v.slice(0, 140)}…` : v);
+	const status = h('span', { class: 'muted' });
+	const apply = h('button', { class: 'small primary', onclick: async () => {
+		apply.disabled = true;
+		try {
+			const r = await api('POST', '/api/claude/apply', { id: p.id });
+			p.applied = true;
+			clear(status, h('span', { class: 'ok-text' }, `${r.created ? 'Created' : 'Saved'} ${r.saved}. `), h('a', { href: `#/game/${p.name}` }, 'Open in the editor'), '. Build it from its Build page.');
+			apply.remove();
+			chat.messages.push({ role: 'user', content: `(I applied proposal ${p.id} to ${p.name}.)` }, { role: 'assistant', content: 'Noted.' });
+			refreshGames?.();
+		} catch (e) {
+			apply.disabled = false;
+			clear(status, h('span', { class: 'bad-text' }, e.message));
+		}
+	} }, p.create ? `Create ${p.name}` : `Apply to ${p.name}`);
+	return h('div', { class: 'proposal' },
+		h('div', { class: 'proposal-head' }, h('strong', {}, p.create ? `New game: ${p.name}` : `Change to ${p.name}`), p.released ? h('span', { class: 'badge warn' }, 'released game') : null),
+		p.summary ? h('p', {}, p.summary) : null,
+		h('ul', { class: 'changes' }, p.changes.map((c) => h('li', {}, h('code', {}, c.key), ' ', h('span', { class: 'muted' }, short(c.before)), ' → ', short(c.after)))),
+		p.warnings?.length ? h('div', {}, h('span', { class: 'muted' }, 'New warnings from this change:'), findingsList(allFindings({ warnings: p.warnings }))) : h('p', { class: 'ok-text' }, 'No new warnings.'),
+		h('div', { class: 'row' }, p.applied ? null : apply, status));
+}
+
+let refreshGames = null;
+function claudePanel() {
+	const log = h('div', { class: 'claude-log', 'aria-live': 'polite' });
+	const input = h('textarea', { rows: 2, placeholder: 'Ask about your games, or ask for a change: "Add a 75x bonus buy to Soul Collector"', 'aria-label': 'Message to Claude' });
+	const send = h('button', { class: 'primary', type: 'submit' }, 'Send');
+	const draw = () => {
+		clear(log, chat.turns.map((t) => t.role === 'user'
+			? h('div', { class: 'turn you' }, t.text)
+			: h('div', { class: 'turn claude' },
+				t.steps?.length ? h('div', { class: 'steps-done' }, t.steps.map((s) => h('span', { class: s.error ? 'warn-text' : '' }, (STEP_WORDS[s.tool] || (() => s.tool))(s.input || {}), s.error ? ' (needs fixing)' : ''))) : null,
+				t.error ? h('p', { class: 'bad-text' }, t.error) : richText(t.text || ''),
+				(t.proposals || []).map(proposalCard))),
+			chat.busy ? h('div', { class: 'turn claude thinking' }, 'Claude is looking…') : null);
+		send.disabled = input.disabled = chat.busy || !chat.status?.ready;
+		// show the start of the newest reply (a long answer would otherwise scroll its top out of view)
+		const lastTurn = log.lastElementChild;
+		if (lastTurn) log.scrollTop = Math.max(0, lastTurn.offsetTop - log.offsetTop - 8);
+	};
+	const submit = async (e) => {
+		e?.preventDefault();
+		const text = input.value.trim();
+		if (!text || chat.busy) return;
+		input.value = '';
+		chat.turns.push({ role: 'user', text });
+		chat.busy = true;
+		draw();
+		try {
+			const r = await api('POST', '/api/claude', { messages: [...chat.messages, { role: 'user', content: text }] });
+			chat.messages = r.messages;
+			chat.turns.push({ role: 'claude', text: r.text, steps: r.steps, proposals: r.proposals });
+		} catch (err) {
+			chat.turns.push({ role: 'claude', error: err.message });
+		}
+		chat.busy = false;
+		draw();
+		input.focus();
+	};
+	input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) submit(e); });
+	const clearBtn = h('button', { class: 'small', type: 'button', onclick: () => { chat.messages = []; chat.turns = []; draw(); } }, 'New conversation');
+	const head = h('div', { class: 'claude-head' }, h('h2', {}, 'Claude'), h('span', { class: 'muted' }, chat.status?.ready ? `Reads your games and proposes changes you apply. ${chat.status.model}` : ''), h('span', { class: 'spacer' }), chat.turns.length ? clearBtn : null);
+	const setup = chat.status && !chat.status.ready
+		? h('div', { class: 'notice' }, 'To use Claude here, add a line ', h('code', {}, 'ANTHROPIC_API_KEY=<your key>'), ' to ', h('code', {}, '.env'), ' at the repository root (it stays out of git), then restart soul. Keys: console.anthropic.com. API use is billed to that key.')
+		: null;
+	draw();
+	return h('section', { class: 'claude', 'aria-label': 'Claude' }, head, setup, log, h('form', { class: 'claude-form', onsubmit: submit }, input, send));
+}
+
 async function gamesView() {
-	const games = await api('GET', '/api/games');
+	const [games, status] = await Promise.all([api('GET', '/api/games'), chat.status ? Promise.resolve(chat.status) : api('GET', '/api/claude').catch(() => ({ ready: false }))]);
+	chat.status = status;
+	refreshGames = () => { if (location.hash === '' || location.hash === '#/') gamesView(); };
 	const modes = games.reduce((n, g) => n + (g.summary?.modes.length || 0), 0);
 	const failing = games.filter((g) => g.errors || !g.check.ok).length;
 	clear(view,
@@ -192,6 +283,7 @@ async function gamesView() {
 					: 'No games yet.')),
 			h('span', { class: 'spacer' }),
 			h('a', { class: 'btn primary', href: '#/new' }, 'New game')),
+		claudePanel(),
 		games.length ? games.map(gameRow) : h('div', { class: 'notice' }, 'Start the first game from a template: ', h('a', { href: '#/new' }, 'New game'), '.'),
 	);
 }
@@ -391,14 +483,13 @@ async function editorView(name) {
 				if (removed) return h('td', { class: 'muted' }, '—');
 				const v = editable && mine[k] !== undefined ? mine[k] : undefined;
 				const inh = parent[mode]?.[k];
-				if (!editable) return h('td', { class: 'muted' }, effective[k] === undefined ? '' : UNIT_KEYS[k] === 'percent' ? `${percentInput(effective[k])}%` : UNIT_KEYS[k] ? formatMultiplier(effective[k]) : show(effective[k]));
 				if (kind === 'bool')
-					return h('td', {}, h('select', { onchange: (e) => { const m = now(); if (e.target.value === '') delete m[k]; else m[k] = e.target.value === 'true'; setMode(mode, m); } },
+					return h('td', {}, h('select', { onchange: (e) => { const first = !isObj(data.betModes?.[mode]); const m = now(); if (e.target.value === '') delete m[k]; else m[k] = e.target.value === 'true'; setMode(mode, m, first); } },
 						h('option', { value: '' }, inh === undefined ? '—' : `(${inh})`), h('option', { value: 'true', selected: v === true }, 'true'), h('option', { value: 'false', selected: v === false }, 'false')));
 				if (UNIT_KEYS[k])
 					// a mode without its own rtp / max_win uses the game's: show that as the inherited value
 					return h('td', {}, unitInput(UNIT_KEYS[k], v, inh ?? (k === 'rtp' ? last.resolved?.rtp : k === 'max_win' ? last.resolved?.wincap : undefined),
-						(val) => { const m = now(); if (val === undefined) delete m[k]; else m[k] = val; setMode(mode, m); }));
+						(val) => { const m = now(); if (val === undefined) delete m[k]; else m[k] = val; setMode(mode, m); }, { title: editable ? undefined : 'Inherited: type to change it for this game only' }));
 				return h('td', {}, h('input', { type: 'text', size: 28, placeholder: inheritedPlaceholder('plain', inh), value: v === undefined ? '' : String(v),
 					oninput: (e) => { const m = now(); const t = e.target.value; if (t === '') delete m[k]; else m[k] = t; setMode(mode, m); } }));
 			};
@@ -446,8 +537,8 @@ async function editorView(name) {
 			const editable = isObj(mine);
 			return h('tr', {},
 				h('td', {}, h('strong', { class: 'mono' }, sym), h('div', { class: 'expanded' }, editable ? 'set here' : removed ? 'removed here' : `inherited from ${last.origins?.[`symbols.${sym}`] || 'parent'}`)),
-				h('td', {}, removed ? h('span', { class: 'muted' }, '—') : SPECIALS.map((sp) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: props.includes(sp), disabled: !editable,
-					onchange: (e) => { const next = { ...(isObj(data.symbols?.[sym]) ? data.symbols[sym] : {}) }; const list = new Set(next.special_properties || []); e.target.checked ? list.add(sp) : list.delete(sp); if (list.size) next.special_properties = SPECIALS.filter((x) => list.has(x)); else delete next.special_properties; setSym(sym, next, false); } }), sp))),
+				h('td', {}, removed ? h('span', { class: 'muted' }, '—') : SPECIALS.map((sp) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: props.includes(sp),
+					onchange: (e) => { const ownNow = isObj(data.symbols?.[sym]); const next = { ...(ownNow ? data.symbols[sym] : clone(parent[sym] || {})) }; const list = new Set(next.special_properties || []); e.target.checked ? list.add(sp) : list.delete(sp); if (list.size) next.special_properties = SPECIALS.filter((x) => list.has(x)); else delete next.special_properties; setSym(sym, next, !ownNow); /* first change to an inherited symbol: redraw so it shows as set here */ } }), sp))),
 				h('td', {},
 					!editable && !removed ? h('button', { class: 'small', onclick: () => setSym(sym, clone(parent[sym] || {})) }, 'Override') : null,
 					editable && parent[sym] !== undefined ? h('button', { class: 'small', onclick: () => setSym(sym, undefined) }, 'Reset') : null,

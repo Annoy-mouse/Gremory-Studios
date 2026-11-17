@@ -28,6 +28,7 @@ Once per computer, from the repository root:
 | AssetPack | `pnpm --dir soul/pack install --ignore-workspace` | `soul pack`, and `soul art` in a game with `raw-assets/` |
 | ffmpeg and ffprobe on PATH | Windows `winget install Gyan.FFmpeg`, macOS `brew install ffmpeg` | `soul audio` |
 | ElevenLabs key | a line `ELEVENLABS_API_KEY=…` in `.env` at the repo root (git-ignored) | `soul audio --generate` |
+| Anthropic API key | a line `ANTHROPIC_API_KEY=…` in `.env` at the repo root (git-ignored), then restart the UI | the Claude panel on the UI's Games page |
 | Claude hooks and commands | `node soul/claude/install.mjs` | Claude Code in this repo |
 
 Soul itself needs nothing installed: `node soul/cli.mjs` runs on Node alone.
@@ -89,7 +90,7 @@ Other entry points: `node soul/ui/server.mjs` (the local UI), `node soul/test/ru
 | `apps/<app>/audio/generated/*` | `audio --generate` (the `.mp3` takes are yours to pick from; the `.json` log is Soul's) |
 | `ship/<game>/` (git-ignored) | `ship` |
 
-**Soul's own code:** `cli.mjs` (commands), `lib/` (loading, merging, building, art, pack, audio, ElevenLabs, ship), `schema/` (every check, and editor autocomplete), `ui/` (the local UI), `claude/` (Claude setup), `pack/` (AssetPack with its own lockfile), `hooks/` (git hooks), `test/` (the test suite and one broken config per check).
+**Soul's own code:** `cli.mjs` (commands), `lib/` (loading, merging, building, art, pack, audio, ElevenLabs, ship, Claude), `schema/` (every check, and editor autocomplete), `ui/` (the local UI and its Claude panel), `claude/` (Claude setup), `pack/` (AssetPack with its own lockfile), `hooks/` (git hooks), `test/` (the test suite and one broken config per check).
 
 ## Workflows
 
@@ -245,11 +246,13 @@ Soul checks these on the declared values (`validate`) and, for RTP and max win, 
 
 ## The local UI
 
-`node soul/ui/server.mjs` and open http://127.0.0.1:4747. The Games page shows every game with its board, its symbols and its bet modes on one stake line, from what each mode costs to the most it can pay. Each game opens in an editor that shows where every inherited value comes from and checks as you type, a Compare page (against the app's config or the math) and a Build page that previews every write. It only ever changes `soul/games/<game>.json`; builds run the CLI. It listens on this computer only.
+`node soul/ui/server.mjs` and open http://127.0.0.1:4747. The Games page has a Claude panel at the top (see [Claude](#claude)), then every game with its board, its symbols and its bet modes on one stake line, from what each mode costs to the most it can pay. Each game opens in an editor that shows where every inherited value comes from and checks as you type (change an inherited value right where it's shown and it becomes the game's own), a Compare page (against the app's config or the math) and a Build page that previews every write. It only ever changes `soul/games/<game>.json`; builds run the CLI. It listens on this computer only.
 
 ## Claude
 
-`CLAUDE.md` at the repo root explains the repository to Claude. After `node soul/claude/install.mjs`, hooks block edits to generated files (pointing at the source to change) and validate a game file after every edit. Slash commands: `/soul-change`, `/soul-new-game`, `/soul-art`, `/soul-audio`, `/ship-check`. Claude asks before spending ElevenLabs credits, can't listen to takes (it asks which one), and never uploads.
+**In the UI.** The Games page has a Claude panel. Ask about your games ("which modes pay the most?") or for a change ("add a 75x bonus buy to Soul Collector"). Claude reads the game files and runs every check through Soul's own server. It never writes: a change comes back as a proposal showing each changed entry and any new warnings, and nothing is saved until you click **Apply** (or **Create** for a new game). It rewrites game files only, so building, art, sounds and shipping stay commands you run. It needs `ANTHROPIC_API_KEY` in `.env`; usage is billed to that key, the key stays in the local server, and `SOUL_CLAUDE_MODEL` picks the model (default `claude-sonnet-5-5`). The conversation lives in that browser tab.
+
+**In Claude Code.** `CLAUDE.md` at the repo root explains the repository to Claude. After `node soul/claude/install.mjs`, hooks block edits to generated files (pointing at the source to change) and validate a game file after every edit. Slash commands: `/soul-change`, `/soul-new-game`, `/soul-art`, `/soul-audio`, `/ship-check`. Claude asks before spending ElevenLabs credits, can't listen to takes (it asks which one), and never uploads.
 
 ## CI
 
@@ -265,5 +268,7 @@ Soul checks these on the declared values (`validate`) and, for RTP and max win, 
 | "ffmpeg (and ffprobe) must be on PATH" | `winget install Gyan.FFmpeg`, then open a new terminal. |
 | "No ElevenLabs API key" | Add `ELEVENLABS_API_KEY=…` to `.env` at the repo root. |
 | ElevenLabs "rate limited or out of quota" | Wait, or check the plan's credits. Takes already made are kept. |
+| Claude panel says to add a key | Add `ANTHROPIC_API_KEY=…` to `.env` at the repo root, then restart the UI. |
+| "that proposal is gone" | Soul was restarted or it was already applied: ask Claude again. |
 | `vite build` prints "✔ done" but never exits | Known: a child process (most likely the Sass compiler) stays open. The site is already written; stop it with Ctrl+C. CI does the same automatically. |
 | Pre-commit refuses a commit | `node soul/cli.mjs check` says which file; rebuild it. |

@@ -25,6 +25,7 @@ import { isPlainObject } from '../lib/merge.mjs';
 import { Refusal, checkStates, planBuild } from '../lib/build.mjs';
 import { artPaths, inspectArt } from '../lib/art.mjs';
 import { audioPaths } from '../lib/audio.mjs';
+import { ClaudeError, claudeKey, claudeModel, runAgent } from '../lib/claude.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
@@ -32,7 +33,7 @@ const CLI = path.join(HERE, '..', 'cli.mjs');
 const UNITS = path.join(HERE, '..', 'lib', 'units.mjs');
 const HOST = '127.0.0.1';
 const NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
-const MAX_BODY = 1 << 20;
+const MAX_BODY = 4 << 20; // a Claude conversation (with its tool turns) is the largest body
 
 class HttpError extends Error {
 	constructor(status, message, extra = {}) {
@@ -275,6 +276,119 @@ route('GET', '/api/games', () =>
 );
 
 route('GET', '/api/games/([a-z0-9-]+)', (req, [name]) => describeGame(existingGame(name)));
+
+// --- Claude --------------------------------------------------------------------------------------------
+// Claude reads games and checks changes through these tools, and can only *propose* a change to a game
+// file: the person applies it from the page (POST /api/claude/apply). Nothing here writes a file
+// without that click, and the API key never leaves this server.
+const SOUL_MD = [path.join(SOUL_ROOT, 'SOUL.md'), path.join(HERE, '..', 'SOUL.md')].find((f) => fs.existsSync(f));
+const proposals = new Map(); // id -> { name, data, create }
+let proposalSeq = 0;
+
+function claudeSystem() {
+	return [
+		"You are Claude, working inside soul, Gremory Studios' local tool for slot game configs on Stake Engine.",
+		'Each game is a JSON game file in soul/games that holds only what differs from what it extends (a template or another game). Use the tools to read games before answering about them; never guess values.',
+		'To change a game, call propose_change with the complete new game file (the file itself: only what differs, keeping $schema, $comment and extends) and a one-line summary. It is checked first; fix every error it reports and propose again. A proposal is not saved: the person reviews it and clicks Apply. Never say a change was saved or applied.',
+		'Keep these rules: Stake Engine limits are enforced by the checks (explain an E_ code, never work around it); a game with "released": true is frozen, so say Stake must agree before proposing a change to it; pays, bet modes, symbols and wincap must agree with the math, so after proposing such a change, say the math needs the matching change. Builds, art, sounds and shipping are commands the person runs (soul/SOUL.md); tell them which.',
+		'Answer briefly and plainly, in short paragraphs. Use the game names people see (gameName) as well as the file names.',
+		SOUL_MD ? `\nsoul's master file, for reference:\n\n${fs.readFileSync(SOUL_MD, 'utf8')}` : '',
+	].join('\n');
+}
+
+/** What a proposal changes, one line per changed key; inside betModes, symbols, paytable… one line per entry. */
+function changesBetween(before, after, prefix = '') {
+	const keys = [...new Set([...Object.keys(before || {}), ...Object.keys(after || {})])];
+	const show = (v) => (v === undefined ? null : JSON.stringify(v));
+	return keys
+		.filter((k) => JSON.stringify(before?.[k]) !== JSON.stringify(after?.[k]))
+		.flatMap((k) =>
+			!prefix && KEYED.includes(k) && isPlainObject(before?.[k] ?? {}) && isPlainObject(after?.[k] ?? {})
+				? changesBetween(before?.[k] ?? {}, after?.[k] ?? {}, `${k}.`)
+				: [{ key: `${prefix}${k}`, before: show(before?.[k]), after: show(after?.[k]) }]);
+}
+
+const claudeTools = (made) => ({
+	list_games: {
+		description: 'Every game (file name, display name, gameID, app, error and warning counts, grid, symbols, bet modes with cost, RTP and max win) and the templates a new game can extend.',
+		input_schema: { type: 'object', properties: {} },
+		run: () => ({
+			games: listGames().map((name) => {
+				const ev = evaluate(name);
+				return { name, errors: ev.errors.length, warnings: ev.warnings.length, ...(ev.game ? summary(ev.game) : {}) };
+			}),
+			templates: listTemplates(),
+		}),
+	},
+	show_game: {
+		description: 'One game: its file as written (own), everything it resolves to with inheritance (resolved), the chain it inherits from, and its current errors and warnings.',
+		input_schema: { type: 'object', properties: { name: { type: 'string', description: 'file name, e.g. soul-collector' } }, required: ['name'] },
+		run: ({ name }) => {
+			const d = describeGame(existingGame(name));
+			return { name, file: d.raw, chain: d.chain, resolved: d.resolved, errors: d.errors, warnings: d.warnings };
+		},
+	},
+	check_change: {
+		description: 'Run every check on a would-be game file without proposing it. Returns errors and warnings.',
+		input_schema: { type: 'object', properties: { name: { type: 'string' }, data: { type: 'object', description: 'the complete game file' } }, required: ['name', 'data'] },
+		run: ({ name, data }) => {
+			checkName(name);
+			const ev = evaluate(name, data);
+			return { errors: ev.errors, warnings: ev.warnings };
+		},
+	},
+	propose_change: {
+		description: 'Propose a new version of a game file (or a new game) for the person to review and apply. Checked first: errors are returned and nothing is proposed.',
+		input_schema: {
+			type: 'object',
+			properties: {
+				name: { type: 'string', description: 'file name (lowercase, digits, -)' },
+				data: { type: 'object', description: 'the complete new game file' },
+				summary: { type: 'string', description: 'one line: what changes and why' },
+			},
+			required: ['name', 'data', 'summary'],
+		},
+		run: ({ name, data, summary: why }) => {
+			checkName(name);
+			if (!isPlainObject(data)) throw new Error('data must be the game file as a JSON object');
+			const create = !fs.existsSync(gameFile(name));
+			const ev = evaluate(name, data);
+			if (ev.errors.length) throw new Error(`Not proposed; fix these first:\n${ev.errors.map((e) => `${e.code} ${e.path || ''}: ${e.message}`).join('\n')}`);
+			const before = create ? {} : readJson(gameFile(name));
+			// only what this change adds: the game's existing warnings aren't news
+			const had = new Set(create ? [] : evaluate(name).warnings.map((w) => `${w.code} ${w.path}`));
+			const fresh = ev.warnings.filter((w) => !had.has(`${w.code} ${w.path}`));
+			const id = `p${++proposalSeq}`;
+			proposals.set(id, { name, data, create });
+			made.push({ id, name, create, summary: String(why || ''), changes: changesBetween(before, data), warnings: fresh, existingWarnings: ev.warnings.length - fresh.length, released: !!ev.game?.resolved.released });
+			return `Proposed as ${id}. The person will review it and choose whether to apply it.`;
+		},
+	},
+});
+
+route('GET', '/api/claude', () => ({ ready: !!claudeKey(), model: claudeModel() }));
+
+route('POST', '/api/claude', async (req, _m, body) => {
+	const messages = body?.messages;
+	if (!Array.isArray(messages) || !messages.length || messages.at(-1)?.role !== 'user') throw new HttpError(400, 'body must be { "messages": [...] } ending with the person\'s message');
+	const made = [];
+	try {
+		const out = await runAgent({ system: claudeSystem(), messages, tools: claudeTools(made) });
+		return { messages: out.messages, text: out.text, steps: out.steps, proposals: made, model: claudeModel() };
+	} catch (e) {
+		if (e instanceof ClaudeError) throw new HttpError(502, e.message);
+		throw e;
+	}
+});
+
+route('POST', '/api/claude/apply', (req, _m, body) => {
+	const p = proposals.get(body?.id);
+	if (!p) throw new HttpError(404, 'that proposal is gone (soul was restarted, or it was already applied): ask Claude again');
+	fs.mkdirSync(dirs.games, { recursive: true });
+	fs.writeFileSync(gameFile(p.name), formatJson(p.data));
+	proposals.delete(body.id);
+	return { saved: rel(gameFile(p.name)), created: p.create, ...describeGame(p.name) };
+});
 
 route('POST', '/api/games/([a-z0-9-]+)/validate', (req, [name], body) => {
 	checkName(name);
