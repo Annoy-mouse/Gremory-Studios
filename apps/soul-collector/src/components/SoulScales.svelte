@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The scales of judgement: Heaven pan on the left, Hell pan on the right. Souls drop onto the pans
-	// one by one and the beam leans with the weight; the heavier side wins and tips all the way down.
+	// one by one and the beam leans with the weight; it hesitates, swinging back and forth, then the
+	// heavier side wins and tips all the way down.
 	//   outcome 'heaven' -> Pearly Gates, 'hell' -> River Styx: 3 souls against 2.
 	//   outcome 'split'  -> Six to Heaven: 3 against 3, the beam holds level, then breaks in half.
 	// Used by Soul's Choice and by the 5-Scatter tie-break in a feature. Calls `done` when it has played.
@@ -29,9 +30,11 @@
 	const T_FALL = 320 * speed;
 	const T_SETTLE = 700 * speed;
 	const T_SPLIT = 1100 * speed;
+	// the hesitation: after the last soul the beam wobbles back and forth before it commits
+	const T_HESITATE = 1000 * speed;
 	const landAt = drops.map((_, i) => T_APPEAR + i * T_GAP + T_FALL);
 	const last = landAt[landAt.length - 1];
-	const end = last + T_SETTLE + (props.outcome === 'split' ? T_SPLIT : 0);
+	const end = last + T_HESITATE + T_SETTLE + (props.outcome === 'split' ? T_SPLIT : 0);
 
 	let t = $state(0);
 	onMount(() => {
@@ -64,15 +67,21 @@
 			const bounce = Math.sin(k * Math.PI * 3) * (1 - k) * 0.08 * (side === 'hell' ? 1 : -1);
 			lean = lean + (target - lean) * easeOut(k) + bounce;
 		});
-		// after the last soul: the winner tips all the way down
-		if (props.outcome !== 'split' && t > last) {
-			const k = easeOut(clamp((t - last) / T_SETTLE));
+		// after the last soul: the beam hesitates, swinging back and forth through level ...
+		if (t > last) {
+			const h = clamp((t - last) / T_HESITATE);
+			const swing = Math.sin(h * Math.PI * 5) * TIP * 0.4 * (1 - 0.5 * h);
+			lean = lean * (1 - 0.85 * h) + swing;
+		}
+		// ... then the winner tips all the way down
+		if (props.outcome !== 'split' && t > last + T_HESITATE) {
+			const k = easeOut(clamp((t - last - T_HESITATE) / T_SETTLE));
 			lean = lean + ((props.outcome === 'hell' ? TIP : -TIP) - lean) * k;
 		}
 		return lean;
 	});
 	// Six to Heaven: 0 -> 1 as the beam breaks and the halves fall away
-	const split = $derived(props.outcome === 'split' ? clamp((t - last - T_SETTLE) / T_SPLIT) : 0);
+	const split = $derived(props.outcome === 'split' ? clamp((t - last - T_HESITATE - T_SETTLE) / T_SPLIT) : 0);
 	const appear = $derived(easeOut(clamp(t / T_APPEAR)));
 	const S = $derived(props.size);
 </script>

@@ -40,7 +40,8 @@
 	let grains = $state<Grain[]>([]);
 	let raf = 0;
 	const tick = () => {
-		beat = (performance.now() % 900) / 900;
+		const period = shown === 1 || last ? 650 : 900;
+		beat = (performance.now() % period) / period;
 		if (grains.length) {
 			grains = grains
 				.map((g) => ({ ...g, x: g.x + g.vx, y: g.y + g.vy, vy: g.vy + 0.35, life: g.life - 0.025 }))
@@ -121,6 +122,16 @@
 
 	const red = $derived(last || (s.featureActive && shown === 0));
 	const glow = $derived(red ? 0.5 + 0.5 * Math.sin(beat * Math.PI * 2) : 0);
+	// the heartbeat (last 2 spins): a double thump in the orb, faster on the last spins
+	const low = $derived(s.featureActive && (last || (shown > 0 && shown <= 2)));
+	const thump = $derived(
+		low
+			? Math.max(
+					Math.exp(-(((beat - 0.06) / 0.05) ** 2)),
+					0.6 * Math.exp(-(((beat - 0.3) / 0.06) ** 2)),
+				)
+			: 0,
+	);
 </script>
 
 {#if s.featureActive}
@@ -143,7 +154,7 @@
 		/>
 
 		<!-- the sand number, masked so it fills and drains -->
-		<Container scale={pop.current}>
+		<Container scale={pop.current * (1 + 0.09 * thump)}>
 			<Text
 				anchor={0.5}
 				y={R * 0.04}
@@ -190,6 +201,8 @@
 		<!-- rim and highlight -->
 		<Graphics
 			draw={(g) => {
+				if (thump > 0.02)
+					g.circle(0, 0, R + 3).stroke({ color: red ? 0xff4a4a : 0xffa531, alpha: 0.7 * thump, width: 6 + 8 * thump });
 				if (glow > 0)
 					g.circle(0, 0, R + 4).stroke({ color: 0xff4a4a, alpha: 0.35 * glow, width: 10 });
 				g.circle(0, 0, R).stroke({ color: red ? 0xff4a4a : 0xd9b54a, width: 3.5 });

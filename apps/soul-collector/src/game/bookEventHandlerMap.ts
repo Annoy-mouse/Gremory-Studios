@@ -138,7 +138,7 @@ const fall = async (next: (string | null)[][], removed: MathPosition[]) => {
 let pendingUnlock: MathPosition[] = [];
 const flushUnlock = () => {
 	if (pendingUnlock.length)
-		eventEmitter.broadcast({ type: 'boardUnlock', positions: pendingUnlock });
+		eventEmitter.broadcast({ type: 'boardUnlock', positions: pendingUnlock, kind: 'cluster' });
 	pendingUnlock = [];
 };
 
@@ -154,7 +154,30 @@ const BEAM = { GREEN: 0x4dff9a, BLACK: 0xc0283a };
 const BOARD_MIDDLE: MathPosition = [7, 3];
 const beat = (base: number) => wait(turbo() ? base * 0.4 : base);
 
+// The heartbeat (last 2 spins): a loop that starts quiet at 2 spins left and gets louder at 1 and on
+// the last spin; an Hourglass that lifts Spins Left above 2 silences it ("wait, it's not over").
+let heartbeatLevel = 0;
+const HEARTBEAT: Record<number, number> = { 2: 0.45, 1: 0.75, 0: 1 };
+const heartbeat = (remaining: number) => {
+	const to = HEARTBEAT[remaining] ?? 0;
+	if (to === heartbeatLevel) return;
+	if (!to) {
+		eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_anticipation' });
+	} else {
+		if (!heartbeatLevel) eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_anticipation' });
+		eventEmitter.broadcast({
+			type: 'soundFade',
+			name: 'sfx_anticipation',
+			from: heartbeatLevel,
+			to,
+			duration: 300,
+		});
+	}
+	heartbeatLevel = to;
+};
+
 const endFeature = () => {
+	heartbeat(99);
 	stateGame.featureActive = false;
 	stateGame.souls = {};
 	stateGame.banked = 0;
@@ -258,7 +281,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			});
 			if (up.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll' });
 			else if (up.openedPositions.length)
-				eventEmitter.broadcast({ type: 'boardUnlock', positions: up.openedPositions });
+				eventEmitter.broadcast({
+					type: 'boardUnlock',
+					positions: up.openedPositions,
+					// Pearly Gates opens Heaven (light pours down), River Styx opens Hell (fire rises)
+					kind: up.to === 'PEARLY_GATES' ? 'heaven' : up.to === 'RIVER_STYX' ? 'hell' : 'cluster',
+				});
 			return;
 		}
 		// the cascade board already holds the new Scatters: play their land and fill the meter
@@ -322,6 +350,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	featureSpin: async (bookEvent: BookEventOfType<'featureSpin'>) => {
 		stateGame.spinsLeft = bookEvent.remainingSpins;
+		heartbeat(bookEvent.remainingSpins);
 		// the countdown (change list item 10): every spin slams down; the final one is LAST SPIN
 		const last = bookEvent.remainingSpins === 0;
 		eventEmitter.broadcast({ type: 'spinsTick', last });
@@ -334,18 +363,26 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		switch (e.orb) {
 			case 'BLUE':
 				hold(e.position, { orb: 'BLUE', value: e.value });
+				// a big soul (20x+) drops slowly and lands with a flash (SoulOrb); give it the time
+				if (e.value >= 2000) await beat(750);
 				break;
 			case 'PURPLE':
 				// the Hourglass Soul buys time: its spins pour into the counter
 				hold(e.position, { orb: 'PURPLE', spins: e.addedSpins });
 				stateGame.spinsLeft = e.remainingSpins;
+				heartbeat(e.remainingSpins);
 				eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
 				eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_up' });
 				await beat(1100); // the sand pours into the Spins Left orb
 				break;
 			case 'GOLDEN':
 				hold(e.position, { orb: 'GOLDEN', opened: e.opened });
-				eventEmitter.broadcast({ type: 'boardUnlock', positions: e.positions });
+				eventEmitter.broadcast({
+					type: 'boardUnlock',
+					positions: e.positions,
+					kind: 'golden',
+					from: e.position,
+				});
 				break;
 			case 'PRISM':
 				hold(e.position, { orb: 'PRISM', mult: e.multiplier });
@@ -383,8 +420,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			}
 		}
 		stateGame.spinsLeft = e.remainingSpins;
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
-		await beat(300);
+		// value-weighted sound: small Blue Souls tick quietly, big ones land heavy
+		const big = e.orb === 'BLUE' && e.value >= 2000;
+		const small = e.orb === 'BLUE' && e.value < 100;
+		eventEmitter.broadcast({
+			type: 'soundOnce',
+			name: big ? 'sfx_multiplier_explosion_a' : small ? 'sfx_symbols_landing' : 'sfx_winlevel_small',
+		});
+		await beat(small ? 180 : 300);
 	},
 
 	// Eternal: a Golden Soul has nothing left to open, so it turns into a Blue Soul (the next event)

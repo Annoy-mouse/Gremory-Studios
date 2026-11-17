@@ -45,6 +45,25 @@
 	});
 	const beat = $derived(0.5 + 0.5 * Math.sin(t * Math.PI * (2 + count * 0.6)));
 
+	// the honest near miss: when a wait ends on 5 Scatters (the feature starts, or ends, without the
+	// 6th), the Six to Heaven slot keeps glowing for a beat and fades instead of vanishing at once.
+	// The math already decided; the screen just doesn't hurry past it.
+	const NEAR_MISS_MS = 1800;
+	let nearMissAt = $state(-1e9);
+	let wasWaiting = false;
+	let wasFeature = false;
+	$effect(() => {
+		const w = waiting;
+		const f = context.stateGame.featureActive;
+		if (count === SLOTS - 1 && ((wasWaiting && !w) || (wasFeature && !f)))
+			nearMissAt = performance.now();
+		wasWaiting = w;
+		wasFeature = f;
+	});
+	const nearMiss = $derived(
+		waiting ? 0 : Math.max(0, 1 - (t * 1000 - nearMissAt) / NEAR_MISS_MS),
+	);
+
 	const S = SYMBOL_SIZE * 0.62;
 	const GAP = S * 0.28;
 	const layout = $derived(context.stateGameDerived.boardLayout());
@@ -67,7 +86,18 @@
 	{@const n = i + 1}
 	{@const filled = n <= count}
 	{@const next = waiting && n === count + 1}
-	<Container x={p.x} y={p.y} scale={next ? 1 + 0.18 * beat : 1}>
+	{@const missed = !next && n === SLOTS && nearMiss > 0}
+	<Container x={p.x} y={p.y} scale={next ? 1 + 0.18 * beat : missed ? 1 + 0.15 * nearMiss : 1}>
+		{#if missed}
+			<Rectangle
+				anchor={0.5}
+				width={S * 1.9}
+				height={S * 1.9}
+				borderRadius={S * 0.95}
+				backgroundColor={0xffd54a}
+				backgroundAlpha={0.5 * nearMiss * (0.7 + 0.3 * beat)}
+			/>
+		{/if}
 		{#if next}
 			<Rectangle
 				anchor={0.5}
@@ -88,9 +118,10 @@
 			borderColor={RUNGS[n] ? 0xd9b54a : 0x6b5a8e}
 			borderWidth={RUNGS[n] ? 2.5 : 1.5}
 		/>
-		{#if next}
+		{#if next || missed}
 			<Text
 				anchor={0.5}
+				alpha={next ? 1 : nearMiss}
 				text="?"
 				style={{ fill: 0xffe39a, fontSize: S * 0.62, fontWeight: '900', fontFamily: 'Arial' }}
 			/>

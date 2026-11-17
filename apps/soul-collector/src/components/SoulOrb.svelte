@@ -4,7 +4,7 @@
 	// until the orb Spines exist.
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { backOut } from 'svelte/easing';
+	import { backOut, cubicIn, cubicOut } from 'svelte/easing';
 	import { Circle, Container, Graphics, Text } from 'pixi-svelte';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
@@ -45,15 +45,50 @@
 
 	const D = SYMBOL_SIZE * 0.84;
 	const look = $derived(LOOK[props.soul.orb]);
+	// value-weighted drama: small Blue Souls (under 1x the bet) pop in quietly, big ones (20x and up)
+	// drop slowly from above and land with a flash, so players learn to watch for them.
+	// Amounts are in hundredths of the bet (100 = 1x).
+	const BIG = 2000;
+	const SMALL = 100;
+	const tier = $derived(
+		props.soul.orb !== 'BLUE' ? 'mid' : (props.soul.value ?? 0) >= BIG ? 'big' : (props.soul.value ?? 0) < SMALL ? 'small' : 'mid',
+	);
 	const scale = new Tween(0, { duration: 260, easing: backOut });
-	onMount(() => void scale.set(1));
+	const drop = new Tween(0, { duration: 0 });
+	const flash = new Tween(0, { duration: 0 });
+	onMount(() => {
+		if (tier === 'small') return void scale.set(0.92, { duration: 160, easing: cubicOut }).then(() => scale.set(1, { duration: 120 }));
+		if (tier !== 'big') return void scale.set(1);
+		drop.set(-SYMBOL_SIZE * 1.6, { duration: 0 });
+		scale.set(1.35, { duration: 0 });
+		drop.set(0, { duration: 650, easing: cubicIn }).then(() => {
+			flash.set(1, { duration: 0 });
+			void flash.set(0, { duration: 700, easing: cubicOut });
+			return scale.set(1, { duration: 300, easing: backOut });
+		});
+	});
 	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up)
 	$effect(() => {
 		if (props.pulse) scale.set(1.25, { duration: 110 }).then(() => scale.set(1, { duration: 180 }));
 	});
 </script>
 
-<Container x={props.x} y={props.y} scale={scale.current}>
+{#if flash.current > 0.02}
+	<Container x={props.x} y={props.y}>
+		<Circle
+			anchor={0.5}
+			diameter={D * (1 + 1.6 * (1 - flash.current))}
+			backgroundColor={0xffffff}
+			backgroundAlpha={0.55 * flash.current}
+			borderColor={0x9fd8ff}
+			borderWidth={3}
+		/>
+	</Container>
+{/if}
+<Container x={props.x} y={props.y + drop.current} scale={scale.current}>
+	{#if tier === 'big'}
+		<Circle anchor={0.5} diameter={D * 1.3} backgroundColor={0x7fc8ff} backgroundAlpha={0.25} />
+	{/if}
 	<Circle
 		anchor={0.5}
 		diameter={D}
