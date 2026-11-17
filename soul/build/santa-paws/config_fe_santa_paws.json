@@ -4,7 +4,7 @@
         "Source of truth: soul/games/santa-paws.json (inherits ways → base)",
         "To change it, edit the game file and run: node soul/cli.mjs build santa-paws",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: 23c26b8369e3ee5acfca459bb31319ab59fed9a60877798f08364c73984a02bf"
+        "soul-body-sha256: 5a2991bac1728f861d1328a7df922f4caa959189fc9380ce9b9cc28ffffdbcde"
     ],
     "providerName": "gremory_studios",
     "gameName": "Santa Paws",
@@ -58,7 +58,7 @@
             "buyBonus": true,
             "rtp": 0.967,
             "max_win": 91500,
-            "description": "Get the Legendary bonus (5 Scatters)"
+            "description": "Get the Epic bonus (5 Scatters)"
         },
         "bonus_xdrop": {
             "cost": 75,
