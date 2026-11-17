@@ -26,14 +26,14 @@
 - [x] Board set to 7 x 14 and the app on the real symbols (J Q K A L1 L2 M1 M2 H1 H2 S), using the sample's art as placeholders (`SYMBOL_INFO_MAP` in `src/game/constants.ts`)
 - [x] Book adapter step 1, base game: `reveal`, `winInfo`, `unlock`, `cascade`, `scatterLanding` (cascade), `setTotalWin`, `finalWin`, win tiers
 - [x] Book adapter step 2, features: `freegame_trigger` (incl. `tieBreak`), `featureSpin`, `soul` (6 orbs), `golden_replace`, `scatterLanding` upgrades, `prism_resolution`, Feature End plate (placeholder look; checked by `scripts/check-feature.ts`, 0 mismatches over 1,849 features)
-- [ ] Book adapter step 3, buys: `mystery_selection` (Soul's Choice card reveal)
+- [x] Book adapter step 3, buys: `mystery_selection` (Soul's Choice: card, then smoke on a miss or the scales; Six to Heaven splits them)
 - [ ] Book adapter step 4: resume with feature state
 - [x] Storybook books from the math (`scripts/make_story_books.py` -> `src/stories/data`); rerun on the published books
 - [x] Cascade animation: symbols fall as the math moves them (`soulCascade.ts`, checked against 1,372 real cascades)
 - [ ] Late scatter landing + feature upgrade sequence (3→4→5→6 ladder)
-- [ ] Pearly Gates / River Styx tie-break presentation (5 scatters)
+- [x] Pearly Gates / River Styx tie-break presentation (5 scatters): souls land on the scales, the heavier side wins
 - [ ] Six to Heaven full 98-cell grid
-- [ ] Soul's Choice pick screen (40 / 27 / 27 / 6)
+- [x] Soul's Choice reveal (40 / 27 / 27 / 6), placeholder look
 - [ ] Final bonus buy texts and volatility ratings
 - [ ] Title / loading screen with Soul Collector key art
 - [ ] Feature characters, symbol art, paytable pictures (then replace the placeholder lines in `SYMBOL_INFO_MAP`)

@@ -1,79 +1,134 @@
 <script lang="ts">
-	// The 5-Scatter tie-break (Pearly Gates vs River Styx), shown as a pair of scales: Heaven pan on the
-	// left, Hell pan on the right. The beam starts level, wobbles, then tips down towards the winning side.
+	// The scales of judgement: Heaven pan on the left, Hell pan on the right. Souls drop onto the pans
+	// one by one and the beam leans with the weight; the heavier side wins and tips all the way down.
+	//   outcome 'heaven' -> Pearly Gates, 'hell' -> River Styx: 3 souls against 2.
+	//   outcome 'split'  -> Six to Heaven: 3 against 3, the beam holds level, then breaks in half.
+	// Used by Soul's Choice and by the 5-Scatter tie-break in a feature. Calls `done` when it has played.
 	// PLACEHOLDER LOOK: drawn in code until the scales art exists.
 	import { onMount } from 'svelte';
-	import { Tween } from 'svelte/motion';
-	import { elasticOut } from 'svelte/easing';
-	import { Container, Graphics, Text } from 'pixi-svelte';
+	import { Container, Graphics } from 'pixi-svelte';
 
-	// No side had 3+ Scatters, so the math draws the winner (run.py TIE_BREAK_PEARLY: 40% Heaven, 60% Hell):
-	// the pans carry no counts, the scales just tip.
-	type Props = { side: 'heaven' | 'hell'; size: number; turbo?: boolean };
+	type Outcome = 'heaven' | 'hell' | 'split';
+	type Props = { outcome: Outcome; size: number; turbo?: boolean; done?: () => void };
 	const props: Props = $props();
 
-	const TILT = 0.32; // radians; + tips the right (Hell) pan down
-	const tilt = new Tween(0);
-	onMount(async () => {
-		const d = props.turbo ? 0.4 : 1;
-		await tilt.set(-0.12, { duration: 260 * d });
-		await tilt.set(0.12, { duration: 300 * d });
-		await tilt.set(-0.06, { duration: 260 * d });
-		await tilt.set(props.side === 'hell' ? TILT : -TILT, { duration: 900 * d, easing: elasticOut });
+	const SOUL = { heaven: 0xbfe6ff, hell: 0xff5a3a };
+	const TIP = 0.34; // radians of a full tip; + tips the right (Hell) pan down
+
+	// the drop order: alternate sides, the winner's soul last
+	const drops: ('heaven' | 'hell')[] =
+		props.outcome === 'split'
+			? ['heaven', 'hell', 'heaven', 'hell', 'heaven', 'hell']
+			: props.outcome === 'heaven'
+				? ['hell', 'heaven', 'hell', 'heaven', 'heaven']
+				: ['heaven', 'hell', 'heaven', 'hell', 'hell'];
+
+	const speed = props.turbo ? 0.45 : 1;
+	const T_APPEAR = 350 * speed;
+	const T_GAP = 420 * speed; // between drops
+	const T_FALL = 320 * speed;
+	const T_SETTLE = 700 * speed;
+	const T_SPLIT = 1100 * speed;
+	const landAt = drops.map((_, i) => T_APPEAR + i * T_GAP + T_FALL);
+	const last = landAt[landAt.length - 1];
+	const end = last + T_SETTLE + (props.outcome === 'split' ? T_SPLIT : 0);
+
+	let t = $state(0);
+	onMount(() => {
+		const start = performance.now();
+		let frame = requestAnimationFrame(function tick(now) {
+			t = now - start;
+			if (t < end) frame = requestAnimationFrame(tick);
+			else {
+				t = end;
+				props.done?.();
+			}
+		});
+		return () => cancelAnimationFrame(frame);
 	});
 
-	const S = $derived(props.size);
-	const arm = $derived(S * 0.42);
-	// pans hang straight down from the beam ends
-	const end = (dir: -1 | 1) => ({
-		x: dir * arm * Math.cos(tilt.current),
-		y: dir * arm * Math.sin(tilt.current),
+	const clamp = (x: number) => Math.max(0, Math.min(1, x));
+	const easeOut = (x: number) => 1 - (1 - x) ** 3;
+
+	// the beam's lean: each landed soul pulls it towards the heavier pan, with a little bounce
+	const tilt = $derived.by(() => {
+		let heaven = 0;
+		let hell = 0;
+		let lean = 0;
+		drops.forEach((side, i) => {
+			if (t < landAt[i]) return;
+			if (side === 'heaven') heaven++;
+			else hell++;
+			const target = Math.max(-1, Math.min(1, (hell - heaven) * 0.5)) * TIP;
+			const k = clamp((t - landAt[i]) / (T_GAP * 0.9));
+			const bounce = Math.sin(k * Math.PI * 3) * (1 - k) * 0.08 * (side === 'hell' ? 1 : -1);
+			lean = lean + (target - lean) * easeOut(k) + bounce;
+		});
+		// after the last soul: the winner tips all the way down
+		if (props.outcome !== 'split' && t > last) {
+			const k = easeOut(clamp((t - last) / T_SETTLE));
+			lean = lean + ((props.outcome === 'hell' ? TIP : -TIP) - lean) * k;
+		}
+		return lean;
 	});
-	const left = $derived(end(-1));
-	const right = $derived(end(1));
-	const drop = $derived(S * 0.3);
+	// Six to Heaven: 0 -> 1 as the beam breaks and the halves fall away
+	const split = $derived(props.outcome === 'split' ? clamp((t - last - T_SETTLE) / T_SPLIT) : 0);
+	const appear = $derived(easeOut(clamp(t / T_APPEAR)));
+	const S = $derived(props.size);
 </script>
 
-<Container>
+<Container alpha={appear} scale={0.85 + 0.15 * appear}>
 	<Graphics
 		draw={(g) => {
+			const arm = S * 0.42;
+			const drop = S * 0.3;
+			const panW = S * 0.13;
+			const soulR = S * 0.035;
+			const crack = split > 0;
 			// post and base
 			g.moveTo(0, -S * 0.06)
 				.lineTo(0, S * 0.5)
 				.stroke({ color: 0xd9b54a, width: S * 0.03 });
 			g.roundRect(-S * 0.16, S * 0.48, S * 0.32, S * 0.06, S * 0.03).fill(0xd9b54a);
-			// beam
-			g.moveTo(left.x, left.y)
-				.lineTo(right.x, right.y)
-				.stroke({ color: 0xf5e3a3, width: S * 0.025 });
-			g.circle(0, 0, S * 0.04).fill(0xf5e3a3);
-			// chains and pans
-			for (const [p, color] of [
-				[left, 0xbfe6ff],
-				[right, 0xff6a4a],
-			] as const) {
-				g.moveTo(p.x, p.y)
-					.lineTo(p.x - S * 0.1, p.y + drop)
-					.stroke({ color: 0xd9b54a, width: 1.5 });
-				g.moveTo(p.x, p.y)
-					.lineTo(p.x + S * 0.1, p.y + drop)
-					.stroke({ color: 0xd9b54a, width: 1.5 });
-				g.ellipse(p.x, p.y + drop, S * 0.13, S * 0.035).fill({ color, alpha: 0.9 });
+			if (!crack) g.circle(0, 0, S * 0.04).fill(0xf5e3a3);
+			for (const d of [-1, 1] as const) {
+				const side = d < 0 ? 'heaven' : 'hell';
+				// each half of the beam leans with the scales; on a split it swings down and falls away
+				const angle = tilt + d * split * 1.1;
+				const cx = d * split * S * 0.18 + (crack ? d * S * 0.03 * Math.min(1, split * 6) : 0);
+				const cy = split * split * S * 0.9;
+				const a = 1 - split;
+				const ex = cx + d * arm * Math.cos(angle);
+				const ey = cy + d * arm * Math.sin(angle);
+				g.moveTo(cx, cy)
+					.lineTo(ex, ey)
+					.stroke({ color: 0xf5e3a3, width: S * 0.025, alpha: a });
+				// chains and pan, hanging straight down
+				const py = ey + drop;
+				g.moveTo(ex, ey)
+					.lineTo(ex - panW * 0.8, py)
+					.stroke({ color: 0xd9b54a, width: 1.5, alpha: a });
+				g.moveTo(ex, ey)
+					.lineTo(ex + panW * 0.8, py)
+					.stroke({ color: 0xd9b54a, width: 1.5, alpha: a });
+				g.ellipse(ex, py, panW, S * 0.035).fill({
+					color: d < 0 ? 0x9fd8ff : 0xff6a4a,
+					alpha: 0.9 * a,
+				});
+				// souls fall from above onto the pan, then sit stacked on it
+				let n = 0;
+				drops.forEach((s, i) => {
+					if (s !== side) return;
+					const slot = n++;
+					const k = clamp((t - (landAt[i] - T_FALL)) / T_FALL);
+					if (k <= 0) return;
+					const sx = ex + [0, -1.9, 1.9][slot % 3] * soulR;
+					const restY = py - soulR * (1 + (slot === 0 ? 0 : 0.2) + (slot >= 3 ? 1.6 : 0));
+					const sy = restY - (1 - easeOut(k)) * S * 0.6;
+					g.circle(sx, sy, soulR * 1.6).fill({ color: SOUL[side], alpha: 0.25 * a * k });
+					g.circle(sx, sy, soulR).fill({ color: SOUL[side], alpha: a * k });
+				});
 			}
 		}}
-	/>
-	<Text
-		anchor={0.5}
-		x={left.x}
-		y={left.y + drop + S * 0.11}
-		text="HEAVEN"
-		style={{ fill: 0xbfe6ff, fontSize: S * 0.065, fontWeight: '800', fontFamily: 'Arial' }}
-	/>
-	<Text
-		anchor={0.5}
-		x={right.x}
-		y={right.y + drop + S * 0.11}
-		text="HELL"
-		style={{ fill: 0xff8a6a, fontSize: S * 0.065, fontWeight: '800', fontFamily: 'Arial' }}
 	/>
 </Container>
