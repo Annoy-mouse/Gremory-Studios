@@ -10,6 +10,7 @@ soul/
 ├── build/        generated configs: machine output, never edit
 ├── lib/          loader, merge rules, generator, file emitter, diff
 ├── test/         test suite and deliberately broken configs
+├── claude/       Claude Code hooks (wired up in the repo's .claude/settings.json)
 └── cli.mjs       the command line
 ```
 
@@ -42,6 +43,7 @@ From then on, change the game file and rebuild. Never edit a generated file.
 | `check [game…]` | Exit 1 if a generated file is missing, stale or hand-edited. Use in CI or a pre-commit hook. |
 | `diff <game> <config.ts\|config_fe.json> [--strict]` | Field-by-field comparison with another config. |
 | `show <game> [--engine]` | The resolved definition, or with `--engine` the config it generates. |
+| `art <game> [--install] [--force]` | Check the game's symbol art (Krita `.kra` or PNG); `--install` writes it into the app for PixiJS. See [Symbol art](#symbol-art-krita--pixijs). |
 
 Exit codes: `0` ok, `1` validation, check or diff failures, `2` refused or usage error.
 
@@ -116,13 +118,47 @@ Each game's app lives on its own branch. `soul/games/` and `soul/build/` are the
 - `santa-paws`: extends `ways`. Its app is on `game/santa-paws`, where soul generates `apps/santa-paws/src/game/config.ts`.
 - `soul-collector`: extends `base`, with values from the Soul Collector math (rev 4). Its app is on `game/soul-collector`, where soul generates `apps/soul-collector/src/game/config.ts` and the app uses the real symbols (on placeholder art until the symbol art exists).
 
+## Symbol art (Krita → PixiJS)
+
+Paint one file per symbol in `apps/<app>/art/symbols/`, named exactly like the symbol in the game file: `H1.kra`, `S.kra`, … Krita files are read directly (a `.kra` keeps a full-size flattened copy, `mergedimage.png`, which soul uses), so there's no export step. A `.png` works too; if both exist the `.kra` wins.
+
+```sh
+node soul/cli.mjs art soul-collector            # check only: what's painted, what's missing, what's wrong
+node soul/cli.mjs art soul-collector --install  # copy into the app
+```
+
+`--install` writes `apps/<app>/src/assets/symbols/<SYMBOL>.png` and `apps/<app>/src/game/symbolArt.ts`, a generated PixiJS asset map (`'symbol.H1': { type: 'sprite', src }`) plus `symbolsWithoutArt` and `symbolArtKey(symbol)`, so the app can show painted symbols and keep its placeholders for the rest. Spread it into the app's `assets.ts`: `{ ...symbolArt, ... }`. Same rules as the config: generated files are read-only, a hand-edited `symbolArt.ts` is refused, a rerun with no change touches nothing, and nothing is written while any art has an error.
+
+| Code | Meaning | Fix in Krita |
+|---|---|---|
+| `E_ART_NOT_SQUARE` | Canvas isn't square | Image > Resize Canvas |
+| `E_ART_NO_ALPHA` | No transparency at all | Hide or delete the background layer, save |
+| `E_ART_READ` | Not a readable `.kra`/PNG | Re-save from Krita |
+| `W_ART_OPAQUE_CORNERS` | All four corners painted: background left on? | Hide the background layer |
+| `W_ART_SMALL` / `W_ART_LARGE` | Under 256 px / over 2048 px | Paint at 512–1024 px |
+| `W_ART_NAME_CASE` | `h1.kra` for symbol `H1` | Rename the file |
+| `W_ART_BOTH` | `.kra` and `.png` for one symbol | Delete the old `.png` |
+| `W_ART_MISSING` | A symbol with no art yet | Paint it (the app keeps its placeholder) |
+| `W_ART_ORPHAN` | A file that isn't one of the game's symbols | Rename or remove it |
+
+This is for flat symbol sprites. Spine-animated symbols (Santa Paws) and the per-folder atlas scripts in `apps/santa-paws/art/` stay as they are.
+
+## Claude Code
+
+The repository's `CLAUDE.md` explains this layout to Claude. Turn on the hooks and slash commands once per clone with `node soul/claude/install.mjs`, which copies `soul/claude/settings.json` and `soul/claude/commands/` into `.claude/` (it won't replace a different `.claude/settings.json` without `--force`). The settings run `soul/claude/hook.mjs` around every file edit:
+
+- **before** an edit: generated files (`soul/build/`, a soul-built `config.ts`, installed symbol art, `symbolArt.ts`) are blocked, with the game file or art file to change instead;
+- **after** an edit to `soul/games/<game>.json` (or a template): that game (or every game) is validated and any errors go straight back to Claude.
+
+Slash commands (`soul/claude/commands/`, installed to `.claude/commands/`): `/soul-change <game> <change>`, `/soul-new-game`, `/soul-art <game>`, `/ship-check <game>` (a pre-submission report that changes nothing). Tests: `node soul/test/claude.mjs`.
+
 ## Validation codes
 
 Errors: `E_REQUIRED`, `E_PLACEHOLDER`, `E_UNKNOWN_KEY`, `E_TYPE`, `E_FORMAT`, `E_ENUM`, `E_RANGE`, `E_GRID`, `E_DANGLING_SYMBOL`, `E_PAYTABLE_UNDEFINED_SYMBOL`, `E_PAYTABLE_COUNT`, `E_PAYLINES_MISSING`, `E_PAYLINES_WINTYPE`, `E_PAYLINE_LENGTH`, `E_PAYLINE_ROW`, `E_BETMODE_NONE`, `E_BETMODE_NO_BASE`, `E_BETMODE_BASE_COST`, `E_BETMODE_BASE_BUY`, `E_BETMODE_COST`, `E_BETMODE_COST_MAX`, `E_BETMODE_RTP`, `E_BETMODE_RTP_BAND`, `E_BETMODE_RTP_SPREAD`, `E_RTP_BAND`, `E_WINCAP_CEILING`, `E_SOCIAL_NAME`, `E_SOCIAL_DESCRIPTION`, `E_BETMODE_MAXWIN`, `E_BETMODE_MAXWIN_CEILING`, `E_BETMODE_NAME`, `E_BETMODE_NAME_LEN`, `E_BETMODE_COUNT`, `E_STATELESS`, `E_PADDING`, `E_EXTENDS`, `E_JSON`, `E_FILE`, `E_DUPLICATE_GAMEID`, `E_DUPLICATE_APP`.
 
 Warnings: `W_REDUNDANT`, `W_BETMODE_MAXWIN`, `W_BETMODE_MAXWIN_EXPOSURE`, `W_BETMODE_COST_EXPOSURE`, `W_SOCIAL_NAME`, `W_SOCIAL_DESCRIPTION`, `W_BETMODE_FEATURE_AND_BUY`, `W_BETMODE_CHEAP_BUY`, `W_BETMODE_NAME`, `W_PAYTABLE_UNREACHABLE`, `W_SYMBOL_NO_ROLE`, `W_UNKNOWN_SPECIAL`, `W_PAYLINE_DUPLICATE`, `W_PADDING_SHORT`.
 
-`test/broken/` holds one deliberately broken config per rule. `node soul/test/run.mjs` checks that each one fires, and also covers every template and the full new → build → hand-edit → rebuild flow.
+`test/broken/` holds one deliberately broken config per rule. `node soul/test/run.mjs` checks that each one fires, and also covers every template, the full new → build → hand-edit → rebuild flow, `soul art` (`test/art.mjs`, which builds real `.kra` and PNG files) and the Claude hooks (`test/claude.mjs`).
 
 ## Stake Engine limits
 

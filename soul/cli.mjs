@@ -11,6 +11,7 @@ import { parseConfigFile } from './lib/emit.mjs';
 import { diffConfigs } from './lib/diff.mjs';
 import { formatJson } from './lib/json.mjs';
 import { Refusal, checkStates, orphanBuilds, planBuild, writeReadOnly } from './lib/build.mjs';
+import { inspectArt, planArt } from './lib/art.mjs';
 
 const HELP = `soul: define a Gremory game by filling in values
 
@@ -30,6 +31,10 @@ const HELP = `soul: define a Gremory game by filling in values
         Compare what soul generates with another config, e.g. the math SDK's own output.
   node soul/cli.mjs show <game> [--engine]
         Print the resolved definition (everything inherited), or with --engine the engine config.
+  node soul/cli.mjs art <game> [--install] [--force]
+        Check the game's symbol art in apps/<app>/art/symbols/<SYMBOL>.kra|.png (Krita or PNG):
+        one square, transparent image per symbol. --install copies it to src/assets/symbols/ and
+        writes src/game/symbolArt.ts, the PixiJS asset map. Writes nothing if any art has errors.
 
 Exit codes: 0 ok · 1 validation/check/diff failures · 2 refused or usage error`;
 
@@ -222,9 +227,47 @@ function cmdShow(args) {
 	return 0;
 }
 
+function cmdArt(args) {
+	const [name] = args._;
+	if (!name) throw new Refusal('usage: art <game> [--install] [--force]');
+	const [r] = loadAndValidate([name]);
+	if (r.result.errors.length) {
+		printFindings(name, r.result);
+		console.log(red('\nfix the game file first: art is checked against its symbols'));
+		return 1;
+	}
+	const art = inspectArt(r.game);
+	console.log(dim(`apps/${art.app}/art/symbols  ·  ${art.symbols.length} of ${art.symbols.length + art.missing.length} symbols painted`));
+	for (const s of art.symbols)
+		if (s.info && !s.errors.length) console.log(`  ${green('✓')} ${s.symbol.padEnd(6)} ${dim(`${s.source}  ${s.info.width}x${s.info.height}`)}`);
+	printFindings(`${name} art`, art);
+	if (art.errors.length) {
+		console.log(red('\nnothing installed: fix the art errors above first'));
+		return 1;
+	}
+	if (!args.flags.has('install')) {
+		console.log(dim(`\ncheck only. Install with: node soul/cli.mjs art ${name} --install`));
+		return 0;
+	}
+	const steps = planArt(r.game, art, { force: args.flags.has('force') });
+	const refused = steps.filter((s) => s.action === 'refuse');
+	if (refused.length) {
+		for (const s of refused) console.log(`${red('refused')} ${s.why}`);
+		console.log(red('\nnothing written'));
+		return 2;
+	}
+	console.log('');
+	for (const s of steps) {
+		if (s.action !== 'unchanged') writeReadOnly(s.file, s.content);
+		const label = { create: green('created  '), update: green('updated  '), unchanged: dim('unchanged'), overwrite: yellow('overwrote') }[s.action];
+		console.log(`${label} ${rel(s.file)}`);
+	}
+	return 0;
+}
+
 // --- main ---------------------------------------------------------------------------------------
 
-const commands = { new: cmdNew, validate: cmdValidate, build: cmdBuild, check: cmdCheck, diff: cmdDiff, show: cmdShow };
+const commands = { new: cmdNew, validate: cmdValidate, build: cmdBuild, check: cmdCheck, diff: cmdDiff, show: cmdShow, art: cmdArt };
 const [cmd, ...rest] = process.argv.slice(2);
 if (!cmd || cmd === 'help' || cmd === '--help' || !commands[cmd]) {
 	console.log(HELP);
