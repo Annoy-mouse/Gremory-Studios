@@ -147,6 +147,7 @@ input.inherited, textarea.inherited, select.inherited { color: var(--muted); }
 .findings li.error { border-color: var(--err); color: var(--err); }
 .findings li.warning { border-color: var(--warn); color: var(--warn); }
 .findings code { color: inherit; }
+.findings .fix { margin-left: 8px; vertical-align: 1px; }
 
 .ok-text { color: var(--ok); }
 .bad-text { color: var(--err); }

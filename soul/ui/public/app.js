@@ -63,9 +63,9 @@ function debounce(fn, ms) {
 	};
 }
 
-function findingsList(list) {
+function findingsList(list, fix) {
 	if (!list.length) return null;
-	return h('ul', { class: 'findings' }, list.map((f) => h('li', { class: f.kind }, h('code', {}, f.code), ' ', f.path ? h('span', { class: 'muted' }, f.path, ': ') : '', f.message)));
+	return h('ul', { class: 'findings' }, list.map((f) => h('li', { class: f.kind }, h('code', {}, f.code), ' ', f.path ? h('span', { class: 'muted' }, f.path, ': ') : '', f.message, fix ? fix(f) : null)));
 }
 const allFindings = (r) => [...(r.errors || []).map((f) => ({ ...f, kind: 'error' })), ...(r.warnings || []).map((f) => ({ ...f, kind: 'warning' }))];
 const topKey = (p) => (p || '').split(/[.[]/)[0];
@@ -310,7 +310,10 @@ async function editorView(name) {
 
 	const revalidate = debounce(async () => {
 		try {
+			const before = JSON.stringify(last.parent ?? null);
 			last = await api('POST', `/api/games/${name}/validate`, { data });
+			// a new parent (extends changed): every inherited value shown in the form is out of date, so redraw it
+			if (JSON.stringify(last.parent ?? null) !== before) renderForm();
 			refreshFindings();
 			refreshInherited();
 		} catch (e) {
@@ -372,12 +375,23 @@ async function editorView(name) {
 			if (fieldSlots[k]) (byKey[k] ||= []).push(f);
 			else loose.push(f);
 		}
-		for (const [k, slot] of Object.entries(fieldSlots)) clear(slot.findings, findingsList(byKey[k] || []));
+		for (const [k, slot] of Object.entries(fieldSlots)) clear(slot.findings, findingsList(byKey[k] || [], quickFix));
 		const counts = `${last.errors?.length || 0} error(s), ${last.warnings?.length || 0} warning(s)`;
 		clear(topFindings,
 			h('div', { class: `notice ${last.errors?.length ? 'error' : last.warnings?.length ? 'warn' : 'ok'}` }, last.errors?.length || last.warnings?.length ? counts : 'Valid: no errors or warnings.'),
-			findingsList(loose),
+			findingsList(loose, quickFix),
 		);
+	}
+	// W_REDUNDANT: one click deletes the line that restates the inherited value
+	function quickFix(f) {
+		if (f.code !== 'W_REDUNDANT' || !f.path || /[[\]]/.test(f.path)) return null;
+		return h('button', { class: 'small fix', type: 'button', onclick: () => {
+			const parts = f.path.split('.');
+			let node = data;
+			for (const p of parts.slice(0, -1)) node = isObj(node?.[p]) ? node[p] : undefined;
+			if (node) delete node[parts.at(-1)];
+			changed(true);
+		} }, 'Use the inherited value');
 	}
 	function refreshInherited() {
 		for (const [k, slot] of Object.entries(fieldSlots)) {
@@ -631,7 +645,7 @@ async function editorView(name) {
 		routeRowFindings();
 	}
 	function routeRowFindings() {
-		for (const s of slotsForRows) if (!s.refresh) clear(s.el, findingsList(allFindings(last).filter((f) => (f.path || '').startsWith(s.prefix))));
+		for (const s of slotsForRows) if (!s.refresh) clear(s.el, findingsList(allFindings(last).filter((f) => (f.path || '').startsWith(s.prefix)), quickFix));
 	}
 	const origRefresh = refreshFindings;
 	refreshFindings = function () {
