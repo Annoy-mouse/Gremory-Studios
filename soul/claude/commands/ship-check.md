@@ -1,19 +1,14 @@
 ---
-description: Pre-submission check for a game before uploading to Stake Engine (reports, changes nothing)
+description: Pre-submission check for a game before uploading to Stake Engine (reports, uploads nothing)
 argument-hint: <game>
 ---
 
-Run a pre-submission check for: $ARGUMENTS. Change nothing; produce a report.
+Check whether this game is ready to upload to Stake Engine: $ARGUMENTS. Change no game files; produce a report.
 
-Run each step, keep going after failures, and record pass / fail / not run with the reason:
+1. Branch and tree: `git branch --show-current` is the game's branch; `git status` (list uncommitted files).
+2. Build the app fresh: `pnpm --filter <app> build` (`pnpm.cmd` in Windows PowerShell).
+3. `node soul/cli.mjs ship <game>`. It checks the configs, the build, `index.json` against soul's bet modes and costs, the real RTP and max win from every lookup table, and every book's payoutMultiplier against its table (Stake's upload check), then assembles `ship/<game>/`.
+4. `node soul/cli.mjs art <game>` and `node soul/cli.mjs audio <game>` (if `audio/soundlist.json` exists): placeholder symbols or sounds would ship as they are.
+5. If the game should ship on stake.us, `"socialSafe": true` must be set in the game file.
 
-1. Branch: `git branch --show-current` is the game's branch; `git status` is clean (list uncommitted files).
-2. Config: `node soul/cli.mjs validate <game> --strict` and `node soul/cli.mjs check <game>`.
-3. Math agreement: `node soul/cli.mjs diff <game> <apps/<app>/math*/**/config_fe_*.json>`. Every difference is a blocker.
-4. RTP: if the app has `scripts/verify_rtp.py`, run it and compare each mode with the declared RTP (96.0–96.7%, all modes within 0.5% of base).
-5. Art: `node soul/cli.mjs art <game>`: any symbol still in `symbolsWithoutArt` means placeholder art would ship.
-6. Build: `pnpm --filter <app> build` (use `pnpm.cmd` on Windows PowerShell). Report the output size.
-7. Lint and tests: `pnpm --filter <app> lint`; `node soul/test/run.mjs`.
-8. Social mode: if the game should ship on stake.us, `"socialSafe": true` must be set in the game file.
-
-End with a short table (step, result, what to fix) and a one-line verdict: ready to upload, or the blockers. Don't upload anything.
+End with a short table (check, result, what to fix) and a one-line verdict: ready to upload (point to `ship/<game>/SHIP.md` for the dashboard steps), or the blockers. Never say the game was uploaded: that happens in the Stake Engine dashboard.

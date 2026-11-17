@@ -81,7 +81,7 @@ try {
 		ok((await call('PUT', '/api/games/demo', { data: {} }, { Origin: 'http://evil.example' })).status === 403, 'a write from another origin is refused');
 		ok((await call('PUT', '/api/games/demo', JSON.stringify({ data: {} }), { 'Content-Type': 'text/plain' })).status === 415, 'a write that is not JSON is refused (no cross-site simple POSTs)');
 		ok(readGame('demo').includes('"wincap": 5000'), 'refused writes left the game file alone');
-		ok((await call('GET', '/api/nope')).status === 404 && (await call('DELETE', '/api/games/demo', {})).status === 405, 'unknown endpoints and methods are refused');
+		ok((await call('GET', '/api/nope')).status === 404 && (await call('PATCH', '/api/games/demo', {})).status === 405, 'unknown endpoints and methods are refused');
 	}
 
 	console.log('\n# UI server: games, schema, templates');
@@ -91,6 +91,9 @@ try {
 		ok(r.status === 200 && demo && demo.extends === 'ways' && demo.chain.join(',') === 'ways,base' && demo.app === 'demo-app', 'GET /api/games: template chain and app', r.text);
 		ok(demo && demo.check.ok === false && demo.check.files.every((f) => f.state === 'missing: run the build'), 'GET /api/games: check status per file (not built yet)', JSON.stringify(demo?.check));
 		ok(r.json?.find((g) => g.name === 'live')?.released === true, 'GET /api/games: released flag');
+		const sum = demo?.summary;
+		ok(sum && sum.numReels === 5 && sum.winType === 'ways' && sum.symbols.length > 0 && sum.modes.some((m) => m.name === 'base' && m.cost === 1 && m.maxWin === sum.wincap && m.rtp === sum.rtp), 'GET /api/games: summary for the overview (grid, symbols, modes with defaults applied)', JSON.stringify(sum));
+		ok(sum && (sum.art === null || (sum.art.painted === 0 && sum.art.total === sum.symbols.length)), 'GET /api/games: art status (nothing painted yet)', JSON.stringify(sum?.art));
 		const s = await call('GET', '/api/schema');
 		ok(s.status === 200 && s.json.properties?.betModes, 'GET /api/schema returns game.schema.json');
 		const t = await call('GET', '/api/templates');

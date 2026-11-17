@@ -1,4 +1,8 @@
+import packedAssets from './packedAssets';
+
 export default {
+	// art packed by AssetPack from raw-assets/ (incl. the painted symbols): node soul/cli.mjs pack soul-collector
+	...packedAssets,
 	loader: {
 		type: 'spine',
 		src: {

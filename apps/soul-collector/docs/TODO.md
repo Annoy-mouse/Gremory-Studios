@@ -36,8 +36,10 @@
 - [ ] Soul's Choice pick screen (40 / 27 / 27 / 6)
 - [ ] Final bonus buy texts and volatility ratings
 - [ ] Title / loading screen with Soul Collector key art
-- [ ] Feature characters, symbol art, paytable pictures (then replace the placeholder lines in `SYMBOL_INFO_MAP`)
-- [ ] Audio (sample's for now)
+- [x] Symbol art pipeline: paint `art/symbols/<SYMBOL>.kra` in Krita, then `node soul/cli.mjs art soul-collector --install` (packs it with AssetPack; each painted symbol replaces its placeholder in `SYMBOL_INFO_MAP` automatically)
+- [ ] Feature characters, symbol art (11 symbols, see `art/symbols/README.md`), paytable pictures
+- [ ] Painted symbols' win animation (they show as a still sprite in the win state for now)
+- [ ] Audio (sample's for now). `audio/soundlist.json` keeps every current sound; replace them one at a time, or describe them for ElevenLabs (`"generate"`) and `node soul/cli.mjs audio soul-collector --generate`, then `--install`
 
 ## Release
 - [ ] Final book export to `publish_files`
