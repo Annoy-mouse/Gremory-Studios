@@ -1,6 +1,7 @@
 import _ from 'lodash';
 
 import type { RawSymbol, SymbolName, SymbolState } from './types';
+import { symbolArtKey } from './symbolArt';
 
 // 14 rows have to fit the 800-high desktop layout with room for the top and bottom bars:
 // 14 x 46 = 644. The brief's phone cells are 40-55 px, and every piece must read at 48 px.
@@ -406,22 +407,34 @@ const SAMPLE_SYMBOL_ART = {
 	},
 } as const;
 
+// PAINTED ART: a symbol painted in Krita (art/symbols/<SYMBOL>.kra, installed with
+// `node soul/cli.mjs art soul-collector --install`) is a frame of the packed "symbols" sheet and shows
+// in every state, with the shared explosion. Symbols without art keep their placeholder below, so
+// art can land one symbol at a time with no code change.
+const painted = <P>(symbol: SymbolName, placeholder: P) => {
+	const assetKey = symbolArtKey(symbol);
+	if (!assetKey) return placeholder;
+	const sprite = { type: 'sprite', assetKey, sizeRatios: { width: 1, height: 1 } } as const;
+	return { explosion, win: sprite, postWinStatic: sprite, static: sprite, spin: sprite, land: sprite } as const;
+};
+
 // PLACEHOLDER ART: one entry per math symbol (config.ts), borrowing the sample's art by tier.
 // L1 and L2 share one picture (the sample has 9 paying pictures for 10 paying symbols), and the
-// sample's Wild art is unused (Soul Collector has no Wild). Replace each line when its art exists.
+// sample's Wild art is unused (Soul Collector has no Wild). Painting a symbol replaces its line's
+// placeholder automatically (see `painted` above).
 // `satisfies` makes a symbol missing here a type error instead of a crash at runtime.
 export const SYMBOL_INFO_MAP = {
-	J: SAMPLE_SYMBOL_ART.L4,
-	Q: SAMPLE_SYMBOL_ART.L3,
-	K: SAMPLE_SYMBOL_ART.L2,
-	A: SAMPLE_SYMBOL_ART.L1,
-	L1: SAMPLE_SYMBOL_ART.H5,
-	L2: SAMPLE_SYMBOL_ART.H5,
-	M1: SAMPLE_SYMBOL_ART.H4,
-	M2: SAMPLE_SYMBOL_ART.H3,
-	H1: SAMPLE_SYMBOL_ART.H1,
-	H2: SAMPLE_SYMBOL_ART.H2,
-	S: SAMPLE_SYMBOL_ART.S,
+	J: painted('J', SAMPLE_SYMBOL_ART.L4),
+	Q: painted('Q', SAMPLE_SYMBOL_ART.L3),
+	K: painted('K', SAMPLE_SYMBOL_ART.L2),
+	A: painted('A', SAMPLE_SYMBOL_ART.L1),
+	L1: painted('L1', SAMPLE_SYMBOL_ART.H5),
+	L2: painted('L2', SAMPLE_SYMBOL_ART.H5),
+	M1: painted('M1', SAMPLE_SYMBOL_ART.H4),
+	M2: painted('M2', SAMPLE_SYMBOL_ART.H3),
+	H1: painted('H1', SAMPLE_SYMBOL_ART.H1),
+	H2: painted('H2', SAMPLE_SYMBOL_ART.H2),
+	S: painted('S', SAMPLE_SYMBOL_ART.S),
 } as const satisfies Record<SymbolName, unknown>;
 
 export const SCATTER_LAND_SOUND_MAP = {
