@@ -99,7 +99,7 @@ CASCADE_MULT_CAP = 6
 SCATTER = "S"
 
 LOW_SYMBOLS = {"J", "Q", "K", "A"}
-MID_SYMBOLS = {"L1", "L2", "M1", "M2"}      # Wings, Fork, Red Book, Purple Book
+MID_SYMBOLS = {"L1", "L2", "M1", "M2"}      # Wings, Pitchfork, Red Book, Purple Book
 HIGH_SYMBOLS = {"H1", "H2"}                  # Demon, Angel
 ALL_PAYING = LOW_SYMBOLS | MID_SYMBOLS | HIGH_SYMBOLS
 

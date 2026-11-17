@@ -81,6 +81,77 @@ PARAMETERS = dict(                      # PLACEHOLDERS - not tuned, not verified
 )
 
 
+# ----------------------------------------------------------------------------
+# BUY TARGETS: how each feature buy should feel, set here and hit by the optimizer.
+# Every buy's books are sorted into payout bands by band_buys.py (payout as a share of the buy's
+# price), and each band gets its own fence, so these shares are exact:
+#   * pays back its price on 25% of buys (target range 20-30%; was 3-5% for Soul Collect 3 and 4)
+#   * a typical buy returns 40-60% of its price: 45% of buys land under 40% of the price and 60%
+#     under 60%, so the median sits in the 40-60% band
+#   * the max win stays 250,000x; the books themselves are unchanged
+# name -> (from x price, to x price, share of buys, average x price). The band whose average is None
+# takes what is left of the RTP (its average is worked out and must fall inside the band).
+# ----------------------------------------------------------------------------
+INF = float("inf")
+_BANDS = {
+    "under_40":  (0.0, 0.4, 0.45, None),   # the leftover band: RTP left over, average derived
+    "40_to_60":  (0.4, 0.6, 0.15, 0.50),
+    "60_to_100": (0.6, 1.0, 0.15, 0.78),
+    "pays_back": (1.0, INF, 0.25, 2.70),
+}
+BUY_TARGETS = {
+    "soul_collect_3": {"criterion": "buy_soul_collect_3", "cost": 30.0, "bands": _BANDS},
+    "soul_collect_4": {"criterion": "buy_soul_collect_4", "cost": 100.0, "bands": _BANDS},
+    "eternal_soul_collect": {"criterion": "eternal_soul_collect", "cost": 500.0, "bands": _BANDS},
+}
+# Soul's Choice keeps its card odds (MYSTERY_ODDS). Each feature card is banded inside its own odds,
+# so that with the 40% "nothing" card the whole buy still pays back about 25% of the time and a
+# typical buy returns 40-60% of its price: 15% of feature cards land under 40% of the price.
+_CARD_BANDS = {
+    "under_40":  (0.0, 0.4, 0.15, 0.25),
+    "40_to_60":  (0.4, 0.6, 0.10, 0.50),
+    "60_to_100": (0.6, 1.0, 0.33, 0.78),
+    "pays_back": (1.0, INF, 0.42, None),   # takes the card's leftover RTP
+}
+CARD_TARGETS = {
+    card: {"criterion": card, "cost": 200.0, "bands": _CARD_BANDS}
+    for card in ("souls_choice_pearly_gates", "souls_choice_river_styx", "souls_choice_six_to_heaven")
+}
+
+
+def band_of(share_of_price, target):
+    """The band a payout (as a share of the buy's price) falls in."""
+    for name, (lo, hi, _share, _avg) in target["bands"].items():
+        if lo <= share_of_price < hi:
+            return name
+    raise ValueError(share_of_price)
+
+
+def banded_fences(target, rtp_available, odds=None):
+    """One fence per band, named <criterion>_<band>. With odds=None (a whole buy) the band whose
+    average is None also takes the leftover probability and is named after the criterion (the SDK
+    checks that every distribution criterion has a fence). With odds (a Soul's Choice card) every
+    band gets an exact hit rate inside the card's odds; the leftover-RTP band is named after the
+    card."""
+    crit = target["criterion"]
+    derived = next(n for n, b in target["bands"].items() if b[3] is None)
+    fences, used = {}, Decimal(0)
+    for name, (_lo, _hi, share, avg) in target["bands"].items():
+        if name == derived:
+            continue
+        rtp = _r5((odds or 1.0) * share * avg)
+        used += rtp
+        fences[f"{crit}_{name}"] = _cond(rtp=float(rtp), hr=1.0 / ((odds or 1.0) * share),
+                                          search_conditions={"criterion": crit, "band": name})
+    lo, hi, share, _ = target["bands"][derived]
+    left = rtp_available - used
+    left_avg = float(left) / ((odds or 1.0) * share)
+    assert lo <= left_avg < hi, f"{crit}: the {derived} band would need an average of {left_avg:.3f}x its price"
+    hr = "x" if odds is None else 1.0 / (odds * share)
+    fences[crit] = _cond(rtp=float(left), hr=hr, search_conditions={"criterion": crit, "band": derived})
+    return fences
+
+
 def _r5(x):
     return Decimal(str(x)).quantize(Decimal("0.00001"))
 
@@ -119,10 +190,9 @@ def base_mode():
     return _mode(conds)
 
 
-def buy_mode(criterion, cost):
-    """One fence, whole mode RTP; takes the leftover probability (= all)."""
-    return _mode({criterion: _cond(rtp=float(MODE_RTP), hr="x",
-                                   search_conditions=_by_criterion(criterion))})
+def buy_mode(mode):
+    """A feature buy, shaped by BUY_TARGETS (one fence per payout band)."""
+    return _mode(banded_fences(BUY_TARGETS[mode], MODE_RTP))
 
 
 def souls_choice_mode():
@@ -130,28 +200,31 @@ def souls_choice_mode():
             for k in MYSTERY_ODDS}
     # residual goes to the largest fence so the sum is exactly 0.96
     rtps["souls_choice_pearly_gates"] += MODE_RTP - sum(rtps.values())
-    conds = {k: _cond(rtp=float(rtps[k]), hr=1.0 / MYSTERY_ODDS[k],
-                      search_conditions=_by_criterion(k))
-             for k in MYSTERY_ODDS}
+    conds = {}
+    for k in MYSTERY_ODDS:
+        if k in CARD_TARGETS:      # a feature card: banded inside its odds
+            conds.update(banded_fences(CARD_TARGETS[k], rtps[k], odds=MYSTERY_ODDS[k]))
+        else:                      # the nothing card
+            conds[k] = _cond(rtp=float(rtps[k]), hr=1.0 / MYSTERY_ODDS[k],
+                             search_conditions=_by_criterion(k))
     return _mode(conds)
 
 
 def eternal_mode():
+    """The exact max-win fence first, then the payout bands of BUY_TARGETS."""
     return _mode({
         "eternal_soul_collect_wincap": _cond(
             rtp=float(ETERNAL_WINCAP_RTP), av_win=WINCAP,
             search_conditions=WINCAP),
-        "eternal_soul_collect": _cond(
-            rtp=float(MODE_RTP - ETERNAL_WINCAP_RTP), hr="x",
-            search_conditions=_by_criterion("eternal_soul_collect")),
+        **banded_fences(BUY_TARGETS["eternal_soul_collect"], MODE_RTP - ETERNAL_WINCAP_RTP),
     })
 
 
 def build_opt_params():
     return {
         "base": base_mode(),
-        "soul_collect_3": buy_mode("buy_soul_collect_3", 30.0),
-        "soul_collect_4": buy_mode("buy_soul_collect_4", 100.0),
+        "soul_collect_3": buy_mode("soul_collect_3"),
+        "soul_collect_4": buy_mode("soul_collect_4"),
         "souls_choice": souls_choice_mode(),
         "eternal_soul_collect": eternal_mode(),
     }

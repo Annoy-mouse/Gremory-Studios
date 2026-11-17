@@ -12,8 +12,10 @@ math/
 │                             pipeline scripts from the "soul - Copy" working folder in Drive
 │   ├── run.py                game rules, config, modes and the book generator (entry point)
 │   ├── make_configs.py       writes the SDK configs (event_config, config_fe_soul.json, ...)
-│   ├── run_optimizer.py      runs the Rust optimizer for all five modes
-│   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode
+│   ├── run_optimizer.py      runs band_buys.py, then the Rust optimizer for all five modes
+│   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode; BUY_TARGETS (how the buys pay)
+│   ├── band_buys.py          sorts each buy's books into payout bands for the BUY_TARGETS fences
+│   ├── check_buys.py         every buy against its targets: RTP, pays back 20-30%, typical 40-60%
 │   ├── test_soul.py          rules test suite (148 tests; runs without the SDK)
 │   ├── test_optimization.py  optimizer setup tests
 │   ├── check_fences.py       checks every fence's target average win against its smallest win
@@ -52,14 +54,31 @@ python games/soul/check_fences.py       # from the SDK root: needs the SDK on th
 ```
 python games/soul/run.py              # 1. generate books
 python games/soul/make_configs.py     # 2. generate_configs (after OptimizationSetup)
-python games/soul/run_optimizer.py    # 3. optimize the lookup tables
-python games/soul/report.py           # 4. checks: RTP / hit rate / criteria per mode
+python games/soul/run_optimizer.py    # 3. band the buys (band_buys.py), then optimize the lookup tables
+python games/soul/check_buys.py       # 4. checks: every buy against BUY_TARGETS
+python games/soul/report.py           #    RTP / hit rate / criteria per mode
 python games/soul/check_books.py      #    books match the lookup tables ("ALL MODES OK")
 python games/soul/scatter_stats.py    #    late Scatter and upgrade rates
 python games/soul/pacing.py
 ```
 
 The report scripts read `games/soul/library/...`, so run them from the SDK root.
+
+## How the buys pay (BUY_TARGETS)
+
+Each feature buy pays back its price on 25% of buys and a typical buy returns 40-60% of its price; the max win
+stays 250,000x. `game_optimization.py` sets this with `BUY_TARGETS` (Soul Collect 3, Soul Collect 4, Eternal) and
+`CARD_TARGETS` (Soul's Choice's three feature cards, inside their 40/27/27/6 card odds). `band_buys.py` tags every
+buy's books with a payout band (under 40% of the price, 40-60%, 60-100%, pays back) and each band gets its own
+fence, so the shares are exact. The books themselves do not change: only how often each one is picked.
+Re-running `band_buys.py` is safe. On the Nov 13 books (math rev 4) this gives:
+
+| Buy | Pays back its price | Typical buy | Before |
+| --- | --- | --- | --- |
+| Soul Collect 3 (30x) | 25.0% | 46% of its price | 3.2%, 24% |
+| Soul Collect 4 (100x) | 25.0% | 46% of its price | 5.1%, 24% |
+| Soul's Choice (200x) | 25.2% | 43% of its price | 25.6%, 28% |
+| Eternal Soul Collect (500x) | 25.0% | 46% of its price | 16.9%, 27% |
 
 The final files land in `math/soul/library/publish_files/` (`index.json`, `books_<mode>.jsonl.zst`,
 `lookUpTable_<mode>_0.csv`). That folder is what the local RGS serves and what gets uploaded to Stake. Expected

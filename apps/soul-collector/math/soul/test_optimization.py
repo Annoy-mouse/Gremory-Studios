@@ -81,13 +81,41 @@ class TestOptimizationSetup(unittest.TestCase):
             self.assertLessEqual(p, 1.0 + 1e-9, name)
 
     def test_mystery_branch_odds_are_exact(self):
+        # each feature card is split into payout bands: a card's odds are the sum of its bands
         c = self.opt["souls_choice"]["conditions"]
-        got = {k: 1.0 / v["hr"] for k, v in c.items()}
+        got = {}
+        for k, v in c.items():
+            card = v["force_search"]["criterion"] if v["force_search"] else k
+            got[card] = got.get(card, 0.0) + 1.0 / v["hr"]
         for k, want in {"souls_choice_nothing": .40, "souls_choice_pearly_gates": .27,
                         "souls_choice_river_styx": .27,
                         "souls_choice_six_to_heaven": .06}.items():
             self.assertAlmostEqual(got[k], want, places=9)
         self.assertAlmostEqual(sum(got.values()), 1.0, places=9)
+
+    def test_buys_pay_back_on_a_quarter_of_buys(self):
+        # BUY_TARGETS: the pays_back band is 25% of each buy (target 20-30%)
+        for mode in ("soul_collect_3", "soul_collect_4", "eternal_soul_collect"):
+            c = self.opt[mode]["conditions"]
+            back = [v for v in c.values() if v["force_search"].get("band") == "pays_back"]
+            self.assertEqual(len(back), 1, mode)
+            self.assertAlmostEqual(1.0 / back[0]["hr"], 0.25, places=9)
+
+    def test_typical_buy_is_40_to_60_percent_of_its_price(self):
+        # under 40% of the price on fewer than half the buys, under 60% on more than half
+        for mode in ("soul_collect_3", "soul_collect_4", "eternal_soul_collect"):
+            bands = G.BUY_TARGETS[mode]["bands"]
+            under_40 = bands["under_40"][2]
+            under_60 = under_40 + bands["40_to_60"][2]
+            self.assertLess(under_40, 0.5, mode)
+            self.assertGreater(under_60, 0.5, mode)
+
+    def test_every_buy_band_has_a_fence_and_shares_add_up(self):
+        for mode, target in G.BUY_TARGETS.items():
+            self.assertAlmostEqual(sum(b[2] for b in target["bands"].values()), 1.0, places=9)
+            fenced = {v["force_search"].get("band") for v in self.opt[mode]["conditions"].values()
+                      if v["force_search"].get("criterion") == target["criterion"]}
+            self.assertEqual(fenced, set(target["bands"]), mode)
 
     def test_wincap_fences_are_exact_payout(self):
         for mode, key in (("base", "wincap"),
