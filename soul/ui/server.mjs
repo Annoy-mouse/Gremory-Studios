@@ -23,6 +23,8 @@ import { formatJson } from '../lib/json.mjs';
 import { isPlaceholder, expandPays } from '../lib/model.mjs';
 import { isPlainObject } from '../lib/merge.mjs';
 import { Refusal, checkStates, planBuild } from '../lib/build.mjs';
+import { artPaths, inspectArt } from '../lib/art.mjs';
+import { audioPaths } from '../lib/audio.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
@@ -208,6 +210,49 @@ route('GET', '/api/templates', () => ({
 	games: listGames(),
 }));
 
+/** What the studio overview draws for one valid game: grid, symbols, every bet mode with its defaults applied. */
+function summary(g) {
+	const r = g.resolved;
+	const e = toEngine(r);
+	const top = (pays) => (pays && typeof pays === 'object' ? Math.max(0, ...Object.values(pays).filter((v) => typeof v === 'number')) : 0);
+	let art = null;
+	if (r.app && fs.existsSync(path.join(REPO_ROOT, 'apps', r.app))) {
+		try {
+			const a = inspectArt(g);
+			art = { painted: a.symbols.filter((x) => x.png && !x.errors.length).length, total: Object.keys(r.symbols || {}).length, errors: a.errors.length };
+		} catch {
+			art = null;
+		}
+	}
+	let sounds = null;
+	if (r.app) {
+		const list = audioPaths(r.app).list;
+		if (fs.existsSync(list))
+			try {
+				const l = JSON.parse(fs.readFileSync(list, 'utf8'));
+				const entries = Object.values(l.sounds || {});
+				sounds = { listed: entries.length, generated: entries.filter((x) => x?.generate).length, keepCurrent: !!l.keepCurrent };
+			} catch {
+				sounds = null;
+			}
+	}
+	return {
+		gameName: r.gameName,
+		gameID: r.gameID,
+		winType: r.winType,
+		reelMotion: r.reelMotion,
+		numReels: e.numReels,
+		numRows: e.numRows,
+		rtp: e.rtp,
+		wincap: r.wincap,
+		socialSafe: r.socialSafe ?? null,
+		symbols: Object.keys(r.symbols || {}).map((name) => ({ name, special: r.symbols[name]?.special_properties || [], topPay: top(r.paytable?.[name]) })),
+		modes: Object.entries(e.betModes || {}).map(([name, m]) => ({ name, cost: m.cost, rtp: m.rtp ?? e.rtp, maxWin: m.max_win ?? r.wincap, feature: !!m.feature, buyBonus: !!m.buyBonus, description: m.description ?? null })),
+		art,
+		sounds,
+	};
+}
+
 route('GET', '/api/games', () =>
 	listGames().map((name) => {
 		const ev = evaluate(name);
@@ -224,6 +269,7 @@ route('GET', '/api/games', () =>
 			errors: ev.errors.length,
 			warnings: ev.warnings.length,
 			check: ev.game && !ev.errors.length ? checkSummary(ev.game) : { ok: false, files: [], notes: ['fix the errors first'] },
+			summary: ev.game ? summary(ev.game) : null,
 		};
 	}),
 );
@@ -330,7 +376,7 @@ route('POST', '/api/new', async (req, _m, body) => {
 
 // --- HTTP -----------------------------------------------------------------------------------------
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
 
 function send(res, status, body, type = 'application/json; charset=utf-8') {
 	const text = type.startsWith('application/json') ? JSON.stringify(body) : body;
@@ -391,7 +437,7 @@ export function createServer() {
 			// the page formats values with soul's own rules, so it and the validator always agree
 			if (url.pathname === '/units.js') return send(res, 200, fs.readFileSync(UNITS, 'utf8'), TYPES['.js']);
 			const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-			if (!/^[a-z0-9-]+\.(html|js|css)$/.test(file) || !fs.existsSync(path.join(PUBLIC, file))) throw new HttpError(404, 'not found');
+			if (!/^[a-z0-9-]+\.(html|js|css|svg)$/.test(file) || !fs.existsSync(path.join(PUBLIC, file))) throw new HttpError(404, 'not found');
 			return send(res, 200, fs.readFileSync(path.join(PUBLIC, file), 'utf8'), TYPES[path.extname(file)]);
 		} catch (e) {
 			if (e instanceof HttpError) return send(res, e.status, { error: e.message, ...e.extra });
