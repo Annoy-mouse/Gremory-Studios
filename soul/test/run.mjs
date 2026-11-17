@@ -8,7 +8,9 @@
 //   4. a reskin (game extends game) inherits everything except gameID / gameName / app
 //   5. the real games in soul/games are valid and their generated files are up to date
 //   6. test/hooks.mjs (lib/build.mjs, resolveGame layers), test/ui.mjs (the soul/ui server) and
-//      test/art.mjs (soul art: Krita/PNG symbol art), test/claude.mjs (the Claude Code hooks)
+//      test/art.mjs (soul art: Krita/PNG symbol art), test/claude.mjs (the Claude Code hooks),
+//      test/pack.mjs (AssetPack), test/audio.mjs (ffmpeg sprites),
+//      test/elevenlabs.mjs (generating takes, against a mock API), test/ship.mjs (Stake readiness)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -193,7 +195,7 @@ console.log('\n# The real games in soul/games');
 }
 
 // --- 6. units, the library hooks and the local UI server (their own files; counted here too) ------
-for (const suite of ['units.mjs', 'hooks.mjs', 'ui.mjs', 'art.mjs', 'claude.mjs']) {
+for (const suite of ['units.mjs', 'hooks.mjs', 'ui.mjs', 'art.mjs', 'claude.mjs', 'pack.mjs', 'audio.mjs', 'elevenlabs.mjs', 'ship.mjs']) {
 	const r = spawnSync(process.execPath, [path.join(SOUL, 'test', suite)], { env: { ...process.env, NO_COLOR: '1' }, encoding: 'utf8' });
 	const out = (r.stdout + r.stderr).replace(/\n\d+ passed, \d+ failed\s*$/, '');
 	process.stdout.write(out.endsWith('\n') ? out : `${out}\n`);

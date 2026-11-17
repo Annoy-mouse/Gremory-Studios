@@ -1,0 +1,11 @@
+{
+	"name": "soul-pack",
+	"version": "0.0.0",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"description": "AssetPack (PixiJS's asset pipeline) for `node soul/cli.mjs pack`. Outside the pnpm workspace on purpose, with its own lockfile, so the games' dependencies never move. Install: pnpm --dir soul/pack install --ignore-workspace",
+	"dependencies": {
+		"@assetpack/core": "1.7.0"
+	}
+}
