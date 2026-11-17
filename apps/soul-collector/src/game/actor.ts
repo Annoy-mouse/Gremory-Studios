@@ -10,7 +10,16 @@ import { stateGame, stateGameDerived } from './stateGame.svelte';
 import { maskFromBoard, toEngineBoard } from './soulBoard';
 
 const primaryMachines = createPrimaryMachines<Bet>({
-	onResumeGameActive: (betToResume) => convertTorResumableBet(betToResume),
+	// If the snapshot can't be built, play the rest of the round from where the RGS says it is rather
+	// than leaving the round open (an open round blocks every new spin with ERR_BE).
+	onResumeGameActive: (betToResume) => {
+		try {
+			return convertTorResumableBet(betToResume);
+		} catch (error) {
+			console.error('resume: could not rebuild the round, ending it as is', error);
+			return { ...betToResume, state: [] };
+		}
+	},
 	onResumeGameInactive: (betToResume) => {
 		// show the round's last board (its reveal, or the last cascade) with its open positions
 		const reveal = _.findLast(betToResume.state, (e) => e?.type === 'reveal');
@@ -29,7 +38,15 @@ const primaryMachines = createPrimaryMachines<Bet>({
 		await stateGameDerived.enhancedBoard.preSpin({});
 	},
 	onNewGameError: () => stateGameDerived.enhancedBoard.settle(),
-	onPlayGame: async (bet) => await playBet(bet),
+	// A presentation error must not stop the round from ending: endGame (end-round) only runs after
+	// this resolves, and a round left open makes the next spin fail with ERR_BE.
+	onPlayGame: async (bet) => {
+		try {
+			await playBet(bet);
+		} catch (error) {
+			console.error('playBet failed; ending the round anyway', error);
+		}
+	},
 	// Decides when end-round is called (README FAQ: bonusWin rounds end after they play, so they can be
 	// resumed). The sample counted reveals; a Soul Collector feature round has one reveal and a freegame_trigger.
 	checkIsBonusGame: (bet) => bet.state.some((e) => e?.type === 'freegame_trigger'),
