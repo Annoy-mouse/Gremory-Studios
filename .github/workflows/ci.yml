@@ -1,0 +1,87 @@
+# Checks every pull request and every push to main or a game branch.
+#   soul:  generated configs current (soul check) and soul's test suite (incl. AssetPack and ffmpeg)
+#   build: each game app on this branch (soul/games/*.json "app" folders that exist) builds
+# Math files aren't in Git, so `soul ship` (Stake readiness) runs on your machine before an upload.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'game/**', 'engine/**']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  soul:
+    name: soul check + tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          lfs: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+          cache-dependency-path: soul/pack/pnpm-lock.yaml
+      - name: Install ffmpeg (soul audio)
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: Install AssetPack (soul pack)
+        run: pnpm --dir soul/pack install --ignore-workspace --frozen-lockfile
+      - name: Generated configs are current
+        run: node soul/cli.mjs check
+      - name: soul tests
+        run: node soul/test/run.mjs
+
+  apps:
+    name: find game apps
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.find.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          lfs: false
+      - id: find
+        run: |
+          list=$(node -e "
+            const fs = require('fs');
+            const apps = fs.readdirSync('soul/games').filter((f) => f.endsWith('.json'))
+              .map((f) => JSON.parse(fs.readFileSync('soul/games/' + f, 'utf8')).app)
+              .filter((a) => a && fs.existsSync('apps/' + a + '/package.json'));
+            console.log(JSON.stringify([...new Set(apps)]));
+          ")
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+          echo "game apps on this branch: $list"
+
+  build:
+    name: build ${{ matrix.app }}
+    needs: apps
+    if: needs.apps.outputs.list != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.apps.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          lfs: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm --filter ${{ matrix.app }} build
+      - name: Build size
+        run: du -sh apps/${{ matrix.app }}/build && ls -la apps/${{ matrix.app }}/build

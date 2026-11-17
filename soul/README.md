@@ -10,7 +10,8 @@ soul/
 ├── build/        generated configs: machine output, never edit
 ├── lib/          loader, merge rules, generator, file emitter, diff
 ├── test/         test suite and deliberately broken configs
-├── claude/       Claude Code hooks (wired up in the repo's .claude/settings.json)
+├── claude/       Claude Code setup: hooks, slash commands, install.mjs
+├── pack/         AssetPack, with its own lockfile outside the pnpm workspace (soul pack)
 └── cli.mjs       the command line
 ```
 
@@ -44,6 +45,9 @@ From then on, change the game file and rebuild. Never edit a generated file.
 | `diff <game> <config.ts\|config_fe.json> [--strict]` | Field-by-field comparison with another config. |
 | `show <game> [--engine]` | The resolved definition, or with `--engine` the config it generates. |
 | `art <game> [--install] [--force]` | Check the game's symbol art (Krita `.kra` or PNG); `--install` writes it into the app for PixiJS. See [Symbol art](#symbol-art-krita--pixijs). |
+| `pack <game> [--force]` | AssetPack: `apps/<app>/raw-assets/` → packed, compressed sprite sheets and `packedAssets.ts`. See [Packing art](#packing-art-assetpack). |
+| `audio <game> [--init] [--install] [--force]` | Build the Howler audio sprite from `audio/soundlist.json` with ffmpeg. See [Audio sprite](#audio-sprite-ffmpeg). |
+| `ship <game> [--math <dir>] [--quick]` | Stake Engine readiness checks, and `ship/<game>/` ready for the dashboard upload. See [Shipping](#shipping-to-stake-engine). |
 
 Exit codes: `0` ok, `1` validation, check or diff failures, `2` refused or usage error.
 
@@ -143,6 +147,62 @@ node soul/cli.mjs art soul-collector --install  # copy into the app
 
 This is for flat symbol sprites. Spine-animated symbols (Santa Paws) and the per-folder atlas scripts in `apps/santa-paws/art/` stay as they are.
 
+If the app has a `raw-assets/` folder (see below), `--install` puts the art in `raw-assets/symbols{tps}/` instead and runs `soul pack`, so every painted symbol becomes a frame of one compressed sheet; `symbolArtKey(symbol)` then returns the frame name (`H1.png`).
+
+## Packing art (AssetPack)
+
+[AssetPack](https://pixijs.io/assetpack) is PixiJS's asset pipeline. It lives in `soul/pack/` with its own lockfile, outside the pnpm workspace, so it never moves the games' dependencies. Install it once per clone:
+
+```sh
+pnpm --dir soul/pack install --ignore-workspace
+```
+
+Then drop images into `apps/<app>/raw-assets/`. A folder named `<name>{tps}` becomes one sprite sheet; any other image stays a single texture. `node soul/cli.mjs pack <game>` writes:
+
+- `apps/<app>/static/assets/packed/`: WebP and PNG, at full size and half size, with content-hashed names (the same input always gives the same files)
+- `apps/<app>/src/game/packedAssets.ts` (generated): `packedAssets` (`{ 'fx': { type: 'sprites', src }, 'bg/backdrop': { type: 'sprite', src } }`, full-size WebP), `packedAssetsLow` (the same keys at half size, for phones) and `packedFrames` (each sheet's frame names). Spread `packedAssets` into the app's `assets.ts`.
+
+With type `sprites`, pixi-svelte adds every frame as its own asset key, so two sheets can't share a frame name (`E_PACK_FRAME_CLASH`). Audio in `raw-assets/` is flagged (`W_PACK_AUDIO`): it goes through `soul audio`.
+
+## Audio sprite (ffmpeg)
+
+The engine plays one Howler sprite per game: `static/assets/audio/sounds.{ogg,m4a,mp3,ac3}` and `sounds.json` (`{ sprite, src, config }`). `soul audio` builds it from a list, with ffmpeg and ffprobe on PATH (Windows: `winget install Gyan.FFmpeg`).
+
+```sh
+node soul/cli.mjs audio soul-collector --init      # audio/soundlist.json: keep every current sound
+node soul/cli.mjs audio soul-collector             # check the list against the game's sound names
+node soul/cli.mjs audio soul-collector --install   # encode and install
+```
+
+```json
+{
+	"keepCurrent": true,
+	"sounds": {
+		"sfx_btn_spin": { "file": "SFX/click_#2.mp3", "volume": 0.8 },
+		"bgm_main": { "file": "Songs/main.mp3", "loop": true, "start": 0.35, "end": 120 }
+	}
+}
+```
+
+- `file` is a path under `apps/<app>/audio/`; `start`/`end` trim it (seconds); `volume` (0–1) goes into `sounds.json`'s `config`; `loop` sets Howler's loop flag.
+- Every name the game plays (the `…Name` types in `src/game/sound.ts`) must end up in the sprite (`E_AUDIO_MISSING`). With `"keepCurrent": true`, names the list doesn't have are cut from the current sprite, so sounds can be replaced a few at a time. A listed name the code never plays is flagged (`W_AUDIO_UNUSED`).
+- The first `--install` over a hand-made sprite copies it to `audio/current/` first, and kept sounds are always cut from that copy, so rebuilding never re-encodes a sound twice.
+- Sounds start on whole seconds with at least 1 s of silence between them. Same rules as every generated file: `sounds.json` has the header and body hash, a hand edit is refused, and a rebuild with no changed input skips ffmpeg entirely (`unchanged`).
+
+## Shipping to Stake Engine
+
+Stake Engine takes uploads in its dashboard, so soul doesn't upload. `node soul/cli.mjs ship <game>` checks what would fail there and assembles `ship/<game>/` (git-ignored):
+
+- `frontend/`: the app's `build/` (run `pnpm --filter <app> build` first; flagged if `src/` or `static/` changed since)
+- `math/`: `index.json` and only the files it names (from `apps/<app>/math-sdk/games/<gameID>/library/publish_files`, or `--math <dir>`)
+- `SHIP.md`: the report and the upload steps
+
+Checks: generated configs current (`E_SHIP_CONFIG`); `index.json` present with `name`, `cost`, `events`, `weights` per mode (`E_SHIP_INDEX`, `E_SHIP_FILE`); mode names and costs equal to soul's (`E_SHIP_MODES`, `E_SHIP_COST`); the **real** RTP of every mode, computed from its lookup table, inside 96.0–96.7% and within 0.5% of base (`E_SHIP_RTP`, `E_SHIP_RTP_SPREAD`, and `W_SHIP_RTP_DECLARED` when it differs from soul's declared value); the table's top payout within the mode's `max_win` (`E_SHIP_MAXWIN`); and every book's `payoutMultiplier` equal to its table row (`E_SHIP_PAYOUT_MISMATCH`), which is the check Stake runs on upload. `--quick` skips that last one. Files in `publish_files` that `index.json` doesn't name are left out and flagged (`W_SHIP_STALE`).
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and every push to `main`, `game/**` and `engine/**`: `soul check` and this test suite (with AssetPack and ffmpeg installed), then a build of each game app on the branch.
+
 ## Claude Code
 
 The repository's `CLAUDE.md` explains this layout to Claude. Turn on the hooks and slash commands once per clone with `node soul/claude/install.mjs`, which copies `soul/claude/settings.json` and `soul/claude/commands/` into `.claude/` (it won't replace a different `.claude/settings.json` without `--force`). The settings run `soul/claude/hook.mjs` around every file edit:
@@ -150,7 +210,7 @@ The repository's `CLAUDE.md` explains this layout to Claude. Turn on the hooks a
 - **before** an edit: generated files (`soul/build/`, a soul-built `config.ts`, installed symbol art, `symbolArt.ts`) are blocked, with the game file or art file to change instead;
 - **after** an edit to `soul/games/<game>.json` (or a template): that game (or every game) is validated and any errors go straight back to Claude.
 
-Slash commands (`soul/claude/commands/`, installed to `.claude/commands/`): `/soul-change <game> <change>`, `/soul-new-game`, `/soul-art <game>`, `/ship-check <game>` (a pre-submission report that changes nothing). Tests: `node soul/test/claude.mjs`.
+Slash commands (`soul/claude/commands/`, installed to `.claude/commands/`): `/soul-change <game> <change>`, `/soul-new-game`, `/soul-art <game>`, `/soul-audio <game>`, `/ship-check <game>` (runs `soul ship` and reports; uploads nothing). Tests: `node soul/test/claude.mjs`.
 
 ## Validation codes
 
@@ -158,7 +218,7 @@ Errors: `E_REQUIRED`, `E_PLACEHOLDER`, `E_UNKNOWN_KEY`, `E_TYPE`, `E_FORMAT`, `E
 
 Warnings: `W_REDUNDANT`, `W_BETMODE_MAXWIN`, `W_BETMODE_MAXWIN_EXPOSURE`, `W_BETMODE_COST_EXPOSURE`, `W_SOCIAL_NAME`, `W_SOCIAL_DESCRIPTION`, `W_BETMODE_FEATURE_AND_BUY`, `W_BETMODE_CHEAP_BUY`, `W_BETMODE_NAME`, `W_PAYTABLE_UNREACHABLE`, `W_SYMBOL_NO_ROLE`, `W_UNKNOWN_SPECIAL`, `W_PAYLINE_DUPLICATE`, `W_PADDING_SHORT`.
 
-`test/broken/` holds one deliberately broken config per rule. `node soul/test/run.mjs` checks that each one fires, and also covers every template, the full new → build → hand-edit → rebuild flow, `soul art` (`test/art.mjs`, which builds real `.kra` and PNG files) and the Claude hooks (`test/claude.mjs`).
+`test/broken/` holds one deliberately broken config per rule. `node soul/test/run.mjs` checks that each one fires, and also covers every template, the full new → build → hand-edit → rebuild flow, `soul art` (`test/art.mjs`, which builds real `.kra` and PNG files), `soul pack` (`test/pack.mjs`), `soul audio` (`test/audio.mjs`), `soul ship` (`test/ship.mjs`, with real zstd books) and the Claude hooks (`test/claude.mjs`). The pack and audio tests skip themselves when AssetPack or ffmpeg isn't installed.
 
 ## Stake Engine limits
 

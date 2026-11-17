@@ -11,7 +11,10 @@ import { parseConfigFile } from './lib/emit.mjs';
 import { diffConfigs } from './lib/diff.mjs';
 import { formatJson } from './lib/json.mjs';
 import { Refusal, checkStates, orphanBuilds, planBuild, writeReadOnly } from './lib/build.mjs';
-import { inspectArt, planArt } from './lib/art.mjs';
+import { artMode, inspectArt, planArt } from './lib/art.mjs';
+import { pack, packInstalled, PACK_INSTALL } from './lib/pack.mjs';
+import { buildAudio, initList, inspectAudio, preserveCurrent } from './lib/audio.mjs';
+import { inspectShip, renderReport } from './lib/ship.mjs';
 
 const HELP = `soul: define a Gremory game by filling in values
 
@@ -35,6 +38,19 @@ const HELP = `soul: define a Gremory game by filling in values
         Check the game's symbol art in apps/<app>/art/symbols/<SYMBOL>.kra|.png (Krita or PNG):
         one square, transparent image per symbol. --install copies it to src/assets/symbols/ and
         writes src/game/symbolArt.ts, the PixiJS asset map. Writes nothing if any art has errors.
+        If the app has raw-assets/ (AssetPack), the art goes into one packed sheet instead.
+  node soul/cli.mjs pack <game> [--force]
+        Run AssetPack on apps/<app>/raw-assets/ (folders named <name>{tps} become sprite sheets):
+        WebP + PNG at full and half size in static/assets/packed/, and src/game/packedAssets.ts.
+  node soul/cli.mjs audio <game> [--init] [--install] [--force]
+        Build the game's Howler audio sprite from apps/<app>/audio/soundlist.json (ffmpeg):
+        static/assets/audio/sounds.{ogg,m4a,mp3,ac3} + sounds.json. --init starts a list that
+        keeps every current sound; replace them one at a time.
+  node soul/cli.mjs ship <game> [--math <publish_files dir>] [--quick]
+        Check a game is ready for Stake Engine and assemble ship/<game>/ (frontend/, math/, SHIP.md)
+        for the dashboard upload: configs current, build present, index.json modes and costs match
+        soul, real RTP and max win from the lookup tables, and every book's payoutMultiplier equal
+        to its table row (Stake's own upload check; --quick skips that one).
 
 Exit codes: 0 ok · 1 validation/check/diff failures · 2 refused or usage error`;
 
@@ -48,7 +64,7 @@ function parseArgs(argv) {
 	const args = { _: [], flags: new Set(), opts: {} };
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
-		if (a === '--from' || a === '--app') args.opts[a.slice(2)] = argv[++i];
+		if (a === '--from' || a === '--app' || a === '--math') args.opts[a.slice(2)] = argv[++i];
 		else if (a.startsWith('--')) args.flags.add(a.slice(2));
 		else args._.push(a);
 	}
@@ -262,19 +278,141 @@ function cmdArt(args) {
 		const label = { create: green('created  '), update: green('updated  '), unchanged: dim('unchanged'), overwrite: yellow('overwrote') }[s.action];
 		console.log(`${label} ${rel(s.file)}`);
 	}
+	if (artMode(art.paths) === 'packed') {
+		if (!packInstalled()) {
+			console.log(yellow(`\nnote: the symbols are in raw-assets/ but AssetPack isn't installed, so they aren't packed yet.\n      ${PACK_INSTALL}\n      node soul/cli.mjs pack ${name}`));
+			return 0;
+		}
+		console.log(dim('\npacking raw-assets/ (AssetPack)…'));
+		return cmdPack({ _: [name], flags: new Set(args.flags.has('force') ? ['force'] : []), opts: {} });
+	}
+	return 0;
+}
+
+function cmdPack(args) {
+	const [name] = args._;
+	if (!name) throw new Refusal('usage: pack <game> [--force]');
+	const [r] = loadAndValidate([name]);
+	if (r.result.errors.length) {
+		printFindings(name, r.result);
+		return 1;
+	}
+	let result;
+	try {
+		result = pack(r.game, { force: args.flags.has('force') });
+	} catch (e) {
+		if (e instanceof Refusal) throw e;
+		console.log(red(e.message));
+		return 1;
+	}
+	if (result.log) console.log(dim(result.log));
+	for (const e of result.entries) console.log(`  ${green('✓')} ${e.key.padEnd(24)} ${dim(`${e.type}${e.frames ? ` · ${e.frames.length} frames` : ''}  ${e.src}`)}`);
+	if (result.errors.length || result.warnings.length) printFindings(`${name} pack`, result);
+	if (result.errors.length) {
+		console.log(red(`\n${rel(result.step.file)} not written: fix the errors above first`));
+		return 1;
+	}
+	if (result.step.action === 'refuse') {
+		console.log(`${red('refused')} ${result.step.why}`);
+		return 2;
+	}
+	if (result.step.action !== 'unchanged') writeReadOnly(result.step.file, result.step.content);
+	console.log(`${{ create: green('created  '), update: green('updated  '), unchanged: dim('unchanged'), overwrite: yellow('overwrote') }[result.step.action]} ${rel(result.step.file)}`);
+	console.log(`${green('packed   ')} ${rel(result.paths.out)}/`);
+	return 0;
+}
+
+function cmdAudio(args) {
+	const [name] = args._;
+	if (!name) throw new Refusal('usage: audio <game> [--init] [--install] [--force]');
+	const [r] = loadAndValidate([name]);
+	if (r.result.errors.length) {
+		printFindings(name, r.result);
+		return 1;
+	}
+	if (args.flags.has('init')) {
+		console.log(`${green('created')} ${rel(initList(r.game))}`);
+		console.log(dim('every sound is kept from the current sprite; add "<name>": { "file": "…" } to replace one'));
+		return 0;
+	}
+	let au = inspectAudio(r.game);
+	const kept = au.sounds.filter((s) => s.kept).length;
+	console.log(dim(`apps/${r.game.resolved.app}/audio/soundlist.json  ·  ${au.sounds.length - kept} from the list, ${kept} kept from the current sprite`));
+	for (const s of au.sounds.filter((x) => !x.kept)) console.log(`  ${green('✓')} ${s.name.padEnd(28)} ${dim(`${rel(s.file)}${s.loop ? '  loop' : ''}${s.volume !== 1 ? `  volume ${s.volume}` : ''}`)}`);
+	if (au.errors.length || au.warnings.length) printFindings(`${name} audio`, au);
+	if (au.errors.length) {
+		console.log(red('\nnothing built: fix the errors above first'));
+		return 1;
+	}
+	if (!args.flags.has('install')) {
+		console.log(dim(`\ncheck only. Build and install with: node soul/cli.mjs audio ${name} --install`));
+		return 0;
+	}
+	// first build over a hand-made sprite: keep the original, and cut kept sounds from that copy from now on
+	const copied = preserveCurrent(au);
+	if (copied.length) {
+		for (const f of copied) console.log(`${green('kept     ')} ${rel(f)}`);
+		au = inspectAudio(r.game);
+	}
+	let built;
+	try {
+		built = buildAudio(r.game, au, { force: args.flags.has('force') });
+	} catch (e) {
+		if (e instanceof Refusal) throw e;
+		console.log(red(e.message));
+		return 1;
+	}
+	const refused = built.steps.filter((s) => s.action === 'refuse');
+	if (refused.length) {
+		for (const s of refused) console.log(`${red('refused')} ${s.why}`);
+		return 2;
+	}
+	console.log('');
+	for (const s of built.steps) {
+		if (s.action !== 'unchanged') writeReadOnly(s.file, s.content);
+		console.log(`${{ create: green('created  '), update: green('updated  '), unchanged: dim('unchanged'), overwrite: yellow('overwrote'), replace: yellow('replaced ') }[s.action]} ${rel(s.file)}`);
+	}
+	if (built.layout) console.log(dim(`${built.layout.length} sounds, ${(built.layout.at(-1).startMs + built.layout.at(-1).durMs) / 1000}s sprite`));
+	return 0;
+}
+
+async function cmdShip(args) {
+	const [name] = args._;
+	if (!name) throw new Refusal('usage: ship <game> [--math <dir>] [--quick]');
+	const [r] = loadAndValidate([name]);
+	if (r.result.errors.length) {
+		printFindings(name, r.result);
+		return 1;
+	}
+	console.log(dim(`checking ${name} for Stake Engine…`));
+	const s = await inspectShip(r.game, { mathDir: args.opts.math, quick: args.flags.has('quick') });
+	for (const l of s.info) console.log(`  ${l}`);
+	if (s.errors.length || s.warnings.length) printFindings(`${name} ship`, s);
+	fs.rmSync(s.out, { recursive: true, force: true });
+	fs.mkdirSync(s.out, { recursive: true });
+	fs.writeFileSync(path.join(s.out, 'SHIP.md'), renderReport(r.game, s));
+	if (s.errors.length) {
+		console.log(red(`\nnot ready: fix the errors above. Report: ${rel(path.join(s.out, 'SHIP.md'))}`));
+		return 1;
+	}
+	for (const f of s.files) {
+		fs.mkdirSync(path.dirname(f.to), { recursive: true });
+		fs.copyFileSync(f.from, f.to);
+	}
+	console.log(green(`\nready: ${rel(s.out)}/ (frontend/, math/, SHIP.md). Upload them in the Stake Engine dashboard as SHIP.md describes.`));
 	return 0;
 }
 
 // --- main ---------------------------------------------------------------------------------------
 
-const commands = { new: cmdNew, validate: cmdValidate, build: cmdBuild, check: cmdCheck, diff: cmdDiff, show: cmdShow, art: cmdArt };
+const commands = { new: cmdNew, validate: cmdValidate, build: cmdBuild, check: cmdCheck, diff: cmdDiff, show: cmdShow, art: cmdArt, pack: cmdPack, audio: cmdAudio, ship: cmdShip };
 const [cmd, ...rest] = process.argv.slice(2);
 if (!cmd || cmd === 'help' || cmd === '--help' || !commands[cmd]) {
 	console.log(HELP);
 	process.exit(cmd && !['help', '--help'].includes(cmd) ? 2 : 0);
 }
 try {
-	process.exit(commands[cmd](parseArgs(rest)));
+	process.exit(await commands[cmd](parseArgs(rest)));
 } catch (e) {
 	if (e instanceof Refusal || e instanceof SoulError) {
 		console.error(red(e.message));

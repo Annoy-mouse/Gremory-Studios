@@ -59,3 +59,7 @@ packages/e2e/math-testing/*/*.txt
 packages/e2e/math-testing/__pycache__/*
 # Claude Code: personal settings stay local (.claude/settings.json and commands are shared)
 .claude/settings.local.json
+# soul ship: the assembled upload folder (rebuild any time)
+/ship/
+# AssetPack's scratch folder, if it ever lands in the repo
+.assetpack/
