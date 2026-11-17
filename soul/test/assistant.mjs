@@ -111,7 +111,7 @@ const s = await server({ ANTHROPIC_API_KEY: KEY });
 	ok(first.path === '/v1/messages' && first.headers['anthropic-version'] === '2023-06-01' && first.headers['x-api-key'] === KEY, 'POST /v1/messages with x-api-key and anthropic-version');
 	ok(first.json.model === 'claude-sonnet-5-5' && first.json.max_tokens > 0 && first.json.temperature === undefined, 'model and max_tokens sent; sampling left at defaults');
 	ok(/soul's master file/.test(first.json.system) && /Never say a change was saved/.test(first.json.system), 'system prompt carries the rules and SOUL.md');
-	ok(['list_games', 'show_game', 'check_change', 'propose_change'].every((n) => first.json.tools.some((t) => t.name === n && t.input_schema)), 'the four tools are offered with input schemas');
+	ok(['list_games', 'show_game', 'check_change', 'propose_change', 'propose_delete'].every((n) => first.json.tools.some((t) => t.name === n && t.input_schema)), 'the five tools are offered with input schemas');
 	const shown = JSON.parse(reqs[1].json.messages.at(-1).content[0].content);
 	ok(shown.name === 'demo' && shown.resolved?.numReels === 7 && Array.isArray(shown.warnings), 'show_game returns the file, what it resolves to, and its findings', JSON.stringify(shown).slice(0, 200));
 	ok(r.json?.steps?.length === 3 && r.json.steps[1].error && !r.json.steps[2].error, 'steps reported: the rejected proposal is marked', JSON.stringify(r.json?.steps));
@@ -134,6 +134,13 @@ const s = await server({ ANTHROPIC_API_KEY: KEY });
 	ok(np?.create === true && !fs.existsSync(gameFile('frost-paws')), 'a new game is a proposal too (create), not a file yet');
 	r = await s.call('POST', '/api/claude/apply', { id: np?.id });
 	ok(r.status === 200 && r.json?.created === true && fs.existsSync(gameFile('frost-paws')), 'Apply creates it');
+
+	script = [use('d1', 'propose_delete', { name: 'frost-paws', summary: 'Not needed any more' }), say('Proposed deleting it.')];
+	r = await s.call('POST', '/api/claude', { messages: [{ role: 'user', content: 'Delete Frost Paws' }] });
+	const dp = r.json?.proposals?.[0];
+	ok(dp?.remove === true && fs.existsSync(gameFile('frost-paws')), 'deleting is a proposal too: nothing removed until confirmed', JSON.stringify(r.json?.proposals));
+	r = await s.call('POST', '/api/claude/apply', { id: dp?.id });
+	ok(r.status === 200 && r.json?.deleted === 'frost-paws' && !fs.existsSync(gameFile('frost-paws')) && fs.readdirSync(path.join(root, '.trash')).some((d) => d.endsWith('-frost-paws')), 'confirming moves it to soul/.trash', JSON.stringify(r.json));
 
 	script = [use('x1', 'propose_change', { name: '../evil', data: {}, summary: 'x' }), (req) => say(req.messages.at(-1).content[0].is_error ? 'refused' : 'accepted')];
 	r = await s.call('POST', '/api/claude', { messages: [{ role: 'user', content: 'x' }] });

@@ -26,6 +26,7 @@ import { Refusal, checkStates, planBuild } from '../lib/build.mjs';
 import { artPaths, inspectArt } from '../lib/art.mjs';
 import { audioPaths } from '../lib/audio.mjs';
 import { ClaudeError, claudeKey, claudeModel, runAgent } from '../lib/claude.mjs';
+import { dependents, removeGame, restoreGame, trashed } from '../lib/remove.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(HERE, 'public');
@@ -277,6 +278,25 @@ route('GET', '/api/games', () =>
 
 route('GET', '/api/games/([a-z0-9-]+)', (req, [name]) => describeGame(existingGame(name)));
 
+// --- deleting games (undoable: soul/.trash) ------------------------------------------------------------
+const refused = (fn) => {
+	try {
+		return fn();
+	} catch (e) {
+		if (e instanceof Refusal) throw new HttpError(409, e.message);
+		throw e;
+	}
+};
+route('DELETE', '/api/games/([a-z0-9-]+)', (req, [name], body) => {
+	checkName(name);
+	return refused(() => removeGame(name, { force: body?.force === true }));
+});
+route('GET', '/api/trash', () => trashed());
+route('POST', '/api/trash/restore', (req, _m, body) => {
+	if (typeof body?.id !== 'string') throw new HttpError(400, 'body must be { "id": "<trash id or game name>" }');
+	return refused(() => restoreGame(body.id));
+});
+
 // --- Claude --------------------------------------------------------------------------------------------
 // Claude reads games and checks changes through these tools, and can only *propose* a change to a game
 // file: the person applies it from the page (POST /api/claude/apply). Nothing here writes a file
@@ -289,7 +309,7 @@ function claudeSystem() {
 	return [
 		"You are Claude, working inside soul, Gremory Studios' local tool for slot game configs on Stake Engine.",
 		'Each game is a JSON game file in soul/games that holds only what differs from what it extends (a template or another game). Use the tools to read games before answering about them; never guess values.',
-		'To change a game, call propose_change with the complete new game file (the file itself: only what differs, keeping $schema, $comment and extends) and a one-line summary. It is checked first; fix every error it reports and propose again. A proposal is not saved: the person reviews it and clicks Apply. Never say a change was saved or applied.',
+		'To delete a game, call propose_delete (the person confirms; it can be restored from soul/.trash). To change a game, call propose_change with the complete new game file (the file itself: only what differs, keeping $schema, $comment and extends) and a one-line summary. It is checked first; fix every error it reports and propose again. A proposal is not saved: the person reviews it and clicks Apply. Never say a change was saved or applied.',
 		'Keep these rules: Stake Engine limits are enforced by the checks (explain an E_ code, never work around it); a game with "released": true is frozen, so say Stake must agree before proposing a change to it; pays, bet modes, symbols and wincap must agree with the math, so after proposing such a change, say the math needs the matching change. Builds, art, sounds and shipping are commands the person runs (soul/SOUL.md); tell them which.',
 		'Answer briefly and plainly, in short paragraphs. Use the game names people see (gameName) as well as the file names.',
 		SOUL_MD ? `\nsoul's master file, for reference:\n\n${fs.readFileSync(SOUL_MD, 'utf8')}` : '',
@@ -309,6 +329,20 @@ function changesBetween(before, after, prefix = '') {
 }
 
 const claudeTools = (made) => ({
+	propose_delete: {
+		description: 'Propose deleting a game (its file and build output go to soul/.trash, where it can be restored). The person confirms it. Refused while another game extends it.',
+		input_schema: { type: 'object', properties: { name: { type: 'string' }, summary: { type: 'string', description: 'one line: why' } }, required: ['name', 'summary'] },
+		run: ({ name, summary: why }) => {
+			existingGame(name);
+			const kids = dependents(name);
+			if (kids.length) throw new Error(`${kids.join(', ')} extend ${name}; it can't be deleted until they're changed or deleted`);
+			const raw = readJson(gameFile(name));
+			const id = `p${++proposalSeq}`;
+			proposals.set(id, { name, remove: true, released: raw.released === true });
+			made.push({ id, name, remove: true, summary: String(why || ''), changes: [], warnings: [], released: raw.released === true });
+			return `Proposed deleting ${name} as ${id}. The person will confirm or not.`;
+		},
+	},
 	list_games: {
 		description: 'Every game (file name, display name, gameID, app, error and warning counts, grid, symbols, bet modes with cost, RTP and max win) and the templates a new game can extend.',
 		input_schema: { type: 'object', properties: {} },
@@ -384,6 +418,11 @@ route('POST', '/api/claude', async (req, _m, body) => {
 route('POST', '/api/claude/apply', (req, _m, body) => {
 	const p = proposals.get(body?.id);
 	if (!p) throw new HttpError(404, 'that proposal is gone (soul was restarted, or it was already applied): ask Claude again');
+	if (p.remove) {
+		const r = refused(() => removeGame(p.name, { force: p.released && body?.force === true }));
+		proposals.delete(body.id);
+		return { deleted: p.name, ...r };
+	}
 	fs.mkdirSync(dirs.games, { recursive: true });
 	fs.writeFileSync(gameFile(p.name), formatJson(p.data));
 	proposals.delete(body.id);

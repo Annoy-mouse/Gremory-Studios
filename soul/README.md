@@ -51,6 +51,7 @@ From then on, change the game file and rebuild. Never edit a generated file.
 | `audio <game> [--init] [--install] [--force]` | Build the Howler audio sprite from `audio/soundlist.json` with ffmpeg. See [Audio sprite](#audio-sprite-ffmpeg). |
 | `audio <game> --generate [--only a,b] [--again] [--yes]` | Make sound effects or music takes with ElevenLabs. See [Making sounds with ElevenLabs](#making-sounds-with-elevenlabs). |
 | `ship <game> [--math <dir>] [--quick]` | Stake Engine readiness checks, and `ship/<game>/` ready for the dashboard upload. See [Shipping](#shipping-to-stake-engine). |
+| `delete <game> [--force]` / `restore [game]` | Move a game (file and build output) to `soul/.trash`, and back. Refused while another game extends it; a released game needs `--force`. |
 
 Exit codes: `0` ok, `1` validation, check or diff failures, `2` refused or usage error.
 

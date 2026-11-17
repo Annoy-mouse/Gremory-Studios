@@ -15,6 +15,7 @@ import { artMode, inspectArt, planArt } from './lib/art.mjs';
 import { pack, packInstalled, PACK_INSTALL } from './lib/pack.mjs';
 import { buildAudio, initList, inspectAudio, planGeneration, preserveCurrent, runGeneration } from './lib/audio.mjs';
 import { inspectShip, renderReport } from './lib/ship.mjs';
+import { removeGame, restoreGame, trashed } from './lib/remove.mjs';
 
 const HELP = `soul: define a Gremory game by filling in values
 
@@ -50,6 +51,11 @@ const HELP = `soul: define a Gremory game by filling in values
         Make takes with ElevenLabs for sounds with a "generate" block (sound effects or music;
         uses ElevenLabs credits): audio/generated/<name>_#N.mp3. Then set "file" to the take you
         want. Needs ELEVENLABS_API_KEY (environment or the repo's .env). More than 10 takes needs --yes.
+  node soul/cli.mjs delete <game> [--force]
+        Move games/<game>.json and soul/build/<game>/ to soul/.trash (undo with restore). Refused while
+        another game extends it, and for a released game without --force.
+  node soul/cli.mjs restore [game | trash id]
+        Put a deleted game back (its newest copy), or with no name list what's in soul/.trash.
   node soul/cli.mjs ship <game> [--math <publish_files dir>] [--quick]
         Check a game is ready for Stake Engine and assemble ship/<game>/ (frontend/, math/, SHIP.md)
         for the dashboard upload: configs current, build present, index.json modes and costs match
@@ -442,9 +448,31 @@ async function cmdGenerate(game, args) {
 	return 0;
 }
 
+function cmdDelete(args) {
+	const [name] = args._;
+	if (!name) throw new Refusal('usage: delete <game> [--force]');
+	const r = removeGame(name, { force: args.flags.has('force') });
+	for (const m of r.moved) console.log(`${yellow('moved    ')} ${m}`);
+	console.log(`\n${name} is in ${r.trash}. Undo with: node soul/cli.mjs restore ${name}`);
+	return 0;
+}
+
+function cmdRestore(args) {
+	const [which] = args._;
+	if (!which) {
+		const list = trashed();
+		if (!list.length) console.log(dim('soul/.trash is empty'));
+		for (const t of list) console.log(`  ${t.name.padEnd(24)} ${dim(t.id)}`);
+		return 0;
+	}
+	const r = restoreGame(which);
+	console.log(`${green('restored ')} ${r.file}`);
+	return 0;
+}
+
 // --- main ---------------------------------------------------------------------------------------
 
-const commands = { new: cmdNew, validate: cmdValidate, build: cmdBuild, check: cmdCheck, diff: cmdDiff, show: cmdShow, art: cmdArt, pack: cmdPack, audio: cmdAudio, ship: cmdShip };
+const commands = { new: cmdNew, validate: cmdValidate, build: cmdBuild, check: cmdCheck, diff: cmdDiff, show: cmdShow, art: cmdArt, pack: cmdPack, audio: cmdAudio, ship: cmdShip, delete: cmdDelete, restore: cmdRestore };
 const [cmd, ...rest] = process.argv.slice(2);
 if (!cmd || cmd === 'help' || cmd === '--help' || !commands[cmd]) {
 	console.log(HELP);
