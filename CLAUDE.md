@@ -39,6 +39,7 @@ node soul/cli.mjs pack <game>              # AssetPack: raw-assets/ → packed s
 node soul/cli.mjs audio <game> [--install] # audio/soundlist.json → Howler sprite (ffmpeg)
 node soul/cli.mjs audio <game> --generate  # ElevenLabs takes for sounds with a "generate" block (uses credits)
 node soul/cli.mjs ship <game>              # Stake Engine readiness + ship/<game>/ for the dashboard upload
+node soul/cli.mjs delete <game>            # move a game to soul/.trash (undo: node soul/cli.mjs restore <game>)
 node soul/test/run.mjs                     # soul's test suite: run after changing soul itself
 node soul/ui/server.mjs                    # local editor at http://127.0.0.1:4747
 ```

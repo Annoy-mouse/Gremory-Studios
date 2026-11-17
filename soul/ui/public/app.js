@@ -157,7 +157,8 @@ function gameRow(g) {
 	const actions = h('div', { class: 'game-actions' },
 		h('a', { class: 'btn primary', href: `#/game/${g.name}` }, 'Edit'),
 		h('a', { class: 'btn', href: `#/game/${g.name}/diff` }, 'Compare'),
-		h('a', { class: 'btn', href: `#/game/${g.name}/build` }, 'Build'));
+		h('a', { class: 'btn', href: `#/game/${g.name}/build` }, 'Build'),
+		deleteGameButton(g.name, g.released, () => gamesView()));
 	if (!s) return h('section', { class: 'game' }, h('div', { class: 'game-id' }, h('h2', { class: 'game-name' }, h('a', { href: `#/game/${g.name}` }, g.name)), actions), h('div', { class: 'game-broken bad-text' }, `${plural(g.errors, 'error')} in soul/games/${g.name}.json. Open it to see what to fix.`));
 	const checkLine = g.errors
 		? h('span', { class: 'bad-text' }, `${plural(g.errors, 'error')}: fix in the editor`)
@@ -179,6 +180,36 @@ function gameRow(g) {
 		h('div', { class: 'modes' }, ladder(s.modes)));
 }
 
+// --- deleting a game: inline confirmation, undoable (soul/.trash) ----------------------------------------
+let lastDeleted = null; // { name, id } for the Games page's Undo
+function deleteGameButton(name, released, after) {
+	const box = h('span', { class: 'delete-box' });
+	const ask = () => clear(box,
+		h('span', { class: 'confirm' },
+			released ? h('strong', { class: 'warn-text' }, `${name} is released. `) : null,
+			`Delete ${name}? Its game file and build output move to soul/.trash; you can restore it. `,
+			h('button', { class: 'small danger', type: 'button', onclick: go }, released ? 'Delete anyway' : 'Delete'),
+			' ', h('button', { class: 'small', type: 'button', onclick: reset }, 'Cancel')));
+	const reset = () => clear(box, h('button', { class: 'small danger', type: 'button', onclick: ask }, 'Delete game'));
+	async function go() {
+		try {
+			const r = await api('DELETE', `/api/games/${name}`, { force: released });
+			lastDeleted = { name, id: r.id };
+			after?.();
+		} catch (e) {
+			clear(box, h('span', { class: 'bad-text' }, e.message, ' '), h('button', { class: 'small', type: 'button', onclick: reset }, 'OK'));
+		}
+	}
+	reset();
+	return box;
+}
+
+async function restoreGame(id) {
+	await api('POST', '/api/trash/restore', { id });
+	if (lastDeleted?.id === id) lastDeleted = null;
+	gamesView();
+}
+
 // --- Claude panel (Games page): reads games and checks changes through the local server; it can only
 // propose a change, which the person applies here. The conversation lives in this tab only.
 const chat = { messages: [], turns: [], busy: false, status: null };
@@ -194,7 +225,7 @@ function richText(text) {
 	});
 }
 
-const STEP_WORDS = { list_games: () => 'Looked at every game', show_game: (i) => `Read ${i.name}`, check_change: (i) => `Checked a change to ${i.name}`, propose_change: (i) => `Proposed a change to ${i.name}` };
+const STEP_WORDS = { propose_delete: (i) => `Proposed deleting ${i.name}`, list_games: () => 'Looked at every game', show_game: (i) => `Read ${i.name}`, check_change: (i) => `Checked a change to ${i.name}`, propose_change: (i) => `Proposed a change to ${i.name}` };
 
 function proposalCard(p) {
 	const short = (v) => (v === null ? '(not set)' : v.length > 140 ? `${v.slice(0, 140)}…` : v);
@@ -202,9 +233,12 @@ function proposalCard(p) {
 	const apply = h('button', { class: 'small primary', onclick: async () => {
 		apply.disabled = true;
 		try {
-			const r = await api('POST', '/api/claude/apply', { id: p.id });
+			const r = await api('POST', '/api/claude/apply', { id: p.id, force: p.released });
 			p.applied = true;
-			clear(status, h('span', { class: 'ok-text' }, `${r.created ? 'Created' : 'Saved'} ${r.saved}. `), h('a', { href: `#/game/${p.name}` }, 'Open in the editor'), '. Build it from its Build page.');
+			if (r.deleted) {
+				lastDeleted = { name: r.deleted, id: r.id };
+				clear(status, h('span', { class: 'ok-text' }, `Deleted ${r.deleted} (in ${r.trash}).`));
+			} else clear(status, h('span', { class: 'ok-text' }, `${r.created ? 'Created' : 'Saved'} ${r.saved}. `), h('a', { href: `#/game/${p.name}` }, 'Open in the editor'), '. Build it from its Build page.');
 			apply.remove();
 			chat.messages.push({ role: 'user', content: `(I applied proposal ${p.id} to ${p.name}.)` }, { role: 'assistant', content: 'Noted.' });
 			refreshGames?.();
@@ -212,12 +246,13 @@ function proposalCard(p) {
 			apply.disabled = false;
 			clear(status, h('span', { class: 'bad-text' }, e.message));
 		}
-	} }, p.create ? `Create ${p.name}` : `Apply to ${p.name}`);
+	} }, p.remove ? `Delete ${p.name}` : p.create ? `Create ${p.name}` : `Apply to ${p.name}`);
 	return h('div', { class: 'proposal' },
-		h('div', { class: 'proposal-head' }, h('strong', {}, p.create ? `New game: ${p.name}` : `Change to ${p.name}`), p.released ? h('span', { class: 'badge warn' }, 'released game') : null),
+		h('div', { class: 'proposal-head' }, h('strong', {}, p.remove ? `Delete ${p.name}` : p.create ? `New game: ${p.name}` : `Change to ${p.name}`), p.released ? h('span', { class: 'badge warn' }, 'released game') : null),
 		p.summary ? h('p', {}, p.summary) : null,
 		h('ul', { class: 'changes' }, p.changes.map((c) => h('li', {}, h('code', {}, c.key), ' ', h('span', { class: 'muted' }, short(c.before)), ' → ', short(c.after)))),
-		p.warnings?.length ? h('div', {}, h('span', { class: 'muted' }, 'New warnings from this change:'), findingsList(allFindings({ warnings: p.warnings }))) : h('p', { class: 'ok-text' }, 'No new warnings.'),
+		p.remove ? h('p', { class: 'muted' }, 'Its game file and build output move to soul/.trash, where it can be restored.')
+			: p.warnings?.length ? h('div', {}, h('span', { class: 'muted' }, 'New warnings from this change:'), findingsList(allFindings({ warnings: p.warnings }))) : h('p', { class: 'ok-text' }, 'No new warnings.'),
 		h('div', { class: 'row' }, p.applied ? null : apply, status));
 }
 
@@ -269,7 +304,7 @@ function claudePanel() {
 }
 
 async function gamesView() {
-	const [games, status] = await Promise.all([api('GET', '/api/games'), chat.status ? Promise.resolve(chat.status) : api('GET', '/api/claude').catch(() => ({ ready: false }))]);
+	const [games, status, trash] = await Promise.all([api('GET', '/api/games'), chat.status ? Promise.resolve(chat.status) : api('GET', '/api/claude').catch(() => ({ ready: false })), api('GET', '/api/trash').catch(() => [])]);
 	chat.status = status;
 	refreshGames = () => { if (location.hash === '' || location.hash === '#/') gamesView(); };
 	const modes = games.reduce((n, g) => n + (g.summary?.modes.length || 0), 0);
@@ -283,8 +318,13 @@ async function gamesView() {
 					: 'No games yet.')),
 			h('span', { class: 'spacer' }),
 			h('a', { class: 'btn primary', href: '#/new' }, 'New game')),
+		lastDeleted ? h('div', { class: 'notice' }, `Deleted ${lastDeleted.name}. `, h('button', { class: 'small', type: 'button', onclick: () => restoreGame(lastDeleted.id) }, 'Undo')) : null,
 		claudePanel(),
 		games.length ? games.map(gameRow) : h('div', { class: 'notice' }, 'Start the first game from a template: ', h('a', { href: '#/new' }, 'New game'), '.'),
+		trash.length ? h('div', { class: 'trash' }, h('h2', {}, 'Deleted games'),
+			h('p', { class: 'muted' }, 'In soul/.trash. Restore puts the game file and its build output back.'),
+			h('ul', {}, trash.map((t) => h('li', {}, h('strong', {}, t.name), ' ', h('span', { class: 'muted' }, t.id.slice(0, 15).replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2}).*/, '$1-$2-$3 $4:$5 UTC')), ' ',
+				h('button', { class: 'small', type: 'button', onclick: () => restoreGame(t.id).catch((e) => alert(e.message)) }, 'Restore'))))) : null,
 	);
 }
 
@@ -362,7 +402,9 @@ async function editorView(name) {
 		return last.origins?.[key];
 	}
 	function badgeFor(key) {
-		if (data[key] !== undefined) return h('span', { class: 'badge own' }, 'set here');
+		if (data[key] !== undefined)
+			return h('span', {}, h('span', { class: 'badge own' }, 'set here'),
+				h('button', { class: 'small remove-field', type: 'button', title: `Delete ${key} from games/${name}.json (the game then inherits it, if its template has it)`, onclick: () => setKey(key, undefined, true) }, 'Remove'));
 		const o = originOf(key);
 		return o ? h('span', { class: 'badge inh' }, `inherited from ${o}`) : h('span', { class: 'badge inh' }, 'not set');
 	}
@@ -467,7 +509,8 @@ async function editorView(name) {
 				msg.textContent = `Not valid JSON yet: ${e.message}`;
 			}
 		});
-		return h('div', {}, ta, msg, h('div', { class: 'row' }, own === undefined ? overrideBtn : resetBtn, own === undefined ? h('span', { class: 'muted' }, 'Inherited value shown read-only. Override to edit it here.') : null));
+		const dropBtn = own === undefined && inheritedValue(key) != null ? h('button', { class: 'small danger', title: `Set ${key} to null: this game drops the inherited one`, onclick: () => setKey(key, null, true) }, `Remove the inherited ${key}`) : null;
+		return h('div', {}, ta, msg, h('div', { class: 'row' }, own === undefined ? overrideBtn : resetBtn, dropBtn, own === undefined ? h('span', { class: 'muted' }, 'Inherited value shown read-only. Override to edit it here.') : null));
 	}
 
 	// bet modes -----------------------------------------------------------------------------------
@@ -656,7 +699,7 @@ async function editorView(name) {
 	clear(view,
 		gameNav(name, 'edit', heading),
 		h('p', { class: 'sub' }, `games/${name}.json`, info.chain?.length ? ` inherits ${info.chain.join(' → ')}` : ''),
-		h('div', { class: 'savebar row' }, saveBtn, revertBtn, status, h('span', { class: 'spacer' }), h('a', { href: `#/game/${name}/build` }, 'Build and install →')),
+		h('div', { class: 'savebar row' }, saveBtn, revertBtn, status, h('span', { class: 'spacer' }), deleteGameButton(name, info.resolved?.released === true, () => { leaveGuard = null; location.hash = '#/'; }), h('a', { href: `#/game/${name}/build` }, 'Build and install →')),
 		topFindings,
 		form);
 	renderForm();

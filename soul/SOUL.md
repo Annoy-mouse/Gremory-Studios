@@ -63,6 +63,8 @@ All from the repository root: `node soul/cli.mjs <command>`. Exit codes: `0` ok,
 | `audio <game> [--init] [--install] [--force]` | `--init` starts a sound list that keeps every current sound; no flag checks the list; `--install` builds the sprite. |
 | `audio <game> --generate [--only a,b] [--again] [--yes]` | Make ElevenLabs takes for sounds with a `"generate"` block. Uses credits; more than 10 takes needs `--yes`. |
 | `ship <game> [--math <dir>] [--quick]` | Check the game the way Stake Engine's upload does and assemble `ship/<game>/`. `--quick` skips comparing every book with its table. |
+| `delete <game> [--force]` | Move the game file and its `soul/build/<game>/` to `soul/.trash` (undoable). Refused while another game extends it, and for a released game without `--force`. |
+| `restore [game\|trash id]` | Put a deleted game back (its newest copy), or with no name list what's in `soul/.trash`. |
 
 Other entry points: `node soul/ui/server.mjs` (the local UI), `node soul/test/run.mjs` (all tests), `node soul/claude/install.mjs` (Claude setup).
 
@@ -89,6 +91,7 @@ Other entry points: `node soul/ui/server.mjs` (the local UI), `node soul/test/ru
 | `apps/<app>/static/assets/audio/sounds.*` (once Soul built them), `apps/<app>/audio/current/` | `audio --install` |
 | `apps/<app>/audio/generated/*` | `audio --generate` (the `.mp3` takes are yours to pick from; the `.json` log is Soul's) |
 | `ship/<game>/` (git-ignored) | `ship` |
+| `soul/.trash/<stamp>-<game>/` (git-ignored) | `delete`; emptied by `restore` |
 
 **Soul's own code:** `cli.mjs` (commands), `lib/` (loading, merging, building, art, pack, audio, ElevenLabs, ship, Claude), `schema/` (every check, and editor autocomplete), `ui/` (the local UI and its Claude panel), `claude/` (Claude setup), `pack/` (AssetPack with its own lockfile), `hooks/` (git hooks), `test/` (the test suite and one broken config per check).
 
@@ -101,6 +104,8 @@ Other entry points: `node soul/ui/server.mjs` (the local UI), `node soul/test/ru
 **New symbol art.** Paint `art/symbols/<SYMBOL>.kra` on a square, transparent canvas (512–1024 px). `art <game>` shows what's painted and what's wrong; `art <game> --install` puts it in the game. Each painted symbol replaces its placeholder with no code change (Soul Collector).
 
 **New sounds.** `audio <game> --init` once. Then per sound, either point `"file"` at a recording under `audio/`, or describe it in `"generate"` and run `audio <game> --generate`, listen to the takes and point `"file"` at the best one. `audio <game>` checks, `audio <game> --install` builds.
+
+**Delete things.** In the editor, every field set in the game file has a **Remove** button (the game then inherits it, if its template has it); an inherited list like `paylines` has **Remove the inherited …** (saved as `null`); bet modes, symbols and pay counts have their own Delete/Remove buttons. A whole game goes with **Delete game** (in the editor, or on the Games page) or `delete <game>`: it moves to `soul/.trash` and the Games page lists it under Deleted games with **Restore** (or `restore <game>`). An app's installed `config.ts` stays: it belongs to the app's branch.
 
 **Ship to Stake Engine.** Build the app (`pnpm run build --filter=<app>`), run `ship <game>`, fix every error, then upload `ship/<game>/math/` and `ship/<game>/frontend/` in the Stake Engine dashboard as `SHIP.md` describes. Soul never uploads.
 
@@ -250,7 +255,7 @@ Soul checks these on the declared values (`validate`) and, for RTP and max win, 
 
 ## Claude
 
-**In the UI.** The Games page has a Claude panel. Ask about your games ("which modes pay the most?") or for a change ("add a 75x bonus buy to Soul Collector"). Claude reads the game files and runs every check through Soul's own server. It never writes: a change comes back as a proposal showing each changed entry and any new warnings, and nothing is saved until you click **Apply** (or **Create** for a new game). It rewrites game files only, so building, art, sounds and shipping stay commands you run. It needs `ANTHROPIC_API_KEY` in `.env`; usage is billed to that key, the key stays in the local server, and `SOUL_CLAUDE_MODEL` picks the model (default `claude-sonnet-5-5`). The conversation lives in that browser tab.
+**In the UI.** The Games page has a Claude panel. Ask about your games ("which modes pay the most?"), for a change ("add a 75x bonus buy to Soul Collector") or to delete one. Claude reads the game files and runs every check through Soul's own server. It never writes: a change comes back as a proposal showing each changed entry and any new warnings, and nothing is saved until you click **Apply** (**Create** for a new game, **Delete** for a deletion, which goes to `soul/.trash`). It rewrites game files only, so building, art, sounds and shipping stay commands you run. It needs `ANTHROPIC_API_KEY` in `.env`; usage is billed to that key, the key stays in the local server, and `SOUL_CLAUDE_MODEL` picks the model (default `claude-sonnet-5-5`). The conversation lives in that browser tab.
 
 **In Claude Code.** `CLAUDE.md` at the repo root explains the repository to Claude. After `node soul/claude/install.mjs`, hooks block edits to generated files (pointing at the source to change) and validate a game file after every edit. Slash commands: `/soul-change`, `/soul-new-game`, `/soul-art`, `/soul-audio`, `/ship-check`. Claude asks before spending ElevenLabs credits, can't listen to takes (it asks which one), and never uploads.
 
@@ -271,4 +276,5 @@ Soul checks these on the declared values (`validate`) and, for RTP and max win, 
 | Claude panel says to add a key | Add `ANTHROPIC_API_KEY=…` to `.env` at the repo root, then restart the UI. |
 | "that proposal is gone" | Soul was restarted or it was already applied: ask Claude again. |
 | `vite build` prints "✔ done" but never exits | Known: a child process (most likely the Sass compiler) stays open. The site is already written; stop it with Ctrl+C. CI does the same automatically. |
+| "extends <game>; change or delete it first" | Another game inherits from it: point that game's `extends` elsewhere, or delete it first. |
 | Pre-commit refuses a commit | `node soul/cli.mjs check` says which file; rebuild it. |

@@ -81,7 +81,7 @@ try {
 		ok((await call('PUT', '/api/games/demo', { data: {} }, { Origin: 'http://evil.example' })).status === 403, 'a write from another origin is refused');
 		ok((await call('PUT', '/api/games/demo', JSON.stringify({ data: {} }), { 'Content-Type': 'text/plain' })).status === 415, 'a write that is not JSON is refused (no cross-site simple POSTs)');
 		ok(readGame('demo').includes('"wincap": 5000'), 'refused writes left the game file alone');
-		ok((await call('GET', '/api/nope')).status === 404 && (await call('DELETE', '/api/games/demo', {})).status === 405, 'unknown endpoints and methods are refused');
+		ok((await call('GET', '/api/nope')).status === 404 && (await call('PATCH', '/api/games/demo', {})).status === 405, 'unknown endpoints and methods are refused');
 	}
 
 	console.log('\n# UI server: games, schema, templates');
