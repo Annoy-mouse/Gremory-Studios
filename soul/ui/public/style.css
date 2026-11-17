@@ -176,6 +176,28 @@ input.inherited, textarea.inherited, select.inherited { color: var(--muted); }
 .choice small { display: block; color: var(--muted); margin-top: 3px; }
 label.check { display: inline-flex; gap: 6px; align-items: center; margin-right: 14px; }
 
+/* --- Claude panel ----------------------------------------------------------------------------------- */
+.claude { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px 18px 16px; margin: 16px 0 22px; }
+.claude-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.claude-head h2 { font-family: var(--serif); font-size: 21px; margin: 0; }
+.claude-head .muted { font-size: 12.5px; }
+.claude-log { display: flex; flex-direction: column; gap: 10px; max-height: 460px; overflow-y: auto; margin: 10px 0; }
+.claude-log:empty { display: none; }
+.turn { max-width: 82ch; line-height: 1.55; }
+.turn p { margin: 0 0 6px; }
+.turn ul { margin: 0 0 6px; padding-left: 20px; }
+.turn.you { align-self: flex-end; background: var(--own); color: var(--own-text); padding: 7px 12px; border-radius: 12px 12px 3px 12px; white-space: pre-wrap; }
+.turn.claude { align-self: flex-start; }
+.turn.thinking { color: var(--muted); }
+.steps-done { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--faint); margin-bottom: 4px; }
+.proposal { border: 1px solid var(--line); border-left: 3px solid var(--accent-strong); border-radius: var(--radius-s); padding: 10px 12px; margin: 8px 0; background: var(--code); }
+.proposal-head { margin-bottom: 4px; }
+.proposal p { color: var(--muted); }
+.changes { list-style: none; padding: 0; margin: 4px 0 8px; font-size: 12.5px; }
+.changes li { padding: 2px 0; overflow-wrap: anywhere; }
+.claude-form { display: flex; gap: 8px; align-items: flex-end; }
+.claude-form textarea { flex: 1; min-height: 44px; font-family: var(--sans); font-size: 14px; resize: vertical; }
+
 /* --- studio overview ------------------------------------------------------------------------------ */
 .studio-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; margin-bottom: 8px; }
 .studio-head .sub { margin: 0; }

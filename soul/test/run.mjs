@@ -11,7 +11,8 @@
 //      test/art.mjs (soul art: Krita/PNG symbol art), test/claude.mjs (the Claude Code hooks),
 //      test/pack.mjs (AssetPack), test/audio.mjs (ffmpeg sprites),
 //      test/elevenlabs.mjs (generating takes, against a mock API), test/ship.mjs (Stake readiness),
-//      test/master.mjs (SOUL.md lists every command and check code)
+//      test/master.mjs (SOUL.md lists every command and check code),
+//      test/assistant.mjs (Claude in the UI, against a mock API)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -196,7 +197,7 @@ console.log('\n# The real games in soul/games');
 }
 
 // --- 6. units, the library hooks and the local UI server (their own files; counted here too) ------
-for (const suite of ['units.mjs', 'hooks.mjs', 'ui.mjs', 'art.mjs', 'claude.mjs', 'pack.mjs', 'audio.mjs', 'elevenlabs.mjs', 'ship.mjs', 'master.mjs']) {
+for (const suite of ['units.mjs', 'hooks.mjs', 'ui.mjs', 'art.mjs', 'claude.mjs', 'pack.mjs', 'audio.mjs', 'elevenlabs.mjs', 'ship.mjs', 'master.mjs', 'assistant.mjs']) {
 	const r = spawnSync(process.execPath, [path.join(SOUL, 'test', suite)], { env: { ...process.env, NO_COLOR: '1' }, encoding: 'utf8' });
 	const out = (r.stdout + r.stderr).replace(/\n\d+ passed, \d+ failed\s*$/, '');
 	process.stdout.write(out.endsWith('\n') ? out : `${out}\n`);
