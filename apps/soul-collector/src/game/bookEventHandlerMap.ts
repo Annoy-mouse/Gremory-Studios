@@ -5,7 +5,7 @@
 // setTotalWin, finalWin, and the win tiers.
 // Step 2 (features, soulFeature.ts): freegame_trigger, featureSpin, soul, golden_replace, scatterLanding in a
 // feature, prism_resolution. The feature end has no event of its own: prism_resolution is the end.
-// TODO(adapter step 3): mystery_selection (Soul's Choice reveal) is still skipped.
+// Step 3: mystery_selection, the Soul's Choice reveal (FeatureOverlay.svelte).
 import _ from 'lodash';
 
 import type { BookEventHandlerMap } from 'utils-book';
@@ -125,14 +125,6 @@ const endFeature = () => {
 	stateGame.souls = {};
 	stateGame.banked = 0;
 	stateGame.spinsLeft = 0;
-};
-
-const notYet = new Set<string>();
-const skip = (type: string) => async () => {
-	// TODO(adapter step 2/3): feature events. Skipped so base rounds with a feature still finish.
-	if (!notYet.has(type))
-		console.info(`[soul] "${type}" is not presented yet (book adapter step 2)`);
-	notYet.add(type);
 };
 
 // --- handlers -----------------------------------------------------------------------------------
@@ -365,7 +357,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.gameType = 'basegame';
 	},
 
-	mystery_selection: skip('mystery_selection'), // TODO(adapter step 3)
+	// Soul's Choice: the mystery card, before the spin (a miss is just smoke, then a normal spin)
+	mystery_selection: async (bookEvent: BookEventOfType<'mystery_selection'>) => {
+		await eventEmitter.broadcastAsync({ type: 'soulsChoice', branch: bookEvent.selectedBranch });
+	},
 
 	// Resuming a round: rebuild the board as it stood (no animation), then carry on.
 	// TODO(adapter step 4): a round resumed mid-feature starts its souls from empty (spins left, held souls,

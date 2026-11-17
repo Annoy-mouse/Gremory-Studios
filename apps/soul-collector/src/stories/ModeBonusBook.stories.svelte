@@ -181,3 +181,55 @@
 	})}
 	{template}
 />
+
+<Story
+	name="Soul's Choice: miss (smoke)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['choiceNothing'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="Soul's Choice: Pearly Gates"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['choicePearlyGates'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="Soul's Choice: River Styx"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['choiceRiverStyx'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="Soul's Choice: Six to Heaven (split)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['choiceSixToHeaven'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>

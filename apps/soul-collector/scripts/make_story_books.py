@@ -123,6 +123,10 @@ def main(folder):
         ("prism", "souls_choice", lambda b: len(prisms(b)) >= 2),
         ("sixToHeaven", "souls_choice", lambda b: trig(b).get("feature") == "SIX_TO_HEAVEN"),
         ("eternal", "eternal_soul_collect", lambda b: has(b, lambda e: e["type"] == "golden_replace")),
+        ("choiceNothing", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "nothing")),
+        ("choicePearlyGates", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "pearly_gates")),
+        ("choiceRiverStyx", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "river_styx")),
+        ("choiceSixToHeaven", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "six_to_heaven")),
         ("maxWin", "eternal_soul_collect", lambda b: has(b, lambda e: e["type"] == "prism_resolution" and e["cappedFeatureWin"] < e["featureWinAfterPrism"])),
     ]
     feature_books = {}

@@ -22,12 +22,21 @@
 				fullGrid: boolean;
 		  }
 		// the feature's end: prisms, then the total counts up
-		| { type: 'featureEnd'; before: number; prisms: number[]; after: number; capped: number };
+		| { type: 'featureEnd'; before: number; prisms: number[]; after: number; capped: number }
+		// Soul's Choice: the mystery card, before the spin
+		| { type: 'soulsChoice'; branch: 'nothing' | 'pearly_gates' | 'river_styx' | 'six_to_heaven' };
 </script>
 
 <script lang="ts">
-	// Feature splashes over the whole screen (front-end brief: Feature Intro, UPGRADE!, Feature End).
-	// Each one is awaited by the book handler, so the round waits for it. Tap / Space skips ahead.
+	// Feature splashes over the whole screen (front-end brief: Feature Intro, UPGRADE!, Feature End), and the
+	// Soul's Choice reveal. Each one is awaited by the book handler, so the round waits for it.
+	// Tap / Space skips ahead.
+	//
+	// Soul's Choice (the reveal, no wording): a mystery card appears, then
+	//   nothing                    -> the card evaporates into smoke;
+	//   pearly_gates / river_styx  -> the scales appear, souls land on the pans, the heavier side wins;
+	//   six_to_heaven              -> the pans fill evenly, the scales hold level, then split in half.
+	// A 5-Scatter tie-break in a feature plays the same scales before its title.
 	// PLACEHOLDER LOOK: dark veil, gold text and code-drawn shapes until the art exists.
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
@@ -40,6 +49,7 @@
 	import { getContext } from '../game/context';
 	import { FEATURE_TITLES, tieBreakSide } from '../game/soulFeature';
 	import SoulScales from './SoulScales.svelte';
+	import Smoke from './Smoke.svelte';
 
 	const context = getContext();
 
@@ -48,12 +58,14 @@
 				kind: 'intro' | 'upgrade';
 				title: string;
 				line: string;
-				scales?: { side: 'heaven' | 'hell' } & Split;
 				note?: string;
 		  }
-		| { kind: 'end'; prisms: number[]; capped: boolean };
+		| { kind: 'end'; prisms: number[]; capped: boolean }
+		| { kind: 'card'; fading?: boolean }
+		| { kind: 'scales'; outcome: 'heaven' | 'hell' | 'split' };
 	let panel = $state<Panel | undefined>();
 	const alpha = new Tween(0, { duration: 220 });
+	const veil = new Tween(1, { duration: 220 }); // the dark backdrop alone (a miss fades it under the smoke)
 	const amount = new Tween(0, { duration: 0, easing: cubicOut });
 	let prismShown = $state(0);
 
@@ -81,32 +93,92 @@
 		panel = undefined;
 	};
 
+	// a panel that plays an animation and says when it is done (scales, smoke); a tap skips it
+	let animationDone: (() => void) | undefined;
+	const play = (p: Panel) =>
+		new Promise<void>((resolve) => {
+			const finish = () => {
+				animationDone = undefined;
+				skip = undefined;
+				resolve();
+			};
+			animationDone = finish;
+			skip = finish;
+			panel = p;
+		});
+	const weigh = async (outcome: 'heaven' | 'hell' | 'split') => {
+		await play({ kind: 'scales', outcome });
+		await hold(turbo() ? 150 : 450);
+	};
+
+	// the mystery card: grows in and pulses
+	const cardScale = new Tween(0.6, { duration: 300, easing: cubicOut });
+	const cardAlpha = new Tween(1, { duration: 250 });
+	const showCard = async () => {
+		cardScale.set(0.6, { duration: 0 });
+		cardAlpha.set(1, { duration: 0 });
+		panel = { kind: 'card' };
+		alpha.set(1);
+		await cardScale.set(1);
+		for (let i = 0; i < 2; i++) {
+			await cardScale.set(1.08, { duration: turbo() ? 90 : 200 });
+			await cardScale.set(1, { duration: turbo() ? 90 : 200 });
+		}
+	};
+
 	context.eventEmitter.subscribeOnMount({
+		soulsChoice: async (e) => {
+			await showCard();
+			if (e.branch === 'nothing') {
+				// the card and the veil evaporate into smoke
+				cardAlpha.set(0, { duration: turbo() ? 200 : 450 });
+				cardScale.set(1.25, { duration: turbo() ? 200 : 450 });
+				veil.set(0, { duration: turbo() ? 500 : 1300 });
+				await play({ kind: 'card', fading: true });
+				panel = undefined;
+				alpha.set(0, { duration: 0 });
+				veil.set(1, { duration: 0 });
+				return;
+			}
+			// the card bursts into light, then the souls are weighed
+			cardAlpha.set(0, { duration: 200 });
+			await cardScale.set(1.6, { duration: 200 });
+			await weigh(
+				e.branch === 'pearly_gates' ? 'heaven' : e.branch === 'river_styx' ? 'hell' : 'split',
+			);
+			await hide();
+		},
 		featureIntro: async (e) => {
 			const side = e.tieBreak ? tieBreakSide(e.feature) : undefined;
+			if (side) {
+				alpha.set(1);
+				await weigh(side);
+			}
 			await show(
 				{
 					kind: 'intro',
 					title: FEATURE_TITLES[e.feature],
 					line: `${e.spins} SPINS`,
-					scales: side ? { side, ...e.split } : undefined,
 					note: e.fullGrid ? 'THE WHOLE GRID IS OPEN' : undefined,
 				},
-				side ? 3200 : 2000,
+				2000,
 			);
 			await hide();
 		},
 		featureUpgrade: async (e) => {
 			const side = e.tieBreak ? tieBreakSide(e.to) : undefined;
+			if (side) {
+				alpha.set(1);
+				await weigh(side);
+			}
 			await show(
 				{
 					kind: 'upgrade',
 					title: 'UPGRADE!',
 					line: `${FEATURE_TITLES[e.to]}  +${e.addedSpins} SPINS`,
-					scales: side ? { side, ...e.split } : undefined,
 					note: e.fullGrid ? 'THE WHOLE GRID IS OPEN' : undefined,
 				},
-				side ? 3000 : 1600,
+				1600,
 			);
 			await hide();
 		},
@@ -140,12 +212,55 @@
 			width={canvas.width}
 			height={canvas.height}
 			backgroundColor={0x07040c}
-			backgroundAlpha={0.72}
+			backgroundAlpha={0.72 * veil.current}
 		/>
 	</Container>
 	<MainContainer>
 		<Container alpha={alpha.current} x={layout.width / 2} y={layout.height / 2}>
-			{#if panel.kind === 'end'}
+			{#if panel.kind === 'card'}
+				<Container scale={cardScale.current} alpha={cardAlpha.current}>
+					<Rectangle
+						anchor={0.5}
+						width={W * 0.36}
+						height={W * 0.52}
+						borderRadius={W * 0.03}
+						backgroundColor={0x2a1446}
+						borderColor={0xd9b54a}
+						borderWidth={4}
+					/>
+					<Rectangle
+						anchor={0.5}
+						width={W * 0.29}
+						height={W * 0.45}
+						borderRadius={W * 0.02}
+						backgroundAlpha={0}
+						borderColor={0x8a5ad1}
+						borderWidth={2}
+					/>
+					<Text
+						anchor={0.5}
+						text="?"
+						style={{ fill: 0xf5e3a3, fontSize: W * 0.22, fontWeight: '900', fontFamily: 'Arial' }}
+					/>
+				</Container>
+				{#if panel.fading}
+					<Smoke
+						width={W}
+						height={W}
+						duration={turbo() ? 900 : 1800}
+						done={() => animationDone?.()}
+					/>
+				{/if}
+			{:else if panel.kind === 'scales'}
+				{#key panel}
+					<SoulScales
+						outcome={panel.outcome}
+						size={W * 0.75}
+						turbo={turbo()}
+						done={() => animationDone?.()}
+					/>
+				{/key}
+			{:else if panel.kind === 'end'}
 				<Text
 					anchor={0.5}
 					y={-W * 0.22}
@@ -185,7 +300,7 @@
 			{:else}
 				<Text
 					anchor={{ x: 0.5, y: 1 }}
-					y={panel.scales ? -W * 0.3 : -W * 0.02}
+					y={-W * 0.02}
 					text={panel.title}
 					style={{
 						fill: 0xf5e3a3,
@@ -197,14 +312,9 @@
 						wordWrapWidth: W,
 					}}
 				/>
-				{#if panel.scales}
-					<Container y={-W * 0.06}>
-						<SoulScales side={panel.scales.side} size={W * 0.6} turbo={turbo()} />
-					</Container>
-				{/if}
 				<Text
 					anchor={0.5}
-					y={panel.scales ? W * 0.32 : W * 0.04}
+					y={W * 0.04}
 					text={panel.line}
 					style={{
 						fill: 0xffffff,
@@ -219,7 +329,7 @@
 				{#if panel.note}
 					<Text
 						anchor={0.5}
-						y={panel.scales ? W * 0.4 : W * 0.13}
+						y={W * 0.13}
 						text={panel.note}
 						style={{ fill: 0x9fe0ff, fontSize: W * 0.04, fontWeight: '700', fontFamily: 'Arial' }}
 					/>

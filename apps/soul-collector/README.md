@@ -91,8 +91,9 @@ Collector's limits are set (`MIN_BET`, `MAX_BET` in the script).
 
 The game plays Soul Collector's real events: the base game (reveal, cluster wins, unlocks, cascades, late Scatters,
 win tiers) and the features (intro, the 5-Scatter tie-break on a pair of scales, feature spins, the six soul orbs,
-upgrades, Prisms and the Feature Win plate). Still to come: the Soul's Choice reveal (`mystery_selection` is skipped,
-the round plays on) and resuming a round in the middle of a feature.
+upgrades, Prisms and the Feature Win plate). Soul's Choice opens with a mystery card: a miss evaporates into smoke; Pearly Gates or River Styx bring out the
+scales, souls land on the pans and the heavier side wins; Six to Heaven fills both pans evenly and the scales split
+in half. Still to come: resuming a round in the middle of a feature.
 
 Storybook's **MODE_BONUS/book** has one story per feature case (tie-break, upgrade, Black Soul, Golden Soul, Prisms,
 Six to Heaven, Eternal, max win). The look is placeholder (discs and text drawn in code) until the art exists.
