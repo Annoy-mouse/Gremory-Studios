@@ -37,6 +37,7 @@ node soul/cli.mjs diff <game> <config_fe_<id>.json>   # soul vs the math SDK's o
 node soul/cli.mjs art <game> [--install]   # Krita/PNG symbol art → PixiJS assets
 node soul/cli.mjs pack <game>              # AssetPack: raw-assets/ → packed sheets + packedAssets.ts
 node soul/cli.mjs audio <game> [--install] # audio/soundlist.json → Howler sprite (ffmpeg)
+node soul/cli.mjs audio <game> --generate  # ElevenLabs takes for sounds with a "generate" block (uses credits)
 node soul/cli.mjs ship <game>              # Stake Engine readiness + ship/<game>/ for the dashboard upload
 node soul/test/run.mjs                     # soul's test suite: run after changing soul itself
 node soul/ui/server.mjs                    # local editor at http://127.0.0.1:4747
@@ -50,6 +51,7 @@ node soul/ui/server.mjs                    # local editor at http://127.0.0.1:47
 - **Branches:** soul (`soul/games`, `soul/build`) is the same on every branch; `--install` and `art` only reach the app on that game's branch. Check `git branch --show-current` before installing.
 - **Art requirements** (see `READMEART.md` per game): one square image per symbol on a transparent background. `soul art` checks this.
 - **Assets:** `src/game/assets.ts` maps keys to `{ type: 'sprite' | 'sprites' | 'spriteSheet' | 'spine' | 'font' | 'audio', src }` (pixi-svelte). To use painted symbols, spread `symbolArt` from `./symbolArt` into it and draw with `symbolArtKey(symbol)`, falling back to the placeholder for `symbolsWithoutArt`.
+- **ElevenLabs costs credits.** Run `audio --generate` only when the user asked for new sounds, and say how many takes it will make first. Never print, log or commit the API key (it lives in `.env` or `ELEVENLABS_API_KEY`). You can't listen to takes: ask the user which one to use before setting `file`.
 - **Uploading:** Stake Engine uploads happen in its dashboard. `soul ship` prepares `ship/<game>/`; never claim a game was uploaded.
 - **Don't commit or push unless asked.** The pre-commit hook runs `soul check`; never bypass it with `--no-verify` without asking.
 - Windows: use `pnpm.cmd` in PowerShell. Storybook: `pnpm run storybook --filter=<game>`.

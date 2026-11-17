@@ -10,6 +10,12 @@
 //       }
 //     }
 //   apps/<app>/audio/current/         the sprite as it was before soul first built it (copied once)
+//   apps/<app>/audio/generated/       takes made by ElevenLabs (`--generate`): <name>_#1.mp3 … and
+//                                     <name>.json, the prompt and settings each take came from
+//
+// A sound can carry "generate": { "prompt": "…", "kind": "sfx" | "music", "duration": s, "takes": n,
+// "influence": 0–1 (sfx), "instrumental": true (music), "model": "music_v2" (music) }. `--generate`
+// makes the takes; listen, then point "file" at the one you want (generated/<name>_#2.mp3).
 //
 // Every sound the game code names (src/game/sound.ts) must end up in the sprite. With "keepCurrent",
 // any it doesn't list is cut from audio/current/, so a game can swap sounds a few at a time. Cuts
@@ -23,6 +29,7 @@ import { spawnSync } from 'node:child_process';
 import { REPO_ROOT, rel } from './paths.mjs';
 import { Refusal } from './build.mjs';
 import { inspectGenerated, planBinary, planGenerated, renderJson } from './generated.mjs';
+import { MUSIC_LIMITS, MUSIC_MODELS, SFX_LIMITS, generateMusic, generateSfx } from './elevenlabs.mjs';
 
 const RATE = 44100;
 const CHANNELS = 2;
@@ -120,8 +127,14 @@ export function inspectAudio(game) {
 	for (const [name, s] of Object.entries(list.sounds || {})) {
 		const p = `audio/soundlist.json › ${name}`;
 		if (!/^[A-Za-z0-9_]+$/.test(name)) err('E_AUDIO_NAME', p, 'sound names are letters, digits and _');
+		if (s?.generate !== undefined) for (const f of checkGenerate(s.generate, s.loop)) err(f.code, `${p}.generate`, f.message);
 		if (!s || typeof s.file !== 'string') {
-			err('E_AUDIO_FILE', p, '"file" is required (a path under audio/)');
+			if (s?.generate) {
+				const takes = listTakes(paths, name);
+				err('E_AUDIO_PICK', p, takes.length
+					? `pick a take: set "file" to one of ${takes.map((t) => `generated/${t}`).join(', ')}`
+					: `no "file" yet: make takes with \`node soul/cli.mjs audio <game> --generate\`, then set "file" to the one you want`);
+			} else err('E_AUDIO_FILE', p, '"file" is required (a path under audio/), or add "generate" to make it with ElevenLabs');
 			continue;
 		}
 		const file = path.resolve(paths.dir, s.file);
@@ -133,7 +146,7 @@ export function inspectAudio(game) {
 			err('E_AUDIO_FILE', p, `audio/${s.file} does not exist`);
 			continue;
 		}
-		for (const k of Object.keys(s)) if (!['file', 'loop', 'volume', 'start', 'end', '$comment'].includes(k)) err('E_AUDIO_KEY', p, `unknown key "${k}" (file, loop, volume, start, end)`);
+		for (const k of Object.keys(s)) if (!['file', 'loop', 'volume', 'start', 'end', 'generate', '$comment'].includes(k)) err('E_AUDIO_KEY', p, `unknown key "${k}" (file, loop, volume, start, end, generate)`);
 		if (s.volume != null && !(typeof s.volume === 'number' && s.volume >= 0 && s.volume <= 1)) err('E_AUDIO_VOLUME', p, 'volume is 0 to 1');
 		if ((s.start != null && !(s.start >= 0)) || (s.end != null && !(s.end > (s.start || 0)))) err('E_AUDIO_TRIM', p, 'start ≥ 0 and end > start, in seconds');
 		if (code && !code.has(name)) warn('W_AUDIO_UNUSED', p, 'the game code never plays this name (src/game/sound.ts); it will sit in the sprite unused');
@@ -242,4 +255,85 @@ export function initList(game) {
 	fs.mkdirSync(paths.dir, { recursive: true });
 	fs.writeFileSync(paths.list, `${JSON.stringify(data, null, '\t')}\n`);
 	return paths.list;
+}
+
+// --- ElevenLabs takes ------------------------------------------------------------------------------
+
+const GEN_KEYS = ['prompt', 'kind', 'duration', 'takes', 'influence', 'instrumental', 'model', '$comment'];
+
+/** Problems with a "generate" block: [{ code, message }] */
+export function checkGenerate(g) {
+	const out = [];
+	const bad = (message) => out.push({ code: 'E_AUDIO_GENERATE', message });
+	if (!g || typeof g !== 'object') return bad('"generate" is an object: { "prompt": "…", … }'), out;
+	for (const k of Object.keys(g)) if (!GEN_KEYS.includes(k)) bad(`unknown key "${k}" (${GEN_KEYS.slice(0, -1).join(', ')})`);
+	if (typeof g.prompt !== 'string' || !g.prompt.trim()) bad('"prompt" describes the sound, e.g. "short bright coin chime, casino slot win"');
+	const kind = g.kind ?? 'sfx';
+	if (!['sfx', 'music'].includes(kind)) bad('"kind" is "sfx" (sound effects, up to 30 s) or "music"');
+	const lim = kind === 'music' ? MUSIC_LIMITS : SFX_LIMITS;
+	if (g.duration != null && !(typeof g.duration === 'number' && g.duration >= lim.minDuration && g.duration <= lim.maxDuration))
+		bad(`"duration" for ${kind} is ${lim.minDuration}–${lim.maxDuration} seconds (or leave it out and the model picks)`);
+	if (g.takes != null && !(Number.isInteger(g.takes) && g.takes >= 1 && g.takes <= 8)) bad('"takes" is 1 to 8');
+	if (g.influence != null && (kind !== 'sfx' || !(g.influence >= 0 && g.influence <= 1))) bad('"influence" (0–1, how literally to follow the prompt) is for sfx only');
+	if (g.instrumental != null && (kind !== 'music' || typeof g.instrumental !== 'boolean')) bad('"instrumental" (true/false) is for music only');
+	if (g.model != null && (kind !== 'music' || !MUSIC_MODELS.includes(g.model))) bad(`"model" is for music only: ${MUSIC_MODELS.join(', ')}`);
+	return out;
+}
+
+const genDir = (paths) => path.join(paths.dir, 'generated');
+/** Existing takes for a sound, in order: ['<name>_#1.mp3', …] */
+export function listTakes(paths, name) {
+	const dir = genDir(paths);
+	if (!fs.existsSync(dir)) return [];
+	const re = new RegExp(`^${name}_#(\\d+)\\.mp3$`);
+	return fs.readdirSync(dir).filter((f) => re.test(f)).sort((a, b) => Number(re.exec(a)[1]) - Number(re.exec(b)[1]));
+}
+
+/**
+ * What --generate would request: [{ name, kind, settings, takes: n, first: k }]. A sound whose takes
+ * already exist for the same prompt and settings is skipped unless `again` (which adds more takes).
+ */
+export function planGeneration(au, list, { only, again = false } = {}) {
+	const plan = [];
+	for (const [name, s] of Object.entries(list.sounds || {})) {
+		if (!s?.generate || checkGenerate(s.generate, s.loop).length) continue;
+		if (only && !only.includes(name)) continue;
+		const kind = s.generate.kind ?? 'sfx';
+		const settings = {
+			kind,
+			prompt: s.generate.prompt.trim(),
+			duration: s.generate.duration ?? null,
+			...(kind === 'sfx' ? { influence: s.generate.influence ?? null, loop: Boolean(s.loop) } : { instrumental: s.generate.instrumental ?? true, model: s.generate.model ?? null }),
+		};
+		const takes = s.generate.takes ?? (kind === 'music' ? 1 : 4);
+		const existing = listTakes(au.paths, name);
+		const logFile = path.join(genDir(au.paths), `${name}.json`);
+		const log = fs.existsSync(logFile) ? JSON.parse(fs.readFileSync(logFile, 'utf8')) : { takes: [] };
+		const sameSettings = log.takes.filter((t) => JSON.stringify(t.settings) === JSON.stringify(settings)).length;
+		if (!again && sameSettings >= takes) continue;
+		const n = again ? takes : takes - sameSettings;
+		const last = existing.length ? Number(/_#(\d+)\.mp3$/.exec(existing.at(-1))[1]) : 0;
+		plan.push({ name, kind, settings, takes: n, first: last + 1, logFile, log });
+	}
+	return plan;
+}
+
+/** Make the takes (calls ElevenLabs; uses credits). Writes audio/generated/. Returns [{ name, files }]. */
+export async function runGeneration(au, plan, { onTake } = {}) {
+	fs.mkdirSync(genDir(au.paths), { recursive: true });
+	const done = [];
+	for (const job of plan) {
+		const files = [];
+		for (let i = 0; i < job.takes; i++) {
+			const audio = job.kind === 'music' ? await generateMusic(job.settings) : await generateSfx(job.settings);
+			const file = path.join(genDir(au.paths), `${job.name}_#${job.first + i}.mp3`);
+			fs.writeFileSync(file, audio);
+			files.push(file);
+			job.log.takes.push({ file: path.basename(file), settings: job.settings, made: new Date().toISOString().slice(0, 10) });
+			fs.writeFileSync(job.logFile, `${JSON.stringify(job.log, null, '\t')}\n`);
+			onTake?.(job, file);
+		}
+		done.push({ name: job.name, files });
+	}
+	return done;
 }

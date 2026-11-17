@@ -47,6 +47,7 @@ From then on, change the game file and rebuild. Never edit a generated file.
 | `art <game> [--install] [--force]` | Check the game's symbol art (Krita `.kra` or PNG); `--install` writes it into the app for PixiJS. See [Symbol art](#symbol-art-krita--pixijs). |
 | `pack <game> [--force]` | AssetPack: `apps/<app>/raw-assets/` → packed, compressed sprite sheets and `packedAssets.ts`. See [Packing art](#packing-art-assetpack). |
 | `audio <game> [--init] [--install] [--force]` | Build the Howler audio sprite from `audio/soundlist.json` with ffmpeg. See [Audio sprite](#audio-sprite-ffmpeg). |
+| `audio <game> --generate [--only a,b] [--again] [--yes]` | Make sound effects or music takes with ElevenLabs. See [Making sounds with ElevenLabs](#making-sounds-with-elevenlabs). |
 | `ship <game> [--math <dir>] [--quick]` | Stake Engine readiness checks, and `ship/<game>/` ready for the dashboard upload. See [Shipping](#shipping-to-stake-engine). |
 
 Exit codes: `0` ok, `1` validation, check or diff failures, `2` refused or usage error.
@@ -189,6 +190,34 @@ node soul/cli.mjs audio soul-collector --install   # encode and install
 - The first `--install` over a hand-made sprite copies it to `audio/current/` first, and kept sounds are always cut from that copy, so rebuilding never re-encodes a sound twice.
 - Sounds start on whole seconds with at least 1 s of silence between them. Same rules as every generated file: `sounds.json` has the header and body hash, a hand edit is refused, and a rebuild with no changed input skips ffmpeg entirely (`unchanged`).
 
+### Making sounds with ElevenLabs
+
+A sound can describe itself instead of (or before) pointing at a file. `--generate` asks [ElevenLabs](https://elevenlabs.io) for takes, you listen, and you point `file` at the one you want:
+
+```json
+"sfx_btn_spin": {
+	"file": "generated/sfx_btn_spin_#3.mp3",
+	"volume": 0.8,
+	"generate": { "prompt": "soft wooden click with a ghostly shimmer, slot spin button", "duration": 0.6, "influence": 0.6 }
+},
+"bgm_main": {
+	"loop": true,
+	"generate": { "kind": "music", "prompt": "dark gothic organ and choir, slow, slot game base game", "duration": 90, "model": "music_v2" }
+}
+```
+
+```sh
+node soul/cli.mjs audio soul-collector --generate                 # takes for every sound that needs them
+node soul/cli.mjs audio soul-collector --generate --only bgm_main --again   # more takes for one sound
+```
+
+- `kind`: `sfx` (default; 0.5–30 s, `influence` 0–1 = how literally to follow the prompt, and a sound with `"loop": true` is asked for as a seamless loop) or `music` (3–600 s, instrumental unless `"instrumental": false`, `model` one of `music_v1`, `music_v2`, `music_v2_5`). Leave `duration` out and the model picks.
+- `takes`: how many to make (default 4 for sfx, 1 for music). They're saved as `audio/generated/<name>_#1.mp3`, `_#2`, …, next to `<name>.json`, which records the prompt and settings of every take.
+- A rerun makes nothing for a sound that already has its takes for the same settings, so no credits are spent twice. Change the prompt (or pass `--again`) for more. More than 10 takes in one run needs `--yes`.
+- Until `file` is set, the sound fails with `E_AUDIO_PICK`, which lists the takes to choose from.
+- The API key: put `ELEVENLABS_API_KEY=<key>` in `.env` at the repository root (git-ignored) or set the environment variable. soul never prints it. `ELEVENLABS_API_URL` switches the server (e.g. `https://api.us.elevenlabs.io`).
+- Requests go to `POST /v1/sound-generation` (model `eleven_text_to_sound_v2`) and `POST /v1/music`, as MP3 44.1 kHz 128 kbps. Check ElevenLabs' terms for commercial use on your plan before shipping generated audio.
+
 ## Shipping to Stake Engine
 
 Stake Engine takes uploads in its dashboard, so soul doesn't upload. `node soul/cli.mjs ship <game>` checks what would fail there and assembles `ship/<game>/` (git-ignored):
@@ -218,7 +247,7 @@ Errors: `E_REQUIRED`, `E_PLACEHOLDER`, `E_UNKNOWN_KEY`, `E_TYPE`, `E_FORMAT`, `E
 
 Warnings: `W_REDUNDANT`, `W_BETMODE_MAXWIN`, `W_BETMODE_MAXWIN_EXPOSURE`, `W_BETMODE_COST_EXPOSURE`, `W_SOCIAL_NAME`, `W_SOCIAL_DESCRIPTION`, `W_BETMODE_FEATURE_AND_BUY`, `W_BETMODE_CHEAP_BUY`, `W_BETMODE_NAME`, `W_PAYTABLE_UNREACHABLE`, `W_SYMBOL_NO_ROLE`, `W_UNKNOWN_SPECIAL`, `W_PAYLINE_DUPLICATE`, `W_PADDING_SHORT`.
 
-`test/broken/` holds one deliberately broken config per rule. `node soul/test/run.mjs` checks that each one fires, and also covers every template, the full new → build → hand-edit → rebuild flow, `soul art` (`test/art.mjs`, which builds real `.kra` and PNG files), `soul pack` (`test/pack.mjs`), `soul audio` (`test/audio.mjs`), `soul ship` (`test/ship.mjs`, with real zstd books) and the Claude hooks (`test/claude.mjs`). The pack and audio tests skip themselves when AssetPack or ffmpeg isn't installed.
+`test/broken/` holds one deliberately broken config per rule. `node soul/test/run.mjs` checks that each one fires, and also covers every template, the full new → build → hand-edit → rebuild flow, `soul art` (`test/art.mjs`, which builds real `.kra` and PNG files), `soul pack` (`test/pack.mjs`), `soul audio` (`test/audio.mjs`), ElevenLabs generation (`test/elevenlabs.mjs`, against a local mock of the API), `soul ship` (`test/ship.mjs`, with real zstd books) and the Claude hooks (`test/claude.mjs`). The pack and audio tests skip themselves when AssetPack or ffmpeg isn't installed.
 
 ## Stake Engine limits
 

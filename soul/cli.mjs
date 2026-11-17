@@ -13,7 +13,7 @@ import { formatJson } from './lib/json.mjs';
 import { Refusal, checkStates, orphanBuilds, planBuild, writeReadOnly } from './lib/build.mjs';
 import { artMode, inspectArt, planArt } from './lib/art.mjs';
 import { pack, packInstalled, PACK_INSTALL } from './lib/pack.mjs';
-import { buildAudio, initList, inspectAudio, preserveCurrent } from './lib/audio.mjs';
+import { buildAudio, initList, inspectAudio, planGeneration, preserveCurrent, runGeneration } from './lib/audio.mjs';
 import { inspectShip, renderReport } from './lib/ship.mjs';
 
 const HELP = `soul: define a Gremory game by filling in values
@@ -46,6 +46,10 @@ const HELP = `soul: define a Gremory game by filling in values
         Build the game's Howler audio sprite from apps/<app>/audio/soundlist.json (ffmpeg):
         static/assets/audio/sounds.{ogg,m4a,mp3,ac3} + sounds.json. --init starts a list that
         keeps every current sound; replace them one at a time.
+  node soul/cli.mjs audio <game> --generate [--only name,name] [--again] [--yes]
+        Make takes with ElevenLabs for sounds with a "generate" block (sound effects or music;
+        uses ElevenLabs credits): audio/generated/<name>_#N.mp3. Then set "file" to the take you
+        want. Needs ELEVENLABS_API_KEY (environment or the repo's .env). More than 10 takes needs --yes.
   node soul/cli.mjs ship <game> [--math <publish_files dir>] [--quick]
         Check a game is ready for Stake Engine and assemble ship/<game>/ (frontend/, math/, SHIP.md)
         for the dashboard upload: configs current, build present, index.json modes and costs match
@@ -64,7 +68,7 @@ function parseArgs(argv) {
 	const args = { _: [], flags: new Set(), opts: {} };
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
-		if (a === '--from' || a === '--app' || a === '--math') args.opts[a.slice(2)] = argv[++i];
+		if (a === '--from' || a === '--app' || a === '--math' || a === '--only') args.opts[a.slice(2)] = argv[++i];
 		else if (a.startsWith('--')) args.flags.add(a.slice(2));
 		else args._.push(a);
 	}
@@ -335,6 +339,7 @@ function cmdAudio(args) {
 		console.log(dim('every sound is kept from the current sprite; add "<name>": { "file": "…" } to replace one'));
 		return 0;
 	}
+	if (args.flags.has('generate')) return cmdGenerate(r.game, args);
 	let au = inspectAudio(r.game);
 	const kept = au.sounds.filter((s) => s.kept).length;
 	console.log(dim(`apps/${r.game.resolved.app}/audio/soundlist.json  ·  ${au.sounds.length - kept} from the list, ${kept} kept from the current sprite`));
@@ -400,6 +405,40 @@ async function cmdShip(args) {
 		fs.copyFileSync(f.from, f.to);
 	}
 	console.log(green(`\nready: ${rel(s.out)}/ (frontend/, math/, SHIP.md). Upload them in the Stake Engine dashboard as SHIP.md describes.`));
+	return 0;
+}
+
+async function cmdGenerate(game, args) {
+	const au = inspectAudio(game);
+	const genErrors = au.errors.filter((e) => e.code !== 'E_AUDIO_PICK' && e.code !== 'E_AUDIO_MISSING');
+	if (genErrors.length) {
+		printFindings(`${game.name} audio`, { errors: genErrors, warnings: [] });
+		return 1;
+	}
+	const list = JSON.parse(fs.readFileSync(au.paths.list, 'utf8'));
+	const only = args.opts.only ? args.opts.only.split(',').map((x) => x.trim()) : undefined;
+	for (const n of only || []) if (!list.sounds?.[n]?.generate) throw new Refusal(`"${n}" has no "generate" block in ${rel(au.paths.list)}`);
+	const plan = planGeneration(au, list, { only, again: args.flags.has('again') });
+	if (!plan.length) {
+		console.log(dim('nothing to generate: every "generate" sound already has its takes (--again makes more)'));
+		return 0;
+	}
+	const total = plan.reduce((n, j) => n + j.takes, 0);
+	for (const j of plan) console.log(`  ${j.name.padEnd(28)} ${dim(`${j.kind} · ${j.takes} take(s) · "${j.settings.prompt.slice(0, 60)}${j.settings.prompt.length > 60 ? '…' : ''}"`)}`);
+	if (total > 10 && !args.flags.has('yes')) {
+		console.log(yellow(`\n${total} takes would use ElevenLabs credits. Rerun with --yes to go ahead, or narrow it with --only <name,name>.`));
+		return 2;
+	}
+	console.log(dim(`\nmaking ${total} take(s) with ElevenLabs…`));
+	let done;
+	try {
+		done = await runGeneration(au, plan, { onTake: (_, file) => console.log(`${green('created  ')} ${rel(file)}`) });
+	} catch (e) {
+		if (e instanceof Refusal) throw e;
+		console.log(red(e.message));
+		return 1;
+	}
+	console.log(dim(`\nlisten, then set "file" to the take you want in ${rel(au.paths.list)}, e.g. "file": "generated/${path.basename(done[0].files[0])}"`));
 	return 0;
 }
 
