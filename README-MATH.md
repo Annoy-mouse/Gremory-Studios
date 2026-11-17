@@ -39,7 +39,7 @@ Everything about the Santa Paws math lives here. The game itself is described in
 - At most **one per reel** at any time, in every mode.
 - On a winning way, their values **add**: a way through a 5× and a 10× pays × 15. A way without one pays × 1.
 - A used Multiplier Wild clears with its win and its value is gone. An unused one stays and can still join a later win in the same spin.
-- Super, Legendary and Hidden: every refill after a win drops at least one new Multiplier Wild (if a reel has room).
+- Super, Epic and Hidden: every refill after a win drops at least one new Multiplier Wild (if a reel has room).
 
 **Bonuses** (10 free spins each; exactly 3 Scatters in a free spin retrigger the same tier, +5; 1 or 2 are teases)
 
@@ -47,7 +47,7 @@ Everything about the Santa Paws math lives here. The game itself is described in
 |---|---|---|---:|
 | 3 | Normal | all symbols, more Multiplier Wilds than base | 100× |
 | 4 | Super | all symbols, guaranteed refill drops | 200× |
-| 5 | Legendary | no A K Q J, guaranteed refill drops | 1,000× |
+| 5 | Epic | no A K Q J, guaranteed refill drops | 1,000× |
 | 6 | **Hidden** | only Santa Dog, Teddy Bear, Bell, Wilds, 50×–1,000× Multiplier Wilds | never |
 
 **Hidden is the guaranteed max-win bonus: it always pays 91,500×.**
@@ -60,13 +60,13 @@ Everything about the Santa Paws math lives here. The game itself is described in
 | Bonus Enhancer (`enhancer`) | 3× | A bonus (any tier) is **5× as likely**: 1 in 50 instead of 1 in 250 |
 | Normal buy (`bonus_normal`) | 100× | Starts the Normal bonus |
 | Super buy (`bonus_super`) | 200× | Starts the Super bonus |
-| Legendary buy (`bonus_epic`) | 1,000× | Starts the Legendary bonus |
+| Epic buy (`bonus_epic`) | 1,000× | Starts the Epic bonus |
 | Multiplier Drop (`bonus_xdrop`) | 75× | Opens with exactly two Multiplier Wilds (2×–1,000×) on different reels; no Scatters, no bonus |
 | Degen Spin (`bonus_degen`) | 1,000× | Opens with exactly two Multiplier Wilds (50×–1,000×); no A K Q J, no regular Wild; may pay 0; no bonus |
 
 **Bonus odds** (exact)
 
-| | Any bonus | Normal | Super | Legendary | Hidden |
+| | Any bonus | Normal | Super | Epic | Hidden |
 |---|---:|---:|---:|---:|---:|
 | Base spin | 1 in 250 | 1 in 263 | 1 in 5,362 | 1 in 205,316 | 1 in 18,868,038 |
 | Bonus Enhancer spin | 1 in 50 | 1 in 55 | 1 in 598 | 1 in 12,250 | 1 in 601,877 |
@@ -86,11 +86,11 @@ Full run of 2026-11-16, with the stake.us mode names: 1,250,000 simulated rounds
 | Bonus Enhancer | 3× | 96.70% | 39.0% | 5.7% | 43.0 | 91,500× | 1 in 601,876 |
 | Normal buy | 100× | 96.70% | 99.9% | 26.7% | 2.4 | 12,029× | 1 in 43,411 |
 | Super buy | 200× | 96.70% | 100.0% | 25.7% | 3.6 | 36,011× | 1 in 5,161 |
-| Legendary buy | 1,000× | 96.70% | 100.0% | 36.4% | 0.8 | 73,785× | 1 in 1.37 M |
+| Epic buy | 1,000× | 96.70% | 100.0% | 36.4% | 0.8 | 73,785× | 1 in 1.37 M |
 | Multiplier Drop | 75× | 96.70% | 70.1% | 19.4% | 3.9 | 30,700× | 1 in 400,646 |
 | Degen Spin | 1,000× | 96.70% | 82.8% | 30.8% | 1.7 | 68,128× | 1 in 74,090 |
 
-Bonus averages (every mode): Normal 96.7×, Super 193.4×, Legendary 967×, Hidden 91,500×. Share of RTP from bonuses: base 42.8%, Enhancer 79.9%. Retriggers: about 1 in 1,330 free spins.
+Bonus averages (every mode): Normal 96.7×, Super 193.4×, Epic 967×, Hidden 91,500×. Share of RTP from bonuses: base 42.8%, Enhancer 79.9%. Retriggers: about 1 in 1,330 free spins.
 
 ### 10 million-round RTP check (`rtp_check.py`, `last_rtp_check.log`)
 
@@ -102,7 +102,7 @@ Bonus averages (every mode): Normal 96.7×, Super 193.4×, Legendary 967×, Hidd
 | Bonus Enhancer | 96.7000% | 98.26% | 95.60%–100.93% | +1.15 | ✅ |
 | Normal buy | 96.7000% | 96.75% | 96.60%–96.90% | +0.66 | ✅ |
 | Super buy | 96.7000% | 96.64% | 96.41%–96.86% | −0.56 | ✅ |
-| Legendary buy | 96.7000% | 96.72% | 96.68%–96.77% | +0.97 | ✅ |
+| Epic buy | 96.7000% | 96.72% | 96.68%–96.77% | +0.97 | ✅ |
 | Multiplier Drop | 96.7000% | 96.66% | 96.42%–96.91% | −0.30 | ✅ |
 | Degen Spin | 96.7000% | 96.85% | 96.74%–96.95% | +2.63 | ✅ |
 
@@ -112,7 +112,7 @@ How to read it:
 
 - **The exact RTP is the real number.** Stake computes it from the whole table at publish time, and it is exactly 96.70% in every mode. A drawn RTP always wobbles around it; the 95% range shows by how much.
 - **Base and Enhancer wobble most** because Hidden pays 91,500× (1 in 18.9 M base spins). This draw happened to include 4 Hidden-sized wins in base (about 0.5 expected), so it reads high. With other seeds base read 95.6%–97.5%. Pinning base to ±0.1% would need about 4 billion rounds; that is what the exact table calculation is for.
-- **Degen at +2.63** was checked further: over 100 independent draws of 1 M rounds (100 M rounds), Degen averaged **96.696%** (z = −0.24, 52 of 100 runs above 96.70%) and Legendary 96.702% (z = +0.23). The run-to-run spread matched theory, so there is no bias; the +2.63 above is chance.
+- **Degen at +2.63** was checked further: over 100 independent draws of 1 M rounds (100 M rounds), Degen averaged **96.696%** (z = −0.24, 52 of 100 runs above 96.70%) and Epic 96.702% (z = +0.23). The run-to-run spread matched theory, so there is no bias; the +2.63 above is chance.
 
 
 ## Files

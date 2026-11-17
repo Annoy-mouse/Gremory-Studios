@@ -63,8 +63,8 @@ export const SANTA_PAWS_BET_MODE_META: BetModeMeta = {
 		'BONUS_EPIC',
 		1000,
 		'buy',
-		'LEGENDARY BONUS',
-		'Starts the Legendary bonus (10 free spins, no A K Q J, guaranteed Multiplier Wild refills) for 1,000x the bet. RTP 96.70%.',
+		'EPIC BONUS',
+		'Starts the Epic bonus (10 free spins, no A K Q J, guaranteed Multiplier Wild refills) for 1,000x the bet. RTP 96.70%.',
 		'Premium symbols only, guaranteed Multiplier Wild refills.',
 	),
 	BONUS_XDROP: mode(

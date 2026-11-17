@@ -90,7 +90,7 @@ Shared engine code, such as `pixi-svelte`, `components-*`, `utils-*`, and `state
 | Story | Use it to |
 | --- | --- |
 | `MODE_BASE / book / random` | Play a random base-game round end to end. |
-| `MODE_BASE / book / normal · super · legendary · hidden bonus` | A base round that triggers that bonus tier. |
+| `MODE_BASE / book / normal · super · epic · hidden bonus` | A base round that triggers that bonus tier. |
 | `MODE_ENHANCER`, `MODE_BONUS_NORMAL`, `MODE_BONUS_SUPER`, `MODE_BONUS_EPIC`, `MODE_BONUS_XDROP`, `MODE_BONUS_DEGEN` / `book / random` | A random round of that mode. |
 | `TEST_BOOKS / scenario / …` | The eight test outcomes: two Multiplier Wilds paying 0, guaranteed refill ending the chain, used Multiplier Wild clearing, 1–2 bonus Scatters (no award), 3 bonus Scatters retriggering, six Scatters entering Hidden, Hidden paying 91,500×, a round reaching the cap. |
 | `COMPONENTS / <Game>` | The loading screen and full game shell. |
@@ -289,7 +289,7 @@ When the math adds or changes an event, update `typesBookEvent.ts`, `bookEventHa
 
 **All math documentation is in [README-MATH.md](../../README-MATH.md):** the rules, symbols and paytable, Multiplier Wilds, bonuses and their odds, the seven modes (all 96.70% RTP, 91,500× max win), setup, how to run and check the math, and which files to upload to Stake.
 
-In short: 6×4 tumbling ways (4,096 ways) with Multiplier Wilds that add their values. Four bonus tiers (Normal, Super, Legendary, and Hidden, which always pays 91,500×). Paid modes: Bonus Enhancer, three bonus buys, Multiplier Drop and Degen Spin. The math code lives in `math/santa_paws/`.
+In short: 6×4 tumbling ways (4,096 ways) with Multiplier Wilds that add their values. Four bonus tiers (Normal, Super, Epic, and Hidden, which always pays 91,500×). Paid modes: Bonus Enhancer, three bonus buys, Multiplier Drop and Degen Spin. The math code lives in `math/santa_paws/`.
 
 ## Replacing the placeholders
 

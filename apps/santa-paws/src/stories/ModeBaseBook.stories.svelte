@@ -74,7 +74,7 @@
 />
 
 <Story
-	name="legendary bonus"
+	name="epic bonus"
 	args={templateArgs({
 		skipLoadingScreen: true,
 		data: {},

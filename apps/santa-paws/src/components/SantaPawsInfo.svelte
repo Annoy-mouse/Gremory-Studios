@@ -27,7 +27,7 @@
 		{ name: 'Bonus Enhancer', cost: 3, note: 'Any bonus 5× as likely (1 in 50 spins instead of 1 in 250)' },
 		{ name: 'Bonus (Normal)', cost: 100, note: 'Starts the Normal bonus' },
 		{ name: 'Super Bonus', cost: 200, note: 'Starts the Super bonus' },
-		{ name: 'Legendary Bonus', cost: 1000, note: 'Starts the Legendary bonus' },
+		{ name: 'Epic Bonus', cost: 1000, note: 'Starts the Epic bonus' },
 		{ name: 'Multiplier Drop', cost: 75, note: 'Two Multiplier Wilds (2×–1,000×) on every opening grid' },
 		{ name: 'Degen Spin', cost: 1000, note: 'Two 50×–1,000× Multiplier Wilds, premium symbols only' },
 	];
@@ -54,7 +54,7 @@
 				<div class="card">
 					<img src={img('S')} alt="Scatter" />
 					<p class="title">SCATTER</p>
-					<p>3 / 4 / 5 / 6 Scatters start the Normal / Super / Legendary / Hidden bonus.</p>
+					<p>3 / 4 / 5 / 6 Scatters start the Normal / Super / Epic / Hidden bonus.</p>
 				</div>
 			</div>
 			<div class="grid">
@@ -102,7 +102,7 @@
 			<ul>
 				<li><b>3 Scatters — Normal Bonus:</b> more Multiplier Wilds than the base game.</li>
 				<li><b>4 Scatters — Super Bonus:</b> every refill after a win drops at least one new Multiplier Wild.</li>
-				<li><b>5 Scatters — Legendary Bonus:</b> as Super, with no A, K, Q or J.</li>
+				<li><b>5 Scatters — Epic Bonus:</b> as Super, with no A, K, Q or J.</li>
 				<li><b>6 Scatters — Hidden Bonus:</b> only Santa Dog, Teddy Bear and Bell, Wilds and 50×–1,000× Multiplier Wilds. The Hidden Bonus always pays the maximum win of {MAX_WIN}.</li>
 			</ul>
 			<p>During free spins at most 3 Scatters show; exactly 3 Scatters award 5 more free spins in the same bonus. One or two Scatters award nothing.</p>

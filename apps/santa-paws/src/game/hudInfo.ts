@@ -46,7 +46,7 @@ const specials: HudPaySymbol[] = [
 		pays: [],
 		note: 'A Wild worth 2× to 1,000×. Values on the same way add up.',
 	},
-	{ name: 'Scatter', image: img('S'), pays: [], note: '3 / 4 / 5 / 6 Scatters start the Normal / Super / Legendary / Hidden bonus.' },
+	{ name: 'Scatter', image: img('S'), pays: [], note: '3 / 4 / 5 / 6 Scatters start the Normal / Super / Epic / Hidden bonus.' },
 ];
 
 export const SANTA_PAWS_HUD_INFO: HudGameInfo = {
@@ -89,7 +89,7 @@ export const SANTA_PAWS_HUD_INFO: HudGameInfo = {
 					items: [
 						'3 Scatters, Normal Bonus: more Multiplier Wilds than the base game.',
 						'4 Scatters, Super Bonus: every refill after a win drops at least one new Multiplier Wild.',
-						'5 Scatters, Legendary Bonus: as Super, with no A, K, Q or J.',
+						'5 Scatters, Epic Bonus: as Super, with no A, K, Q or J.',
 						`6 Scatters, Hidden Bonus: only Santa Dog, Teddy Bear, Bell, Wilds and 50×–1,000× Multiplier Wilds. Always pays the maximum win of ${MAX_WIN}.`,
 					],
 				},
@@ -109,7 +109,7 @@ export const SANTA_PAWS_HUD_INFO: HudGameInfo = {
 						'Bonus Enhancer: 3× bet per spin; any bonus 5× as likely (1 in 50 spins instead of 1 in 250).',
 						'Bonus (Normal): 100× bet; starts the Normal bonus.',
 						'Super Bonus: 200× bet; starts the Super bonus.',
-						'Legendary Bonus: 1,000× bet; starts the Legendary bonus.',
+						'Epic Bonus: 1,000× bet; starts the Epic bonus.',
 						'Multiplier Drop: 75× bet per spin; two Multiplier Wilds (2×–1,000×) on every opening grid.',
 						'Degen Spin: 1,000× bet per spin; two 50×–1,000× Multiplier Wilds, premium symbols only.',
 					],
