@@ -1,5 +1,5 @@
 """
-SOUL COLLECTOR - Stake Engine game entry point  (math rev 5)
+SOUL COLLECTOR - Stake Engine game entry point
 =============================================================
 Copy to games/soul/run.py in the math-sdk repo, then:
     python3 games/soul/run.py
@@ -16,7 +16,7 @@ WINS
 ----
 Orthogonal clusters, minimum MIN_CLUSTER = 6 ("6 matches").
 WINCAP = 250000.0 is the SOLE cap, in multiples of the bet.
-No cascade multiplier (rev 5): every cascade pays its raw value.
+No cascade multiplier: every cascade pays its raw value.
 Winning positions unlock their locked neighbours.
 
 SCATTERS
@@ -39,11 +39,11 @@ BLUE   0.2x-500x, held          PURPLE (Hourglass) +1..+2 spins, rare (a retrigg
 GOLDEN unlocks 3-10 positions (in Eternal a Golden roll transforms into
        a Blue instead - no unlock)
 GREEN  2x-50x on up to 5 held Blues
-BLACK  absorbs all held Blues, stores the total, stays held
+BLACK  comes more often when the board is crowded; absorbs all held Blues, stores the total, stays held
 PRISM  2x-50x whole-feature multiplier, stacks multiplicatively,
        applied once at the end; only in Pearly Gates / River Styx /
        Six to Heaven / Eternal.
-BASE BLUE SOULS (rev 5, criterion base_blue only): a Blue Soul lands like a
+BASE BLUE SOULS (criterion base_blue only): a Blue Soul lands like a
 symbol (deal or cascade) on any open cell, pays its value (0.2x-50x) at once,
 unlocks the 2-3 nearest locked cells, and stays put until the spin ends (it is
 fixed like a Scatter and never part of a cluster).
@@ -54,7 +54,7 @@ RIVER STYX opens every row below Earth (rows 8-13).
 EARTH BOUND (Soul's Choice miss): only the Earth row (7 cells) is open, 3 spins,
 Blue Souls only (no Hourglass, no specials); the row's Blue Souls pay at the end.
 
-JUDGEMENT (rev 5): on a feature's last spin, about 1 in 6.5 features (a second
+JUDGEMENT: on a feature's last spin, about 1 in 6.5 features (a second
 time after Mercy about 1 in 50), the scales weigh the Blue Souls in Heaven
 against those in Hell by value, Heaven with a slight edge. Heaven -> Mercy:
 +2 or +3 spins. Hell -> Damnation: every held Blue Soul x2 or x3. Not in Earth
@@ -108,8 +108,8 @@ LATE_LAND_CHANCE = 0.75        # scheduled (planted) late Scatter: chance per ca
 LATE_PLAN = ((0, 0.65), (1, 0.25), (2, 0.10))   # how many trigger Scatters arrive late
 TIE_BREAK_PEARLY = 0.40        # 5-scatter tie: 40% Pearly Gates (Heaven), 60% River Styx (Hell)
 WINCAP = 250000.0
-PAYTABLE_SCALE = 5.50          # rev 5: was 4.60 with the cascade multiplier
-CASCADE_MULT_CAP = 1           # rev 5: no cascade multiplier (kept at 1 in the events)
+PAYTABLE_SCALE = 5.50          # cluster pays carry the whole base game (no cascade multiplier)
+CASCADE_MULT_CAP = 1           # no cascade multiplier (kept at 1 in the events)
 
 BASE_SOUL = "BS"               # a base-game Blue Soul on the board (fixed, never clusters)
 FIXED = {"S", BASE_SOUL}       # cells that never fall in a cascade
@@ -406,7 +406,7 @@ class GameState(BaseGameState):
     # Soul value ranges
     BLUE_LO, BLUE_HI = 0.2, 500.0
     BLUE_STEPS = [0.2, 0.5, 1, 2, 5, 10, 25, 50, 100, 250, 500]
-    # rev 5: far fewer 500x souls, many more small ones (features last, small values keep landing)
+    # far fewer 500x souls, many more small ones (features last, small values keep landing)
     BLUE_STEPS_W = [520, 360, 210, 100, 42, 16, 6, 2, 0.6, 0.15, 0.04]
     SOUL_COLLECT_3_BLUE_STEPS_W = [700, 450, 230, 100, 35, 12, 4, 1.5, 0.4, 0.06, 0.01]
     SOUL_COLLECT_4_BLUE_STEPS_W = [680, 450, 230, 105, 40, 15, 6, 2, 0.6, 0.12, 0.02]
@@ -420,8 +420,8 @@ class GameState(BaseGameState):
     SOUL_COLLECT_4_GREEN_STEPS_W = [700, 250, 80, 30, 10, 3, 0.5, 0.1]
     GREEN_TARGETS_MAX = 5
 
-    PURPLE_LO, PURPLE_HI = 1, 2        # rev 5: the Hourglass is a rare retrigger, +1 or +2 spins
-    PURPLE_SHARE = 0.03                # rev 5: 3% of landed souls (was 14%)
+    PURPLE_LO, PURPLE_HI = 1, 2        # the Hourglass is a rare retrigger, +1 or +2 spins
+    PURPLE_SHARE = 0.03                # 3% of landed souls
     GOLD_LO, GOLD_HI = 3, 10
 
     PRISM_LO, PRISM_HI = 2.0, 50.0
@@ -455,7 +455,7 @@ class GameState(BaseGameState):
     FEATURE_SCATTERS = {"SOUL_COLLECT_3": 3, "SOUL_COLLECT_4": 4,
                         "PEARLY_GATES": 5, "RIVER_STYX": 5, "SIX_TO_HEAVEN": 6}
 
-    # rev 5 (change list item 3): more starting spins, now that the Hourglass is a rare retrigger
+    # generous starting spins, because the Hourglass is a rare retrigger
     STARTING_SPINS = {
         "SIX_TO_HEAVEN": 9, "ETERNAL_SOUL_COLLECT": 10,
         "SOUL_COLLECT_4": 7, "SOUL_COLLECT_3": 5,
@@ -463,11 +463,11 @@ class GameState(BaseGameState):
         "EARTH_BOUND": EARTH_BOUND_SPINS,
     }
 
-    # rev 5: souls landed per spin scale with the feature's board (more open cells, more souls)
+    # souls landed per spin scale with the feature's board (more open cells, more souls)
     SOULS_PER_SPIN = {
         "SOUL_COLLECT_3": (2, 4), "SOUL_COLLECT_4": (3, 7),
-        "PEARLY_GATES": (6, 11), "RIVER_STYX": (6, 11),
-        "SIX_TO_HEAVEN": (9, 15), "ETERNAL_SOUL_COLLECT": (12, 18),
+        "PEARLY_GATES": (5, 10), "RIVER_STYX": (5, 10),
+        "SIX_TO_HEAVEN": (6, 10), "ETERNAL_SOUL_COLLECT": (6, 10),
     }
 
     MAX_CRITERION_ATTEMPTS = 12
@@ -885,6 +885,16 @@ class GameState(BaseGameState):
                 roll = 0.0 if allow_prism and prism_count < 2 else 1.0
             else:
                 roll = rng.random()
+                # The Black Soul comes when the board is crowded: if fewer cells are free than
+                # the next spin could fill, and spins remain, this spin's special is a Black
+                # Soul. It banks every Blue Soul and reopens their cells, so the board never
+                # sits full with spins still to play.
+                room = sum(1 for r in range(MAX_ROWS) for c in range(MAX_COLS)
+                           if mask[r][c] and (r, c) not in held)
+                if (spins_left > 0 and not earth_bound
+                        and room < self.SOULS_PER_SPIN.get(feature, (1, 3))[1]
+                        and any(o["orb"] == "BLUE" and o["value"] for o in held.values())):
+                    roll = (self.GREEN_CUT + self.BLACK_CUT) / 2
 
             if allow_prism and roll < self.PRISM_RATE:
                 pm = (int(self.PRISM_HI) if force_cap else
@@ -1327,7 +1337,7 @@ class GameState(BaseGameState):
                              "startingSpins": spins,
                              "remainingSpins": spins,
                              "fullGrid": self._opens_full_grid(feature),
-                             # rev 5: Pearly Gates opens Heaven, River Styx opens Hell
+                             # Pearly Gates opens Heaven, River Styx opens Hell
                              "openedPositions": [[r, c] for r, c in zone_opened],
                              "earthOnly": feature == "EARTH_BOUND",
                              "unlockedPositions": self._count_open(start_mask)}

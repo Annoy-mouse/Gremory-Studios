@@ -15,7 +15,7 @@ math/
 │   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode; BUY_TARGETS (how the buys pay)
 │   ├── band_buys.py          sorts each buy's books into payout bands for the BUY_TARGETS fences
 │   ├── check_buys.py         every buy against its targets: RTP 96.3%, pays back 20-30%, typical 40-60%
-│   ├── test_soul.py          rules test suite (155 tests; runs without the SDK)
+│   ├── test_soul.py          rules test suite (156 tests; runs without the SDK)
 │   ├── test_optimization.py  optimizer setup tests
 │   ├── check_fences.py       checks every fence's target average win against its smallest win
 │   ├── ancestor_check.py     checks the optimizer's create_ancestors step converges
@@ -99,6 +99,8 @@ All in `soul/run.py` and `soul/game_optimization.py`:
 - **Feature ladder** (starting spins): Soul Collect 3 5, Soul Collect 4 7, Pearly Gates 8 (opens all of Heaven),
   River Styx 7 (opens all of Hell), Six to Heaven 9 and Eternal 10 (full grid).
 - **Hourglass (Purple)** is a rare retrigger: 3% of landed souls, +1 or +2 spins.
+- **Black Soul** comes when the board is crowded (fewer free cells than the next spin could fill, spins
+  remaining): it banks every Blue Soul and reopens their cells, so no spin is played on a full board.
 - **Earth Bound** is the Soul's Choice miss: Earth row only, 3 spins, Blue Souls only.
 - **Judgement** (event `judgement`): about 1 in 6.5 features on the last spin; Mercy +2/+3 spins or Damnation
   x2/x3 on Blue Souls; Heaven's value counts 10% more.

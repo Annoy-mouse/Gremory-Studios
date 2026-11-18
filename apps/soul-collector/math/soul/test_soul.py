@@ -135,22 +135,22 @@ class TestScatterLadder(unittest.TestCase):
     def test_three_scatters(self):
         f = self._route([2, 4, 10])
         self.assertEqual(f, "SOUL_COLLECT_3")
-        self.assertEqual(self.gs._starting_spins(f), 5)   # rev 5
+        self.assertEqual(self.gs._starting_spins(f), 5)
 
     def test_four_scatters(self):
         f = self._route([2, 4, 10, 12])
         self.assertEqual(f, "SOUL_COLLECT_4")
-        self.assertEqual(self.gs._starting_spins(f), 7)   # rev 5
+        self.assertEqual(self.gs._starting_spins(f), 7)
 
     def test_five_three_heaven_is_pearly_gates(self):
         f = self._route([1, 3, 5, 9, 11])
         self.assertEqual(f, "PEARLY_GATES")
-        self.assertEqual(self.gs._starting_spins(f), 8)   # rev 5
+        self.assertEqual(self.gs._starting_spins(f), 8)
 
     def test_five_three_hell_is_river_styx(self):
         f = self._route([1, 3, 9, 11, 13])
         self.assertEqual(f, "RIVER_STYX")
-        self.assertEqual(self.gs._starting_spins(f), 7)   # rev 5
+        self.assertEqual(self.gs._starting_spins(f), 7)
 
     def test_five_tie_is_a_40_60_draw(self):
         gs, rng = self.gs, random.Random(77)
@@ -187,7 +187,7 @@ class TestScatterLadder(unittest.TestCase):
     def test_six_scatters_is_six_to_heaven(self):
         f = self._route([1, 2, 3, 9, 11, 13])
         self.assertEqual(f, "SIX_TO_HEAVEN")
-        self.assertEqual(self.gs._starting_spins(f), 9)   # rev 5
+        self.assertEqual(self.gs._starting_spins(f), 9)
 
     def test_six_evaluated_before_five(self):
         f = self._route([1, 2, 3, 4, 9, 11])
@@ -289,7 +289,7 @@ class TestSoulRanges(unittest.TestCase):
     def test_reduced_prism_gap_does_not_increase_other_soul_rates(self):
         class ScriptedRng:
             def __init__(self):
-                self.rolls = iter((0.0,) * 6 + (0.05, 1.0))   # 6 souls a spin (rev 5); 1.0: no Judgement
+                self.rolls = iter((0.0,) * 5 + (0.05, 1.0))   # 5 souls a spin; 1.0: no Judgement
 
             def randint(self, low, high):
                 return low
@@ -306,18 +306,18 @@ class TestSoulRanges(unittest.TestCase):
         book = stub_book()
         self.gs._soul_feature(ScriptedRng(), "PEARLY_GATES", 1, book)
         soul_events = [event for event in book.events if event.get("type") == "soul"]
-        self.assertEqual([event["orb"] for event in soul_events], ["BLUE"] * 6)
+        self.assertEqual([event["orb"] for event in soul_events], ["BLUE"] * 5)
 
     def test_first_tuning_experiment_weights(self):
         self.assertEqual(
             self.gs.BLUE_STEPS_W,
-            [520, 360, 210, 100, 42, 16, 6, 2, 0.6, 0.15, 0.04],   # rev 5
+            [520, 360, 210, 100, 42, 16, 6, 2, 0.6, 0.15, 0.04],
         )
         self.assertEqual(self.gs.GREEN_STEPS_W, [500, 220, 80, 30, 10, 5, 2, 1])
         self.assertEqual(self.gs.PRISM_STEPS_W, [700, 220, 60, 20, 8, 3, 2, 1])
         self.assertEqual(self.gs.PRISM_RATE, 0.025)
 
-    def test_purple_is_a_rare_retrigger(self):              # rev 5
+    def test_purple_is_a_rare_retrigger(self):           
         self.assertEqual((self.gs.PURPLE_LO, self.gs.PURPLE_HI), (1, 2))
         self.assertEqual(self.gs.PURPLE_SHARE, 0.03)
 
@@ -391,7 +391,7 @@ class TestSoulRanges(unittest.TestCase):
             gs.SOUL_COLLECT_4_GREEN_STEPS_W,
         )
 
-    def test_premium_features_use_big_feature_blue_weights(self):   # rev 5
+    def test_premium_features_use_big_feature_blue_weights(self):
         gs = fresh()
         for feature in (
             "PEARLY_GATES",
@@ -604,12 +604,12 @@ class TestBuys(unittest.TestCase):
     def test_buy_3_reuses_natural_feature(self):
         c = self._mode("soul_collect_3").distributions[0].conditions
         self.assertEqual(c["trigger_scatters"], 3)
-        self.assertEqual(c["starting_spins"], 5)   # rev 5
+        self.assertEqual(c["starting_spins"], 5)
 
     def test_buy_4_reuses_natural_feature(self):
         c = self._mode("soul_collect_4").distributions[0].conditions
         self.assertEqual(c["trigger_scatters"], 4)
-        self.assertEqual(c["starting_spins"], 7)   # rev 5
+        self.assertEqual(c["starting_spins"], 7)
 
     def test_mystery_probabilities_total_one(self):
         self.assertAlmostEqual(sum(R.MYSTERY_BRANCHES.values()), 1.0, places=9)
@@ -673,7 +673,7 @@ class TestBuys(unittest.TestCase):
     def test_eternal_starts_98_and_8_spins(self):
         c = self._mode("eternal_soul_collect").distributions[0].conditions
         self.assertEqual(c["unlocked_positions"], 98)
-        self.assertEqual(c["starting_spins"], 10)   # rev 5
+        self.assertEqual(c["starting_spins"], 10)
         self.assertTrue(c["full_grid"])
 
     def test_eternal_has_no_golden(self):
@@ -886,7 +886,7 @@ class TestValidation(unittest.TestCase):
         book = stub_book()
         book.triggered_feature = "SOUL_COLLECT_4"
         book.trigger_scatters = 4
-        book.triggering_spins = 7   # rev 5
+        book.triggering_spins = 7
         book.payout_multiplier = 500
         self.assertTrue(self.gs._round_satisfies(book, "soul_collect_4", {}))
         self.assertFalse(self.gs._round_satisfies(book, "soul_collect_3", {}))
@@ -1133,7 +1133,7 @@ class TestRev2(unittest.TestCase):
                         "SIX_TO_HEAVEN": 6}[feat]
                 self.assertEqual(b.trigger_scatters, want)
 
-    def test_mystery_miss_is_earth_bound(self):               # rev 5
+    def test_mystery_miss_is_earth_bound(self):            
         rng = random.Random(8)
         d = _dist("souls_choice", "souls_choice_earth_bound")
         for i in range(400):
@@ -1717,3 +1717,26 @@ class TestStakeIncrements(unittest.TestCase):
                 for i in range(150):
                     b = gs.validated_round(_spec(d.criteria, d.conditions, i), rng=rng)
                     self.assertEqual(b.payout_multiplier % 10, 0, (mode.name, d.criteria, b.payout_multiplier))
+
+
+class TestBlackClearsCrowdedBoard(unittest.TestCase):
+    """When the board is crowded and spins remain, the special is a Black Soul, which banks
+    the Blue Souls and reopens their cells: no spin is played on a full board."""
+
+    def test_no_spin_on_a_full_board(self):
+        gs, rng = fresh(), random.Random(9)
+        for feature, spins in (("ETERNAL_SOUL_COLLECT", 10), ("SIX_TO_HEAVEN", 9), ("PEARLY_GATES", 8)):
+            for i in range(120):
+                book = stub_book()
+                gs._soul_feature(rng, feature, spins, book)
+                held, open_cells = set(), None
+                for e in book.events:
+                    if e["type"] == "soul" and e.get("position"):
+                        held.add(tuple(e["position"]))
+                    if e["type"] == "soul" and e["orb"] == "BLACK":
+                        for p in e["reopened"]:
+                            held.discard(tuple(p))
+                        if e.get("position"):
+                            held.add(tuple(e["position"]))
+                    if e["type"] == "featureSpin" and feature != "PEARLY_GATES":
+                        self.assertLess(len(held), R.MAX_POSITIONS, (feature, i))

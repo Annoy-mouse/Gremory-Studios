@@ -106,7 +106,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 						'Hourglass Soul (purple): rare. It buys time, +1 or +2 spins.',
 						'Golden Soul: opens 3 to 10 locked cells.',
 						'Green Soul: multiplies up to 5 Blue Souls on the board, ×2 to ×50.',
-						'Black Soul: pulls in every Blue Soul and banks their total.',
+						'Black Soul: pulls in every Blue Soul, banks their total and frees their cells. It comes when the board is crowded.',
 						'Prism Soul: multiplies the whole feature win at the end, ×2 to ×50 (Pearly Gates, River Styx, Six to Heaven and Eternal Soul Collect only).',
 					],
 				},

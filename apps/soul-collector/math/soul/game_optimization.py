@@ -1,5 +1,5 @@
 """
-SOUL COLLECTOR - optimizer setup (math rev 5)
+SOUL COLLECTOR - optimizer setup 
 =============================================
 Copy next to run.py (games/soul/game_optimization.py). run.py calls
 OptimizationSetup(config) before create_books so config.opt_params exists.
@@ -43,17 +43,17 @@ MODE_RTP = Decimal("0.963")      # 0.3% above Stake's 96.0% minimum, as a safety
 # ----------------------------------------------------------------------------
 # PROPOSED fence table.  name -> (1-in-N hit rate, target average win in x bet)
 # ----------------------------------------------------------------------------
-BASE_FENCES = {                         # rev 5: rebalanced for base Blue Souls and no cascade multiplier
+BASE_FENCES = {                         # rebalanced for base Blue Souls and no cascade multiplier
     "base_tiny":      (9,       0.68),     # sub-1x partial refunds
     "base_mid":       (50,      5.5),      # the 5-6x tier
     "base_large":     (200,     12.5),     # the old mid tier (about 12x)
     "base_high":      (400,     24.0),
     "base_blue":      (8,       1.0),      # base Blue Souls: about 1 spin in 8 (books: mean 1.0x, median 0.5x)
-    "soul_collect_3": (200,     27.0),
-    "soul_collect_4": (1100,    75.0),     # rev 5 averages from the books (Hourglass now a rare retrigger)
-    "pearly_gates":   (18000,   320.0),
-    "river_styx":     (22000,   300.0),
-    "six_to_heaven":  (150000,  500.0),
+    "soul_collect_3": (200,     28.0),
+    "soul_collect_4": (1100,    95.0),     # averages from the books
+    "pearly_gates":   (18000,   330.0),
+    "river_styx":     (22000,   290.0),
+    "six_to_heaven":  (150000,  410.0),
 }
 BASE_LOW_HR = 14.0                    # base_low RTP is the residual to MODE_RTP
 BASE_WINCAP_RTP = Decimal("0.025")    # exact 250000x  -> 1 in 10,000,000
@@ -64,10 +64,10 @@ MYSTERY_ODDS = {"souls_choice_earth_bound": 0.40,
                 "souls_choice_river_styx": 0.27,
                 "souls_choice_six_to_heaven": 0.06}
 MYSTERY_TARGET_MEAN = {                 # x bet, cost 200
-    "souls_choice_earth_bound": 2.0,       # rev 5: Earth Bound pays its Blue Souls
-    "souls_choice_pearly_gates": 340.0,     # rev 5 averages from the books
-    "souls_choice_river_styx": 290.0,
-    "souls_choice_six_to_heaven": 440.0,
+    "souls_choice_earth_bound": 2.26,      # Earth Bound pays its Blue Souls
+    "souls_choice_pearly_gates": 336.0,     # averages from the books
+    "souls_choice_river_styx": 301.0,
+    "souls_choice_six_to_heaven": 412.0,
 }
 MYSTERY_COST = 200.0
 
@@ -108,7 +108,7 @@ BUY_TARGETS = {
 # Soul's Choice keeps its card odds (MYSTERY_ODDS). Each feature card is banded inside its own odds,
 # so that with the 40% Earth Bound card the whole buy still pays back about 25% of the time and a
 # typical buy returns 40-60% of its price: 15% of feature cards land under 40% of the price.
-_CARD_BANDS = {                          # rev 5: from the books (a feature card rarely pays under 40%)
+_CARD_BANDS = {                          # from the books (a feature card rarely pays under 40%)
     "under_40":  (0.0, 0.4, 0.05, 0.33),
     "40_to_60":  (0.4, 0.6, 0.15, 0.50),
     "60_to_100": (0.6, 1.0, 0.38, 0.78),
