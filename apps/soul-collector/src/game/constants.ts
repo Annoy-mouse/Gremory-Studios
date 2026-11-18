@@ -433,9 +433,9 @@ export const SYMBOL_INFO_MAP = {
 	Q: SAMPLE_SYMBOL_ART.L3, // no picture yet
 	K: painted('K'),
 	A: painted('A'),
-	L1: SAMPLE_SYMBOL_ART.H5, // no picture yet
-	L2: SAMPLE_SYMBOL_ART.H5, // no picture yet
-	M1: painted('M1'), // trident
+	L1: painted('L1'), // purple book
+	L2: painted('L2'), // red book
+	M1: painted('M1'), // pitchfork
 	M2: painted('M2'), // wings
 	H1: painted('H1'), // angel
 	H2: painted('H2'), // demon

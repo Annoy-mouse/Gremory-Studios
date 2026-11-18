@@ -8,7 +8,12 @@ const soulArt = {
 	'soul.PURPLE': { type: 'sprite', src: new URL('../assets/souls/PURPLE.png', import.meta.url).href },
 	'soul.GOLDEN': { type: 'sprite', src: new URL('../assets/souls/GOLDEN.png', import.meta.url).href },
 	'soul.PRISM': { type: 'sprite', src: new URL('../assets/souls/PRISM.png', import.meta.url).href },
-	'soul.BLACK': { type: 'sprite', src: new URL('../assets/souls/BLACK.png', import.meta.url).href },
+	// PLACEHOLDER background (Background.svelte): Heaven's windows above, Hell's crack below
+	background: {
+		type: 'sprite',
+		src: new URL('../assets/background/cathedral.jpg', import.meta.url).href,
+		preload: true,
+	},
 	// PLACEHOLDER zone pictures, shown behind Heaven / Hell once the whole zone is open (BoardZones)
 	'zone.heaven': { type: 'sprite', src: new URL('../assets/zones/zone_heaven.jpg', import.meta.url).href },
 	'zone.hell': { type: 'sprite', src: new URL('../assets/zones/zone_hell.jpg', import.meta.url).href },

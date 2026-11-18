@@ -4,7 +4,7 @@
 	// until the orb Spines exist.
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { backOut, cubicIn, cubicOut } from 'svelte/easing';
+	import { backOut, cubicOut } from 'svelte/easing';
 	import { Circle, Container, Graphics, Sprite, Text } from 'pixi-svelte';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
@@ -44,7 +44,7 @@
 	});
 
 	// souls that have a picture (assets.ts `soul.<ORB>`); the rest keep the drawn disc
-	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'BLACK', 'PRISM', 'SCATTER']);
+	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'PRISM', 'SCATTER']);
 	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;
@@ -57,20 +57,83 @@
 	const tier = $derived(
 		props.soul.orb !== 'BLUE' ? 'mid' : (props.soul.value ?? 0) >= BIG ? 'big' : (props.soul.value ?? 0) < SMALL ? 'small' : 'mid',
 	);
+	// Souls float in from a random direction (they are spirits, not falling symbols): a curved glide
+	// that fades in, then a small settle. Small Blue Souls (under 1x) come from close by and quickly;
+	// big ones (20x and up) come from far off, slowly, and land with a flash. Scatters held at the
+	// start of a feature are already on the board, so they just appear.
 	const scale = new Tween(0, { duration: 260, easing: backOut });
-	const drop = new Tween(0, { duration: 0 });
+	const glide = new Tween(1, { duration: 0 }); // 1 = at the start of the path, 0 = on its cell
 	const flash = new Tween(0, { duration: 0 });
+	const angle = Math.random() * Math.PI * 2;
+	const bend = (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.35); // how much the path curves
+	const FLIGHT = {
+		small: { cells: 2.2, ms: 260 },
+		mid: { cells: 3.4, ms: 420 },
+		big: { cells: 5.5, ms: 800 },
+	} as const;
+	let reach = $state(0); // how far away it starts, in board units
+	const offset = $derived.by(() => {
+		const t = glide.current;
+		const along = reach * t;
+		const side = reach * bend * Math.sin(Math.PI * t); // the arc: zero at both ends
+		return {
+			x: Math.cos(angle) * along - Math.sin(angle) * side,
+			y: Math.sin(angle) * along + Math.cos(angle) * side,
+		};
+	});
 	onMount(() => {
-		if (tier === 'small') return void scale.set(0.92, { duration: 160, easing: cubicOut }).then(() => scale.set(1, { duration: 120 }));
-		if (tier !== 'big') return void scale.set(1);
-		drop.set(-SYMBOL_SIZE * 1.6, { duration: 0 });
-		scale.set(1.35, { duration: 0 });
-		drop.set(0, { duration: 650, easing: cubicIn }).then(() => {
+		if (props.soul.orb === 'SCATTER') return void scale.set(1);
+		const flight = FLIGHT[tier];
+		reach = SYMBOL_SIZE * flight.cells;
+		scale.set(tier === 'big' ? 1.35 : 0.7, { duration: 0 });
+		glide.set(0, { duration: flight.ms, easing: cubicOut }).then(() => {
+			if (tier !== 'big') return scale.set(1, { duration: 160, easing: backOut });
 			flash.set(1, { duration: 0 });
 			void flash.set(0, { duration: 700, easing: cubicOut });
 			return scale.set(1, { duration: 300, easing: backOut });
 		});
 	});
+	// The Black Soul is a black hole, drawn in code: a dark core with a bright rim, streaks of light
+	// spiralling into it, and its banked amount glowing gently in the centre.
+	const isHole = $derived(props.soul.orb === 'BLACK');
+	let now = $state(0);
+	onMount(() => {
+		if (props.soul.orb !== 'BLACK') return;
+		let frame = requestAnimationFrame(function tick(t) {
+			now = t;
+			frame = requestAnimationFrame(tick);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+	const breath = $derived(0.5 + 0.5 * Math.sin(now / 900)); // the number's slow glow, 0 to 1
+	const drawHole = (g: any) => {
+		const R = D * 0.78; // outer reach of the light
+		const core = D * 0.4;
+		// the dim halo of bent light
+		for (let i = 0; i < 5; i++)
+			g.circle(0, 0, R * (1 - i * 0.12)).fill({ color: 0x7a3cff, alpha: 0.09 });
+		// streaks spiralling inward: each arc turns, and sits closer in the further round it is
+		const STREAKS = 9;
+		for (let i = 0; i < STREAKS; i++) {
+			const speed = 0.0009 + (i % 3) * 0.0004;
+			const a0 = now * speed + (i * Math.PI * 2) / STREAKS;
+			const fall = (now * 0.00012 + i / STREAKS) % 1; // 0 = far out, 1 = at the core
+			const r = R - (R - core * 1.05) * fall;
+			const color = i % 3 === 0 ? 0xffd9a0 : i % 3 === 1 ? 0xb48cff : 0xff7a5a;
+			g.arc(0, 0, r, a0, a0 + 0.9 + 0.6 * fall).stroke({
+				color,
+				alpha: 0.75 * Math.sin(Math.PI * fall),
+				width: 1.6 + 2.4 * (1 - fall),
+			});
+		}
+		// the core, and the thin bright ring around it
+		g.circle(0, 0, core).fill({ color: 0x000000, alpha: 1 });
+		g.circle(0, 0, core).stroke({ color: 0xffe6c0, alpha: 0.8 + 0.2 * breath, width: 2.2 });
+		g.circle(0, 0, core * 1.12).stroke({ color: 0xff9a5a, alpha: 0.25, width: 2.5 });
+		// the soft light behind the number
+		g.circle(0, 0, core * 0.8).fill({ color: 0xc9a6ff, alpha: 0.08 + 0.14 * breath });
+	};
+
 	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up)
 	$effect(() => {
 		if (props.pulse) scale.set(1.25, { duration: 110 }).then(() => scale.set(1, { duration: 180 }));
@@ -89,11 +152,18 @@
 		/>
 	</Container>
 {/if}
-<Container x={props.x} y={props.y + drop.current} scale={scale.current}>
+<Container
+	x={props.x + offset.x}
+	y={props.y + offset.y}
+	scale={scale.current}
+	alpha={Math.min(1, (1 - glide.current) * 2.5)}
+>
 	{#if tier === 'big'}
 		<Circle anchor={0.5} diameter={D * 1.3} backgroundColor={0x7fc8ff} backgroundAlpha={0.25} />
 	{/if}
-	{#if hasArt}
+	{#if isHole}
+		<Graphics draw={drawHole} />
+	{:else if hasArt}
 		<Sprite anchor={0.5} key={`soul.${props.soul.orb}`} width={D * 1.18} height={D * 1.18} />
 	{:else}
 		<Circle
@@ -130,12 +200,14 @@
 	{/if}
 	<Text
 		anchor={0.5}
-		y={props.soul.orb === 'SCATTER' ? 0 : props.soul.orb === 'PURPLE' ? D * 0.31 : D * 0.2}
+		y={props.soul.orb === 'SCATTER' || isHole ? 0 : props.soul.orb === 'PURPLE' ? D * 0.31 : D * 0.2}
+		alpha={isHole ? 0.88 + 0.12 * breath : 1}
 		text={hasArt && props.soul.orb === 'SCATTER' ? '' : label}
 		style={{
-			fill: hasArt ? 0xffffff : look.ink,
+			fill: isHole ? 0xffffff : hasArt ? 0xffffff : look.ink,
 			stroke: hasArt ? { color: 0x0a0614, width: 3 } : undefined,
-			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : props.soul.orb === 'PURPLE' ? D * 0.22 : D * 0.26,
+			dropShadow: isHole ? { color: 0xc9a6ff, blur: 4 + 5 * breath, distance: 0, alpha: 1 } : undefined,
+			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : isHole ? D * 0.25 : props.soul.orb === 'PURPLE' ? D * 0.22 : D * 0.26,
 			fontWeight: '800',
 			fontFamily: 'Arial',
 		}}
