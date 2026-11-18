@@ -136,8 +136,8 @@
 
 {#if s.featureActive}
 	<Container
-		x={layout.x - PLAQUE_W / 2 + R * 0.45}
-		y={layout.y - layout.height / 2 - PLAQUE_H * 0.75}
+		x={context.stateGameDerived.plaqueLayout().x - PLAQUE_W / 2 + R * 0.45}
+		y={context.stateGameDerived.plaqueLayout().y}
 	>
 		<!-- the glass -->
 		<Graphics

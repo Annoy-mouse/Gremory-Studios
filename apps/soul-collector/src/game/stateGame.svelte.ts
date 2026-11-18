@@ -111,9 +111,12 @@ const isFullGrid = () => countOpen(stateGame.unlocked) === POSITIONS;
 // Scatter meter and the cascade / feature plaque need about 130 above the board, so the board sits in what is left.
 const PORTRAIT_TOP = 130;
 const PORTRAIT_BOTTOM_BAR = 230;
+const WIDE_BOTTOM_BAR = 0.145;
 const boardCentreY = () => {
 	const height = stateLayoutDerived.mainLayout().height;
-	if (stateLayoutDerived.layoutType() !== 'portrait') return height * 0.5;
+	// Desktop / landscape: the control bar covers about the bottom 14% of the screen. The 14-row board
+	// is centred in what is left above it, so the bottom row is never under the bar.
+	if (stateLayoutDerived.layoutType() !== 'portrait') return (height * (1 - WIDE_BOTTOM_BAR)) / 2;
 	const free = height - PORTRAIT_TOP - PORTRAIT_BOTTOM_BAR - BOARD_SIZES.height;
 	return PORTRAIT_TOP + Math.max(0, free) / 2 + BOARD_SIZES.height / 2;
 };
@@ -125,6 +128,21 @@ const boardLayout = () => ({
 	pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
 	...BOARD_SIZES,
 });
+
+// Where the feature plaque (and the spins orb on its left end) sits. Phone: above the board.
+// Desktop / landscape: the board fills the height, so the plaque goes to the right of it, at the top.
+const PLAQUE_W = SYMBOL_SIZE * 6.6;
+const PLAQUE_H = SYMBOL_SIZE * 1.15;
+const ORB_R = SYMBOL_SIZE * 1.1;
+const plaqueLayout = () => {
+	const b = boardLayout();
+	if (stateLayoutDerived.layoutType() === 'portrait')
+		return { x: b.x, y: b.y - b.height / 2 - PLAQUE_H * 0.75 };
+	return {
+		x: b.x + b.width / 2 + SYMBOL_SIZE * 0.7 + ORB_R * 0.55 + PLAQUE_W / 2,
+		y: b.y - b.height / 2 + ORB_R + 6,
+	};
+};
 
 const boardRaw = () =>
 	board.map((reel) => reel.reelState.symbols.map((reelSymbol) => reelSymbol.rawSymbol));
@@ -158,6 +176,7 @@ export const stateGameDerived = {
 	isUnlocked,
 	isFullGrid,
 	boardLayout,
+	plaqueLayout,
 	boardRaw,
 	tumbleBoardCombined,
 	scatterLandIndex,

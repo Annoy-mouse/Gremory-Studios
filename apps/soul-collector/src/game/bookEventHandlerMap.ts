@@ -20,7 +20,7 @@ import { SYMBOL_SIZE, SCATTER_LAND_SOUND_MAP } from './constants';
 import { cascadeMoves } from './soulCascade';
 import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
-import { COLS, maskFromBoard, sideOf, toEngineBoard, toSlot, type MathPosition } from './soulBoard';
+import { COLS, OPEN_COLS, maskFromBoard, sideOf, toEngineBoard, toSlot, type MathPosition } from './soulBoard';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 
 const turbo = () => stateBet.isTurbo;
@@ -99,7 +99,8 @@ const anticipate = (count: number) => {
 /** reel anticipation on the deal: once 2 Scatters have landed in earlier columns, the rest spin slow */
 const dealAnticipation = (scatters: MathPosition[]) =>
 	Array.from({ length: COLS }, (_, col) =>
-		scatters.filter(([, c]) => c < col).length >= 2 ? 1 : 0,
+		// never on the 7th column: it is shut in the base game, so a beam there falls on nothing
+		col < OPEN_COLS && scatters.filter(([, c]) => c < col).length >= 2 ? 1 : 0,
 	);
 
 const explode = async (positions: MathPosition[]) => {

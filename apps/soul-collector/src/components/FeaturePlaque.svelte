@@ -70,7 +70,7 @@
 </script>
 
 {#if s.featureActive}
-	<Container x={layout.x} y={layout.y - layout.height / 2 - H * 0.75}>
+	<Container x={context.stateGameDerived.plaqueLayout().x} y={context.stateGameDerived.plaqueLayout().y}>
 		{#if glow.current > 0.02}
 			<Rectangle
 				anchor={0.5}
