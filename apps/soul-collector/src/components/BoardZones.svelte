@@ -15,16 +15,20 @@
 		| { type: 'boardUnlockReset' }
 		| { type: 'boardUnlock'; positions: MathPosition[]; kind?: UnlockKind; from?: MathPosition }
 		| { type: 'boardUnlockAll' }
-		// Earth Bound (math rev 5): only the Earth row is open
-		| { type: 'boardEarthOnly' };
+		// Earth Bound: only the Earth row is open
+		| { type: 'boardEarthOnly' }
+		// A subtle tell that this round will trigger a feature (undefined clears it). Each feature has
+		// its own: see OMEN in the component.
+		| { type: 'boardOmen'; feature?: string };
 </script>
 
 <script lang="ts">
 	// The board's three zones and its locked / open positions (front-end brief, "The board"):
 	//   Heaven rows 0-6: violet-gold glass tiles. Earth row 7: emerald-teal stone with a looping
 	//   energy line. Hell rows 8-13: dark red obsidian. All 98 open: a gold rim glow around the grid.
-	// Locked cells: a faint fog, with ghost souls drifting behind it in about a third of them. When a
-	// cell opens its ghost is freed and rises away, so opening the board feels like freeing souls.
+	// Locked cells have no frame and no fog: lost souls wander freely through that space, sometimes
+	// flaring into a soul's colour as they graze the open board. When a cell opens a soul is freed and
+	// rises away. Before a feature the souls give a subtle tell (OMEN).
 	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
 	import { Container, Graphics, Rectangle } from 'pixi-svelte';
 
@@ -77,6 +81,21 @@
 		return x - Math.floor(x);
 	};
 	const hasGhost = (reel: number, row: number) => seed(reel, row) < 0.36;
+
+	// the lost souls wandering the locked space
+	const WANDERERS = 16;
+	const TEASE = [0x4aa8ff, 0xb07cff, 0xffd54a, 0x4ade80]; // Blue, Hourglass, Golden, Green
+	// The tell for each feature, shown from the deal until the feature starts. `count` souls pulse in
+	// turn in `color` (3 for Soul Collect 3, 4 for Soul Collect 4 ...); `pull` leans every soul toward
+	// Heaven (-1) or Hell (+1).
+	const OMEN: Record<string, { color: number; count: number; pull?: number }> = {
+		SOUL_COLLECT_3: { color: 0xffd54a, count: 3 },
+		SOUL_COLLECT_4: { color: 0xffd54a, count: 4 },
+		PEARLY_GATES: { color: 0xffe9a0, count: 5, pull: -1 },
+		RIVER_STYX: { color: 0xff6a3a, count: 5, pull: 1 },
+		SIX_TO_HEAVEN: { color: 0xffffff, count: 6, pull: -1 },
+	};
+	let omen = $state<{ feature: string; start: number } | undefined>();
 
 	type Fx = {
 		reel: number;
@@ -133,6 +152,9 @@
 		},
 		boardUnlock: ({ positions, kind, from }) =>
 			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined),
+		boardOmen: ({ feature }) => {
+			omen = feature && OMEN[feature] ? { feature, start: performance.now() } : undefined;
+		},
 		boardEarthOnly: () => {
 			context.stateGame.unlocked = Array.from({ length: COLS }, () =>
 				Array.from({ length: ROWS }, (_, row) => row === EARTH_ROW),
@@ -165,25 +187,55 @@
 </script>
 
 <Container>
-	<!-- locked cells: ghosts drifting behind a faint fog -->
+	<!-- the locked space: no frames, no fog. Lost souls wander through it; now and then one flares
+	     into a soul's colour as it grazes the open board (a tease). -->
 	<Graphics
 		draw={(g) => {
-			for (let reel = 0; reel < COLS; reel++)
-				for (let row = 0; row < ROWS; row++) {
-					if (!locked(reel, row) && !waiting(reel, row)) continue;
-					if (hasGhost(reel, row)) {
-						const k = seed(reel, row, 1) * Math.PI * 2;
-						const x = cx(reel) + Math.sin(now / 1700 + k) * S * 0.14;
-						const y = cy(row) + Math.cos(now / 2300 + k) * S * 0.1;
-						const a = 0.28 + 0.14 * Math.sin(now / 900 + k * 2);
-						const c = GHOST[zoneOf(row)];
-						wisp(g, x, y, S * 0.5, c, a, now / 260 + k);
-					}
-					g.roundRect(cellX(reel) + GAP / 2, cellY(row) + GAP / 2, S - GAP, S - GAP, S * 0.12).fill({
-						color: 0x0b0714,
-						alpha: 0.28,
-					});
+			const om = omen ? Math.min(1, (now - omen.start) / 1800) : 0;
+			const tell = omen ? OMEN[omen.feature] : undefined;
+			for (let i = 0; i < WANDERERS; i++) {
+				const a1 = seed(i, 31) * 6.28, a2 = seed(i, 32) * 6.28, a3 = seed(i, 33) * 6.28;
+				const sp = 0.6 + 0.8 * seed(i, 34);
+				// a slow, never-repeating drift over the whole board, a little past its edges
+				let x = width * (0.5 + 0.42 * Math.sin((now / 9000) * sp + a1) + 0.14 * Math.sin((now / 3700) * sp + a2));
+				let y = height * (0.5 + 0.44 * Math.sin((now / 11000) * sp + a2) + 0.1 * Math.sin((now / 4300) * sp + a3));
+				// the tell for Pearly Gates / River Styx / Six to Heaven: the souls lean toward that zone
+				if (tell?.pull) y += tell.pull * S * 1.6 * om;
+				const reel = Math.floor(x / S), row = Math.max(0, Math.min(ROWS - 1, Math.floor(y / S)));
+				const inBoard = reel >= 0 && reel < COLS && y >= 0 && y < height;
+				const overOpen = inBoard && !locked(reel, row);
+				let color = GHOST[zoneOf(row)];
+				let alpha = 0.3 + 0.12 * Math.sin(now / 900 + a1 * 2);
+				let size = S * 0.5;
+
+				// the tease: every so often a soul flares into a soul colour for a moment
+				const period = 9000 + 7000 * seed(i, 35);
+				const cycle = Math.floor((now + a3 * 3000) / period);
+				const t = ((now + a3 * 3000) % period) / 1900;
+				if (t < 1) {
+					const k = Math.sin(t * Math.PI);
+					color = TEASE[(cycle + i) % TEASE.length];
+					alpha += 0.4 * k;
+					size *= 1 + 0.25 * k;
+				} else if (overOpen) {
+					alpha *= 0.45; // under an open tile it fades back
 				}
+
+				// the tell for a coming feature
+				if (tell) {
+					if (i < tell.count) {
+						// that many souls pulse in turn, one after another
+						const beat = ((now - omen!.start) / 520 - i) % (tell.count + 2);
+						if (beat >= 0 && beat < 1) {
+							const k = Math.sin(beat * Math.PI);
+							color = tell.color;
+							alpha += 0.45 * k;
+							size *= 1 + 0.3 * k;
+						}
+					}
+				}
+				wisp(g, x, y, size, color, Math.min(0.95, alpha), now / 260 + a1);
+			}
 		}}
 	/>
 

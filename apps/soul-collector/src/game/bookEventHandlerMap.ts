@@ -187,8 +187,14 @@ const endFeature = () => {
 // --- handlers -----------------------------------------------------------------------------------
 
 export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContext> = {
-	reveal: async (bookEvent: BookEventOfType<'reveal'>) => {
+	reveal: async (bookEvent: BookEventOfType<'reveal'>, { bookEvents }: BookEventContext) => {
 		pendingUnlock = [];
+		// the tell: if this round will start a feature, the wandering souls hint at which one
+		const coming = bookEvents.find((e) => e.type === 'freegame_trigger');
+		eventEmitter.broadcast({
+			type: 'boardOmen',
+			feature: coming?.type === 'freegame_trigger' ? coming.feature : undefined,
+		});
 		Object.assign(stateGame, {
 			scatterCount: 0,
 			anticipation: 0,
@@ -317,6 +323,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	freegame_trigger: async (bookEvent: BookEventOfType<'freegame_trigger'>) => {
 		flushUnlock();
 		stateGame.anticipation = 0; // the wait is over
+		eventEmitter.broadcast({ type: 'boardOmen' });
 		eventEmitter.broadcast({ type: 'boardFlash', strength: 0.8 });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 		stateGame.feature = bookEvent.feature;
