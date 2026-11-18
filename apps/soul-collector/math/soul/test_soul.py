@@ -1356,8 +1356,9 @@ class TestPacingRev3(unittest.TestCase):
         pt = R.PAYTABLE
         for sym in ("J", "Q", "K", "A", "L1", "M1", "H1"):
             v8 = pt[(sym, 8)]
-            self.assertAlmostEqual(pt[(sym, 6)], round(v8 * 0.25, 4), places=3)
-            self.assertAlmostEqual(pt[(sym, 7)], round(v8 * 0.55, 4), places=3)
+            # pays are whole tenths (Stake's RGS takes payouts in steps of 0.1x), so within 0.06x
+            self.assertAlmostEqual(pt[(sym, 6)], v8 * 0.25, delta=0.06)
+            self.assertAlmostEqual(pt[(sym, 7)], v8 * 0.55, delta=0.06)
             self.assertEqual(pt[(sym, 9)], v8)       # sizes 8+ unchanged
 
     def test_there_are_real_sub_one_wins(self):
@@ -1468,7 +1469,7 @@ class TestPacingRev3(unittest.TestCase):
             self.assertTrue(0 < b.payout_multiplier < 100)
             self.assertIsNone(b.triggered_feature)
             pays.add(b.payout_multiplier)
-        self.assertGreaterEqual(len(pays), 4)       # enough distinct values
+        self.assertGreaterEqual(len(pays), 3)       # enough distinct values (pays are whole tenths)
 
     def test_buy_books_never_zero(self):
         rng = random.Random(5)
@@ -1699,3 +1700,20 @@ class TestRev5(unittest.TestCase):
                     self.assertTrue(all(w["symbol"] != R.BASE_SOUL for w in e["wins"]))
             n += len(souls)
         self.assertGreater(n, 400)
+
+
+class TestStakeIncrements(unittest.TestCase):
+    """Stake's RGS only accepts payouts in steps of 0.1x (10 in book units)."""
+
+    def test_paytable_is_whole_tenths(self):
+        for v in R.PAYTABLE.values():
+            self.assertAlmostEqual(v * 10, round(v * 10), places=9)
+            self.assertGreaterEqual(v, 0.1)
+
+    def test_every_round_pays_in_steps_of_ten(self):
+        gs, rng = fresh(), random.Random(11)
+        for mode in gs.config.bet_modes:
+            for d in mode.distributions:
+                for i in range(150):
+                    b = gs.validated_round(_spec(d.criteria, d.conditions, i), rng=rng)
+                    self.assertEqual(b.payout_multiplier % 10, 0, (mode.name, d.criteria, b.payout_multiplier))

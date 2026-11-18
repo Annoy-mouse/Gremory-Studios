@@ -7,7 +7,7 @@
 import type { BetModeMeta } from 'state-shared';
 
 const noAssets = { icon: '', volatility: '', button: '', dialogImage: '', dialogVolatility: '' };
-const RTP = '96.00%';
+const RTP = '96.30%';
 
 const mode = (
 	key: string,
@@ -46,7 +46,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		189_273.6,
 		'buy',
 		'SOUL COLLECT 3',
-		`Starts Soul Collect 3 (3 spins) at 30x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
+		`Starts Soul Collect 3 (5 spins) at 30x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
 		'Soul Collect with 3 Scatters.',
 	),
 	soul_collect_4: mode(
@@ -55,7 +55,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		250_000,
 		'buy',
 		'SOUL COLLECT 4',
-		`Starts Soul Collect 4 (5 spins) at 100x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
+		`Starts Soul Collect 4 (7 spins) at 100x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
 		'Soul Collect with 4 Scatters.',
 	),
 	souls_choice: mode(
@@ -73,7 +73,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		250_000,
 		'buy',
 		'ETERNAL SOUL COLLECT',
-		`Starts Eternal Soul Collect at 500x: 8 spins on the full 98-position grid. RTP ${RTP}.`,
+		`Starts Eternal Soul Collect at 500x: 10 spins on the full 98-position grid. RTP ${RTP}.`,
 		'The top Soul Collect feature.',
 	),
 };

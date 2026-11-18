@@ -11,7 +11,7 @@ Up to 6 scatters can land in a round. Scatters can also land on cascade refills 
 
 Scatters landing inside a feature upgrade it up the ladder:
 - 3 → 4: +2 spins, same grid
-- 4 → 5: Pearly Gates +2 / River Styx +1
+- 4 → 5: Pearly Gates +1 spin and all of Heaven opens / River Styx opens all of Hell
 - 5 → 6: Six to Heaven (+1 from Pearly Gates / +2 from River Styx), full grid
 
 Held souls stay when upgrading.
@@ -23,7 +23,7 @@ _TODO: "shown before purchase" wording._
 
 | Feature | Cost | Max win |
 |---|---|---|
-| Soul Collect 3 | 30x | 189,273.6x |
+| Soul Collect 3 | 30x | 250,000x |
 | Soul Collect 4 | 100x | 250,000x |
 | Soul's Choice | 200x | 250,000x |
 | Eternal Soul Collect | 500x | 250,000x |
@@ -34,4 +34,4 @@ Soul's Choice: scatters can upgrade the feature. _TODO: final wording._
 Base game max win 250,000x.
 
 ## RTP
-96.00% for all modes.
+96.30% for all modes.

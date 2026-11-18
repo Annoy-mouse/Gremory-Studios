@@ -23,7 +23,7 @@ class _D:
 class _BM:
     def __init__(s, n, dists): s._n, s._distributions = n, dists
     def get_name(s): return s._n
-    def get_rtp(s): return 0.96
+    def get_rtp(s): return 0.963
 
 
 class _Cfg:
@@ -51,7 +51,7 @@ class TestOptimizationSetup(unittest.TestCase):
     def test_rtp_sums_to_target_per_mode(self):
         for name, v in self.opt.items():
             self.assertAlmostEqual(
-                sum(c["rtp"] for c in v["conditions"].values()), 0.96, places=5,
+                sum(c["rtp"] for c in v["conditions"].values()), 0.963, places=5,
                 msg=name)
 
     def test_exact_fences_come_first(self):

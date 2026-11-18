@@ -1,4 +1,4 @@
-// Soul Collector book events, exactly as the math writes them (math/soul/run.py, docs/SCATTER_EVENTS_REV4.md).
+// Soul Collector book events, exactly as the math writes them (math/soul/run.py, docs/SCATTER_EVENTS.md).
 // The RGS sends these unchanged; the handlers in bookEventHandlerMap.ts adapt them to the engine.
 //
 // Conventions from the math:

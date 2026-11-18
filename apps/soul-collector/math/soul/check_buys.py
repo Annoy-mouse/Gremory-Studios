@@ -2,7 +2,7 @@
 SOUL COLLECTOR - check the optimised buys against BUY_TARGETS (run after the optimizer)
 =======================================================================================
 Reads library/publish_files/lookUpTable_<mode>_0.csv and checks, for every feature buy:
-  * RTP 96.0%
+  * RTP 96.3%
   * pays back its price on 20-30% of buys
   * a typical (median) buy returns 40-60% of its price
   * the max win is at most 250,000x
@@ -46,7 +46,7 @@ def main():
     for mode in COST:
         s = stats(mode)
         problems = []
-        if abs(s["rtp"] - 0.96) > 0.0005:
+        if abs(s["rtp"] - 0.963) > 0.0005:
             problems.append(f"RTP {s['rtp']*100:.3f}%")
         if not PAYS_BACK[0] <= s["pays_back"] <= PAYS_BACK[1]:
             problems.append(f"pays back {s['pays_back']*100:.1f}% (target 20-30%)")

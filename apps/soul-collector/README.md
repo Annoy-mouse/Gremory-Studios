@@ -2,13 +2,10 @@
 
 Soul Collector is a Gremory Studios cascade (cluster-pays) slot built on the Gremory Engine. Clusters of 6 or more
 pay; Scatters land on the opening grid and on cascade refills, stay fixed, and climb a feature ladder (Soul Collect →
-Pearly Gates / River Styx → Six to Heaven on the full 98-cell grid). Five modes, all at 96.00% RTP, 250,000× max win.
+Pearly Gates / River Styx → Six to Heaven on the full 98-cell grid). Five modes, all at 96.30% RTP, 250,000× max win.
 
-> **Status:** the math is at rev 4 (books generated and optimized, all modes 96.00%, `check_books` OK; see
-> [docs/math-status.md](docs/math-status.md)). The app is set up like Santa Paws (Gremory HUD, Stake requirements,
-> local RGS). The base game now plays Soul Collector's own events on the 7 x 14 board; art, sounds and the
-> feature presentation are still placeholders or the engine's **cluster sample**. Next is wiring
-> in Soul Collector's own events and art; see [docs/TODO.md](docs/TODO.md).
+> **Status:** the math is final (all modes 96.30%, Stake's upload verifier passes; see
+> [math/FINAL.md](math/FINAL.md)). The game plays every event of that math; art and sounds are still placeholders.
 
 Formerly called Soulfall.
 

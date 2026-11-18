@@ -199,8 +199,10 @@ def _tiny_menu():
 
 
 def _paytable():
-    return {(sym, n): min(WINCAP, round(BANDED_GRID[sym][n] * PAYTABLE_SCALE
-                                        * SMALL_CLUSTER_FACTOR.get(n, 1.0), 4))
+    # Stake's RGS only accepts payouts in steps of 0.1x (10 in book units), so every pay is a
+    # whole number of tenths, and never less than 0.1x
+    return {(sym, n): min(WINCAP, max(0.1, round(BANDED_GRID[sym][n] * PAYTABLE_SCALE
+                                                 * SMALL_CLUSTER_FACTOR.get(n, 1.0), 1)))
             for sym in BANDED_GRID for n in range(MIN_CLUSTER, MAX_CLUSTER + 1)}
 
 
@@ -223,7 +225,7 @@ NEIGHBOURS = ((-1, 0), (1, 0), (0, -1), (0, 1))
 ZERO_TEASE_SCATTER = 0.20     # exactly 2 Scatters on the board
 ZERO_TEASE_CLUSTER = 0.20     # a 5-cluster, one short of a win
 
-TARGET_RTP = 0.96
+TARGET_RTP = 0.963          # 0.3% above Stake's 96.0% minimum, as a safety margin
 BUY_COSTS = {
     "soul_collect_3": 30.0,
     "soul_collect_4": 100.0,
@@ -1523,8 +1525,8 @@ if __name__ == "__main__":
     OptimizationSetup(config)      # attaches + verifies config.opt_params
     gamestate = GameState(config)
 
-    num_sim_args = {mode.get_name(): 100000 for mode in config.bet_modes}
-    num_sim_args["base"] = 200000
+    num_sim_args = {mode.get_name(): 250000 for mode in config.bet_modes}
+    num_sim_args["base"] = 500000
 
     create_books(gamestate, config, num_sim_args, batch_size=10000,
                  threads=1, compress=True, profiling=False)

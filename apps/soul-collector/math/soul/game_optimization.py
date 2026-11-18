@@ -15,7 +15,7 @@ HOW THE FENCES WORK (read from the SDK's Rust optimizer)
 * A fence with hr="x" takes the leftover probability (1 - sum of the other
   fences' 1/hr); so does the exact-zero fence. At most ONE leftover fence per
   mode.
-* Sum of fence RTPs == 0.96 per mode (checked by verify_optimization_input).
+* Sum of fence RTPs == MODE_RTP (0.963) per mode (checked by verify_optimization_input).
 
 STATUS
 ------
@@ -38,7 +38,7 @@ except ImportError:                                   # pragma: no cover
         verify_optimization_input)
 
 WINCAP = 250000.0
-MODE_RTP = Decimal("0.96")
+MODE_RTP = Decimal("0.963")      # 0.3% above Stake's 96.0% minimum, as a safety margin
 
 # ----------------------------------------------------------------------------
 # PROPOSED fence table.  name -> (1-in-N hit rate, target average win in x bet)
@@ -55,7 +55,7 @@ BASE_FENCES = {                         # rev 5: rebalanced for base Blue Souls 
     "river_styx":     (22000,   300.0),
     "six_to_heaven":  (150000,  500.0),
 }
-BASE_LOW_HR = 14.0                    # base_low RTP is the residual to 0.96
+BASE_LOW_HR = 14.0                    # base_low RTP is the residual to MODE_RTP
 BASE_WINCAP_RTP = Decimal("0.025")    # exact 250000x  -> 1 in 10,000,000
 
 # Soul's Choice: branch odds are set HERE, by hit rate (exactly 40/27/27/6).
@@ -205,7 +205,7 @@ def buy_mode(mode):
 def souls_choice_mode():
     rtps = {k: _r5(MYSTERY_ODDS[k] * MYSTERY_TARGET_MEAN[k] / MYSTERY_COST)
             for k in MYSTERY_ODDS}
-    # residual goes to the largest fence so the sum is exactly 0.96
+    # residual goes to the largest fence so the sum is exactly MODE_RTP
     rtps["souls_choice_pearly_gates"] += MODE_RTP - sum(rtps.values())
     conds = {}
     for k in MYSTERY_ODDS:
