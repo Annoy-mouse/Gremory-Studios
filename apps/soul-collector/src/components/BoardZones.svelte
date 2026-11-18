@@ -31,7 +31,8 @@
 	// flaring into a soul's colour as they graze the open board. When a cell opens a soul is freed and
 	// rises away. Before a feature the souls give a subtle tell (OMEN).
 	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
-	import { Container, Graphics, Rectangle } from 'pixi-svelte';
+	import { Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
+	import { soulSfx } from '../game/soulSfx';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -153,6 +154,19 @@
 		fx = [...fx, ...added];
 		freed = [...freed, ...ghosts];
 	};
+	// how many columns (6, or 7 in Six to Heaven) have every cell of a zone open; 0 = the zone isn't fully open
+	const zoneCols = (rowFrom: number, rowTo: number) => {
+		const open = (reel: number) => {
+			for (let row = rowFrom; row < rowTo; row++)
+				if (!context.stateGameDerived.isUnlocked(reel, row) || waiting(reel, row)) return false;
+			return true;
+		};
+		for (let reel = 0; reel < OPEN_COLS; reel++) if (!open(reel)) return 0;
+		return open(OPEN_COLS) ? COLS : OPEN_COLS;
+	};
+	const heavenCols = $derived(zoneCols(0, EARTH_ROW));
+	const hellCols = $derived(zoneCols(EARTH_ROW + 1, ROWS));
+
 	const waiting = (reel: number, row: number) =>
 		fx.some((f) => f.reel === reel && f.row === row && f.start > now);
 
@@ -162,8 +176,10 @@
 			fx = [];
 			freed = [];
 		},
-		boardUnlock: ({ positions, kind, from }) =>
-			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined),
+		boardUnlock: ({ positions, kind, from }) => {
+			if (kind === 'heaven' || kind === 'hell') soulSfx('gates_open');
+			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined);
+		},
 		boardOmen: ({ feature }) => {
 			omen = feature && OMEN[feature] ? { feature, start: performance.now() } : undefined;
 		},
@@ -175,6 +191,7 @@
 			freed = [];
 		},
 		boardUnlockAll: ({ columns }) => {
+			soulSfx('gates_open');
 			const cols = columns ?? OPEN_COLS;
 			const cells = (lo: number, hi: number) =>
 				fullMask()
@@ -257,6 +274,21 @@
 		}}
 	/>
 
+	<!-- PLACEHOLDER zone pictures: once every Heaven (or Hell) cell is open, its picture shows through the tiles -->
+	{#if heavenCols}
+		<Sprite key="zone.heaven" x={0} y={0} width={heavenCols * S} height={EARTH_ROW * S} alpha={0.9} />
+	{/if}
+	{#if hellCols}
+		<Sprite
+			key="zone.hell"
+			x={0}
+			y={cellY(EARTH_ROW + 1)}
+			width={hellCols * S}
+			height={(ROWS - EARTH_ROW - 1) * S}
+			alpha={0.9}
+		/>
+	{/if}
+
 	{#each Array.from({ length: COLS }) as _, reel}
 		{#each Array.from({ length: ROWS }) as __, row}
 			{#if context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row)}
@@ -268,7 +300,11 @@
 					height={S - GAP}
 					borderRadius={S * 0.12}
 					backgroundColor={TILE[zone].fill}
-					backgroundAlpha={zone === 'hell' ? 0.85 : 0.6}
+					backgroundAlpha={(zone === 'heaven' && heavenCols) || (zone === 'hell' && hellCols)
+						? 0.22
+						: zone === 'hell'
+							? 0.85
+							: 0.6}
 					borderColor={TILE[zone].edge}
 					borderWidth={1.5}
 					borderAlpha={0.8}

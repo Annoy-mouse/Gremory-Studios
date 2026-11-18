@@ -37,10 +37,14 @@
 	import FreeSpinCounter from './FreeSpinCounter.svelte';
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
 	import Transition from './Transition.svelte';
+	import { preloadSoulSfx } from '../game/soulSfx';
 
 	const context = getContext();
 
-	onMount(() => (context.stateLayout.showLoadingScreen = true));
+	onMount(() => {
+		context.stateLayout.showLoadingScreen = true;
+		preloadSoulSfx();
+	});
 
 	// Gremory HUD (components-ui-html/src/hud): its adapter, so the game can tell it when a feature triggers
 	let hud = $state<ReturnType<typeof createEngineHudAdapter> | undefined>();

@@ -20,6 +20,7 @@ import { SYMBOL_SIZE, SCATTER_LAND_SOUND_MAP } from './constants';
 import { cascadeMoves } from './soulCascade';
 import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
+import { featureBed, soulSfx } from './soulSfx';
 import { COLS, OPEN_COLS, maskFromBoard, sideOf, toEngineBoard, toSlot, type MathPosition } from './soulBoard';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 
@@ -179,6 +180,7 @@ const heartbeat = (remaining: number) => {
 
 const endFeature = () => {
 	heartbeat(99);
+	featureBed(false);
 	stateGame.featureActive = false;
 	stateGame.souls = {};
 	stateGame.banked = 0;
@@ -300,11 +302,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the cascade board already holds the new Scatters: play their land and fill the meter
 		for (const p of bookEvent.positions) slotSymbol(p).symbolState = 'land';
 		stateGame.scatterCount = bookEvent.scatterCount;
-		const n = Math.max(
-			1,
-			Math.min(5, bookEvent.scatterCount),
-		) as keyof typeof SCATTER_LAND_SOUND_MAP;
-		eventEmitter.broadcast({ type: 'soundOnce', name: SCATTER_LAND_SOUND_MAP[n] });
+		soulSfx('scatter_ping'); // replaces the sample's rising Scatter stops
 		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: bookEvent.scatterCount });
 		anticipate(bookEvent.scatterCount);
 		await wait(turbo() ? 150 : 450);
@@ -365,6 +363,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.spinsLeft = bookEvent.remainingSpins;
 		stateGame.gameType = 'freegame'; // the background cross-fades to the feature scene
 		stateGame.featureActive = true;
+		featureBed(true);
 		await beat(400);
 	},
 
@@ -392,7 +391,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				stateGame.spinsLeft = e.remainingSpins;
 				heartbeat(e.remainingSpins);
 				eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
-				eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_up' });
+				soulSfx('hourglass');
 				await beat(1100); // the sand pours into the Spins Left orb
 				break;
 			case 'GOLDEN':
@@ -443,10 +442,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// value-weighted sound: small Blue Souls tick quietly, big ones land heavy
 		const big = e.orb === 'BLUE' && e.value >= 2000;
 		const small = e.orb === 'BLUE' && e.value < 100;
-		eventEmitter.broadcast({
-			type: 'soundOnce',
-			name: big ? 'sfx_multiplier_explosion_a' : small ? 'sfx_symbols_landing' : 'sfx_winlevel_small',
-		});
+		// each kind of soul has its own sound; the Hourglass played its own above
+		if (e.orb === 'BLACK') soulSfx('souls_fade');
+		else if (e.orb === 'GOLDEN') soulSfx('gates_open', 0.8);
+		else if (e.orb !== 'PURPLE')
+			soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);
 		await beat(small ? 180 : 300);
 	},
 
@@ -479,10 +479,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		hold(e.position, { orb: 'BLUE', value: e.value });
 		const big = e.value >= 2000;
 		const small = e.value < 100;
-		eventEmitter.broadcast({
-			type: 'soundOnce',
-			name: big ? 'sfx_multiplier_explosion_a' : small ? 'sfx_symbols_landing' : 'sfx_winlevel_small',
-		});
+		soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);
 		await beat(big ? 900 : 350);
 		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: e.runningRoundPayout, animate: true });
@@ -514,7 +511,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			// the feature isn't over: the orb refills
 			stateGame.spinsLeft = e.remainingSpins;
 			eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
-			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_up' });
+			soulSfx('hourglass');
 			await beat(1100);
 		} else {
 			// every Blue Soul is multiplied: a red pulse reaches each one

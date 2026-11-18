@@ -7,6 +7,10 @@ const soulArt = {
 	'soul.GREEN': { type: 'sprite', src: new URL('../assets/souls/GREEN.png', import.meta.url).href },
 	'soul.PURPLE': { type: 'sprite', src: new URL('../assets/souls/PURPLE.png', import.meta.url).href },
 	'soul.GOLDEN': { type: 'sprite', src: new URL('../assets/souls/GOLDEN.png', import.meta.url).href },
+	'soul.BLACK': { type: 'sprite', src: new URL('../assets/souls/BLACK.png', import.meta.url).href },
+	// PLACEHOLDER zone pictures, shown behind Heaven / Hell once the whole zone is open (BoardZones)
+	'zone.heaven': { type: 'sprite', src: new URL('../assets/zones/zone_heaven.jpg', import.meta.url).href },
+	'zone.hell': { type: 'sprite', src: new URL('../assets/zones/zone_hell.jpg', import.meta.url).href },
 	'soul.SCATTER': { type: 'sprite', src: new URL('../assets/souls/SCATTER.png', import.meta.url).href },
 } as const;
 

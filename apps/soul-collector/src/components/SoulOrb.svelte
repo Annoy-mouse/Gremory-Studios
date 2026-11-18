@@ -44,7 +44,7 @@
 	});
 
 	// souls that have a picture (assets.ts `soul.<ORB>`); the rest keep the drawn disc
-	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'SCATTER']);
+	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'BLACK', 'SCATTER']);
 	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;
