@@ -7,14 +7,15 @@
 	 * golden = a gold burst from the Golden Soul; heaven = light pouring down from above;
 	 * hell = fire rising from below; all = the full grid (Heaven pours, Hell burns, together).
 	 */
-	export type UnlockKind = 'cluster' | 'blue' | 'golden' | 'heaven' | 'hell' | 'all';
+	export type UnlockKind = 'cluster' | 'blue' | 'golden' | 'heaven' | 'hell' | 'all' | 'seventh';
 
 	// Sent by the book handlers (unlock, soul GOLDEN, feature upgrades, freegame_trigger, ...).
 	// Positions are [row, col], exactly as the math writes them. `from` is the soul that opened them.
 	export type EmitterEventBoardZones =
 		| { type: 'boardUnlockReset' }
 		| { type: 'boardUnlock'; positions: MathPosition[]; kind?: UnlockKind; from?: MathPosition }
-		| { type: 'boardUnlockAll' }
+		// columns 7 = the whole grid (Six to Heaven only), 6 = everything but the 7th column
+		| { type: 'boardUnlockAll'; columns?: number }
 		// Earth Bound: only the Earth row is open
 		| { type: 'boardEarthOnly' }
 		// A subtle tell that this round will trigger a feature (undefined clears it). Each feature has
@@ -41,6 +42,7 @@
 		EARTH_ROW,
 		fromMath,
 		fullMask,
+		OPEN_COLS,
 		openingMask,
 		zoneOf,
 		type Zone,
@@ -59,7 +61,7 @@
 	const GAP = 2;
 	const LINE_PERIOD_MS = 2400;
 	const STAGGER_MS = 70; // Heaven pours row by row from the top, Hell burns row by row from the bottom
-	const FX_MS: Record<Exclude<UnlockKind, 'all'>, number> = {
+	const FX_MS: Record<Exclude<UnlockKind, 'all' | 'seventh'>, number> = {
 		cluster: 600,
 		blue: 900,
 		golden: 900,
@@ -101,7 +103,7 @@
 		reel: number;
 		row: number;
 		start: number;
-		kind: Exclude<UnlockKind, 'all'>;
+		kind: Exclude<UnlockKind, 'all' | 'seventh'>;
 		from?: { reel: number; row: number };
 	};
 	let fx = $state<Fx[]>([]);
@@ -117,6 +119,7 @@
 		return () => cancelAnimationFrame(frame);
 	});
 
+	const SEVENTH_WAIT_MS = 1100;
 	const delayOf = (kind: Fx['kind'], row: number) =>
 		kind === 'heaven' ? row * STAGGER_MS : kind === 'hell' ? (ROWS - 1 - row) * STAGGER_MS : 0;
 
@@ -133,8 +136,17 @@
 		const ghosts: { reel: number; row: number; start: number }[] = [];
 		for (const c of fresh) {
 			context.stateGame.unlocked[c.reel][c.row] = true;
-			const k: Fx['kind'] = kind === 'all' ? (c.row <= EARTH_ROW ? 'heaven' : 'hell') : kind;
-			const start = t0 + delayOf(k, c.row);
+			const k: Fx['kind'] =
+				kind === 'seventh'
+					? 'golden'
+					: kind === 'all'
+						? c.row <= EARTH_ROW
+							? 'heaven'
+							: 'hell'
+						: kind;
+			// the 7th column waits for the rest of the grid, then runs down the column cell by cell
+			const start =
+				t0 + (kind === 'seventh' ? SEVENTH_WAIT_MS + c.row * STAGGER_MS : delayOf(k, c.row));
 			added.push({ ...c, start, kind: k, from });
 			if (hasGhost(c.reel, c.row)) ghosts.push({ ...c, start });
 		}
@@ -156,15 +168,21 @@
 			omen = feature && OMEN[feature] ? { feature, start: performance.now() } : undefined;
 		},
 		boardEarthOnly: () => {
-			context.stateGame.unlocked = Array.from({ length: COLS }, () =>
-				Array.from({ length: ROWS }, (_, row) => row === EARTH_ROW),
+			context.stateGame.unlocked = Array.from({ length: COLS }, (_, reel) =>
+				Array.from({ length: ROWS }, (_, row) => reel < OPEN_COLS && row === EARTH_ROW),
 			);
 			fx = [];
 			freed = [];
 		},
-		boardUnlockAll: () => {
-			const all = fullMask().flatMap((reel, r) => reel.map((_, row) => ({ reel: r, row })));
-			open(all, 'all');
+		boardUnlockAll: ({ columns }) => {
+			const cols = columns ?? OPEN_COLS;
+			const cells = (lo: number, hi: number) =>
+				fullMask()
+					.flatMap((reel, r) => reel.map((_, row) => ({ reel: r, row })))
+					.filter((c) => c.reel >= lo && c.reel < hi);
+			open(cells(0, Math.min(cols, OPEN_COLS)), 'all');
+			// Six to Heaven: the 7th column is the surprise. It opens last, in gold, top to bottom.
+			if (cols > OPEN_COLS) open(cells(OPEN_COLS, cols), 'seventh');
 		},
 	});
 

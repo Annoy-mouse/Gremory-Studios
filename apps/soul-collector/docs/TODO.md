@@ -32,7 +32,7 @@
 - [x] Cascade animation: symbols fall as the math moves them (`soulCascade.ts`, checked against 1,372 real cascades)
 - [ ] Late scatter landing + feature upgrade sequence (3→4→5→6 ladder)
 - [x] Pearly Gates / River Styx tie-break presentation (5 scatters): souls land on the scales, the heavier side wins
-- [ ] Six to Heaven full 98-cell grid
+- [x] Six to Heaven full 98-cell grid: the 7th column opens only here, last and in gold
 - [x] Soul's Choice reveal (40 / 27 / 27 / 6), placeholder look
 - [ ] Final bonus buy texts and volatility ratings
 - [ ] Title / loading screen with Soul Collector key art

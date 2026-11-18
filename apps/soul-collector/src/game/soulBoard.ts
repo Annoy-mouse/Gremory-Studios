@@ -31,8 +31,12 @@ export const openingMask = (): boolean[][] =>
 		),
 	);
 
-export const fullMask = (): boolean[][] =>
-	Array.from({ length: COLS }, () => Array(ROWS).fill(true));
+/** the 7th column (reel 6) opens only in Six to Heaven; everything else plays six columns wide */
+export const OPEN_COLS = 6;
+
+/** every cell of the first `columns` reels (7 = the whole grid, 6 = all but the 7th column) */
+export const fullMask = (columns: number = COLS): boolean[][] =>
+	Array.from({ length: COLS }, (_, reel) => Array(ROWS).fill(reel < columns));
 
 export const countOpen = (mask: boolean[][]) =>
 	mask.reduce((n, reel) => n + reel.filter(Boolean).length, 0);

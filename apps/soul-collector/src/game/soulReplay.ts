@@ -17,7 +17,9 @@ const opening = (): boolean[][] =>
 	Array.from({ length: COLS }, (_, c) =>
 		Array.from({ length: ROWS }, (_, r) => c <= 5 && r >= 5 && r <= 9),
 	);
-const full = (): boolean[][] => Array.from({ length: COLS }, () => Array(ROWS).fill(true));
+// the 7th column opens only in Six to Heaven: `columns` comes from the math (6 or 7)
+const full = (columns = COLS): boolean[][] =>
+	Array.from({ length: COLS }, (_, c) => Array(ROWS).fill(c < columns));
 const maskOf = (board: (string | null)[][]): boolean[][] =>
 	Array.from({ length: COLS }, (_, c) => board.map((row) => row[c] !== null));
 const k = (r: number, c: number) => `${r},${c}`;
@@ -96,15 +98,15 @@ export const step = (s: SoulRound, e: AnyEvent): SoulRound => {
 			if (e.upgrade) {
 				s.feature = e.upgrade.to;
 				s.spinsLeft = e.upgrade.remainingSpins;
-				if (e.upgrade.fullGrid) s.mask = full();
+				if (e.upgrade.fullGrid) s.mask = full(e.upgrade.columns);
 				else open(s, e.upgrade.openedPositions);
 			}
 			break;
 		case 'freegame_trigger': {
 			s.feature = e.feature;
 			if (e.feature === 'SOUL_COLLECT_3') s.mask = opening();
-			if (e.earthOnly) s.mask = full().map((reel) => reel.map((_, row) => row === EARTH_ROW));
-			if (e.fullGrid) s.mask = full();
+			if (e.earthOnly) s.mask = full(6).map((reel) => reel.map((open, row) => open && row === EARTH_ROW));
+			if (e.fullGrid) s.mask = full(e.columns);
 			if (e.openedPositions) open(s, e.openedPositions);
 			s.souls = {};
 			(s.board ?? []).forEach((row, r) =>

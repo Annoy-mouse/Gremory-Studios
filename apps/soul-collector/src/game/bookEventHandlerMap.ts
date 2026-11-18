@@ -284,8 +284,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				tieBreak: up.tieBreak,
 				split: split(bookEvent),
 				fullGrid: up.fullGrid,
+				columns: up.columns,
 			});
-			if (up.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll' });
+			if (up.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll', columns: up.columns });
 			else if (up.openedPositions.length)
 				eventEmitter.broadcast({
 					type: 'boardUnlock',
@@ -334,15 +335,17 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			tieBreak: bookEvent.tieBreak,
 			split: split(bookEvent),
 			fullGrid: bookEvent.fullGrid,
+			columns: bookEvent.columns,
 			earthOnly: bookEvent.earthOnly,
 		});
-		// the feature's cells (run.py): Soul Collect 3 plays on the opening 30, full-grid features on all
-		// 98, Earth Bound on the Earth row only, the rest keep what the base round opened; Pearly Gates
+		// the feature's cells (run.py): Soul Collect 3 plays on the opening 30, Six to Heaven on all 98 (the only
+		// feature that opens the 7th column), Eternal on the six columns (84), Earth Bound on the Earth row only, the rest keep what the base round opened; Pearly Gates
 		// then opens all of Heaven (light pours down) and River Styx all of Hell (fire rises)
 		if (bookEvent.feature === 'SOUL_COLLECT_3')
 			eventEmitter.broadcast({ type: 'boardUnlockReset' });
 		if (bookEvent.earthOnly) eventEmitter.broadcast({ type: 'boardEarthOnly' });
-		if (bookEvent.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll' });
+		if (bookEvent.fullGrid)
+			eventEmitter.broadcast({ type: 'boardUnlockAll', columns: bookEvent.columns });
 		if (bookEvent.openedPositions?.length)
 			eventEmitter.broadcast({
 				type: 'boardUnlock',

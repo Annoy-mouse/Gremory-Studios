@@ -12,7 +12,8 @@ Up to 6 scatters can land in a round. Scatters can also land on cascade refills 
 Scatters landing inside a feature upgrade it up the ladder:
 - 3 → 4: +2 spins, same grid
 - 4 → 5: Pearly Gates +1 spin and all of Heaven opens / River Styx opens all of Hell
-- 5 → 6: Six to Heaven (+1 from Pearly Gates / +2 from River Styx), full grid
+- 5 → 6: Six to Heaven (+1 from Pearly Gates / +2 from River Styx), the whole grid, including the 7th column
+- The 7th column opens only in Six to Heaven. Every other feature, and the base game, plays six columns wide.
 
 Held souls stay when upgrading.
 

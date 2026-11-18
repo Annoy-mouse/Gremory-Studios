@@ -22,7 +22,7 @@ with the FINAL scatterCount / Heaven / Hell split and `tieBreak`.
       "unlockedPositions":30 } }
 
 Ladder: 3->4 (+2 spins, same grid), 4->5 (Pearly Gates +2 / River Styx +1; 3+ Heaven/Hell rule,
-otherwise 40/60 tie-break; same grid), 5->6 (Six to Heaven, +1 from Pearly / +2 from River, full 98-cell grid).
+otherwise 40/60 tie-break; same grid), 5->6 (Six to Heaven, +1 from Pearly / +2 from River, full 98-cell grid: the only feature that opens the 7th column; every trigger and upgrade event carries `columns`, 7 here and 6 everywhere else).
 Spins added = difference in starting spins. Held souls stay. The landed Scatter occupies its cell.
 Six to Heaven and Eternal Soul Collect never receive landings (6 is the cap; Eternal is fixed).
 Buy modes: no late landings in the base cascade (the purchase is fixed); in-feature upgrades still apply

@@ -91,12 +91,24 @@
 />
 
 <Story
-	name="emitterEvent: boardUnlockAll (full grid, gold rim)"
+	name="emitterEvent: boardUnlockAll (Six to Heaven: the 7th column opens, gold rim)"
 	args={templateArgs({
 		skipLoadingScreen: true,
 		data: {},
 		action: async () => {
-			eventEmitter.broadcast({ type: 'boardUnlockAll' });
+			eventEmitter.broadcast({ type: 'boardUnlockAll', columns: 7 });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="emitterEvent: boardUnlockAll (Eternal: six columns, 7th stays shut)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			eventEmitter.broadcast({ type: 'boardUnlockAll', columns: 6 });
 		},
 	})}
 	{template}

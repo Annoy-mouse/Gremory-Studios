@@ -80,6 +80,8 @@ type ScatterUpgrade = {
 	addedSpins: number;
 	remainingSpins: number;
 	fullGrid: boolean;
+	// how many columns the feature plays on: 7 in Six to Heaven, 6 everywhere else
+	columns: number;
 	openedPositions: MathPosition[];
 	unlockedPositions: number;
 };
@@ -102,6 +104,8 @@ type BookEventFreegameTrigger = {
 	startingSpins: number;
 	remainingSpins: number;
 	fullGrid: boolean;
+	// how many columns the feature plays on: 7 in Six to Heaven, 6 everywhere else
+	columns: number;
 	unlockedPositions: number;
 	mystery_selected?: string;
 	// math rev 5: Pearly Gates opens all of Heaven, River Styx all of Hell (cells opened at the start);

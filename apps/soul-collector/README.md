@@ -2,7 +2,7 @@
 
 Soul Collector is a Gremory Studios cascade (cluster-pays) slot built on the Gremory Engine. Clusters of 6 or more
 pay; Scatters land on the opening grid and on cascade refills, stay fixed, and climb a feature ladder (Soul Collect →
-Pearly Gates / River Styx → Six to Heaven on the full 98-cell grid). Five modes, all at 96.30% RTP, 250,000× max win.
+Pearly Gates / River Styx → Six to Heaven on the full 98-cell grid, the only feature that opens the 7th column). Five modes, all at 96.30% RTP, 250,000× max win.
 
 > **Status:** the math is final (all modes 96.30%, Stake's upload verifier passes; see
 > [math/FINAL.md](math/FINAL.md)). The game plays every event of that math; art and sounds are still placeholders.

@@ -97,7 +97,9 @@ All in `soul/run.py` and `soul/game_optimization.py`:
 - **Base Blue Souls** (symbol `BS`, event `baseSoul`): land on any open cell, pay 0.2x-50x at once, open the 2-3
   nearest locked cells, stay until the spin ends.
 - **Feature ladder** (starting spins): Soul Collect 3 5, Soul Collect 4 7, Pearly Gates 8 (opens all of Heaven),
-  River Styx 7 (opens all of Hell), Six to Heaven 9 and Eternal 10 (full grid).
+  River Styx 7 (opens all of Hell), Six to Heaven 9 (the whole grid, all 98 cells) and Eternal 10 (every cell of the six columns, 84).
+  **The 7th column opens only in Six to Heaven.** Clusters, Blue Souls, Golden Souls, Pearly Gates,
+  River Styx, Earth Bound and Eternal never open it.
 - **Hourglass (Purple)** is a rare retrigger: 3% of landed souls, +1 or +2 spins.
 - **Black Soul** comes when the board is crowded (fewer free cells than the next spin could fill, spins
   remaining): it banks every Blue Soul and reopens their cells, so no spin is played on a full board.

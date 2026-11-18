@@ -670,9 +670,9 @@ class TestBuys(unittest.TestCase):
         self.assertEqual(book.mystery_selected_branch, "nothing")
         self.assertEqual(book.triggered_feature, "SOUL_COLLECT_3")
 
-    def test_eternal_starts_98_and_8_spins(self):
+    def test_eternal_starts_on_six_columns_with_10_spins(self):
         c = self._mode("eternal_soul_collect").distributions[0].conditions
-        self.assertEqual(c["unlocked_positions"], 98)
+        self.assertEqual(c["unlocked_positions"], 84)
         self.assertEqual(c["starting_spins"], 10)
         self.assertTrue(c["full_grid"])
 
@@ -1625,7 +1625,7 @@ if __name__ == "__main__":
     unittest.main(verbosity=2)
 
 
-class TestRev5(unittest.TestCase):
+class TestFeatureRules(unittest.TestCase):
     """Rev 5: no cascade multiplier, base Blue Souls, Earth Bound, Heaven / Hell
     openings, Judgement, stronger Hourglass."""
 
@@ -1654,11 +1654,11 @@ class TestRev5(unittest.TestCase):
     def test_pearly_gates_opens_heaven_river_styx_opens_hell(self):
         gs = self.gs
         mask, opened = gs._feature_mask("PEARLY_GATES", gs._initial_mask())
-        self.assertTrue(all(mask[r][c] for r in range(R.EARTH_ROW) for c in range(R.MAX_COLS)))
+        self.assertTrue(all(mask[r][c] for r in range(R.EARTH_ROW) for c in range(R.OPEN_COLS)))
         self.assertTrue(opened and all(r < R.EARTH_ROW for r, _ in opened))
         mask, opened = gs._feature_mask("RIVER_STYX", gs._initial_mask())
         self.assertTrue(all(mask[r][c] for r in range(R.EARTH_ROW + 1, R.MAX_ROWS)
-                            for c in range(R.MAX_COLS)))
+                            for c in range(R.OPEN_COLS)))
         self.assertTrue(opened and all(r > R.EARTH_ROW for r, _ in opened))
 
     def test_judgement_rules(self):
@@ -1740,3 +1740,42 @@ class TestBlackClearsCrowdedBoard(unittest.TestCase):
                             held.add(tuple(e["position"]))
                     if e["type"] == "featureSpin" and feature != "PEARLY_GATES":
                         self.assertLess(len(held), R.MAX_POSITIONS, (feature, i))
+
+
+class TestSeventhColumn(unittest.TestCase):
+    """The 7th column (index 6) opens only in Six to Heaven."""
+
+    def _cells(self, e):
+        out = []
+        for key in ("position", "unlocked", "openedPositions", "positions", "reopened"):
+            v = e.get(key)
+            if not v:
+                continue
+            out += [v] if isinstance(v[0], int) else list(v)
+        for key in ("board",):
+            for r, row in enumerate(e.get(key) or []):
+                out += [[r, c] for c, sym in enumerate(row) if sym]
+        return out
+
+    def test_never_open_outside_six_to_heaven(self):
+        gs, rng = fresh(), random.Random(17)
+        seen_six = False
+        for mode in gs.config.bet_modes:
+            for d in mode.distributions:
+                for i in range(120):
+                    b = gs.validated_round(_spec(d.criteria, d.conditions, i), rng=rng)
+                    six = False
+                    for e in b.events:
+                        if (e.get("feature") == "SIX_TO_HEAVEN"
+                                or (e.get("upgrade") or {}).get("to") == "SIX_TO_HEAVEN"):
+                            six = seen_six = True
+                        if not six:
+                            for r, c in self._cells(e):
+                                self.assertLess(c, R.OPEN_COLS, (mode.name, d.criteria, e["type"]))
+        self.assertTrue(seen_six)
+
+    def test_six_to_heaven_opens_all_98(self):
+        mask, _ = fresh()._feature_mask("SIX_TO_HEAVEN")
+        self.assertEqual(sum(map(sum, mask)), R.MAX_POSITIONS)
+        mask, _ = fresh()._feature_mask("ETERNAL_SOUL_COLLECT")
+        self.assertEqual(sum(map(sum, mask)), R.WIDE_POSITIONS)

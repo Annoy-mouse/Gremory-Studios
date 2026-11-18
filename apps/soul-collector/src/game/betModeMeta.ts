@@ -73,7 +73,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		250_000,
 		'buy',
 		'ETERNAL SOUL COLLECT',
-		`Starts Eternal Soul Collect at 500x: 10 spins on the full 98-position grid. RTP ${RTP}.`,
+		`Starts Eternal Soul Collect at 500x: 10 spins with all 84 cells of the six columns open. RTP ${RTP}.`,
 		'The top Soul Collect feature.',
 	),
 };

@@ -48,10 +48,14 @@ symbol (deal or cascade) on any open cell, pays its value (0.2x-50x) at once,
 unlocks the 2-3 nearest locked cells, and stays put until the spin ends (it is
 fixed like a Scatter and never part of a cluster).
 
+THE 7TH COLUMN opens ONLY in Six to Heaven. Everywhere else the board is six
+columns wide (84 cells at most): clusters, Blue Souls, Golden Souls, Pearly
+Gates, River Styx and Eternal never open it.
+
 PEARLY GATES opens every row above Earth (rows 0-6) at the feature start;
 RIVER STYX opens every row below Earth (rows 8-13).
 
-EARTH BOUND (Soul's Choice miss): only the Earth row (7 cells) is open, 3 spins,
+EARTH BOUND (Soul's Choice miss): only the Earth row (6 cells) is open, 3 spins,
 Blue Souls only (no Hourglass, no specials); the row's Blue Souls pay at the end.
 
 JUDGEMENT: on a feature's last spin, about 1 in 6.5 features (a second
@@ -99,6 +103,8 @@ EARTH_ROW = 7
 INIT_ROW_LO = EARTH_ROW - 2                  # 5
 INIT_ROW_HI = EARTH_ROW + 2                  # 9
 INIT_COL_END = 5                             # cols 0..5
+OPEN_COLS = 6                                # the 7th column (index 6) opens ONLY in Six to Heaven
+WIDE_POSITIONS = MAX_ROWS * OPEN_COLS        # 84: everything except the 7th column
 
 MIN_CLUSTER = 6
 MAX_CLUSTER = MAX_POSITIONS                  # 98
@@ -377,9 +383,9 @@ class GameConfig(Config):
                 SoulDistribution(
                     criteria="eternal_soul_collect", quota=0.9998,
                     conditions={"force_feature": "ETERNAL_SOUL_COLLECT",
-                                "starting_spins": 10, "full_grid": True,
+                                "starting_spins": 10, "full_grid": True,   # the six columns
                                 "grid_inherit": False,
-                                "unlocked_positions": MAX_POSITIONS,
+                                "unlocked_positions": WIDE_POSITIONS,
                                 "allow_golden_unlock": False,
                                 "golden_replacement": "BLUE",
                                 "allow_prism": True}),
@@ -517,6 +523,11 @@ class GameState(BaseGameState):
         return [[True] * MAX_COLS for _ in range(MAX_ROWS)]
 
     @staticmethod
+    def _wide_mask():
+        """Every cell except the 7th column (84 cells): Eternal's board."""
+        return [[c < OPEN_COLS for c in range(MAX_COLS)] for _ in range(MAX_ROWS)]
+
+    @staticmethod
     def _count_open(mask):
         return sum(1 for row in mask for v in row if v)
 
@@ -612,7 +623,7 @@ class GameState(BaseGameState):
         for wr, wc in positions:
             for dr, dc in NEIGHBOURS:
                 nr, nc = wr + dr, wc + dc
-                if (0 <= nr < MAX_ROWS and 0 <= nc < MAX_COLS and not mask[nr][nc]):
+                if (0 <= nr < MAX_ROWS and 0 <= nc < OPEN_COLS and not mask[nr][nc]):
                     mask[nr][nc] = True
                     opened.append((nr, nc))
         return opened
@@ -674,7 +685,7 @@ class GameState(BaseGameState):
         (GREEN, BLACK and PRISM are never landed - they come from the
         per-spin roll in _soul_feature.)"""
         if orb == "GOLDEN":
-            locked = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
+            locked = [(r, c) for r in range(MAX_ROWS) for c in range(OPEN_COLS)
                       if not mask[r][c]]
             if allow_golden and len(locked) >= self.GOLD_LO:
                 n = rng.randint(self.GOLD_LO, self.GOLD_HI)
@@ -733,18 +744,21 @@ class GameState(BaseGameState):
     def _feature_mask(self, feature, inherit_mask=None):
         """(mask, opened) a feature starts on. `opened` = cells it opens over the
         round's board (Pearly Gates / River Styx open their whole zone)."""
-        if feature in self.FULL_GRID_FEATURES:
+        if feature == "SIX_TO_HEAVEN":             # the only feature that opens the 7th column
             return self._full_mask(), []
+        if feature in self.FULL_GRID_FEATURES:     # Eternal: every cell of the six columns
+            return self._wide_mask(), []
         if feature == "SOUL_COLLECT_3":
             return self._initial_mask(), []
         if feature == "EARTH_BOUND":
-            mask = [[r == EARTH_ROW] * MAX_COLS for r in range(MAX_ROWS)]
+            mask = [[r == EARTH_ROW and c < OPEN_COLS for c in range(MAX_COLS)]
+                    for r in range(MAX_ROWS)]
             return mask, []
         mask = ([row[:] for row in inherit_mask] if inherit_mask is not None
                 else self._initial_mask())
         opened = []
         for r in self._zone_rows(feature):
-            for c in range(MAX_COLS):
+            for c in range(OPEN_COLS):
                 if not mask[r][c]:
                     mask[r][c] = True
                     opened.append((r, c))
@@ -844,6 +858,7 @@ class GameState(BaseGameState):
                             "tieBreak": self._is_tie(scatters),
                             "addedSpins": add, "remainingSpins": spins_left,
                             "fullGrid": self._opens_full_grid(new_feature),
+                            "columns": MAX_COLS if new_feature == "SIX_TO_HEAVEN" else OPEN_COLS,
                             "openedPositions": opened,
                             "unlockedPositions": self._count_open(mask)}
                         feature = new_feature
@@ -1110,7 +1125,7 @@ class GameState(BaseGameState):
         Returns (total, seq)."""
         v = rng.choices(BASE_BLUE_STEPS, weights=BASE_BLUE_STEPS_W, k=1)[0]
         total = round(min(WINCAP, total + v), 2)
-        locked = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
+        locked = [(r, c) for r in range(MAX_ROWS) for c in range(OPEN_COLS)
                   if not mask[r][c]]
         rng.shuffle(locked)
         locked.sort(key=lambda p: abs(p[0] - pos[0]) + abs(p[1] - pos[1]))
@@ -1337,6 +1352,8 @@ class GameState(BaseGameState):
                              "startingSpins": spins,
                              "remainingSpins": spins,
                              "fullGrid": self._opens_full_grid(feature),
+                             # the 7th column opens only in Six to Heaven
+                             "columns": MAX_COLS if feature == "SIX_TO_HEAVEN" else OPEN_COLS,
                              # Pearly Gates opens Heaven, River Styx opens Hell
                              "openedPositions": [[r, c] for r, c in zone_opened],
                              "earthOnly": feature == "EARTH_BOUND",

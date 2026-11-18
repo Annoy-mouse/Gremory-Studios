@@ -11,6 +11,7 @@
 				tieBreak: boolean;
 				split: Split;
 				fullGrid: boolean;
+				columns: number;
 				earthOnly?: boolean;
 		  }
 		// a late Scatter upgraded the feature
@@ -21,6 +22,7 @@
 				tieBreak: boolean;
 				split: Split;
 				fullGrid: boolean;
+				columns: number;
 		  }
 		// the feature's end: prisms, then the total counts up
 		| { type: 'featureEnd'; before: number; prisms: number[]; after: number; capped: number }
@@ -188,7 +190,9 @@
 					title: FEATURE_TITLES[e.feature],
 					line: `${e.spins} SPINS`,
 					note: e.fullGrid
-						? 'THE WHOLE GRID IS OPEN'
+						? e.columns > 6
+							? 'THE WHOLE GRID OPENS... AND A 7TH COLUMN!'
+							: 'EVERY CELL IS OPEN'
 						: e.earthOnly
 							? 'ONLY THE EARTH ROW'
 							: e.feature === 'PEARLY_GATES'
@@ -213,7 +217,11 @@
 					kind: 'upgrade',
 					title: 'UPGRADE!',
 					line: `${FEATURE_TITLES[e.to]}  +${e.addedSpins} SPINS`,
-					note: e.fullGrid ? 'THE WHOLE GRID IS OPEN' : undefined,
+					note: e.fullGrid
+						? e.columns > 6
+							? 'THE WHOLE GRID OPENS... AND A 7TH COLUMN!'
+							: 'EVERY CELL IS OPEN'
+						: undefined,
 				},
 				1600,
 			);
