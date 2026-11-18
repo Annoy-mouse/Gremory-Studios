@@ -48,6 +48,7 @@
 	import { Container, Rectangle, Text } from 'pixi-svelte';
 	import { OnHotkey } from 'components-shared';
 	import { MainContainer, OnPressFullScreen } from 'components-layout';
+	import { isSkipping, requestSkip } from '../game/skip';
 	import { stateBet } from 'state-shared';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
@@ -107,6 +108,7 @@
 	/** wait ms, or until the player taps */
 	const hold = (ms: number) =>
 		new Promise<void>((resolve) => {
+			if (isSkipping()) return resolve(); // the player tapped to finish the round
 			const t = setTimeout(done, ms);
 			function done() {
 				clearTimeout(t);
@@ -115,7 +117,7 @@
 			}
 			skip = done;
 		});
-	const turbo = () => stateBet.isTurbo;
+	const turbo = () => stateBet.isTurbo || isSkipping();
 
 	const show = async (p: Panel, ms: number) => {
 		panel = p;
@@ -401,6 +403,17 @@
 			{/if}
 		</Container>
 	</MainContainer>
-	<OnHotkey hotkey="Space" onpress={() => skip?.()} />
-	<OnPressFullScreen onpress={() => skip?.()} />
+	<OnHotkey
+		hotkey="Space"
+		onpress={() => {
+			requestSkip();
+			skip?.();
+		}}
+	/>
+	<OnPressFullScreen
+		onpress={() => {
+			requestSkip();
+			skip?.();
+		}}
+	/>
 {/if}

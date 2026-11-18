@@ -21,11 +21,14 @@ import { cascadeMoves } from './soulCascade';
 import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
 import { featureBed, soulSfx } from './soulSfx';
+import { isSkipping, skippableWait } from './skip';
+import { shakeBoard } from './juice.svelte';
 import { COLS, OPEN_COLS, maskFromBoard, sideOf, toEngineBoard, toSlot, type MathPosition } from './soulBoard';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 
-const turbo = () => stateBet.isTurbo;
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+// a tap to finish the round (skip.ts) makes everything run at its short length and ends waits at once
+const turbo = () => stateBet.isTurbo || isSkipping();
+const wait = (ms: number) => skippableWait(ms);
 
 // --- win tier presentation (same flow as the sample's setWin) ------------------------------------
 
@@ -185,6 +188,28 @@ const endFeature = () => {
 	stateGame.souls = {};
 	stateGame.banked = 0;
 	stateGame.spinsLeft = 0;
+};
+
+/**
+ * Tap to finish: put the game in the state the skipped events would have left it in. The feature (if
+ * any) is over, and the board shows the round's last board with its open cells. The round's ending
+ * (its total and final win) then plays as usual.
+ */
+export const jumpToResult = (skipped: BookEvent[]) => {
+	endFeature();
+	stateGame.anticipation = 0;
+	stateGame.gameType = 'basegame';
+	pendingUnlock = [];
+	eventEmitter.broadcast({ type: 'boardOmen', feature: undefined });
+	const last = _.findLast(skipped, (e) => e.type === 'reveal' || e.type === 'cascade') as
+		| BookEventOfType<'reveal'>
+		| BookEventOfType<'cascade'>
+		| undefined;
+	if (last) {
+		stateGame.mathBoard = last.board;
+		stateGame.unlocked = maskFromBoard(last.board);
+		stateGameDerived.enhancedBoard.settle(toEngineBoard(last.board));
+	}
 };
 
 // --- handlers -----------------------------------------------------------------------------------
@@ -383,7 +408,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			case 'BLUE':
 				hold(e.position, { orb: 'BLUE', value: e.value });
 				// a big soul (20x+) drops slowly and lands with a flash (SoulOrb); give it the time
-				if (e.value >= 2000) await beat(750);
+				if (e.value >= 2000) {
+					await beat(750);
+					shakeBoard(6); // a big soul lands heavy
+				}
 				break;
 			case 'PURPLE':
 				// the Hourglass Soul buys time: its spins pour into the counter
@@ -523,6 +551,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				duration: turbo() ? 300 : 800,
 			});
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
+			shakeBoard(8, 450); // Damnation hits the whole board
 			await beat(450);
 			for (const a of e.affectedSouls) hold(a.position, { orb: 'BLUE', value: a.after });
 			await beat(500);

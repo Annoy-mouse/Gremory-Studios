@@ -38,6 +38,8 @@
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
 	import Transition from './Transition.svelte';
 	import { preloadSoulSfx } from '../game/soulSfx';
+	import { requestSkip } from '../game/skip';
+	import { OnPressFullScreen } from 'components-layout';
 
 	const context = getContext();
 
@@ -103,6 +105,8 @@
 			<ClusterWinAmounts />
 		</MainContainer>
 
+		<!-- tap to finish: a tap anywhere on the game while a round plays ends it quickly (game/skip.ts) -->
+		<OnPressFullScreen onpress={() => requestSkip()} />
 		<FeatureOverlay />
 		<Win />
 		<FreeSpinIntro />

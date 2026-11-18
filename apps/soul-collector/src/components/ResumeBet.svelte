@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Reload with a round still open on the RGS: before anything plays, the HUD asks the player to Resume (continue
-	// where it stopped) or - for bonus rounds - Skip to result (Stake allows both; the payout is the same). Then the
+	// Reload with a round still open on the RGS: before anything plays, the game is paused and the HUD asks the player
+	// to Resume (continue where it stopped) or Collect (go straight to the result; the payout is the same). Then the
 	// engine's resumeBet flow plays it and closes the round through the RGS as usual.
 	import { onMount } from 'svelte';
 	import { stateBet, stateMeta } from 'state-shared';
@@ -36,16 +36,17 @@
 			title: title(bet.mode ?? 'BASE', bonus),
 			bet: stateBet.betAmount,
 			onresume: go,
-			onskip: bonus
-				? () => {
-						const skipped = skipToResult(bet);
-						// show the bonus's final grid under the outro
-						if (skipped.lastBoard)
-							stateGameDerived.enhancedBoard.settle(toEngineBoard(skipped.lastBoard));
-						stateBet.betToResume = skipped.bet as unknown as typeof stateBet.betToResume;
-						go();
-					}
-				: undefined,
+			// every interrupted round offers both: Resume plays it from where it stopped, Collect goes
+			// straight to its result (the same payout either way)
+			skipLabel: 'Collect',
+			onskip: () => {
+				const skipped = skipToResult(bet);
+				// show the round's final grid under its result
+				if (skipped.lastBoard)
+					stateGameDerived.enhancedBoard.settle(toEngineBoard(skipped.lastBoard));
+				stateBet.betToResume = skipped.bet as unknown as typeof stateBet.betToResume;
+				go();
+			},
 		};
 	});
 </script>

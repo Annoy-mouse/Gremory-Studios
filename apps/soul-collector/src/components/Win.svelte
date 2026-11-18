@@ -20,6 +20,7 @@
 	import PressToContinue from './PressToContinue.svelte';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
+	import { isSkipping } from '../game/skip';
 
 	const context = getContext();
 
@@ -43,7 +44,10 @@
 <FadeContainer {show}>
 	{#if winLevelData}
 		{@const isBigWin = winLevelData.type === 'big'}
-		{@const duration = winLevelData.presentDuration}
+		<!-- after a tap to finish the round, the count-up is short too -->
+		{@const duration = isSkipping()
+			? Math.min(900, winLevelData.presentDuration)
+			: winLevelData.presentDuration}
 		<WinCountUpProvider {amount} {duration} oncomplete={() => onCountUpComplete()}>
 			{#snippet children({ countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
 				{#if isBigWin}

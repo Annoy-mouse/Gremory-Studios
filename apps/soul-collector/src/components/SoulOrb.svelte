@@ -72,21 +72,26 @@
 		big: { cells: 5.5, ms: 800 },
 	} as const;
 	let reach = $state(0); // how far away it starts, in board units
-	const offset = $derived.by(() => {
-		const t = glide.current;
+	const at = (t: number) => {
 		const along = reach * t;
 		const side = reach * bend * Math.sin(Math.PI * t); // the arc: zero at both ends
 		return {
 			x: Math.cos(angle) * along - Math.sin(angle) * side,
 			y: Math.sin(angle) * along + Math.cos(angle) * side,
 		};
-	});
+	};
+	const offset = $derived(at(glide.current));
+	// small effects: a fading trail behind the soul as it glides, and a ripple on its cell as it lands
+	const ripple = new Tween(0, { duration: 0 });
+	const TRAIL = [0.05, 0.1, 0.16, 0.23];
 	onMount(() => {
 		if (props.soul.orb === 'SCATTER') return void scale.set(1);
 		const flight = FLIGHT[tier];
 		reach = SYMBOL_SIZE * flight.cells;
 		scale.set(tier === 'big' ? 1.35 : 0.7, { duration: 0 });
 		glide.set(0, { duration: flight.ms, easing: cubicOut }).then(() => {
+			ripple.set(1, { duration: 0 });
+			void ripple.set(0, { duration: tier === 'small' ? 320 : 520, easing: cubicOut });
 			if (tier !== 'big') return scale.set(1, { duration: 160, easing: backOut });
 			flash.set(1, { duration: 0 });
 			void flash.set(0, { duration: 700, easing: cubicOut });
@@ -151,6 +156,34 @@
 			borderWidth={3}
 		/>
 	</Container>
+{/if}
+{#if glide.current > 0.02 && reach}
+	<Graphics
+		x={props.x}
+		y={props.y}
+		draw={(g) => {
+			TRAIL.forEach((lag, i) => {
+				const t = Math.min(1, glide.current + lag);
+				const p = at(t);
+				const fade = (1 - t) * (1 - i / TRAIL.length);
+				g.circle(p.x, p.y, D * (0.16 - i * 0.03)).fill({ color: look.edge, alpha: 0.5 * fade });
+			});
+		}}
+	/>
+{/if}
+{#if ripple.current > 0.02}
+	<Graphics
+		x={props.x}
+		y={props.y}
+		draw={(g) => {
+			const k = 1 - ripple.current;
+			g.circle(0, 0, D * (0.5 + 0.55 * k)).stroke({
+				color: look.edge,
+				alpha: 0.75 * ripple.current,
+				width: 1 + 2.5 * ripple.current,
+			});
+		}}
+	/>
 {/if}
 <Container
 	x={props.x + offset.x}

@@ -34,7 +34,11 @@
 		</dl>
 		<p class="note">
 			{#if resume.onskip}
-				Resume it where it stopped, or skip straight to the result. The result is already decided, so you win the same either way.
+				{#if resume.skipLabel}
+					Resume it where it stopped, or choose {resume.skipLabel} to go straight to the result. The result is already decided, so you win the same either way.
+				{:else}
+					Resume it where it stopped, or skip straight to the result. The result is already decided, so you win the same either way.
+				{/if}
 			{:else}
 				It will continue where it stopped. The result is already decided.
 			{/if}
@@ -42,7 +46,7 @@
 		<div class="actions">
 			<button id="hud-resume-go" type="button" class="go" onclick={() => pick('resume')}>Resume</button>
 			{#if resume.onskip}
-				<button type="button" class="go ghost" onclick={() => pick('skip')}>Skip to result</button>
+				<button type="button" class="go ghost" onclick={() => pick('skip')}>{resume.skipLabel ?? 'Skip to result'}</button>
 			{/if}
 		</div>
 	</div>

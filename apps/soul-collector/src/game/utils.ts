@@ -6,7 +6,8 @@ import { createGetEmptyPaddedBoard } from 'utils-slots';
 import { SYMBOL_SIZE, REEL_PADDING, SYMBOL_INFO_MAP, BOARD_DIMENSIONS } from './constants';
 import { eventEmitter } from './eventEmitter';
 import type { Bet, BookEventOfType } from './typesBookEvent';
-import { bookEventHandlerMap } from './bookEventHandlerMap';
+import { bookEventHandlerMap, jumpToResult } from './bookEventHandlerMap';
+import { isSkipping, setRoundPlaying } from './skip';
 import type { RawSymbol, SymbolState } from './types';
 
 // general utils
@@ -14,7 +15,21 @@ export const { getEmptyBoard } = createGetEmptyPaddedBoard({ reelsDimensions: BO
 export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEventHandlerMap });
 export const playBet = async (bet: Bet) => {
 	stateBet.winBookEventAmount = 0;
-	await playBookEvents(bet.state);
+	const events = bet.state;
+	// the round's ending: its last total and everything after it. A tap to finish (skip.ts) jumps to here.
+	const ending = _.findLastIndex(events, (e) => e?.type === 'setTotalWin');
+	setRoundPlaying(true);
+	try {
+		for (let i = 0; i < events.length; i++) {
+			if (isSkipping() && ending > i) {
+				jumpToResult(events.slice(0, ending));
+				i = ending;
+			}
+			await playBookEvent(events[i], { bookEvents: events });
+		}
+	} finally {
+		setRoundPlaying(false);
+	}
 	eventEmitter.broadcast({ type: 'stopButtonEnable' });
 };
 

@@ -67,6 +67,18 @@
 		}
 	});
 	const red = $derived(lastSpin || s.spinsLeft === 0);
+
+	// small effect: the running total jumps and flashes gold each time it grows
+	const totalPop = new Tween(0, { duration: 0 });
+	let lastTotal = 0;
+	$effect(() => {
+		const now = total;
+		if (now > lastTotal) {
+			totalPop.set(1, { duration: 0 });
+			void totalPop.set(0, { duration: 380 });
+		}
+		lastTotal = now;
+	});
 </script>
 
 {#if s.featureActive}
@@ -102,8 +114,14 @@
 			anchor={{ x: 1, y: 0.5 }}
 			x={W / 2 - 10}
 			y={H * 0.2}
+			scale={1 + 0.28 * totalPop.current}
 			text={bookEventAmountToCurrencyString(total) + (prism > 1 ? `  ×${prism}` : '')}
-			style={{ fill: 0x9fe0ff, fontSize: H * 0.26, fontWeight: '800', fontFamily: 'Arial' }}
+			style={{
+				fill: totalPop.current > 0.15 ? 0xffe9a0 : 0x9fe0ff,
+				fontSize: H * 0.26,
+				fontWeight: '800',
+				fontFamily: 'Arial',
+			}}
 		/>
 		{#if lastAlpha.current > 0.02}
 			<Text

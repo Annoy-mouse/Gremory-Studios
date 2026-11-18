@@ -39,6 +39,8 @@ export type HudResume = {
 	onresume: () => void;
 	/** jump to the result (offered for bonus rounds); omit to offer Resume only */
 	onskip?: () => void;
+	/** the second button's label; default 'Skip to result' */
+	skipLabel?: string;
 };
 
 /** Values in the currency's major unit (e.g. dollars). */
