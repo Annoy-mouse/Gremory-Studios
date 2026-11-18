@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	import {
 		sound,
-		SOUND_ENABLED,
+		MUSIC_ENABLED,
 		type MusicName,
 		type SoundEffectName,
 		type SoundName,
@@ -31,7 +31,7 @@
 	context.eventEmitter.subscribeOnMount({
 		// ui
 		soundBetMode: async ({ betModeKey }) => {
-			if (!SOUND_ENABLED) return;
+			if (!MUSIC_ENABLED) return;
 			if (betModeKey === 'SUPERSPIN') {
 				// check if SUPERSPIN, when changing the bet mode.
 				sound.players.once.play({ name: 'sfx_winlevel_end' });
@@ -41,21 +41,21 @@
 				sound.players.music.play({ name: 'bgm_main' });
 			}
 		},
-		soundPressGeneral: () => SOUND_ENABLED && sound.players.once.play({ name: 'sfx_btn_general' }),
-		soundPressBet: () => SOUND_ENABLED && sound.players.once.play({ name: 'sfx_btn_spin' }),
+		soundPressGeneral: () => sound.players.once.play({ name: 'sfx_btn_general' }),
+		soundPressBet: () => sound.players.once.play({ name: 'sfx_btn_spin' }),
 		// scatterCounter
 		soundScatterCounterIncrease: () => (context.stateGame.scatterCounter = context.stateGame.scatterCounter + 1), // prettier-ignore
 		soundScatterCounterClear: () => (context.stateGame.scatterCounter = 0),
 		// game
-		soundMusic: ({ name }) => SOUND_ENABLED && sound.players.music.play({ name }),
-		soundLoop: ({ name }) => SOUND_ENABLED && sound.players.loop.play({ name }),
-		soundOnce: ({ name, forcePlay }) => SOUND_ENABLED && sound.players.once.play({ name, forcePlay }),
-		soundStop: ({ name }) => SOUND_ENABLED && sound.stop({ name }),
-		soundFade: async ({ name, duration, from, to }) => { if (SOUND_ENABLED) await sound.fade({ name, duration, from, to }); }, // prettier-ignore
+		soundMusic: ({ name }) => MUSIC_ENABLED && sound.players.music.play({ name }),
+		soundLoop: ({ name }) => sound.players.loop.play({ name }),
+		soundOnce: ({ name, forcePlay }) => sound.players.once.play({ name, forcePlay }),
+		soundStop: ({ name }) => sound.stop({ name }),
+		soundFade: async ({ name, duration, from, to }) => await sound.fade({ name, duration, from, to }), // prettier-ignore
 	});
 
 	onMount(() => {
-		if (!SOUND_ENABLED) return;
+		if (!MUSIC_ENABLED) return;
 		if (stateBet.activeBetModeKey === 'SUPERSPIN') {
 			// check if SUPERSPIN, when resume bet and the bet is a super spin.
 			sound.players.music.play({ name: 'bgm_freespin' });

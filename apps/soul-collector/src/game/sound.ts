@@ -57,9 +57,9 @@ export type SoundEffectName =
 
 export type SoundName = MusicName | SoundEffectName;
 
-// The game still ships the sample game's audio pack, which is not Soul Collector's. Until its own
-// sounds exist the game is silent. Set to true to hear the placeholder audio again.
-export const SOUND_ENABLED = false;
+// The audio pack is still the sample game's. Its music is off: Soul Collector has no music of its
+// own yet. Sound effects stay on as placeholders. Set MUSIC_ENABLED to true to hear the music again.
+export const MUSIC_ENABLED = false;
 
 const sound = createSound<SoundName>();
 
