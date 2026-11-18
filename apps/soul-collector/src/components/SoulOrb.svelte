@@ -44,7 +44,7 @@
 	});
 
 	// souls that have a picture (assets.ts `soul.<ORB>`); the rest keep the drawn disc
-	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'BLACK', 'SCATTER']);
+	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'BLACK', 'PRISM', 'SCATTER']);
 	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;
@@ -118,7 +118,7 @@
 			}}
 		/>
 	{/if}
-	{#if props.soul.orb === 'PRISM'}
+	{#if props.soul.orb === 'PRISM' && !hasArt}
 		<Circle
 			anchor={0.5}
 			diameter={D * 0.62}
