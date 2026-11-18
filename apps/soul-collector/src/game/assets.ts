@@ -1,4 +1,18 @@
+import { symbolArt } from './symbolArt';
+
+// PLACEHOLDER soul pictures (Jessica's stand-ins until the real soul art exists). Not symbols in the
+// game file, so they are plain sprites here, not `soul art` output. SoulOrb.svelte draws them.
+const soulArt = {
+	'soul.BLUE': { type: 'sprite', src: new URL('../assets/souls/BLUE.png', import.meta.url).href },
+	'soul.GREEN': { type: 'sprite', src: new URL('../assets/souls/GREEN.png', import.meta.url).href },
+	'soul.PURPLE': { type: 'sprite', src: new URL('../assets/souls/PURPLE.png', import.meta.url).href },
+	'soul.GOLDEN': { type: 'sprite', src: new URL('../assets/souls/GOLDEN.png', import.meta.url).href },
+	'soul.SCATTER': { type: 'sprite', src: new URL('../assets/souls/SCATTER.png', import.meta.url).href },
+} as const;
+
 export default {
+	...symbolArt,
+	...soulArt,
 	loader: {
 		type: 'spine',
 		src: {

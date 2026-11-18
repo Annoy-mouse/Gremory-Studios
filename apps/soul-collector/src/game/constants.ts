@@ -410,18 +410,36 @@ const SAMPLE_SYMBOL_ART = {
 // L1 and L2 share one picture (the sample has 9 paying pictures for 10 paying symbols), and the
 // sample's Wild art is unused (Soul Collector has no Wild). Replace each line when its art exists.
 // `satisfies` makes a symbol missing here a type error instead of a crash at runtime.
+// A symbol with a painted picture (art/symbols/<SYMBOL>, installed by `soul art`): the one picture in
+// every state, no Spine. `size` is how much of the cell it fills.
+const painted = (symbol: string, size = 0.94) => {
+	const picture = {
+		type: 'sprite',
+		assetKey: `symbol.${symbol}`,
+		sizeRatios: { width: size, height: size },
+	} as const;
+	return {
+		explosion,
+		win: picture,
+		postWinStatic: picture,
+		static: picture,
+		spin: picture,
+		land: picture,
+	};
+};
+
 export const SYMBOL_INFO_MAP = {
-	J: SAMPLE_SYMBOL_ART.L4,
-	Q: SAMPLE_SYMBOL_ART.L3,
-	K: SAMPLE_SYMBOL_ART.L2,
-	A: SAMPLE_SYMBOL_ART.L1,
-	L1: SAMPLE_SYMBOL_ART.H5,
-	L2: SAMPLE_SYMBOL_ART.H5,
-	M1: SAMPLE_SYMBOL_ART.H4,
-	M2: SAMPLE_SYMBOL_ART.H3,
-	H1: SAMPLE_SYMBOL_ART.H1,
-	H2: SAMPLE_SYMBOL_ART.H2,
-	S: SAMPLE_SYMBOL_ART.S,
+	J: painted('J'),
+	Q: SAMPLE_SYMBOL_ART.L3, // no picture yet
+	K: painted('K'),
+	A: painted('A'),
+	L1: SAMPLE_SYMBOL_ART.H5, // no picture yet
+	L2: SAMPLE_SYMBOL_ART.H5, // no picture yet
+	M1: painted('M1'), // trident
+	M2: SAMPLE_SYMBOL_ART.H3, // no picture yet
+	H1: painted('H1'), // angel
+	H2: painted('H2'), // demon
+	S: painted('S', 1.12),
 	// a base Blue Soul (math rev 5) is drawn as a soul orb (SoulLayer); the board cell itself shows filler
 	BS: SAMPLE_SYMBOL_ART.L4,
 } as const satisfies Record<SymbolName, unknown>;

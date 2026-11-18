@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut, cubicIn, cubicOut } from 'svelte/easing';
-	import { Circle, Container, Graphics, Text } from 'pixi-svelte';
+	import { Circle, Container, Graphics, Sprite, Text } from 'pixi-svelte';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -42,6 +42,10 @@
 				return 'S';
 		}
 	});
+
+	// souls that have a picture (assets.ts `soul.<ORB>`); the rest keep the drawn disc
+	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'SCATTER']);
+	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;
 	const look = $derived(LOOK[props.soul.orb]);
@@ -89,14 +93,18 @@
 	{#if tier === 'big'}
 		<Circle anchor={0.5} diameter={D * 1.3} backgroundColor={0x7fc8ff} backgroundAlpha={0.25} />
 	{/if}
-	<Circle
-		anchor={0.5}
-		diameter={D}
-		backgroundColor={look.fill}
-		borderColor={look.edge}
-		borderWidth={2.5}
-	/>
-	{#if props.soul.orb === 'PURPLE'}
+	{#if hasArt}
+		<Sprite anchor={0.5} key={`soul.${props.soul.orb}`} width={D * 1.18} height={D * 1.18} />
+	{:else}
+		<Circle
+			anchor={0.5}
+			diameter={D}
+			backgroundColor={look.fill}
+			borderColor={look.edge}
+			borderWidth={2.5}
+		/>
+	{/if}
+	{#if props.soul.orb === 'PURPLE' && !hasArt}
 		<!-- the Hourglass Soul: it buys time -->
 		<Graphics
 			draw={(g) => {
@@ -123,9 +131,10 @@
 	<Text
 		anchor={0.5}
 		y={props.soul.orb === 'SCATTER' ? 0 : props.soul.orb === 'PURPLE' ? D * 0.31 : D * 0.2}
-		text={label}
+		text={hasArt && props.soul.orb === 'SCATTER' ? '' : label}
 		style={{
-			fill: look.ink,
+			fill: hasArt ? 0xffffff : look.ink,
+			stroke: hasArt ? { color: 0x0a0614, width: 3 } : undefined,
 			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : props.soul.orb === 'PURPLE' ? D * 0.22 : D * 0.26,
 			fontWeight: '800',
 			fontFamily: 'Arial',
