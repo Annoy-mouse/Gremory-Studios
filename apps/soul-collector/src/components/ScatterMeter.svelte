@@ -81,7 +81,8 @@
 				};
 </script>
 
-{#each Array.from({ length: SLOTS }) as _, i}
+<!-- hidden in a feature: fully lit there, it says nothing -->
+{#each context.stateGame.featureActive ? [] : Array.from({ length: SLOTS }) as _, i}
 	{@const p = slotAt(i)}
 	{@const n = i + 1}
 	{@const filled = n <= count}
