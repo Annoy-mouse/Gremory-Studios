@@ -430,7 +430,7 @@ const painted = (symbol: string, size = 0.94) => {
 
 export const SYMBOL_INFO_MAP = {
 	J: painted('J'),
-	Q: SAMPLE_SYMBOL_ART.L3, // no picture yet
+	Q: painted('Q'), // drawn by Claude to sit beside Jessica's J, K and A
 	K: painted('K'),
 	A: painted('A'),
 	L1: painted('L1'), // purple book
