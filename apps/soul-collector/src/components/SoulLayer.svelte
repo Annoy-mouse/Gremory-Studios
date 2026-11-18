@@ -50,7 +50,7 @@
 	});
 </script>
 
-{#if context.stateGame.featureActive}
+{#if context.stateGame.featureActive || Object.keys(context.stateGame.souls).length}
 	<Container>
 		{#each Object.entries(context.stateGame.souls) as [k, soul] (`${k}:${soul.orb}`)}
 			{@const [row, col] = unkey(k)}

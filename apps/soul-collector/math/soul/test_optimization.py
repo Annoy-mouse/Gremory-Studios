@@ -87,7 +87,7 @@ class TestOptimizationSetup(unittest.TestCase):
         for k, v in c.items():
             card = v["force_search"]["criterion"] if v["force_search"] else k
             got[card] = got.get(card, 0.0) + 1.0 / v["hr"]
-        for k, want in {"souls_choice_nothing": .40, "souls_choice_pearly_gates": .27,
+        for k, want in {"souls_choice_earth_bound": .40, "souls_choice_pearly_gates": .27,
                         "souls_choice_river_styx": .27,
                         "souls_choice_six_to_heaven": .06}.items():
             self.assertAlmostEqual(got[k], want, places=9)

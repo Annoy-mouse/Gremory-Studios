@@ -422,6 +422,8 @@ export const SYMBOL_INFO_MAP = {
 	H1: SAMPLE_SYMBOL_ART.H1,
 	H2: SAMPLE_SYMBOL_ART.H2,
 	S: SAMPLE_SYMBOL_ART.S,
+	// a base Blue Soul (math rev 5) is drawn as a soul orb (SoulLayer); the board cell itself shows filler
+	BS: SAMPLE_SYMBOL_ART.L4,
 } as const satisfies Record<SymbolName, unknown>;
 
 export const SCATTER_LAND_SOUND_MAP = {

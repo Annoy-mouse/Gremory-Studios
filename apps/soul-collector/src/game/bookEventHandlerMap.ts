@@ -327,12 +327,21 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			tieBreak: bookEvent.tieBreak,
 			split: split(bookEvent),
 			fullGrid: bookEvent.fullGrid,
+			earthOnly: bookEvent.earthOnly,
 		});
 		// the feature's cells (run.py): Soul Collect 3 plays on the opening 30, full-grid features on all
-		// 98, the rest keep what the base round opened
+		// 98, Earth Bound on the Earth row only, the rest keep what the base round opened; Pearly Gates
+		// then opens all of Heaven (light pours down) and River Styx all of Hell (fire rises)
 		if (bookEvent.feature === 'SOUL_COLLECT_3')
 			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+		if (bookEvent.earthOnly) eventEmitter.broadcast({ type: 'boardEarthOnly' });
 		if (bookEvent.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll' });
+		if (bookEvent.openedPositions?.length)
+			eventEmitter.broadcast({
+				type: 'boardUnlock',
+				positions: bookEvent.openedPositions,
+				kind: bookEvent.feature === 'RIVER_STYX' ? 'hell' : 'heaven',
+			});
 		// the board clears to the Scatters, which stay where they landed
 		stateGame.souls = {};
 		const board = stateGame.mathBoard ?? [];
@@ -452,6 +461,66 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	// Soul's Choice: the mystery card, before the spin (a miss is just smoke, then a normal spin)
+	// a base-game Blue Soul (math rev 5): it lands with value-weighted drama, pays at once, reaches out
+	// with soft blue light to open the 2-3 nearest locked cells, and stays until the spin ends
+	baseSoul: async (bookEvent: BookEventOfType<'baseSoul'>) => {
+		const e = bookEvent;
+		hold(e.position, { orb: 'BLUE', value: e.value });
+		const big = e.value >= 2000;
+		const small = e.value < 100;
+		eventEmitter.broadcast({
+			type: 'soundOnce',
+			name: big ? 'sfx_multiplier_explosion_a' : small ? 'sfx_symbols_landing' : 'sfx_winlevel_small',
+		});
+		await beat(big ? 900 : 350);
+		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
+		eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: e.runningRoundPayout, animate: true });
+		if (e.unlocked.length) {
+			eventEmitter.broadcast({
+				type: 'boardUnlock',
+				positions: e.unlocked,
+				kind: 'blue',
+				from: e.position,
+			});
+			await beat(450);
+		}
+		stateGame.mathBoard = e.board;
+		stateGameDerived.enhancedBoard.settle(toEngineBoard(e.board));
+		await beat(250);
+	},
+
+	// Judgement (math rev 5): on a feature's last spin the scales weigh Heaven's Blue Souls against Hell's
+	judgement: async (bookEvent: BookEventOfType<'judgement'>) => {
+		const e = bookEvent;
+		heartbeat(99);
+		await eventEmitter.broadcastAsync({
+			type: 'judgement',
+			verdict: e.verdict,
+			addedSpins: e.verdict === 'mercy' ? e.addedSpins : undefined,
+			multiplier: e.verdict === 'damnation' ? e.multiplier : undefined,
+		});
+		if (e.verdict === 'mercy') {
+			// the feature isn't over: the orb refills
+			stateGame.spinsLeft = e.remainingSpins;
+			eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_up' });
+			await beat(1100);
+		} else {
+			// every Blue Soul is multiplied: a red pulse reaches each one
+			eventEmitter.broadcast({
+				type: 'soulBeams',
+				from: BOARD_MIDDLE,
+				to: e.affectedSouls.map((a) => a.position),
+				color: BEAM.BLACK,
+				duration: turbo() ? 300 : 800,
+			});
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_multiplier_explosion_b' });
+			await beat(450);
+			for (const a of e.affectedSouls) hold(a.position, { orb: 'BLUE', value: a.after });
+			await beat(500);
+		}
+	},
+
 	mystery_selection: async (bookEvent: BookEventOfType<'mystery_selection'>) => {
 		await eventEmitter.broadcastAsync({ type: 'soulsChoice', branch: bookEvent.selectedBranch });
 	},

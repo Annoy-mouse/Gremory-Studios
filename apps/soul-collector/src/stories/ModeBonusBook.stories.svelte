@@ -183,12 +183,12 @@
 />
 
 <Story
-	name="Soul's Choice: miss (smoke)"
+	name="Soul's Choice: miss (Earth Bound)"
 	args={templateArgs({
 		skipLoadingScreen: true,
 		data: {},
 		action: async () => {
-			const data = featureBooks['choiceNothing'];
+			const data = featureBooks['choiceEarthBound'];
 			await playBet({ ...data, state: data.events });
 		},
 	})}
@@ -228,6 +228,71 @@
 		data: {},
 		action: async () => {
 			const data = featureBooks['choiceSixToHeaven'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="Judgement: Mercy (Heaven)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['judgementMercy'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="Judgement: Damnation (Hell)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['judgementDamnation'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="Pearly Gates opens Heaven"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['pearlyGatesOpensHeaven'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="River Styx opens Hell"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['riverStyxOpensHell'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="base Blue Souls"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['baseBlue'];
 			await playBet({ ...data, state: data.events });
 		},
 	})}

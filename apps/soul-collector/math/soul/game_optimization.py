@@ -1,5 +1,5 @@
 """
-SOUL COLLECTOR - optimizer setup (math rev 2)
+SOUL COLLECTOR - optimizer setup (math rev 5)
 =============================================
 Copy next to run.py (games/soul/game_optimization.py). run.py calls
 OptimizationSetup(config) before create_books so config.opt_params exists.
@@ -43,30 +43,31 @@ MODE_RTP = Decimal("0.96")
 # ----------------------------------------------------------------------------
 # PROPOSED fence table.  name -> (1-in-N hit rate, target average win in x bet)
 # ----------------------------------------------------------------------------
-BASE_FENCES = {
-    "base_tiny":      (6,       0.68),     # sub-1x partial refunds
-    "base_mid":       (40,      5.5),      # the 5-6x tier
-    "base_large":     (150,     12.5),     # the old mid tier (about 12x)
-    "base_high":      (300,     24.0),
-    "soul_collect_3": (130,     27.0),
-    "soul_collect_4": (1100,    96.0),
-    "pearly_gates":   (18000,   300.0),
-    "river_styx":     (22000,   280.0),
-    "six_to_heaven":  (150000,  450.0),
+BASE_FENCES = {                         # rev 5: rebalanced for base Blue Souls and no cascade multiplier
+    "base_tiny":      (9,       0.68),     # sub-1x partial refunds
+    "base_mid":       (50,      5.5),      # the 5-6x tier
+    "base_large":     (200,     12.5),     # the old mid tier (about 12x)
+    "base_high":      (400,     24.0),
+    "base_blue":      (8,       1.0),      # base Blue Souls: about 1 spin in 8 (books: mean 1.0x, median 0.5x)
+    "soul_collect_3": (200,     27.0),
+    "soul_collect_4": (1100,    75.0),     # rev 5 averages from the books (Hourglass now a rare retrigger)
+    "pearly_gates":   (18000,   320.0),
+    "river_styx":     (22000,   300.0),
+    "six_to_heaven":  (150000,  500.0),
 }
 BASE_LOW_HR = 14.0                    # base_low RTP is the residual to 0.96
 BASE_WINCAP_RTP = Decimal("0.025")    # exact 250000x  -> 1 in 10,000,000
 
 # Soul's Choice: branch odds are set HERE, by hit rate (exactly 40/27/27/6).
-MYSTERY_ODDS = {"souls_choice_nothing": 0.40,
+MYSTERY_ODDS = {"souls_choice_earth_bound": 0.40,
                 "souls_choice_pearly_gates": 0.27,
                 "souls_choice_river_styx": 0.27,
                 "souls_choice_six_to_heaven": 0.06}
 MYSTERY_TARGET_MEAN = {                 # x bet, cost 200
-    "souls_choice_nothing": 0.055,
-    "souls_choice_pearly_gates": 315.332,
-    "souls_choice_river_styx": 287.726,
-    "souls_choice_six_to_heaven": 485.873,
+    "souls_choice_earth_bound": 2.0,       # rev 5: Earth Bound pays its Blue Souls
+    "souls_choice_pearly_gates": 340.0,     # rev 5 averages from the books
+    "souls_choice_river_styx": 290.0,
+    "souls_choice_six_to_heaven": 440.0,
 }
 MYSTERY_COST = 200.0
 
@@ -105,16 +106,22 @@ BUY_TARGETS = {
     "eternal_soul_collect": {"criterion": "eternal_soul_collect", "cost": 500.0, "bands": _BANDS},
 }
 # Soul's Choice keeps its card odds (MYSTERY_ODDS). Each feature card is banded inside its own odds,
-# so that with the 40% "nothing" card the whole buy still pays back about 25% of the time and a
+# so that with the 40% Earth Bound card the whole buy still pays back about 25% of the time and a
 # typical buy returns 40-60% of its price: 15% of feature cards land under 40% of the price.
-_CARD_BANDS = {
-    "under_40":  (0.0, 0.4, 0.15, 0.25),
-    "40_to_60":  (0.4, 0.6, 0.10, 0.50),
-    "60_to_100": (0.6, 1.0, 0.33, 0.78),
+_CARD_BANDS = {                          # rev 5: from the books (a feature card rarely pays under 40%)
+    "under_40":  (0.0, 0.4, 0.05, 0.33),
+    "40_to_60":  (0.4, 0.6, 0.15, 0.50),
+    "60_to_100": (0.6, 1.0, 0.38, 0.78),
     "pays_back": (1.0, INF, 0.42, None),   # takes the card's leftover RTP
 }
+_SIX_CARD_BANDS = {                      # Six to Heaven almost never pays under 60% of the price
+    "under_60":  (0.0, 0.6, 0.05, 0.52),
+    "60_to_100": (0.6, 1.0, 0.38, 0.80),
+    "pays_back": (1.0, INF, 0.57, None),
+}
 CARD_TARGETS = {
-    card: {"criterion": card, "cost": 200.0, "bands": _CARD_BANDS}
+    card: {"criterion": card, "cost": 200.0,
+           "bands": _SIX_CARD_BANDS if card.endswith("six_to_heaven") else _CARD_BANDS}
     for card in ("souls_choice_pearly_gates", "souls_choice_river_styx", "souls_choice_six_to_heaven")
 }
 
@@ -204,7 +211,7 @@ def souls_choice_mode():
     for k in MYSTERY_ODDS:
         if k in CARD_TARGETS:      # a feature card: banded inside its odds
             conds.update(banded_fences(CARD_TARGETS[k], rtps[k], odds=MYSTERY_ODDS[k]))
-        else:                      # the nothing card
+        else:                      # the Earth Bound card
             conds[k] = _cond(rtp=float(rtps[k]), hr=1.0 / MYSTERY_ODDS[k],
                              search_conditions=_by_criterion(k))
     return _mode(conds)

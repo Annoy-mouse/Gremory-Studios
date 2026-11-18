@@ -76,29 +76,34 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 					type: 'text',
 					text: 'Winning clusters are removed and new symbols fall in to fill the gaps. Cascades continue until there is no new win.',
 				},
+				{ type: 'heading', text: 'Blue Souls in the base game' },
+				{
+					type: 'text',
+					text: 'A Blue Soul can land on any open cell. It awards its value at once (0.2× to 50×), opens the 2 or 3 nearest locked cells, and stays until the spin ends.',
+				},
 				{ type: 'heading', text: 'The feature ladder' },
 				{ type: 'text', text: 'The number of Scatters decides the feature:' },
 				{
 					type: 'list',
 					items: [
-						'3 Scatters: Soul Collect 3, 3 spins, on the opening 30 cells.',
-						'4 Scatters: Soul Collect 4, 5 spins, on the cells the round opened.',
-						'5 Scatters, 3 or more of them in Heaven: Pearly Gates, 7 spins.',
-						'5 Scatters, 3 or more of them in Hell: River Styx, 6 spins.',
+						'3 Scatters: Soul Collect 3, 5 spins, on the opening 30 cells.',
+						'4 Scatters: Soul Collect 4, 7 spins, on the cells the round opened.',
+						'5 Scatters, 3 or more of them in Heaven: Pearly Gates, 8 spins, and all of Heaven opens.',
+						'5 Scatters, 3 or more of them in Hell: River Styx, 7 spins, and all of Hell opens.',
 						'5 Scatters with neither side holding 3: the scales decide between Pearly Gates and River Styx.',
-						'6 Scatters: Six to Heaven, 8 spins, the whole grid open.',
+						'6 Scatters: Six to Heaven, 9 spins, the whole grid open.',
 					],
 				},
 				{ type: 'heading', text: 'Souls' },
 				{
 					type: 'text',
-					text: 'In a feature, 1 to 3 souls land on every spin and stay where they land. The feature is a countdown: spins do not reset, only the Hourglass Soul buys more time.',
+					text: 'In a feature, souls land on every spin and stay where they land. The feature is a countdown: spins do not reset, only the Hourglass Soul buys more time.',
 				},
 				{
 					type: 'list',
 					items: [
 						'Blue Soul: holds a value, paid at the end of the feature.',
-						'Hourglass Soul (purple): buys time, +1 to +3 spins.',
+						'Hourglass Soul (purple): rare. It buys time, +1 or +2 spins.',
 						'Golden Soul: opens 3 to 10 locked cells.',
 						'Green Soul: multiplies up to 5 Blue Souls on the board, ×2 to ×50.',
 						'Black Soul: pulls in every Blue Soul and banks their total.',
@@ -108,6 +113,16 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{
 					type: 'text',
 					text: 'When the spins run out, the feature pays the banked totals plus every Blue Soul on the board, times every Prism.',
+				},
+				{ type: 'heading', text: 'Judgement' },
+				{
+					type: 'text',
+					text: "On a feature's last spin the scales may appear and weigh the Blue Souls in Heaven against those in Hell. Heaven wins: Mercy, +2 or +3 spins. Hell wins: Damnation, every Blue Soul is multiplied ×2 or ×3.",
+				},
+				{ type: 'heading', text: 'Earth Bound' },
+				{
+					type: 'text',
+					text: "A Soul's Choice miss gives Earth Bound: 3 spins on the Earth row only, where Blue Souls land and stay. Their total is awarded at the end.",
 				},
 				{ type: 'heading', text: 'Scatters' },
 				{
@@ -119,7 +134,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 					type: 'list',
 					items: [
 						'3 → 4: +2 spins, same grid.',
-						'4 → 5: Pearly Gates +2 / River Styx +1.',
+						'4 → 5: Pearly Gates +1 spin and all of Heaven opens / River Styx opens all of Hell.',
 						'5 → 6: Six to Heaven (+1 from Pearly Gates / +2 from River Styx), full grid.',
 					],
 				},

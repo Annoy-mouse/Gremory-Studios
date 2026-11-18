@@ -83,6 +83,7 @@ def main(folder):
         ("long chain", lambda b: sum(e["type"] == "cascade" for e in b["events"]) >= 4, 8),
         ("late scatter", lambda b: any(e["type"] == "scatterLanding" for e in b["events"]), 6),
         ("big win", lambda b: not feature(b) and b["payoutMultiplier"] >= 1500, 4),
+        ("base Blue Souls", lambda b: any(e["type"] == "baseSoul" for e in b["events"]), 8),
         ("feature", feature, 4),
     ])
     write_ts("base_books", base_books, "base-game rounds")
@@ -90,7 +91,8 @@ def main(folder):
     ev = lambda t, extra=lambda e: True: first_event(base, lambda e: e["type"] == t and extra(e))
     write_ts("base_events", {
         "reveal": ev("reveal", lambda e: len(e["scatterPositions"]) >= 2),
-        "winInfo": ev("winInfo", lambda e: e["cascadeMultiplier"] >= 2),
+        "winInfo": ev("winInfo", lambda e: len(e["wins"]) >= 2),
+        "baseSoul": ev("baseSoul"),
         "unlock": ev("unlock"),
         "cascade": ev("cascade"),
         "scatterLanding": ev("scatterLanding", lambda e: e["context"] == "cascade"),
@@ -123,7 +125,12 @@ def main(folder):
         ("prism", "souls_choice", lambda b: len(prisms(b)) >= 2),
         ("sixToHeaven", "souls_choice", lambda b: trig(b).get("feature") == "SIX_TO_HEAVEN"),
         ("eternal", "eternal_soul_collect", lambda b: has(b, lambda e: e["type"] == "golden_replace")),
-        ("choiceNothing", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "nothing")),
+        ("choiceEarthBound", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "earth_bound")),
+        ("judgementMercy", "soul_collect_4", lambda b: has(b, lambda e: e["type"] == "judgement" and e["verdict"] == "mercy")),
+        ("judgementDamnation", "soul_collect_4", lambda b: has(b, lambda e: e["type"] == "judgement" and e["verdict"] == "damnation")),
+        ("pearlyGatesOpensHeaven", "base", lambda b: trig(b).get("feature") == "PEARLY_GATES" and trig(b).get("openedPositions")),
+        ("riverStyxOpensHell", "base", lambda b: trig(b).get("feature") == "RIVER_STYX" and trig(b).get("openedPositions")),
+        ("baseBlue", "base", lambda b: sum(e["type"] == "baseSoul" for e in b["events"]) >= 2),
         ("choicePearlyGates", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "pearly_gates")),
         ("choiceRiverStyx", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "river_styx")),
         ("choiceSixToHeaven", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "six_to_heaven")),

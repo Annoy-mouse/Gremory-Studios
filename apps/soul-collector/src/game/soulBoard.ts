@@ -55,7 +55,8 @@ const FILLER = 'J' as const;
 export const toEngineBoard = (board: (string | null)[][]): RawSymbol[][] =>
 	Array.from({ length: COLS }, (_, col) => [
 		{ name: FILLER },
-		...board.map((row) => ({ name: (row[col] ?? FILLER) as SymbolName })),
+		// a base Blue Soul ('BS') is drawn as a soul orb over its cell (SoulLayer), so the cell shows filler
+		...board.map((row) => ({ name: (row[col] && row[col] !== 'BS' ? row[col] : FILLER) as SymbolName })),
 		{ name: FILLER },
 	]);
 

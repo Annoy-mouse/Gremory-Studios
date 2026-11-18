@@ -103,7 +103,9 @@ export const step = (s: SoulRound, e: AnyEvent): SoulRound => {
 		case 'freegame_trigger': {
 			s.feature = e.feature;
 			if (e.feature === 'SOUL_COLLECT_3') s.mask = opening();
+			if (e.earthOnly) s.mask = full().map((reel) => reel.map((_, row) => row === EARTH_ROW));
 			if (e.fullGrid) s.mask = full();
+			if (e.openedPositions) open(s, e.openedPositions);
 			s.souls = {};
 			(s.board ?? []).forEach((row, r) =>
 				row.forEach((sym, c) => {
@@ -138,6 +140,19 @@ export const step = (s: SoulRound, e: AnyEvent): SoulRound => {
 			s.spinsLeft = e.remainingSpins;
 			break;
 		}
+		case 'baseSoul':
+			// a base Blue Soul: held over its cell until the spin ends; its cells opened, board re-dealt
+			s.souls[k(e.position[0], e.position[1])] = { orb: 'BLUE', value: e.value };
+			open(s, e.unlocked);
+			s.board = e.board;
+			s.running = e.runningRoundPayout;
+			break;
+		case 'judgement':
+			s.spinsLeft = e.remainingSpins;
+			if (e.verdict === 'damnation')
+				for (const a of e.affectedSouls)
+					s.souls[k(a.position[0], a.position[1])] = { orb: 'BLUE', value: a.after };
+			break;
 		case 'golden_replace':
 			s.souls[k(e.position[0], e.position[1])] = { orb: 'GOLDEN', opened: 0 };
 			break;

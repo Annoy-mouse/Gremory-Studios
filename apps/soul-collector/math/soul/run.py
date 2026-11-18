@@ -1,5 +1,5 @@
 """
-SOUL COLLECTOR - Stake Engine game entry point  (math rev 2)
+SOUL COLLECTOR - Stake Engine game entry point  (math rev 5)
 =============================================================
 Copy to games/soul/run.py in the math-sdk repo, then:
     python3 games/soul/run.py
@@ -16,7 +16,7 @@ WINS
 ----
 Orthogonal clusters, minimum MIN_CLUSTER = 6 ("6 matches").
 WINCAP = 250000.0 is the SOLE cap, in multiples of the bet.
-Cascade multiplier = 1 + wave index, capped at CASCADE_MULT_CAP.
+No cascade multiplier (rev 5): every cascade pays its raw value.
 Winning positions unlock their locked neighbours.
 
 SCATTERS
@@ -24,18 +24,18 @@ SCATTERS
 Scatters land ONLY on the opening deal and never move. At most
 MAX_SCATTERS = 6 can ever be on the board (extras are replaced by ordinary
 symbols). Ladder, six evaluated first:
-  3 -> Soul Collect 3   (3 spins, original 30-position grid)
-  4 -> Soul Collect 4   (5 spins, inherit grid)
+  3 -> Soul Collect 3   (5 spins, original 30-position grid)
+  4 -> Soul Collect 4   (7 spins, inherit grid)
   5 -> centreline route:
-         3+ in Heaven            -> Pearly Gates (7 spins)
-         3+ in Hell              -> River Styx   (6 spins)
+         3+ in Heaven            -> Pearly Gates (8 spins)
+         3+ in Hell              -> River Styx   (7 spins)
          tie-break (no side 3+)  -> random draw: 40% Pearly Gates (Heaven),
                                     60% River Styx (Hell)
-  6 -> Six to Heaven    (8 spins, full 98-position grid)
+  6 -> Six to Heaven    (9 spins, full 98-position grid)
 
 SOULS
 -----
-BLUE   0.2x-500x, held          PURPLE +1..+3 spins, held
+BLUE   0.2x-500x, held          PURPLE (Hourglass) +1..+2 spins, rare (a retrigger), held
 GOLDEN unlocks 3-10 positions (in Eternal a Golden roll transforms into
        a Blue instead - no unlock)
 GREEN  2x-50x on up to 5 held Blues
@@ -43,13 +43,28 @@ BLACK  absorbs all held Blues, stores the total, stays held
 PRISM  2x-50x whole-feature multiplier, stacks multiplicatively,
        applied once at the end; only in Pearly Gates / River Styx /
        Six to Heaven / Eternal.
-There is NO base-game soul event.
+BASE BLUE SOULS (rev 5, criterion base_blue only): a Blue Soul lands like a
+symbol (deal or cascade) on any open cell, pays its value (0.2x-50x) at once,
+unlocks the 2-3 nearest locked cells, and stays put until the spin ends (it is
+fixed like a Scatter and never part of a cluster).
+
+PEARLY GATES opens every row above Earth (rows 0-6) at the feature start;
+RIVER STYX opens every row below Earth (rows 8-13).
+
+EARTH BOUND (Soul's Choice miss): only the Earth row (7 cells) is open, 3 spins,
+Blue Souls only (no Hourglass, no specials); the row's Blue Souls pay at the end.
+
+JUDGEMENT (rev 5): on a feature's last spin, about 1 in 6.5 features (a second
+time after Mercy about 1 in 50), the scales weigh the Blue Souls in Heaven
+against those in Hell by value, Heaven with a slight edge. Heaven -> Mercy:
++2 or +3 spins. Hell -> Damnation: every held Blue Soul x2 or x3. Not in Earth
+Bound.
 
 MODES (cost in x bet)
 ---------------------
 base 1 | soul_collect_3 30 | soul_collect_4 100 | souls_choice 200 |
 eternal_soul_collect 500
-souls_choice (Mystery): 40% nothing / 27% Pearly Gates / 27% River Styx /
+souls_choice (Mystery): 40% Earth Bound / 27% Pearly Gates / 27% River Styx /
 6% Six to Heaven.  Final odds are set by the optimizer fences
 (game_optimization.py), because each branch is its own criterion.
 
@@ -93,8 +108,23 @@ LATE_LAND_CHANCE = 0.75        # scheduled (planted) late Scatter: chance per ca
 LATE_PLAN = ((0, 0.65), (1, 0.25), (2, 0.10))   # how many trigger Scatters arrive late
 TIE_BREAK_PEARLY = 0.40        # 5-scatter tie: 40% Pearly Gates (Heaven), 60% River Styx (Hell)
 WINCAP = 250000.0
-PAYTABLE_SCALE = 4.60
-CASCADE_MULT_CAP = 6
+PAYTABLE_SCALE = 5.50          # rev 5: was 4.60 with the cascade multiplier
+CASCADE_MULT_CAP = 1           # rev 5: no cascade multiplier (kept at 1 in the events)
+
+BASE_SOUL = "BS"               # a base-game Blue Soul on the board (fixed, never clusters)
+FIXED = {"S", BASE_SOUL}       # cells that never fall in a cascade
+BASE_BLUE_STEPS = [0.2, 0.5, 1, 2, 5, 10, 20, 50]
+BASE_BLUE_STEPS_W = [420, 300, 170, 80, 22, 6, 1.5, 0.3]
+BASE_BLUE_DEAL = ((1, 0.78), (2, 0.18), (3, 0.04))   # souls on the opening deal
+BASE_BLUE_CASCADE = 0.18       # chance a cascade lands one more soul
+BASE_BLUE_UNLOCK = (2, 3)      # nearest locked cells each soul opens
+
+EARTH_BOUND_SPINS = 3
+JUDGEMENT_RATE = 1 / 6.5       # per feature, on its last spin
+JUDGEMENT_REFIRE = 1 / 50      # a second (third ...) Judgement after Mercy
+HEAVEN_EDGE = 1.10             # Heaven's value counts 10% more on the scales
+MERCY_SPINS = ((2, 0.6), (3, 0.4))
+DAMNATION_MULT = ((2, 0.75), (3, 0.25))
 
 SCATTER = "S"
 
@@ -201,9 +231,9 @@ BUY_COSTS = {
     "eternal_soul_collect": 500.0,
 }
 
-MYSTERY_BRANCHES = {"nothing": 0.40, "pearly_gates": 0.27,
+MYSTERY_BRANCHES = {"earth_bound": 0.40, "pearly_gates": 0.27,
                     "river_styx": 0.27, "six_to_heaven": 0.06}
-MYSTERY_EXPECTED_FEATURE = {"nothing": None,
+MYSTERY_EXPECTED_FEATURE = {"earth_bound": "EARTH_BOUND",
                             "pearly_gates": "PEARLY_GATES",
                             "river_styx": "RIVER_STYX",
                             "six_to_heaven": "SIX_TO_HEAVEN"}
@@ -238,10 +268,10 @@ class GameConfig(Config):
         self.num_rows = [MAX_ROWS] * MAX_COLS
         self.paytable = {(size, symbol): value
                          for (symbol, size), value in PAYTABLE.items()}
-        self.special_symbols = {"scatter": [SCATTER]}
+        self.special_symbols = {"scatter": [SCATTER], "soul": [BASE_SOUL]}
         self.include_padding = False
         self.symbol_ids = {s: i for i, s in enumerate(
-            ["J", "Q", "K", "A", "L1", "L2", "M1", "M2", "H1", "H2", SCATTER])}
+            ["J", "Q", "K", "A", "L1", "L2", "M1", "M2", "H1", "H2", SCATTER, BASE_SOUL])}
 
         def feat(name, spins, scatters=None, **extra):
             cond = {"force_feature": name, "starting_spins": spins}
@@ -250,8 +280,8 @@ class GameConfig(Config):
             cond.update(extra)
             return cond
 
-        sc3 = feat("SOUL_COLLECT_3", 3, 3, grid_inherit=False)
-        sc4 = feat("SOUL_COLLECT_4", 5, 4, grid_inherit=True)
+        sc3 = feat("SOUL_COLLECT_3", 5, 3, grid_inherit=False)
+        sc4 = feat("SOUL_COLLECT_4", 7, 4, grid_inherit=True)
 
         # Candidate quotas are SIMULATION COVERAGE ONLY - never RTP claims.
         base_dists = [
@@ -289,24 +319,27 @@ class GameConfig(Config):
                                          "tier_symbols": sorted(HIGH_SYMBOLS),
                                          "min_cluster": 8, "max_cluster": 16,
                                          "exclude_features": True}),
+            # base Blue Souls: a soul pays at once and opens the board
+            SoulDistribution(criteria="base_blue", quota=0.1250,
+                             conditions={"base_blue": True}),
             SoulDistribution(criteria="soul_collect_3", quota=0.0500,
                              conditions=dict(sc3)),
             SoulDistribution(criteria="soul_collect_4", quota=0.0200,
                              conditions=dict(sc4)),
             SoulDistribution(criteria="pearly_gates", quota=0.0120,
-                             conditions=feat("PEARLY_GATES", 7, 5,
+                             conditions=feat("PEARLY_GATES", 8, 5,
                                              grid_inherit=True, allow_prism=True)),
             SoulDistribution(criteria="river_styx", quota=0.0120,
-                             conditions=feat("RIVER_STYX", 6, 5,
+                             conditions=feat("RIVER_STYX", 7, 5,
                                              grid_inherit=True, allow_prism=True)),
             SoulDistribution(criteria="six_to_heaven", quota=0.0080,
-                             conditions=feat("SIX_TO_HEAVEN", 8, 6,
+                             conditions=feat("SIX_TO_HEAVEN", 9, 6,
                                              full_grid=True, grid_inherit=False,
                                              unlocked_positions=MAX_POSITIONS,
                                              allow_prism=True)),
             SoulDistribution(criteria="wincap", quota=0.0003,
                              win_criteria=WINCAP,
-                             conditions=feat("SIX_TO_HEAVEN", 8, 6,
+                             conditions=feat("SIX_TO_HEAVEN", 9, 6,
                                              force_wincap=True, cap=WINCAP)),
         ]
         # plain dead spins take whatever quota is left (natural boards)
@@ -342,7 +375,7 @@ class GameConfig(Config):
                 SoulDistribution(
                     criteria="eternal_soul_collect", quota=0.9998,
                     conditions={"force_feature": "ETERNAL_SOUL_COLLECT",
-                                "starting_spins": 8, "full_grid": True,
+                                "starting_spins": 10, "full_grid": True,
                                 "grid_inherit": False,
                                 "unlocked_positions": MAX_POSITIONS,
                                 "allow_golden_unlock": False,
@@ -371,9 +404,12 @@ class GameState(BaseGameState):
     # Soul value ranges
     BLUE_LO, BLUE_HI = 0.2, 500.0
     BLUE_STEPS = [0.2, 0.5, 1, 2, 5, 10, 25, 50, 100, 250, 500]
-    BLUE_STEPS_W = [400, 280, 180, 100, 55, 25, 12, 5, 2, 1, 1]
-    SOUL_COLLECT_3_BLUE_STEPS_W = [600, 400, 220, 110, 45, 18, 7, 3, 1, 0.25, 0.05]
-    SOUL_COLLECT_4_BLUE_STEPS_W = [600, 400, 220, 110, 50, 25, 12, 5, 2, 0.5, 0.1]
+    # rev 5: far fewer 500x souls, many more small ones (features last, small values keep landing)
+    BLUE_STEPS_W = [520, 360, 210, 100, 42, 16, 6, 2, 0.6, 0.15, 0.04]
+    SOUL_COLLECT_3_BLUE_STEPS_W = [700, 450, 230, 100, 35, 12, 4, 1.5, 0.4, 0.06, 0.01]
+    SOUL_COLLECT_4_BLUE_STEPS_W = [680, 450, 230, 105, 40, 15, 6, 2, 0.6, 0.12, 0.02]
+    # the big features (Pearly Gates, River Styx, Six to Heaven, Eternal): more mid values, still few 500x
+    BIG_FEATURE_BLUE_STEPS_W = [400, 320, 230, 130, 60, 25, 10, 3.5, 1, 0.2, 0.05]
 
     GREEN_LO, GREEN_HI = 2.0, 50.0
     GREEN_STEPS = [2, 3, 5, 8, 12, 20, 30, 50]
@@ -382,7 +418,8 @@ class GameState(BaseGameState):
     SOUL_COLLECT_4_GREEN_STEPS_W = [700, 250, 80, 30, 10, 3, 0.5, 0.1]
     GREEN_TARGETS_MAX = 5
 
-    PURPLE_LO, PURPLE_HI = 1, 3
+    PURPLE_LO, PURPLE_HI = 1, 2        # rev 5: the Hourglass is a rare retrigger, +1 or +2 spins
+    PURPLE_SHARE = 0.03                # rev 5: 3% of landed souls (was 14%)
     GOLD_LO, GOLD_HI = 3, 10
 
     PRISM_LO, PRISM_HI = 2.0, 50.0
@@ -416,10 +453,19 @@ class GameState(BaseGameState):
     FEATURE_SCATTERS = {"SOUL_COLLECT_3": 3, "SOUL_COLLECT_4": 4,
                         "PEARLY_GATES": 5, "RIVER_STYX": 5, "SIX_TO_HEAVEN": 6}
 
+    # rev 5 (change list item 3): more starting spins, now that the Hourglass is a rare retrigger
     STARTING_SPINS = {
-        "SIX_TO_HEAVEN": 8, "ETERNAL_SOUL_COLLECT": 8,
-        "SOUL_COLLECT_4": 5, "SOUL_COLLECT_3": 3,
-        "PEARLY_GATES": 7, "RIVER_STYX": 6,
+        "SIX_TO_HEAVEN": 9, "ETERNAL_SOUL_COLLECT": 10,
+        "SOUL_COLLECT_4": 7, "SOUL_COLLECT_3": 5,
+        "PEARLY_GATES": 8, "RIVER_STYX": 7,
+        "EARTH_BOUND": EARTH_BOUND_SPINS,
+    }
+
+    # rev 5: souls landed per spin scale with the feature's board (more open cells, more souls)
+    SOULS_PER_SPIN = {
+        "SOUL_COLLECT_3": (2, 4), "SOUL_COLLECT_4": (3, 7),
+        "PEARLY_GATES": (6, 11), "RIVER_STYX": (6, 11),
+        "SIX_TO_HEAVEN": (9, 15), "ETERNAL_SOUL_COLLECT": (12, 18),
     }
 
     MAX_CRITERION_ATTEMPTS = 12
@@ -526,7 +572,7 @@ class GameState(BaseGameState):
                 if not mask[r][c] or visited[r][c]:
                     continue
                 sym = board[r][c]
-                if not sym or sym == SCATTER:
+                if not sym or sym in FIXED:
                     continue
                 visited[r][c] = True
                 q, cells = [(r, c)], [(r, c)]
@@ -570,7 +616,7 @@ class GameState(BaseGameState):
         return opened
 
     def _cascade(self, board, mask, rng, weights, natural_scatter=False):
-        """Gravity refill. Scatters are FIXED: they never fall, never move,
+        """Gravity refill. Scatters (and base Blue Souls) are FIXED: they never fall, never move,
         never duplicate. Everything else in the column compresses downward
         around them and fresh symbols fill from the top.
 
@@ -583,7 +629,7 @@ class GameState(BaseGameState):
         fresh_cells, landed = [], []
         for c in range(MAX_COLS):
             rows = [r for r in range(MAX_ROWS)
-                    if mask[r][c] and board[r][c] != SCATTER]
+                    if mask[r][c] and board[r][c] not in FIXED]
             survivors = [board[r][c] for r in rows if board[r][c] is not None]
             fresh = []
             for _ in range(len(rows) - len(survivors)):
@@ -609,6 +655,8 @@ class GameState(BaseGameState):
             return self.SOUL_COLLECT_3_BLUE_STEPS_W
         if feature == "SOUL_COLLECT_4":
             return self.SOUL_COLLECT_4_BLUE_STEPS_W
+        if feature in self.PRISM_FEATURES:
+            return self.BIG_FEATURE_BLUE_STEPS_W
         return self.BLUE_STEPS_W
 
     def _green_weights_for(self, feature):
@@ -671,26 +719,85 @@ class GameState(BaseGameState):
         return next(((r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
                      if mask[r][c] and (r, c) not in held), None)
 
+    @staticmethod
+    def _zone_rows(feature):
+        """Rows a feature opens in full: Pearly Gates = Heaven, River Styx = Hell."""
+        if feature == "PEARLY_GATES":
+            return range(0, EARTH_ROW)
+        if feature == "RIVER_STYX":
+            return range(EARTH_ROW + 1, MAX_ROWS)
+        return range(0)
+
+    def _feature_mask(self, feature, inherit_mask=None):
+        """(mask, opened) a feature starts on. `opened` = cells it opens over the
+        round's board (Pearly Gates / River Styx open their whole zone)."""
+        if feature in self.FULL_GRID_FEATURES:
+            return self._full_mask(), []
+        if feature == "SOUL_COLLECT_3":
+            return self._initial_mask(), []
+        if feature == "EARTH_BOUND":
+            mask = [[r == EARTH_ROW] * MAX_COLS for r in range(MAX_ROWS)]
+            return mask, []
+        mask = ([row[:] for row in inherit_mask] if inherit_mask is not None
+                else self._initial_mask())
+        opened = []
+        for r in self._zone_rows(feature):
+            for c in range(MAX_COLS):
+                if not mask[r][c]:
+                    mask[r][c] = True
+                    opened.append((r, c))
+        return mask, opened
+
+    def _judgement(self, rng, held, book, seq, spins_left):
+        """The scales weigh Heaven's Blue Souls against Hell's by value. Returns
+        (spins_left, seq) or None if there was nothing to weigh."""
+        heaven = round(sum(o["value"] for (r, _), o in held.items()
+                           if o["orb"] == "BLUE" and o["value"] and r < EARTH_ROW), 2)
+        hell = round(sum(o["value"] for (r, _), o in held.items()
+                         if o["orb"] == "BLUE" and o["value"] and r > EARTH_ROW), 2)
+        if not heaven and not hell:
+            return None
+        ev = {"index": seq, "type": "judgement",
+              "heavenValue": _c(heaven), "hellValue": _c(hell)}
+        if heaven * HEAVEN_EDGE >= hell:
+            add = rng.choices([a for a, _ in MERCY_SPINS],
+                              weights=[w for _, w in MERCY_SPINS], k=1)[0]
+            spins_left += add
+            ev.update({"verdict": "mercy", "addedSpins": add,
+                       "remainingSpins": spins_left})
+        else:
+            m = rng.choices([a for a, _ in DAMNATION_MULT],
+                            weights=[w for _, w in DAMNATION_MULT], k=1)[0]
+            affected = []
+            for p, o in held.items():
+                if o["orb"] == "BLUE" and o["value"]:
+                    before = o["value"]
+                    o["value"] = round(min(WINCAP, before * m), 2)
+                    affected.append({"position": [p[0], p[1]],
+                                     "before": _c(before), "after": _c(o["value"])})
+            ev.update({"verdict": "damnation", "multiplier": m,
+                       "affectedSouls": affected, "remainingSpins": spins_left})
+        book.add_event(ev)
+        return spins_left, seq + 1
+
     def _soul_feature(self, rng, feature, spins, book, inherit_mask=None,
-                      force_cap=False, seq=0, scatter_pos=None):
+                      force_cap=False, seq=0, scatter_pos=None, start_mask=None):
         """
         One reusable Soul Collect state machine for natural AND bought features.
         Returns (feature_total_x_bet, seq).
         """
-        if feature in self.FULL_GRID_FEATURES:
-            mask = self._full_mask()
-        elif feature == "SOUL_COLLECT_3":
-            mask = self._initial_mask()          # always the original 30
-        elif inherit_mask is not None:
-            mask = [row[:] for row in inherit_mask]
+        if start_mask is not None:
+            mask = [row[:] for row in start_mask]
         else:
-            mask = self._initial_mask()
+            mask, _ = self._feature_mask(feature, inherit_mask)
 
         scatters = list(scatter_pos) if scatter_pos is not None else None
         held = {}
         collected = 0.0           # Black Soul banked totals
         spins_left = spins
         guard = 0
+        judged = 0
+        earth_bound = feature == "EARTH_BOUND"
 
         while spins_left > 0 and guard < 80:
             guard += 1
@@ -726,6 +833,9 @@ class GameState(BaseGameState):
                             opened = [[r, c] for r in range(MAX_ROWS)
                                       for c in range(MAX_COLS) if not mask[r][c]]
                             mask = self._full_mask()
+                        else:                    # Pearly Gates / River Styx open their zone
+                            mask, zone_opened = self._feature_mask(new_feature, mask)
+                            opened = [[r, c] for r, c in zone_opened]
                         spins_left += add
                         ev["upgrade"] = {
                             "from": feature, "to": new_feature,
@@ -742,13 +852,26 @@ class GameState(BaseGameState):
             allow_prism = feature in self.PRISM_FEATURES
             allow_golden = feature != "ETERNAL_SOUL_COLLECT"
 
-            # --- land 1-3 souls on open, unoccupied positions ---------------
             free = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
                     if mask[r][c] and (r, c) not in held]
+            if earth_bound:
+                # Earth Bound: 0-2 Blue Souls a spin on the Earth row, nothing else;
+                # the last spin always lands one if the row is still empty
+                n = rng.choices([0, 1, 2], weights=[0.35, 0.45, 0.20], k=1)[0]
+                if spins_left == 0 and not held:
+                    n = max(n, 1)
+                for pos in rng.sample(free, min(len(free), n)):
+                    spins_left, seq = self._land_soul(
+                        "BLUE", pos, rng, held, mask, book, "SOUL_COLLECT_3",
+                        False, spins_left, seq, False)
+                continue
+
+            # --- land 1-3 souls on open, unoccupied positions ---------------
             if free:
-                for pos in rng.sample(free, min(len(free), rng.randint(1, 3))):
+                lo, hi = self.SOULS_PER_SPIN.get(feature, (1, 3))
+                for pos in rng.sample(free, min(len(free), rng.randint(lo, hi))):
                     roll_o = 0.0 if force_cap else rng.random()
-                    orb = "BLUE" if roll_o < 0.72 else (
+                    orb = "BLUE" if roll_o < 0.86 - self.PURPLE_SHARE else (
                         "PURPLE" if roll_o < 0.86 else "GOLDEN")
                     spins_left, seq = self._land_soul(
                         orb, pos, rng, held, mask, book, feature,
@@ -824,6 +947,15 @@ class GameState(BaseGameState):
                                     "storedValue": _c(absorbed),
                                     "remainingSpins": spins_left})
                     seq += 1
+
+            # --- Judgement on the last spin -----------------------------------
+            if spins_left == 0 and not force_cap:
+                rate = JUDGEMENT_RATE if not judged else JUDGEMENT_REFIRE
+                if rng.random() < rate:
+                    out = self._judgement(rng, held, book, seq, spins_left)
+                    if out:
+                        spins_left, seq = out
+                        judged += 1
 
         # --- resolve ---------------------------------------------------------
         remaining = round(sum(o["value"] for o in held.values()
@@ -908,16 +1040,16 @@ class GameState(BaseGameState):
         Returns (selected_branch, forced_feature).
 
         Every natural Scatter is removed first, so the selected branch is the
-        ONLY thing that decides the feature: 'nothing' can never trigger a
-        feature, and a planted branch can never be pushed to another route by
+        ONLY thing that decides the feature: 'earth_bound' always gives Earth
+        Bound, and a planted branch can never be pushed to another route by
         stray Scatters.
         """
         branch = branch or self._select_mystery_branch(rng)
         if branch not in MYSTERY_BRANCHES:
             raise RuntimeError("Unknown Mystery branch: %r" % (branch,))
         self._clear_scatters(board, mask, rng)
-        if branch == "nothing":
-            return branch, None
+        if branch == "earth_bound":            # the miss: Earth Bound, no Scatters
+            return branch, "EARTH_BOUND"
         positions = self.MYSTERY_SPOTS[branch]
         for r, c in positions:
             board[r][c] = SCATTER
@@ -958,6 +1090,32 @@ class GameState(BaseGameState):
         for r, c in spots:
             board[r][c] = SCATTER
 
+    # -- base Blue Souls (criterion base_blue) ------------------------------
+    def _base_soul(self, rng, board, mask, pos, book, seq, total):
+        """A base Blue Soul at `pos` (already on the board as BASE_SOUL): it pays
+        its value at once and opens the 2-3 nearest locked cells, which are dealt
+        fresh symbols (no Scatters). It stays put until the spin ends.
+        Returns (total, seq)."""
+        v = rng.choices(BASE_BLUE_STEPS, weights=BASE_BLUE_STEPS_W, k=1)[0]
+        total = round(min(WINCAP, total + v), 2)
+        locked = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
+                  if not mask[r][c]]
+        rng.shuffle(locked)
+        locked.sort(key=lambda p: abs(p[0] - pos[0]) + abs(p[1] - pos[1]))
+        opened = locked[:rng.randint(*BASE_BLUE_UNLOCK)]
+        strip = self._strip(MAIN_WEIGHTS)
+        for r, c in opened:
+            mask[r][c] = True
+            board[r][c] = rng.choice(strip)
+        book.add_event({"index": seq, "type": "baseSoul",
+                        "position": [pos[0], pos[1]], "value": _c(v),
+                        "unlocked": [[r, c] for r, c in opened],
+                        "board": self._snapshot(board, mask),
+                        "unlockedPositions": self._count_open(mask),
+                        "runningRoundPayout": _c(total)})
+        book.base_souls = getattr(book, "base_souls", 0) + 1
+        return total, seq + 1
+
     # -- one paid round --------------------------------------------------
     def _play_round(self, sim, rng=None):
         rng = rng or random.Random()
@@ -995,13 +1153,24 @@ class GameState(BaseGameState):
                              {"tier_symbols": sorted(MID_SYMBOLS | HIGH_SYMBOLS),
                               "min_cluster": 5, "max_cluster": 5})
 
+        base_blue = bool(cond.get("base_blue"))
+        deal_souls = []
+        if base_blue:
+            n = rng.choices([k for k, _ in BASE_BLUE_DEAL],
+                            weights=[w for _, w in BASE_BLUE_DEAL], k=1)[0]
+            cells = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
+                     if mask[r][c] and board[r][c] != SCATTER]
+            for r, c in rng.sample(cells, n):
+                board[r][c] = BASE_SOUL
+                deal_souls.append((r, c))
+
         forced_feature = cond.get("force_feature")
         mystery_selected = None
         feature = None
         pending_late = 0
         # natural late Scatters only in plain rounds; planted features may
         # schedule some of their trigger Scatters to land on later waves
-        late_natural = not (forced_feature or cond.get("mystery_buy"))
+        late_natural = not (forced_feature or cond.get("mystery_buy") or base_blue)
         if cond.get("mystery_buy"):
             mystery_selected, feature = self._mystery_buy(
                 rng, board, mask, cond.get("mystery_branch"))
@@ -1030,6 +1199,7 @@ class GameState(BaseGameState):
                 self._plant_feature(board, mask, rng, feature)
 
         total, tier, seq = 0.0, 0, 0
+        book.base_souls = 0
 
         if mystery_selected is not None:
             book.add_event({"index": seq, "type": "mystery_selection",
@@ -1042,6 +1212,8 @@ class GameState(BaseGameState):
                         "scatterPositions": [[r, c] for r, c in scatter_pos],
                         "unlockedPositions": self._count_open(mask)})
         seq += 1
+        for pos in deal_souls:
+            total, seq = self._base_soul(rng, board, mask, pos, book, seq, total)
 
         # --- cascades ---------------------------------------------------
         for wave in range(80):
@@ -1101,11 +1273,19 @@ class GameState(BaseGameState):
                     board[chosen[0]][chosen[1]] = SCATTER
                     landed.append(chosen)
                     pending_late -= 1
+            new_soul = None
+            if base_blue and fresh_cells and rng.random() < BASE_BLUE_CASCADE:
+                cands = [p for p in fresh_cells if board[p[0]][p[1]] not in FIXED]
+                if cands:
+                    new_soul = rng.choice(cands)
+                    board[new_soul[0]][new_soul[1]] = BASE_SOUL
             book.add_event({"index": seq, "type": "cascade",
                             "cascadeIndex": wave,
                             "removed": [[r, c] for r, c in win_cells],
                             "board": self._snapshot(board, mask)})
             seq += 1
+            if new_soul:
+                total, seq = self._base_soul(rng, board, mask, new_soul, book, seq, total)
             if landed:
                 now = self._scatter_cells(board, mask)
                 a_, b_, n_ = self._centreline_split(now)
@@ -1134,6 +1314,7 @@ class GameState(BaseGameState):
         if feature and total < WINCAP:
             spins = self._starting_spins(feature)
             above, below, neutral = self._centreline_split(pos)
+            start_mask, zone_opened = self._feature_mask(feature, mask)
             trigger_event = {"index": seq, "type": "freegame_trigger",
                              "feature": feature,
                              "scatterCount": len(pos),
@@ -1144,7 +1325,10 @@ class GameState(BaseGameState):
                              "startingSpins": spins,
                              "remainingSpins": spins,
                              "fullGrid": self._opens_full_grid(feature),
-                             "unlockedPositions": self._count_open(mask)}
+                             # rev 5: Pearly Gates opens Heaven, River Styx opens Hell
+                             "openedPositions": [[r, c] for r, c in zone_opened],
+                             "earthOnly": feature == "EARTH_BOUND",
+                             "unlockedPositions": self._count_open(start_mask)}
             if mystery_selected:
                 trigger_event["mystery_selected"] = mystery_selected
             book.add_event(trigger_event)
@@ -1153,8 +1337,9 @@ class GameState(BaseGameState):
             feat_total, seq = self._soul_feature(
                 rng, feature, spins, book, inherit_mask=mask,
                 force_cap=cond.get("force_wincap", False), seq=seq,
-                scatter_pos=(list(pos) if feature != "ETERNAL_SOUL_COLLECT"
-                             and not cond.get("force_wincap") else None))
+                scatter_pos=(list(pos) if feature not in ("ETERNAL_SOUL_COLLECT", "EARTH_BOUND")
+                             and not cond.get("force_wincap") else None),
+                start_mask=start_mask)
             total = round(total + feat_total, 2)
 
         total = min(WINCAP, max(0.0, round(total, 2)))
@@ -1289,14 +1474,16 @@ class GameState(BaseGameState):
             branch = crit[len("souls_choice_"):]
             ok = (getattr(book, "mystery_selected_branch", None) == branch
                   and feature == MYSTERY_EXPECTED_FEATURE.get(branch, "?"))
-            if branch != "nothing":                    # a feature never pays 0x
-                ok = ok and book.payout_multiplier > 0
-            return ok
+            return ok and book.payout_multiplier > 0        # a feature never pays 0x
         if crit == "eternal_soul_collect":
             return feature == "ETERNAL_SOUL_COLLECT" and book.payout_multiplier > 0
         if crit == "eternal_soul_collect_wincap":
             return (feature == "ETERNAL_SOUL_COLLECT"
                     and book.payout_multiplier >= capped)
+
+        if crit == "base_blue":
+            return (feature is None and getattr(book, "base_souls", 0) > 0
+                    and book.payout_multiplier > 0)
 
         # base criteria are MUTUALLY EXCLUSIVE with any feature round
         if crit in ("base_tiny", "base_low", "base_mid", "base_large", "base_high"):

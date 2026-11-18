@@ -14,7 +14,9 @@
 	export type EmitterEventBoardZones =
 		| { type: 'boardUnlockReset' }
 		| { type: 'boardUnlock'; positions: MathPosition[]; kind?: UnlockKind; from?: MathPosition }
-		| { type: 'boardUnlockAll' };
+		| { type: 'boardUnlockAll' }
+		// Earth Bound (math rev 5): only the Earth row is open
+		| { type: 'boardEarthOnly' };
 </script>
 
 <script lang="ts">
@@ -131,6 +133,13 @@
 		},
 		boardUnlock: ({ positions, kind, from }) =>
 			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined),
+		boardEarthOnly: () => {
+			context.stateGame.unlocked = Array.from({ length: COLS }, () =>
+				Array.from({ length: ROWS }, (_, row) => row === EARTH_ROW),
+			);
+			fx = [];
+			freed = [];
+		},
 		boardUnlockAll: () => {
 			const all = fullMask().flatMap((reel, r) => reel.map((_, row) => ({ reel: r, row })));
 			open(all, 'all');

@@ -9,7 +9,8 @@ export type FeatureName =
 	| 'PEARLY_GATES'
 	| 'RIVER_STYX'
 	| 'SIX_TO_HEAVEN'
-	| 'ETERNAL_SOUL_COLLECT';
+	| 'ETERNAL_SOUL_COLLECT'
+	| 'EARTH_BOUND';
 
 export const FEATURE_TITLES: Record<FeatureName, string> = {
 	SOUL_COLLECT_3: 'SOUL COLLECT 3',
@@ -18,6 +19,7 @@ export const FEATURE_TITLES: Record<FeatureName, string> = {
 	RIVER_STYX: 'RIVER STYX',
 	SIX_TO_HEAVEN: 'SIX TO HEAVEN',
 	ETERNAL_SOUL_COLLECT: 'ETERNAL SOUL COLLECT',
+	EARTH_BOUND: 'EARTH BOUND',
 };
 
 /** the upgrade ladder above Soul Collect 3: one lock each (front-end brief, top bar) */
@@ -33,6 +35,7 @@ const RUNG: Record<FeatureName, number> = {
 	RIVER_STYX: 2,
 	SIX_TO_HEAVEN: 3,
 	ETERNAL_SOUL_COLLECT: 3,
+	EARTH_BOUND: 0,
 };
 /** how many of the three locks a feature has opened */
 export const locksOpen = (feature: string | undefined) =>

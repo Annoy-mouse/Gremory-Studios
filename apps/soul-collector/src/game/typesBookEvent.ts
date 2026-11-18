@@ -16,7 +16,8 @@ export type FeatureName =
 	| 'PEARLY_GATES'
 	| 'RIVER_STYX'
 	| 'SIX_TO_HEAVEN'
-	| 'ETERNAL_SOUL_COLLECT';
+	| 'ETERNAL_SOUL_COLLECT'
+	| 'EARTH_BOUND';
 
 type ScatterSplit = {
 	scatterCount: number;
@@ -28,7 +29,7 @@ type ScatterSplit = {
 type BookEventMysterySelection = {
 	index: number;
 	type: 'mystery_selection';
-	selectedBranch: 'nothing' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
+	selectedBranch: 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
 };
 
 type BookEventReveal = {
@@ -103,6 +104,10 @@ type BookEventFreegameTrigger = {
 	fullGrid: boolean;
 	unlockedPositions: number;
 	mystery_selected?: string;
+	// math rev 5: Pearly Gates opens all of Heaven, River Styx all of Hell (cells opened at the start);
+	// Earth Bound plays on the Earth row only
+	openedPositions?: MathPosition[];
+	earthOnly?: boolean;
 } & ScatterSplit;
 
 type BookEventFeatureSpin = {
@@ -152,6 +157,35 @@ type BookEventPrismResolution = {
 	cappedFeatureWin: number;
 };
 
+// math rev 5: a base-game Blue Soul. It is on the board as 'BS', pays its value at once, opens the
+// 2-3 nearest locked cells (dealt fresh symbols: `board` is the board after) and stays until the spin ends.
+type BookEventBaseSoul = {
+	index: number;
+	type: 'baseSoul';
+	position: MathPosition;
+	value: number;
+	unlocked: MathPosition[];
+	board: MathBoard;
+	unlockedPositions: number;
+	runningRoundPayout: number;
+};
+
+// math rev 5: Judgement on a feature's last spin. The scales weigh Heaven's Blue Souls against Hell's.
+type BookEventJudgement = {
+	index: number;
+	type: 'judgement';
+	heavenValue: number;
+	hellValue: number;
+	remainingSpins: number;
+} & (
+	| { verdict: 'mercy'; addedSpins: number }
+	| {
+			verdict: 'damnation';
+			multiplier: number;
+			affectedSouls: { position: MathPosition; before: number; after: number }[];
+	  }
+);
+
 type BookEventSetTotalWin = { index: number; type: 'setTotalWin'; amount: number };
 type BookEventFinalWin = { index: number; type: 'finalWin'; amount: number };
 
@@ -174,6 +208,8 @@ export type BookEvent =
 	| BookEventSoul
 	| BookEventGoldenReplace
 	| BookEventPrismResolution
+	| BookEventBaseSoul
+	| BookEventJudgement
 	| BookEventSetTotalWin
 	| BookEventFinalWin
 	| BookEventCreateBonusSnapshot;

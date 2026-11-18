@@ -64,7 +64,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		250_000,
 		'buy',
 		"SOUL'S CHOICE",
-		`A mystery card at 200x: Nothing 40%, Pearly Gates 27%, River Styx 27%, Six to Heaven 6%. Scatter upgrades inside the feature stay in it. RTP ${RTP}.`,
+		`A mystery card at 200x: Earth Bound 40%, Pearly Gates 27%, River Styx 27%, Six to Heaven 6%. Scatter upgrades inside the feature stay in it. RTP ${RTP}.`,
 		'A chance at Pearly Gates, River Styx or Six to Heaven.',
 	),
 	eternal_soul_collect: mode(

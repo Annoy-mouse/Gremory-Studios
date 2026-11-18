@@ -21,7 +21,6 @@
 	import BoardFrame from './BoardFrame.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
-	import CascadePlaque from './CascadePlaque.svelte';
 	import ScatterMeter from './ScatterMeter.svelte';
 	import FeaturePlaque from './FeaturePlaque.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
@@ -84,7 +83,6 @@
 
 		<MainContainer>
 			<Board />
-			<CascadePlaque />
 			<FeaturePlaque />
 			<SpinsOrb />
 			<SoulWisps />

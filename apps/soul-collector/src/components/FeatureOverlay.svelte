@@ -11,6 +11,7 @@
 				tieBreak: boolean;
 				split: Split;
 				fullGrid: boolean;
+				earthOnly?: boolean;
 		  }
 		// a late Scatter upgraded the feature
 		| {
@@ -24,7 +25,9 @@
 		// the feature's end: prisms, then the total counts up
 		| { type: 'featureEnd'; before: number; prisms: number[]; after: number; capped: number }
 		// Soul's Choice: the mystery card, before the spin
-		| { type: 'soulsChoice'; branch: 'nothing' | 'pearly_gates' | 'river_styx' | 'six_to_heaven' };
+		| { type: 'soulsChoice'; branch: 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven' }
+		// Judgement (math rev 5): the scales weigh Heaven against Hell on a feature's last spin
+		| { type: 'judgement'; verdict: 'mercy' | 'damnation'; addedSpins?: number; multiplier?: number };
 </script>
 
 <script lang="ts">
@@ -33,7 +36,7 @@
 	// Tap / Space skips ahead.
 	//
 	// Soul's Choice (the reveal, no wording): a mystery card appears, then
-	//   nothing                    -> the card evaporates into smoke;
+	//   earth_bound                -> the card sinks to Earth (Earth Bound: the Earth row only);
 	//   pearly_gates / river_styx  -> the scales appear, souls land on the pans, the heavier side wins;
 	//   six_to_heaven              -> the pans fill evenly, the scales hold level, then split in half.
 	// A 5-Scatter tie-break in a feature plays the same scales before its title.
@@ -49,7 +52,6 @@
 	import { getContext } from '../game/context';
 	import { FEATURE_TITLES, tieBreakSide } from '../game/soulFeature';
 	import SoulScales from './SoulScales.svelte';
-	import Smoke from './Smoke.svelte';
 	import SoulOrb from './SoulOrb.svelte';
 	import type { OrbKind } from '../game/soulFeature';
 
@@ -63,7 +65,7 @@
 		PRISM: 'Multiplies the whole win',
 	};
 	const PRISM_FEATURES = ['PEARLY_GATES', 'RIVER_STYX', 'SIX_TO_HEAVEN', 'ETERNAL_SOUL_COLLECT'];
-	const soulsOf = (feature: string): OrbKind[] => [
+	const soulsOf = (feature: string): OrbKind[] => feature === 'EARTH_BOUND' ? ['BLUE'] : [
 		'BLUE',
 		'PURPLE',
 		...(feature === 'ETERNAL_SOUL_COLLECT' ? [] : (['GOLDEN'] as OrbKind[])), // every cell is open
@@ -159,15 +161,11 @@
 	context.eventEmitter.subscribeOnMount({
 		soulsChoice: async (e) => {
 			await showCard();
-			if (e.branch === 'nothing') {
-				// the card and the veil evaporate into smoke
-				cardAlpha.set(0, { duration: turbo() ? 200 : 450 });
-				cardScale.set(1.25, { duration: turbo() ? 200 : 450 });
-				veil.set(0, { duration: turbo() ? 500 : 1300 });
-				await play({ kind: 'card', fading: true });
-				panel = undefined;
-				alpha.set(0, { duration: 0 });
-				veil.set(1, { duration: 0 });
+			if (e.branch === 'earth_bound') {
+				// the miss: the card sinks down to Earth and is gone; Earth Bound's intro follows
+				cardAlpha.set(0, { duration: turbo() ? 250 : 600 });
+				await cardScale.set(0.25, { duration: turbo() ? 250 : 600 });
+				await hide();
 				return;
 			}
 			// the card bursts into light, then the souls are weighed
@@ -189,7 +187,15 @@
 					kind: 'intro',
 					title: FEATURE_TITLES[e.feature],
 					line: `${e.spins} SPINS`,
-					note: e.fullGrid ? 'THE WHOLE GRID IS OPEN' : undefined,
+					note: e.fullGrid
+						? 'THE WHOLE GRID IS OPEN'
+						: e.earthOnly
+							? 'ONLY THE EARTH ROW'
+							: e.feature === 'PEARLY_GATES'
+								? 'ALL OF HEAVEN OPENS'
+								: e.feature === 'RIVER_STYX'
+									? 'ALL OF HELL OPENS'
+									: undefined,
 					souls: soulsOf(e.feature),
 				},
 				4200,
@@ -210,6 +216,18 @@
 					note: e.fullGrid ? 'THE WHOLE GRID IS OPEN' : undefined,
 				},
 				1600,
+			);
+			await hide();
+		},
+		judgement: async (e) => {
+			alpha.set(1);
+			await show({ kind: 'upgrade', title: 'JUDGEMENT', line: 'HEAVEN OR HELL?' }, 900);
+			await weigh(e.verdict === 'mercy' ? 'heaven' : 'hell');
+			await show(
+				e.verdict === 'mercy'
+					? { kind: 'upgrade', title: 'MERCY', line: `+${e.addedSpins} SPINS` }
+					: { kind: 'upgrade', title: 'DAMNATION', line: `BLUE SOULS ×${e.multiplier}` },
+				1500,
 			);
 			await hide();
 		},
@@ -274,14 +292,6 @@
 						style={{ fill: 0xf5e3a3, fontSize: W * 0.22, fontWeight: '900', fontFamily: 'Arial' }}
 					/>
 				</Container>
-				{#if panel.fading}
-					<Smoke
-						width={W}
-						height={W}
-						duration={turbo() ? 900 : 1800}
-						done={() => animationDone?.()}
-					/>
-				{/if}
 			{:else if panel.kind === 'scales'}
 				{#key panel}
 					<SoulScales
