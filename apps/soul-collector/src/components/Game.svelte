@@ -19,6 +19,7 @@
 	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import BoardFrame from './BoardFrame.svelte';
+	import BoardGlow from './BoardGlow.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
 	import ScatterMeter from './ScatterMeter.svelte';
@@ -74,6 +75,7 @@
 		<Sound />
 
 		<MainContainer>
+			<BoardGlow />
 			<BoardFrame />
 		</MainContainer>
 
