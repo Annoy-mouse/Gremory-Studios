@@ -155,6 +155,10 @@ const split = (e: { heavenScatterCount: number; hellScatterCount: number }) => (
 });
 const hold = (p: MathPosition, soul: HeldSoul) => (stateGame.souls[key(p[0], p[1])] = soul);
 const BEAM = { GREEN: 0x4dff9a, BLACK: 0xc0283a };
+// what each soul says at the moment it acts (SoulLayer draws it at the cell)
+const SAY = { GREEN: 0x7dffb4, GOLDEN: 0xffe08a, PURPLE: 0xe2b8ff, BLACK: 0xffd9a0 };
+const callout = (position: MathPosition, text: string, color: number, big = false) =>
+	eventEmitter.broadcast({ type: 'soulCallout', position, text, color, big });
 /** a soul with no free cell to sit on (Green / Black, position null) beams from the board's middle */
 const BOARD_MIDDLE: MathPosition = [7, 3];
 const beat = (base: number) => wait(turbo() ? base * 0.4 : base);
@@ -419,6 +423,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			case 'PURPLE':
 				// the Hourglass Soul buys time: its spins pour into the counter
 				hold(e.position, { orb: 'PURPLE', spins: e.addedSpins });
+				callout(e.position, `+${e.addedSpins} ${e.addedSpins === 1 ? 'SPIN' : 'SPINS'}`, SAY.PURPLE, true);
 				stateGame.spinsLeft = e.remainingSpins;
 				heartbeat(e.remainingSpins);
 				eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
@@ -427,6 +432,14 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				break;
 			case 'GOLDEN':
 				hold(e.position, { orb: 'GOLDEN', opened: e.opened });
+				// say how many cells it opens (none left to open: it says nothing and turns Blue)
+				if (e.positions.length)
+					callout(
+						e.position,
+						`+${e.positions.length} ${e.positions.length === 1 ? 'CELL' : 'CELLS'}`,
+						SAY.GOLDEN,
+						true,
+					);
 				eventEmitter.broadcast({
 					type: 'boardUnlock',
 					positions: e.positions,
@@ -448,24 +461,50 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					duration: turbo() ? 300 : 700,
 				});
 				await beat(350);
-				for (const a of e.affectedSouls) hold(a.position, { orb: 'BLUE', value: a.after });
+				// every Blue Soul it reaches shows the multiplier as its value changes
+				for (const a of e.affectedSouls) {
+					hold(a.position, { orb: 'BLUE', value: a.after });
+					callout(a.position, `×${e.multiplier}`, SAY.GREEN);
+				}
+				if (e.affectedSouls.length) await beat(350);
 				break;
 			}
 			case 'BLACK': {
-				const blues = Object.entries(stateGame.souls)
-					.filter(([, s]) => s.orb === 'BLUE')
-					.map(([k]) => k.split(',').map(Number) as MathPosition);
+				// The Black Soul collects: it lands first, then every Blue Soul is pulled into it one by
+				// one and its number counts up as each arrives. The feature total never drops, because
+				// each soul's value is banked the moment it leaves its cell: banked, not gone.
+				const at = e.position ?? BOARD_MIDDLE;
+				const blues = e.reopened
+					.map((p) => ({ p, soul: stateGame.souls[key(p[0], p[1])] }))
+					.filter((b) => b.soul?.orb === 'BLUE')
+					.map((b) => ({ p: b.p, value: b.soul.value ?? 0 }));
+				const collectedHere = blues.reduce((sum, b) => sum + b.value, 0);
+				let stored = Math.max(0, e.storedValue - collectedHere); // what it held before this
+				const landsOnBlue = !!e.position && blues.some((b) => key(b.p[0], b.p[1]) === key(at[0], at[1]));
+				if (e.position && !landsOnBlue) hold(e.position, { orb: 'BLACK', stored });
+				await beat(350);
+				const flight = turbo() ? 180 : 420;
+				const stagger = turbo() ? 25 : Math.min(110, 900 / Math.max(1, blues.length));
+				soulSfx('souls_fade');
 				eventEmitter.broadcast({
-					type: 'soulBeams',
-					from: e.position ?? BOARD_MIDDLE,
-					to: blues,
-					color: BEAM.BLACK,
-					duration: turbo() ? 300 : 800,
+					type: 'soulCollect',
+					to: at,
+					from: blues.map((b) => b.p),
+					stagger,
+					flight,
 				});
-				await beat(450);
 				for (const p of e.reopened) delete stateGame.souls[key(p[0], p[1])];
 				stateGame.banked += e.collected;
+				if (e.position && landsOnBlue) hold(e.position, { orb: 'BLACK', stored });
+				await wait(flight);
+				for (const b of blues) {
+					stored += b.value;
+					if (e.position) hold(e.position, { orb: 'BLACK', stored }); // it swells as each one arrives
+					await wait(stagger);
+				}
 				if (e.position) hold(e.position, { orb: 'BLACK', stored: e.storedValue });
+				callout(at, 'BANKED', SAY.BLACK, true);
+				await beat(350);
 				break;
 			}
 		}
@@ -474,8 +513,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const big = e.orb === 'BLUE' && e.value >= 2000;
 		const small = e.orb === 'BLUE' && e.value < 100;
 		// each kind of soul has its own sound; the Hourglass played its own above
-		if (e.orb === 'BLACK') soulSfx('souls_fade');
-		else if (e.orb === 'GOLDEN') soulSfx('gates_open', 0.8);
+		if (e.orb === 'BLACK') {
+			// its sound played as it began to collect
+		} else if (e.orb === 'GOLDEN') soulSfx('gates_open', 0.8);
 		else if (e.orb !== 'PURPLE')
 			soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);
 		await beat(small ? 180 : 300);
