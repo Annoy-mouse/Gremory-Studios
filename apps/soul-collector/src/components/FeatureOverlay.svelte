@@ -181,6 +181,8 @@
 			await hide();
 		},
 		featureIntro: async (e) => {
+			// Soul Collect 3 comes about every 30 spins: its intro is a quick title, with no soul legend
+			const quick = e.feature === 'SOUL_COLLECT_3';
 			const side = e.tieBreak ? tieBreakSide(e.feature) : undefined;
 			if (side) {
 				alpha.set(1);
@@ -202,9 +204,9 @@
 								: e.feature === 'RIVER_STYX'
 									? 'ALL OF HELL OPENS'
 									: undefined,
-					souls: soulsOf(e.feature),
+					souls: quick ? [] : soulsOf(e.feature),
 				},
-				4200,
+				quick ? 1100 : 4200,
 			);
 			await hide();
 		},
