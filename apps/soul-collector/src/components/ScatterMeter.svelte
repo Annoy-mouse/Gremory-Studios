@@ -69,15 +69,22 @@
 	const layout = $derived(context.stateGameDerived.boardLayout());
 	const vertical = $derived(context.stateLayoutDerived.layoutType() !== 'portrait');
 	// desktop: left of the board, filling bottom-up; phone: above the board, left to right
+	const rows = $derived(context.stateGameDerived.viewRows());
+	const viewTopY = $derived(layout.y - layout.height / 2 + rows.top * SYMBOL_SIZE);
+	const viewMidY = $derived(
+		layout.y - layout.height / 2 + ((rows.top + rows.bottom + 1) / 2) * SYMBOL_SIZE,
+	);
 	const slotAt = (i: number) =>
 		vertical
 			? {
 					x: layout.x - layout.width / 2 - S * 1.6,
-					y: layout.y + ((SLOTS - 1) / 2 - i) * (S + GAP),
+					// beside the rows in view (the camera zooms in on them in the base game)
+					y: viewMidY + ((SLOTS - 1) / 2 - i) * (S + GAP),
 				}
 			: {
-					x: layout.x + (i - (SLOTS - 1) / 2) * (S + GAP),
-					y: layout.y - layout.height / 2 - S * 3.6, // above the cascade / feature plaque
+					// above the top open row, centred on the six columns
+					x: layout.x - SYMBOL_SIZE / 2 + (i - (SLOTS - 1) / 2) * (S + GAP),
+					y: viewTopY - S * 1.9,
 				};
 </script>
 
@@ -149,7 +156,7 @@
 	<Text
 		anchor={0.5}
 		x={top.x}
-		y={vertical ? top.y - S * 1.3 : top.y + S * 1.5}
+		y={vertical ? top.y - S * 1.3 : top.y - S * 1.5}
 		scale={1 + 0.06 * beat}
 		text={NEXT[count] ?? ''}
 		style={{

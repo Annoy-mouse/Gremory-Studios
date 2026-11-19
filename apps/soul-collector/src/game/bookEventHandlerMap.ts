@@ -328,6 +328,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		for (const p of bookEvent.positions) slotSymbol(p).symbolState = 'land';
 		stateGame.scatterCount = bookEvent.scatterCount;
 		soulSfx('scatter_ping'); // replaces the sample's rising Scatter stops
+		// the Scatter is a still picture now, so its landing gets a gold burst and a small jolt
+		eventEmitter.broadcast({ type: 'scatterBurst', positions: bookEvent.positions });
+		shakeBoard(2.5, 220);
 		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: bookEvent.scatterCount });
 		anticipate(bookEvent.scatterCount);
 		await wait(turbo() ? 150 : 450);

@@ -8,15 +8,14 @@
 </script>
 
 <script lang="ts">
-	import { Container } from 'pixi-svelte';
+	import { Container, Text } from 'pixi-svelte';
 	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 	import { CanvasSizeRectangle, MainContainer } from 'components-layout';
 	import { OnMount } from 'components-shared';
 
-	import WinCoins from './WinCoins.svelte';
-	import WinAnimation from './WinAnimation.svelte';
+	import SoulWin from './SoulWin.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
@@ -51,7 +50,7 @@
 		<WinCountUpProvider {amount} {duration} oncomplete={() => onCountUpComplete()}>
 			{#snippet children({ countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
 				{#if isBigWin}
-					<CanvasSizeRectangle backgroundColor={0x000000} backgroundAlpha={0.5} />
+					<CanvasSizeRectangle backgroundColor={0x07040c} backgroundAlpha={0.72} />
 				{/if}
 
 				<OnMount
@@ -68,20 +67,20 @@
 						y={context.stateGameDerived.boardLayout().y}
 					>
 						{#if winLevelData?.animation}
-							<WinAnimation animationMap={winLevelData.animation}>
-								<ResponsiveBitmapText
+							<SoulWin title={winLevelData.text ?? 'BIG WIN'}>
+								<Text
 									anchor={0.5}
-									maxWidth={2130}
 									text={bookEventAmountToCurrencyString(countUpAmount)}
 									style={{
-										fontFamily: 'gold',
-										fontSize: SYMBOL_SIZE * 3.6,
-										align: 'center',
-										fontWeight: 'bold',
-										letterSpacing: 0,
+										fill: 0xffffff,
+										fontSize: SYMBOL_SIZE * 1.25,
+										fontWeight: '900',
+										fontFamily: 'Arial',
+										stroke: { color: 0x2a1446, width: 7 },
+										dropShadow: { color: 0xc9a6ff, blur: 12, distance: 0, alpha: 0.9 },
 									}}
 								/>
-							</WinAnimation>
+							</SoulWin>
 						{:else}
 							<ResponsiveBitmapText
 								anchor={0.5}
@@ -100,7 +99,7 @@
 					</Container>
 				</MainContainer>
 
-				<WinCoins emit={!countUpCompleted} levelAlias={winLevelData?.alias} />
+				<!-- the sample game's coin shower is gone; SoulWin's rays carry the moment -->
 
 				<PressToContinue onpress={() => (countUpCompleted ? oncomplete() : finishCountUp())} />
 			{/snippet}

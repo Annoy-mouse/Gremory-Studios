@@ -9,7 +9,7 @@ import type { GameType, RawSymbol, SymbolState } from './types';
 import { stateLayoutDerived } from './stateLayout';
 import { winLevelMap } from './winLevelMap';
 import { eventEmitter } from './eventEmitter';
-import { countOpen, openingMask, POSITIONS } from './soulBoard';
+import { countOpen, openingMask, POSITIONS, ROWS, OPEN_COLS } from './soulBoard';
 import type { HeldSoul } from './soulFeature';
 import {
 	SYMBOL_SIZE,
@@ -137,10 +137,58 @@ const ORB_R = SYMBOL_SIZE * 1.1;
 const plaqueLayout = () => {
 	const b = boardLayout();
 	if (stateLayoutDerived.layoutType() === 'portrait')
-		return { x: b.x, y: b.y - b.height / 2 - PLAQUE_H * 0.75 };
+		return { x: b.x, y: b.y - b.height / 2 - ORB_R - 6 }; // the orb clears the top row
 	return {
 		x: b.x + b.width / 2 + SYMBOL_SIZE * 0.7 + ORB_R * 0.55 + PLAQUE_W / 2,
 		y: b.y - b.height / 2 + ORB_R + 6,
+	};
+};
+
+// --- the camera -----------------------------------------------------------------------------------
+// The layout keeps room for all 14 rows, which left the base game's five rows tiny. So the base game is
+// zoomed in on the rows that are open (growing as cells unlock), and a feature pulls back to the whole
+// board. Camera.svelte applies this to everything board-related; backgrounds and overlays stay put.
+/** the rows in view: the open ones in the base game, all of them in a feature */
+const viewRows = () => {
+	if (stateGame.featureActive || stateGame.gameType === 'freegame') return { top: 0, bottom: ROWS - 1 };
+	let top = ROWS;
+	let bottom = -1;
+	for (const reel of stateGame.unlocked)
+		reel.forEach((open, row) => {
+			if (!open) return;
+			top = Math.min(top, row);
+			bottom = Math.max(bottom, row);
+		});
+	return bottom < 0 ? { top: 0, bottom: ROWS - 1 } : { top, bottom };
+};
+const camera = () => {
+	const main = stateLayoutDerived.mainLayout();
+	const board = boardLayout();
+	const portrait = stateLayoutDerived.layoutType() === 'portrait';
+	const still = { x: board.x, y: board.y, focusX: board.x, focusY: board.y, scale: 1 };
+	if (stateGame.featureActive || stateGame.gameType === 'freegame') return still;
+	const { top, bottom } = viewRows();
+	const left = board.x - board.width / 2;
+	const boardTop = board.y - board.height / 2;
+	// what must fit: the open rows of the six columns, plus room for the Scatter meter
+	// (beside the board on a wide screen, above it on a phone)
+	const padX = portrait ? SYMBOL_SIZE * 0.3 : SYMBOL_SIZE * 2.3;
+	const padTop = portrait ? SYMBOL_SIZE * 2.5 : SYMBOL_SIZE * 1.5; // room for the meter's "ONE MORE" line
+	const padBottom = SYMBOL_SIZE * 0.5;
+	const width = OPEN_COLS * SYMBOL_SIZE + padX * 2;
+	const height = (bottom - top + 1) * SYMBOL_SIZE + padTop + padBottom;
+	const areaTop = portrait ? 60 : 6;
+	const areaBottom = portrait ? main.height - PORTRAIT_BOTTOM_BAR : main.height * (1 - WIDE_BOTTOM_BAR);
+	const scale = Math.max(
+		1,
+		Math.min(portrait ? 1.6 : 2.3, (main.width - 12) / width, (areaBottom - areaTop) / height),
+	);
+	return {
+		x: main.width / 2,
+		y: (areaTop + areaBottom) / 2,
+		focusX: left + (OPEN_COLS * SYMBOL_SIZE) / 2,
+		focusY: boardTop + top * SYMBOL_SIZE - padTop + height / 2,
+		scale,
 	};
 };
 
@@ -177,6 +225,8 @@ export const stateGameDerived = {
 	isFullGrid,
 	boardLayout,
 	plaqueLayout,
+	viewRows,
+	camera,
 	boardRaw,
 	tumbleBoardCombined,
 	scatterLandIndex,

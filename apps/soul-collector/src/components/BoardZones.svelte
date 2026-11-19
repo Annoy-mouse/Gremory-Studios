@@ -13,6 +13,8 @@
 	// Positions are [row, col], exactly as the math writes them. `from` is the soul that opened them.
 	export type EmitterEventBoardZones =
 		| { type: 'boardUnlockReset' }
+		// a gold burst on cells that are already open (a Scatter landing)
+		| { type: 'scatterBurst'; positions: MathPosition[] }
 		| { type: 'boardUnlock'; positions: MathPosition[]; kind?: UnlockKind; from?: MathPosition }
 		// columns 7 = the whole grid (Six to Heaven only), 6 = everything but the 7th column
 		| { type: 'boardUnlockAll'; columns?: number }
@@ -55,7 +57,8 @@
 	const TILE: Record<Zone, { fill: number; edge: number }> = {
 		heaven: { fill: 0x5b3fa6, edge: 0xd9b54a },
 		earth: { fill: 0x167a6c, edge: 0x6ff2d6 },
-		hell: { fill: 0x3d0a0c, edge: 0x9c1f1a },
+		// near-black, so the red symbols (A, the demon, the red book) stand out on it
+		hell: { fill: 0x1a0507, edge: 0x9c1f1a },
 	};
 	const CRACK: Record<Zone, number> = { heaven: 0xffd76a, earth: 0xbfffee, hell: 0xff6a1a };
 	const GHOST: Record<Zone, number> = { heaven: 0xeee4ff, earth: 0xc8fff0, hell: 0xffc2b0 };
@@ -86,7 +89,7 @@
 	const hasGhost = (reel: number, row: number) => seed(reel, row) < 0.36;
 
 	// the lost souls wandering the locked space
-	const WANDERERS = 16;
+	const WANDERERS = 9; // few enough to read as spirits, not dust
 	const TEASE = [0x4aa8ff, 0xb07cff, 0xffd54a, 0x4ade80]; // Blue, Hourglass, Golden, Green
 	// The tell for each feature, shown from the deal until the feature starts. `count` souls pulse in
 	// turn in `color` (3 for Soul Collect 3, 4 for Soul Collect 4 ...); `pull` leans every soul toward
@@ -171,6 +174,10 @@
 		fx.some((f) => f.reel === reel && f.row === row && f.start > now);
 
 	context.eventEmitter.subscribeOnMount({
+		scatterBurst: ({ positions }) => {
+			const start = performance.now();
+			fx = [...fx, ...positions.map(fromMath).map((c) => ({ ...c, start, kind: 'golden' as const }))];
+		},
 		boardUnlockReset: () => {
 			context.stateGame.unlocked = openingMask();
 			fx = [];
@@ -276,7 +283,8 @@
 
 	<!-- PLACEHOLDER zone pictures: once every Heaven (or Hell) cell is open, its picture shows through the tiles -->
 	{#if heavenCols}
-		<Sprite key="zone.heaven" x={0} y={0} width={heavenCols * S} height={EARTH_ROW * S} alpha={0.9} />
+		<!-- dimmed: Blue Souls have to read against the sky -->
+		<Sprite key="zone.heaven" x={0} y={0} width={heavenCols * S} height={EARTH_ROW * S} alpha={0.55} />
 	{/if}
 	{#if hellCols}
 		<Sprite
@@ -285,7 +293,7 @@
 			y={cellY(EARTH_ROW + 1)}
 			width={hellCols * S}
 			height={(ROWS - EARTH_ROW - 1) * S}
-			alpha={0.9}
+			alpha={0.7}
 		/>
 	{/if}
 
@@ -312,19 +320,6 @@
 			{/if}
 		{/each}
 	{/each}
-
-	<!-- Earth's looping energy line: only over open Earth tiles (locked cells stay see-through) -->
-	{#if context.stateGameDerived.isUnlocked(Math.floor((lineX + S / 2) / S), EARTH_ROW)}
-		<Rectangle
-			x={Math.max(0, lineX)}
-			y={cellY(EARTH_ROW) + S / 2 - 1.5}
-			width={S}
-			height={3}
-			backgroundColor={0x9ffff0}
-			backgroundAlpha={0.9}
-			borderRadius={1.5}
-		/>
-	{/if}
 
 	<!-- unlock FX, one look per cause -->
 	{#if fx.length || freed.length}

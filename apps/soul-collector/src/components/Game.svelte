@@ -40,6 +40,7 @@
 	import { preloadSoulSfx } from '../game/soulSfx';
 	import { requestSkip } from '../game/skip';
 	import { OnPressFullScreen } from 'components-layout';
+	import Camera from './Camera.svelte';
 
 	const context = getContext();
 
@@ -81,8 +82,10 @@
 		<Sound />
 
 		<MainContainer>
-			<BoardGlow />
-			<BoardFrame />
+			<Camera>
+				<BoardGlow />
+				<BoardFrame />
+			</Camera>
 		</MainContainer>
 
 		<MainContainer>
@@ -90,19 +93,23 @@
 		</MainContainer>
 
 		<MainContainer>
-			<Board />
-			<FeaturePlaque />
-			<SpinsOrb />
-			<SoulWisps />
-			<ScatterMeter />
-			<Anticipations />
-			<TumbleWinAmount />
-			<GlobalMultiplier />
+			<Camera>
+				<Board />
+				<FeaturePlaque />
+				<SpinsOrb />
+				<SoulWisps />
+				<ScatterMeter />
+				<Anticipations />
+				<TumbleWinAmount />
+				<GlobalMultiplier />
+			</Camera>
 		</MainContainer>
 
 		<MainContainer>
-			<TumbleBoard />
-			<ClusterWinAmounts />
+			<Camera>
+				<TumbleBoard />
+				<ClusterWinAmounts />
+			</Camera>
 		</MainContainer>
 
 		<!-- tap to finish: a tap anywhere on the game while a round plays ends it quickly (game/skip.ts) -->

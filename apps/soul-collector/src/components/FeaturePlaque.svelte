@@ -126,7 +126,7 @@
 		{#if lastAlpha.current > 0.02}
 			<Text
 				anchor={0.5}
-				y={H * 1.05}
+				y={context.stateLayoutDerived.layoutType() === 'portrait' ? -H * 0.98 : H * 1.05}
 				alpha={lastAlpha.current}
 				scale={slam.current}
 				text="LAST SPIN"

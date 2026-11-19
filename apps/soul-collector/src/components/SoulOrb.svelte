@@ -238,9 +238,9 @@
 		text={hasArt && props.soul.orb === 'SCATTER' ? '' : label}
 		style={{
 			fill: isHole ? 0xffffff : hasArt ? 0xffffff : look.ink,
-			stroke: hasArt ? { color: 0x0a0614, width: 3 } : undefined,
+			stroke: hasArt ? { color: 0x0a0614, width: 4 } : undefined,
 			dropShadow: isHole ? { color: 0xc9a6ff, blur: 4 + 5 * breath, distance: 0, alpha: 1 } : undefined,
-			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : isHole ? D * 0.25 : props.soul.orb === 'PURPLE' ? D * 0.22 : D * 0.26,
+			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : isHole ? D * 0.25 : props.soul.orb === 'PURPLE' ? D * 0.26 : D * 0.32,
 			fontWeight: '800',
 			fontFamily: 'Arial',
 		}}

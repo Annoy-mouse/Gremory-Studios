@@ -263,6 +263,7 @@
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	const layout = $derived(context.stateLayoutDerived.mainLayout());
 	const W = $derived(Math.min(layout.width, layout.height) * 0.9);
+	const wide = $derived(context.stateLayoutDerived.layoutType() !== 'portrait');
 </script>
 
 {#if panel}
@@ -275,7 +276,13 @@
 		/>
 	</Container>
 	<MainContainer>
-		<Container alpha={alpha.current} x={layout.width / 2} y={layout.height / 2}>
+		<!-- on a wide screen the panel sits in the space above the control bar, a little smaller -->
+		<Container
+			alpha={alpha.current}
+			x={layout.width / 2}
+			y={wide ? layout.height * 0.4 : layout.height / 2}
+			scale={wide ? 0.88 : 1}
+		>
 			{#if panel.kind === 'card'}
 				<Container scale={cardScale.current} alpha={cardAlpha.current}>
 					<Rectangle
