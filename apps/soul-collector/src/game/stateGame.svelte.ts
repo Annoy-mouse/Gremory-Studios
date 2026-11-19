@@ -134,23 +134,30 @@ const boardLayout = () => ({
 const PLAQUE_W = SYMBOL_SIZE * 6.6;
 const PLAQUE_H = SYMBOL_SIZE * 1.15;
 const ORB_R = SYMBOL_SIZE * 1.1;
+const PLAQUE_GAP = SYMBOL_SIZE * 0.7; // between the board and the plaque on a wide screen
 const plaqueLayout = () => {
 	const b = boardLayout();
 	if (stateLayoutDerived.layoutType() === 'portrait')
 		return { x: b.x, y: b.y - b.height / 2 - ORB_R - 6 }; // the orb clears the top row
+	// wide screen: beside the board, level with the top of the rows in view (the camera zooms in on them)
 	return {
-		x: b.x + b.width / 2 + SYMBOL_SIZE * 0.7 + ORB_R * 0.55 + PLAQUE_W / 2,
-		y: b.y - b.height / 2 + ORB_R + 6,
+		x: b.x + b.width / 2 + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W / 2,
+		y: b.y - b.height / 2 + viewRows().top * SYMBOL_SIZE + ORB_R + 6,
 	};
 };
 
 // --- the camera -----------------------------------------------------------------------------------
 // The layout keeps room for all 14 rows, which left the base game's five rows tiny. So the base game is
-// zoomed in on the rows that are open (growing as cells unlock), and a feature pulls back to the whole
-// board. Camera.svelte applies this to everything board-related; backgrounds and overlays stay put.
-/** the rows in view: the open ones in the base game, all of them in a feature */
+// zoomed in on the rows that are open (growing as cells unlock). In a feature a wide screen does the
+// same, with the feature plaque beside the board in the frame, so a feature that uses five rows fills the
+// screen and the view pulls back as Heaven and Hell open. A phone shows the whole board in a feature:
+// it is as wide as the screen there, so zooming would gain nothing.
+// Camera.svelte applies this to everything board-related; backgrounds and overlays stay put.
+const inFeature = () => stateGame.featureActive || stateGame.gameType === 'freegame';
+/** the rows in view: the open ones, or all of them in a feature on a phone */
 const viewRows = () => {
-	if (stateGame.featureActive || stateGame.gameType === 'freegame') return { top: 0, bottom: ROWS - 1 };
+	if (inFeature() && stateLayoutDerived.layoutType() === 'portrait')
+		return { top: 0, bottom: ROWS - 1 };
 	let top = ROWS;
 	let bottom = -1;
 	for (const reel of stateGame.unlocked)
@@ -166,10 +173,29 @@ const camera = () => {
 	const board = boardLayout();
 	const portrait = stateLayoutDerived.layoutType() === 'portrait';
 	const still = { x: board.x, y: board.y, focusX: board.x, focusY: board.y, scale: 1 };
-	if (stateGame.featureActive || stateGame.gameType === 'freegame') return still;
+	if (inFeature() && portrait) return still;
 	const { top, bottom } = viewRows();
 	const left = board.x - board.width / 2;
 	const boardTop = board.y - board.height / 2;
+	if (inFeature()) {
+		// a feature on a wide screen: frame the open rows of the whole board width and the plaque beside it
+		const pad = SYMBOL_SIZE * 0.25;
+		const width = board.width + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W;
+		// never shorter than the spins orb and the LAST SPIN line under it
+		const height = Math.max((bottom - top + 1) * SYMBOL_SIZE, ORB_R * 2 + SYMBOL_SIZE * 1.6);
+		const areaTop = 6;
+		const areaBottom = main.height * (1 - WIDE_BOTTOM_BAR);
+		return {
+			x: main.width / 2,
+			y: (areaTop + areaBottom) / 2,
+			focusX: left + width / 2,
+			focusY: boardTop + top * SYMBOL_SIZE + height / 2,
+			scale: Math.max(
+				1,
+				Math.min(2.1, (main.width - 12) / (width + pad * 2), (areaBottom - areaTop) / (height + pad * 2)),
+			),
+		};
+	}
 	// what must fit: the open rows of the six columns, plus room for the Scatter meter
 	// (beside the board on a wide screen, above it on a phone)
 	const padX = portrait ? SYMBOL_SIZE * 0.3 : SYMBOL_SIZE * 2.3;
