@@ -13,7 +13,7 @@
 	"numRows": 14,
 	"betModes": {
 		"base": { "feature": false },
-		"soul_collect_3": { "cost": 30, "feature": false, "buyBonus": true },
+		"soul_collect_3": { "cost": 9, "feature": false, "buyBonus": true },
 		"soul_collect_4": { "cost": 100, "feature": false, "buyBonus": true },
 		"souls_choice": { "cost": 200, "feature": false, "buyBonus": true },
 		"eternal_soul_collect": { "cost": 500, "feature": false, "buyBonus": true }

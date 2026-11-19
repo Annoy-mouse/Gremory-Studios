@@ -149,8 +149,8 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'Soul Collect 3: 30× bet. Max win 189,273.6× bet.',
-						'Soul Collect 4: 100× bet. Max win 250,000× bet.',
+						'Soul Collect 3: 9× bet. Max win 6,558× bet.',
+						'Soul Collect 4: 100× bet. Max win 137,250× bet.',
 						"Soul's Choice: 200× bet. Scatters can upgrade the feature. Max win 250,000× bet.",
 						'Eternal Soul Collect: 500× bet. Max win 250,000× bet.',
 					],

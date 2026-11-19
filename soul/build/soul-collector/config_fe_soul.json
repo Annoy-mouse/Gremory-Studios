@@ -4,7 +4,7 @@
         "Source of truth: soul/games/soul-collector.json (inherits base)",
         "To change it, edit the game file and run: node soul/cli.mjs build soul-collector",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: d546d3405a01969e18b0acd6a435f5db9ba1217caea0c210e6df38d2d5192182"
+        "soul-body-sha256: 67a7ab840442425cce01ccda02e3fc653b5aed4c93a198808980207f58112311"
     ],
     "providerName": "gremory_studios",
     "gameName": "Soul Collector",
@@ -29,7 +29,7 @@
             "max_win": 250000
         },
         "soul_collect_3": {
-            "cost": 30,
+            "cost": 9,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.963,

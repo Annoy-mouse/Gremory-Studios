@@ -396,7 +396,6 @@ class TestSoulRanges(unittest.TestCase):
         for feature in (
             "PEARLY_GATES",
             "RIVER_STYX",
-            "SIX_TO_HEAVEN",
             "ETERNAL_SOUL_COLLECT",
         ):
             with self.subTest(feature=feature):
@@ -845,7 +844,7 @@ class TestBuys(unittest.TestCase):
             self.assertLessEqual(total, R.WINCAP)
 
     def test_all_buy_prices_configurable(self):
-        for name, price in (("soul_collect_3", 30.0), ("soul_collect_4", 100.0),
+        for name, price in (("soul_collect_3", 9.0), ("soul_collect_4", 100.0),
                             ("souls_choice", 200.0),
                             ("eternal_soul_collect", 500.0)):
             with self.subTest(mode=name):
@@ -961,7 +960,7 @@ class TestCriticalFixes(unittest.TestCase):
                     self.assertTrue(5 <= row <= 9 and 0 <= col <= 5)
 
     def test_buy_costs_are_direct_multipliers(self):
-        self.assertEqual(R.BUY_COSTS, {"soul_collect_3": 30.0,
+        self.assertEqual(R.BUY_COSTS, {"soul_collect_3": 9.0,
                                        "soul_collect_4": 100.0,
                                        "souls_choice": 200.0,
                                        "eternal_soul_collect": 500.0})
@@ -1185,7 +1184,7 @@ class TestRev2(unittest.TestCase):
     def test_mode_names_and_costs(self):
         cfg = R.GameConfig()
         self.assertEqual([(m.name, m.cost) for m in cfg.bet_modes],
-                         [("base", 1.0), ("soul_collect_3", 30.0),
+                         [("base", 1.0), ("soul_collect_3", 9.0),
                           ("soul_collect_4", 100.0), ("souls_choice", 200.0),
                           ("eternal_soul_collect", 500.0)])
 
@@ -1779,3 +1778,27 @@ class TestSeventhColumn(unittest.TestCase):
         self.assertEqual(sum(map(sum, mask)), R.MAX_POSITIONS)
         mask, _ = fresh()._feature_mask("ETERNAL_SOUL_COLLECT")
         self.assertEqual(sum(map(sum, mask)), R.WIDE_POSITIONS)
+
+
+class TestFeatureLedBalance(unittest.TestCase):
+    """Soul Collect 3 is the light, frequent feature; Six to Heaven is the top one."""
+
+    def test_six_to_heaven_has_its_own_richer_souls(self):
+        gs = fresh()
+        self.assertIs(gs._blue_weights_for("SIX_TO_HEAVEN"), gs.SIX_TO_HEAVEN_BLUE_STEPS_W)
+        mean = lambda w: sum(v * x for v, x in zip(gs.BLUE_STEPS, w)) / sum(w)
+        self.assertGreater(mean(gs.SIX_TO_HEAVEN_BLUE_STEPS_W), 1.3 * mean(gs.BIG_FEATURE_BLUE_STEPS_W))
+
+    def test_soul_collect_3_is_light_and_upgrades_rarely(self):
+        gs = fresh()
+        self.assertEqual(gs.SOULS_PER_SPIN["SOUL_COLLECT_3"], (1, 3))
+        self.assertLess(R.FEATURE_SCATTER_RATES["SOUL_COLLECT_3"], R.FEATURE_SCATTER_RATE)
+        self.assertEqual(R.BUY_COSTS["soul_collect_3"], 9.0)
+
+    def test_soul_collect_3_pays_about_its_price(self):
+        gs, rng = fresh(), random.Random(11)
+        d = gs.config.bet_modes[1].distributions[0]
+        pays = [gs.validated_round(_spec(d.criteria, d.conditions, i), rng=rng).payout_multiplier / 100
+                for i in range(4000)]
+        mean = sum(pays) / len(pays)
+        self.assertTrue(6.0 < mean < 14.0, mean)      # the optimizer sets it to 8.67x exactly

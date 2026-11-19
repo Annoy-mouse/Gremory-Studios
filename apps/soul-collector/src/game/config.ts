@@ -2,7 +2,7 @@
 // Source of truth: soul/games/soul-collector.json (inherits base)
 // To change it, edit the game file and run: node soul/cli.mjs build soul-collector
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: f83e2d8e2966cc945903f018cc321e517f8f64b4016d2fd8a8e432151ee5d9db
+// soul-body-sha256: 87967b08b8cea5e04ca1bf59c8f0f5c56f30c0b096e50a53f46e79807c4c0738
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Soul Collector',
@@ -12,7 +12,7 @@ export default {
 	numRows: [14, 14, 14, 14, 14, 14, 14],
 	betModes: {
 		base: { cost: 1, feature: false, buyBonus: false, rtp: 0.963, max_win: 250000 },
-		soul_collect_3: { cost: 30, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
+		soul_collect_3: { cost: 9, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
 		soul_collect_4: { cost: 100, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
 		souls_choice: { cost: 200, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
 		eternal_soul_collect: { cost: 500, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
