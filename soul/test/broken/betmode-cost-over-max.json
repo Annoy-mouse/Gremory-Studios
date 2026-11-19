@@ -1,0 +1,20 @@
+{
+	"description": "A mode costing 60,000x",
+	"expect": [
+		"E_BETMODE_COST_MAX"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"cost": 60000,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

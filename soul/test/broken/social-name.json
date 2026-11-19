@@ -1,0 +1,21 @@
+{
+	"description": "socialSafe true with a mode called buy_bonus",
+	"expect": [
+		"E_SOCIAL_NAME"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"socialSafe": true,
+			"betModes": {
+				"buy_bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

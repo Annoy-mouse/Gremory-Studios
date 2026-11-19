@@ -1,0 +1,18 @@
+{
+	"description": "Two games extending each other",
+	"expect": [
+		"E_EXTENDS"
+	],
+	"games": {
+		"g": {
+			"extends": "other",
+			"gameName": "A",
+			"gameID": "a"
+		},
+		"other": {
+			"extends": "g",
+			"gameName": "B",
+			"gameID": "b"
+		}
+	}
+}

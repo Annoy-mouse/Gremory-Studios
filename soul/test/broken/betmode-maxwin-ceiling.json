@@ -1,0 +1,21 @@
+{
+	"description": "A mode capped at 2,000,000x",
+	"expect": [
+		"E_BETMODE_MAXWIN_CEILING"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"max_win": 2000000
+				}
+			}
+		}
+	}
+}

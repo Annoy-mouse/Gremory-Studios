@@ -1,0 +1,14 @@
+{
+	"description": "A wincap of 2,000,000x (every mode's default max win)",
+	"expect": [
+		"E_WINCAP_CEILING"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"wincap": 2000000
+		}
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"permissions": {
+		"allow": [
+			"Bash(node soul/cli.mjs:*)",
+			"Bash(node soul/test/run.mjs)",
+			"Bash(node soul/test/art.mjs)",
+			"Bash(node soul/test/claude.mjs)",
+			"Bash(git status)",
+			"Bash(git diff:*)",
+			"Bash(git log:*)",
+			"Bash(git branch --show-current)"
+		]
+	},
+	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "Edit|MultiEdit|Write",
+				"hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/soul/claude/hook.mjs\" pre" }]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "Edit|MultiEdit|Write",
+				"hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/soul/claude/hook.mjs\" post" }]
+			}
+		]
+	}
+}

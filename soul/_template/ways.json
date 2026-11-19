@@ -1,0 +1,34 @@
+{
+	"$schema": "../schema/game.schema.json",
+	"$comment": "ways family, 5x3. Values from apps/ways/src/game/config.ts (Stake sample 0_0_ways), minus its unused \"superspingame\" padding.",
+	"extends": "base",
+	"winType": "ways",
+	"reelMotion": "cascading",
+	"numReels": 5,
+	"numRows": 3,
+	"symbols": {
+		"H1": {},
+		"H2": {},
+		"H3": {},
+		"H4": {},
+		"H5": {},
+		"L1": {},
+		"L2": {},
+		"L3": {},
+		"L4": {},
+		"S": { "special_properties": ["scatter"] },
+		"W": { "special_properties": ["wild"] }
+	},
+	"paytable": {
+		"H1": { "3": 3, "4": 5, "5": 10 },
+		"H2": { "3": 2, "4": 4, "5": 8 },
+		"H3": { "3": 1, "4": 2, "5": 5 },
+		"H4": { "3": 0.5, "4": 1, "5": 3 },
+		"H5": { "3": 0.4, "4": 0.8, "5": 2 },
+		"L1": { "3": 0.4, "4": 0.8, "5": 2 },
+		"L2": { "3": 0.2, "4": 0.5, "5": 1.5 },
+		"L3": { "3": 0.2, "4": 0.5, "5": 1.5 },
+		"L4": { "3": 0.1, "4": 0.3, "5": 1 }
+	},
+	"paddingReels": { "basegame": "", "freegame": "" }
+}

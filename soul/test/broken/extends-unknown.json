@@ -1,0 +1,13 @@
+{
+	"description": "extends a template that does not exist",
+	"expect": [
+		"E_EXTENDS"
+	],
+	"games": {
+		"g": {
+			"extends": "lnes",
+			"gameName": "Test",
+			"gameID": "test_game"
+		}
+	}
+}

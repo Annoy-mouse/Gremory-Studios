@@ -1,0 +1,23 @@
+{
+	"description": "socialSafe false (stake.com only): buy_normal is not flagged",
+	"expect": [],
+	"absent": [
+		"W_SOCIAL_NAME",
+		"E_SOCIAL_NAME"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"socialSafe": false,
+			"betModes": {
+				"buy_normal": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

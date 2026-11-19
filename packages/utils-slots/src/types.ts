@@ -25,6 +25,13 @@ export type CascadingReelSpinOptions = {
 	symbolFallInInterval: number;
 	symbolFallInBounceSpeed: number;
 	symbolFallInBounceSizeMulti: number;
+	/** optional: one smooth eased fall to rest instead of a linear fall and a separate bounce (symbolFallInSpeed is
+	 * then the average speed); the bounce options are ignored */
+	symbolFallInEasing?: (t: number) => number;
+	/** with symbolFallInEasing: the share of the fall at which the symbol counts as landed (land state, sound) */
+	symbolFallInLandAt?: number;
+	/** optional: the ease of the old symbols falling out (default linear) */
+	symbolFallOutEasing?: (t: number) => number;
 	symbolFallOutSpeed: number;
 	symbolFallOutInterval: number;
 	// reel
@@ -41,7 +48,9 @@ type ReelCreateOptions<TRawSymbol extends object, TSymbolState extends string> =
 	reelIndex: number;
 	symbolHeight: number;
 	onReelStopping: () => void;
-	onSymbolLand: (args: { rawSymbol: TRawSymbol }) => void;
+	/** symbolIndexOfBoard: the row it landed in (0 = top visible row; -1 and the row count are hidden padding).
+	 * Cascading reels send it; spinning reels may not. */
+	onSymbolLand: (args: { rawSymbol: TRawSymbol; symbolIndexOfBoard?: number }) => void;
 };
 
 export type SpinningReelCreateOptions<

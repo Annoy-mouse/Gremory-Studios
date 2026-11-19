@@ -1,0 +1,21 @@
+{
+	"description": "Typo: maxwin instead of max_win",
+	"expect": [
+		"E_UNKNOWN_KEY"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"maxwin": 9000
+				}
+			}
+		}
+	}
+}

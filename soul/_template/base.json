@@ -1,0 +1,10 @@
+{
+	"$schema": "../schema/game.schema.json",
+	"$comment": "Studio defaults every preset builds on: provider, RTP, wincap and the 1x base mode.",
+	"providerName": "gremory_studios",
+	"rtp": 0.967,
+	"wincap": 5000,
+	"betModes": {
+		"base": { "cost": 1, "feature": true, "buyBonus": false }
+	}
+}

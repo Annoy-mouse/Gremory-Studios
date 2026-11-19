@@ -1,0 +1,22 @@
+{
+	"description": "A bonus 0.7% above the base game's RTP",
+	"expect": [
+		"E_BETMODE_RTP_SPREAD"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"rtp": 0.96,
+			"betModes": {
+				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"rtp": 0.967
+				}
+			}
+		}
+	}
+}

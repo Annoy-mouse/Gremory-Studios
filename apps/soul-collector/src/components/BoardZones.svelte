@@ -1,0 +1,429 @@
+<script lang="ts" module>
+	import type { MathPosition } from '../game/soulBoard';
+
+	/**
+	 * Why a cell opened. Each cause has its own look, so the player can tell what opened the board:
+	 * cluster = the board's crack-open; blue = soft blue light reaching out from a Blue Soul;
+	 * golden = a gold burst from the Golden Soul; heaven = light pouring down from above;
+	 * hell = fire rising from below; all = the full grid (Heaven pours, Hell burns, together).
+	 */
+	export type UnlockKind = 'cluster' | 'blue' | 'golden' | 'heaven' | 'hell' | 'all' | 'seventh';
+
+	// Sent by the book handlers (unlock, soul GOLDEN, feature upgrades, freegame_trigger, ...).
+	// Positions are [row, col], exactly as the math writes them. `from` is the soul that opened them.
+	export type EmitterEventBoardZones =
+		| { type: 'boardUnlockReset' }
+		// a gold burst on cells that are already open (a Scatter landing)
+		| { type: 'scatterBurst'; positions: MathPosition[] }
+		| { type: 'boardUnlock'; positions: MathPosition[]; kind?: UnlockKind; from?: MathPosition }
+		// columns 7 = the whole grid (Six to Heaven only), 6 = everything but the 7th column
+		| { type: 'boardUnlockAll'; columns?: number }
+		// Earth Bound: only the Earth row is open
+		| { type: 'boardEarthOnly' }
+		// A subtle tell that this round will trigger a feature (undefined clears it). Each feature has
+		// its own: see OMEN in the component.
+		| { type: 'boardOmen'; feature?: string };
+</script>
+
+<script lang="ts">
+	// The board's three zones and its locked / open positions (front-end brief, "The board"):
+	//   Heaven rows 0-6: violet-gold glass tiles. Earth row 7: emerald-teal stone with a looping
+	//   energy line. Hell rows 8-13: dark red obsidian. All 98 open: a gold rim glow around the grid.
+	// Locked cells have no frame and no fog: lost souls wander freely through that space, sometimes
+	// flaring into a soul's colour as they graze the open board. When a cell opens a soul is freed and
+	// rises away. Before a feature the souls give a subtle tell (OMEN).
+	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
+	import { Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
+	import { soulSfx } from '../game/soulSfx';
+
+	import { getContext } from '../game/context';
+	import { SYMBOL_SIZE } from '../game/constants';
+	import { getSymbolX } from '../game/utils';
+	import {
+		COLS,
+		ROWS,
+		EARTH_ROW,
+		fromMath,
+		fullMask,
+		OPEN_COLS,
+		openingMask,
+		zoneOf,
+		type Zone,
+	} from '../game/soulBoard';
+
+	const context = getContext();
+	const S = SYMBOL_SIZE;
+
+	const TILE: Record<Zone, { fill: number; edge: number }> = {
+		heaven: { fill: 0x5b3fa6, edge: 0xd9b54a },
+		earth: { fill: 0x167a6c, edge: 0x6ff2d6 },
+		// near-black, so the red symbols (A, the demon, the red book) stand out on it
+		hell: { fill: 0x1a0507, edge: 0x9c1f1a },
+	};
+	const CRACK: Record<Zone, number> = { heaven: 0xffd76a, earth: 0xbfffee, hell: 0xff6a1a };
+	const GHOST: Record<Zone, number> = { heaven: 0xeee4ff, earth: 0xc8fff0, hell: 0xffc2b0 };
+	const GAP = 2;
+	const LINE_PERIOD_MS = 2400;
+	const STAGGER_MS = 70; // Heaven pours row by row from the top, Hell burns row by row from the bottom
+	const FX_MS: Record<Exclude<UnlockKind, 'all' | 'seventh'>, number> = {
+		cluster: 600,
+		blue: 900,
+		golden: 900,
+		heaven: 900,
+		hell: 900,
+	};
+	const FREED_MS = 1100;
+
+	const cellX = (reel: number) => getSymbolX(reel) - S / 2;
+	const cellY = (row: number) => row * S;
+	const cx = (reel: number) => cellX(reel) + S / 2;
+	const cy = (row: number) => cellY(row) + S / 2;
+	const width = $derived(context.stateGameDerived.boardLayout().width);
+	const height = $derived(context.stateGameDerived.boardLayout().height);
+
+	// a fixed pseudo-random number per cell (0..1), so ghosts and cracks don't jump around
+	const seed = (reel: number, row: number, k = 0) => {
+		const x = Math.sin(reel * 127.1 + row * 311.7 + k * 74.7) * 43758.5453;
+		return x - Math.floor(x);
+	};
+	const hasGhost = (reel: number, row: number) => seed(reel, row) < 0.36;
+
+	// the lost souls wandering the locked space
+	const WANDERERS = 9; // few enough to read as spirits, not dust
+	const TEASE = [0x4aa8ff, 0xb07cff, 0xffd54a, 0x4ade80]; // Blue, Hourglass, Golden, Green
+	// The tell for each feature, shown from the deal until the feature starts. `count` souls pulse in
+	// turn in `color` (3 for Soul Collect 3, 4 for Soul Collect 4 ...); `pull` leans every soul toward
+	// Heaven (-1) or Hell (+1).
+	const OMEN: Record<string, { color: number; count: number; pull?: number }> = {
+		SOUL_COLLECT_3: { color: 0xffd54a, count: 3 },
+		SOUL_COLLECT_4: { color: 0xffd54a, count: 4 },
+		PEARLY_GATES: { color: 0xffe9a0, count: 5, pull: -1 },
+		RIVER_STYX: { color: 0xff6a3a, count: 5, pull: 1 },
+		SIX_TO_HEAVEN: { color: 0xffffff, count: 6, pull: -1 },
+	};
+	let omen = $state<{ feature: string; start: number } | undefined>();
+
+	type Fx = {
+		reel: number;
+		row: number;
+		start: number;
+		kind: Exclude<UnlockKind, 'all' | 'seventh'>;
+		from?: { reel: number; row: number };
+	};
+	let fx = $state<Fx[]>([]);
+	let freed = $state<{ reel: number; row: number; start: number }[]>([]);
+	let now = $state(performance.now());
+	$effect(() => {
+		let frame = requestAnimationFrame(function tick(t) {
+			now = t;
+			if (fx.length && fx.every((f) => t - f.start > FX_MS[f.kind])) fx = [];
+			if (freed.length && freed.every((f) => t - f.start > FREED_MS)) freed = [];
+			frame = requestAnimationFrame(tick);
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+
+	const SEVENTH_WAIT_MS = 1100;
+	const delayOf = (kind: Fx['kind'], row: number) =>
+		kind === 'heaven' ? row * STAGGER_MS : kind === 'hell' ? (ROWS - 1 - row) * STAGGER_MS : 0;
+
+	// The cells open at once (the handlers that follow rely on it); only their look is staggered: a
+	// cell's tile shows when its light or fire reaches it.
+	const open = (
+		cells: { reel: number; row: number }[],
+		kind: UnlockKind,
+		from?: { reel: number; row: number },
+	) => {
+		const t0 = performance.now();
+		const fresh = cells.filter(({ reel, row }) => !context.stateGameDerived.isUnlocked(reel, row));
+		const added: Fx[] = [];
+		const ghosts: { reel: number; row: number; start: number }[] = [];
+		for (const c of fresh) {
+			context.stateGame.unlocked[c.reel][c.row] = true;
+			const k: Fx['kind'] =
+				kind === 'seventh'
+					? 'golden'
+					: kind === 'all'
+						? c.row <= EARTH_ROW
+							? 'heaven'
+							: 'hell'
+						: kind;
+			// the 7th column waits for the rest of the grid, then runs down the column cell by cell
+			const start =
+				t0 + (kind === 'seventh' ? SEVENTH_WAIT_MS + c.row * STAGGER_MS : delayOf(k, c.row));
+			added.push({ ...c, start, kind: k, from });
+			if (hasGhost(c.reel, c.row)) ghosts.push({ ...c, start });
+		}
+		fx = [...fx, ...added];
+		freed = [...freed, ...ghosts];
+	};
+	// how many columns (6, or 7 in Six to Heaven) have every cell of a zone open; 0 = the zone isn't fully open
+	const zoneCols = (rowFrom: number, rowTo: number) => {
+		const open = (reel: number) => {
+			for (let row = rowFrom; row < rowTo; row++)
+				if (!context.stateGameDerived.isUnlocked(reel, row) || waiting(reel, row)) return false;
+			return true;
+		};
+		for (let reel = 0; reel < OPEN_COLS; reel++) if (!open(reel)) return 0;
+		return open(OPEN_COLS) ? COLS : OPEN_COLS;
+	};
+	const heavenCols = $derived(zoneCols(0, EARTH_ROW));
+	const hellCols = $derived(zoneCols(EARTH_ROW + 1, ROWS));
+
+	const waiting = (reel: number, row: number) =>
+		fx.some((f) => f.reel === reel && f.row === row && f.start > now);
+
+	context.eventEmitter.subscribeOnMount({
+		scatterBurst: ({ positions }) => {
+			const start = performance.now();
+			fx = [...fx, ...positions.map(fromMath).map((c) => ({ ...c, start, kind: 'golden' as const }))];
+		},
+		boardUnlockReset: () => {
+			context.stateGame.unlocked = openingMask();
+			fx = [];
+			freed = [];
+		},
+		boardUnlock: ({ positions, kind, from }) => {
+			if (kind === 'heaven' || kind === 'hell') soulSfx('gates_open');
+			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined);
+		},
+		boardOmen: ({ feature }) => {
+			omen = feature && OMEN[feature] ? { feature, start: performance.now() } : undefined;
+		},
+		boardEarthOnly: () => {
+			context.stateGame.unlocked = Array.from({ length: COLS }, (_, reel) =>
+				Array.from({ length: ROWS }, (_, row) => reel < OPEN_COLS && row === EARTH_ROW),
+			);
+			fx = [];
+			freed = [];
+		},
+		boardUnlockAll: ({ columns }) => {
+			soulSfx('gates_open');
+			const cols = columns ?? OPEN_COLS;
+			const cells = (lo: number, hi: number) =>
+				fullMask()
+					.flatMap((reel, r) => reel.map((_, row) => ({ reel: r, row })))
+					.filter((c) => c.reel >= lo && c.reel < hi);
+			open(cells(0, Math.min(cols, OPEN_COLS)), 'all');
+			// Six to Heaven: the 7th column is the surprise. It opens last, in gold, top to bottom.
+			if (cols > OPEN_COLS) open(cells(OPEN_COLS, cols), 'seventh');
+		},
+	});
+
+	const lineX = $derived(((now % LINE_PERIOD_MS) / LINE_PERIOD_MS) * (width + S) - S);
+	const rimAlpha = $derived(0.65 + 0.35 * Math.sin(now / 400));
+	// a soul wisp: a soft flame, round at the bottom, its tip flickering upward
+	const wisp = (g: any, x: number, y: number, h: number, color: number, alpha: number, phase: number) => {
+		const w = h * 0.42;
+		const tipX = x + Math.sin(phase) * w * 0.35;
+		g.circle(x, y + h * 0.12, w * 1.5).fill({ color, alpha: alpha * 0.25 });
+		g.moveTo(x - w, y + h * 0.15)
+			.quadraticCurveTo(x - w * 0.9, y - h * 0.25, tipX, y - h * 0.6)
+			.quadraticCurveTo(x + w * 0.9, y - h * 0.25, x + w, y + h * 0.15)
+			.arc(x, y + h * 0.15, w, 0, Math.PI)
+			.closePath()
+			.fill({ color, alpha });
+		g.circle(x, y + h * 0.12, w * 0.45).fill({ color: 0xffffff, alpha: alpha * 0.8 });
+	};
+	const locked = (reel: number, row: number) => !context.stateGameDerived.isUnlocked(reel, row);
+</script>
+
+<Container>
+	<!-- the locked space: no frames, no fog. Lost souls wander through it; now and then one flares
+	     into a soul's colour as it grazes the open board (a tease). -->
+	<Graphics
+		draw={(g) => {
+			const om = omen ? Math.min(1, (now - omen.start) / 1800) : 0;
+			const tell = omen ? OMEN[omen.feature] : undefined;
+			for (let i = 0; i < WANDERERS; i++) {
+				const a1 = seed(i, 31) * 6.28, a2 = seed(i, 32) * 6.28, a3 = seed(i, 33) * 6.28;
+				const sp = 0.6 + 0.8 * seed(i, 34);
+				// a slow, never-repeating drift over the whole board, a little past its edges
+				let x = width * (0.5 + 0.42 * Math.sin((now / 9000) * sp + a1) + 0.14 * Math.sin((now / 3700) * sp + a2));
+				let y = height * (0.5 + 0.44 * Math.sin((now / 11000) * sp + a2) + 0.1 * Math.sin((now / 4300) * sp + a3));
+				// the tell for Pearly Gates / River Styx / Six to Heaven: the souls lean toward that zone
+				if (tell?.pull) y += tell.pull * S * 1.6 * om;
+				const reel = Math.floor(x / S), row = Math.max(0, Math.min(ROWS - 1, Math.floor(y / S)));
+				const inBoard = reel >= 0 && reel < COLS && y >= 0 && y < height;
+				const overOpen = inBoard && !locked(reel, row);
+				let color = GHOST[zoneOf(row)];
+				let alpha = 0.3 + 0.12 * Math.sin(now / 900 + a1 * 2);
+				let size = S * 0.5;
+
+				// the tease: every so often a soul flares into a soul colour for a moment
+				const period = 9000 + 7000 * seed(i, 35);
+				const cycle = Math.floor((now + a3 * 3000) / period);
+				const t = ((now + a3 * 3000) % period) / 1900;
+				if (t < 1) {
+					const k = Math.sin(t * Math.PI);
+					color = TEASE[(cycle + i) % TEASE.length];
+					alpha += 0.4 * k;
+					size *= 1 + 0.25 * k;
+				} else if (overOpen) {
+					alpha *= 0.45; // under an open tile it fades back
+				}
+
+				// the tell for a coming feature
+				if (tell) {
+					if (i < tell.count) {
+						// that many souls pulse in turn, one after another
+						const beat = ((now - omen!.start) / 520 - i) % (tell.count + 2);
+						if (beat >= 0 && beat < 1) {
+							const k = Math.sin(beat * Math.PI);
+							color = tell.color;
+							alpha += 0.45 * k;
+							size *= 1 + 0.3 * k;
+						}
+					}
+				}
+				wisp(g, x, y, size, color, Math.min(0.95, alpha), now / 260 + a1);
+			}
+		}}
+	/>
+
+	<!-- PLACEHOLDER zone pictures: once every Heaven (or Hell) cell is open, its picture shows through the tiles -->
+	{#if heavenCols}
+		<!-- dimmed: Blue Souls have to read against the sky -->
+		<Sprite key="zone.heaven" x={0} y={0} width={heavenCols * S} height={EARTH_ROW * S} alpha={0.55} />
+	{/if}
+	{#if hellCols}
+		<Sprite
+			key="zone.hell"
+			x={0}
+			y={cellY(EARTH_ROW + 1)}
+			width={hellCols * S}
+			height={(ROWS - EARTH_ROW - 1) * S}
+			alpha={0.7}
+		/>
+	{/if}
+
+	{#each Array.from({ length: COLS }) as _, reel}
+		{#each Array.from({ length: ROWS }) as __, row}
+			{#if context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row)}
+				{@const zone = zoneOf(row)}
+				<Rectangle
+					x={cellX(reel) + GAP / 2}
+					y={cellY(row) + GAP / 2}
+					width={S - GAP}
+					height={S - GAP}
+					borderRadius={S * 0.12}
+					backgroundColor={TILE[zone].fill}
+					backgroundAlpha={(zone === 'heaven' && heavenCols) || (zone === 'hell' && hellCols)
+						? 0.22
+						: zone === 'hell'
+							? 0.85
+							: 0.6}
+					borderColor={TILE[zone].edge}
+					borderWidth={1.5}
+					borderAlpha={0.8}
+				/>
+			{/if}
+		{/each}
+	{/each}
+
+	<!-- unlock FX, one look per cause -->
+	{#if fx.length || freed.length}
+		<Graphics
+			draw={(g) => {
+				for (const f of fx) {
+					if (now < f.start) continue;
+					const t = Math.min(1, (now - f.start) / FX_MS[f.kind]);
+					const fade = 1 - t;
+					const x0 = cellX(f.reel), y0 = cellY(f.row), mx = cx(f.reel), my = cy(f.row);
+					const zone = zoneOf(f.row);
+					switch (f.kind) {
+						case 'cluster': {
+							// the board cracks open: jagged lines out from the middle, then a flash
+							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: CRACK[zone], alpha: 0.7 * fade });
+							const reach = S * 0.55 * Math.min(1, t * 3);
+							for (let i = 0; i < 4; i++) {
+								const a = seed(f.reel, f.row, i + 2) * Math.PI * 2;
+								const kink = (seed(f.reel, f.row, i + 9) - 0.5) * 0.9;
+								g.moveTo(mx, my)
+									.lineTo(mx + Math.cos(a + kink) * reach * 0.5, my + Math.sin(a + kink) * reach * 0.5)
+									.lineTo(mx + Math.cos(a) * reach, my + Math.sin(a) * reach)
+									.stroke({ color: 0xffffff, alpha: fade, width: 2 });
+							}
+							break;
+						}
+						case 'blue': {
+							// soft blue light reaching from the Blue Soul to the cell
+							const sx = f.from ? cx(f.from.reel) : mx, sy = f.from ? cy(f.from.row) : my;
+							const reachT = Math.min(1, t / 0.45);
+							const ex = sx + (mx - sx) * reachT, ey = sy + (my - sy) * reachT;
+							g.moveTo(sx, sy).lineTo(ex, ey).stroke({ color: 0x8fd0ff, alpha: 0.35 * fade, width: 10 });
+							g.moveTo(sx, sy).lineTo(ex, ey).stroke({ color: 0xd8f0ff, alpha: 0.9 * fade, width: 2.5 });
+							if (t > 0.4)
+								g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0x5fb0ff, alpha: 0.6 * (1 - (t - 0.4) / 0.6) });
+							break;
+						}
+						case 'golden': {
+							// a gold burst from the Golden Soul: a ring and rays, the cells flash gold
+							const sx = f.from ? cx(f.from.reel) : mx, sy = f.from ? cy(f.from.row) : my;
+							const r = S * (0.3 + 2.4 * t);
+							g.circle(sx, sy, r).stroke({ color: 0xffd54a, alpha: 0.8 * fade, width: 4 * fade + 1 });
+							for (let i = 0; i < 8; i++) {
+								const a = (i / 8) * Math.PI * 2 + t;
+								g.moveTo(sx + Math.cos(a) * r * 0.4, sy + Math.sin(a) * r * 0.4)
+									.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r)
+									.stroke({ color: 0xfff0b0, alpha: 0.6 * fade, width: 2 });
+							}
+							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffd54a, alpha: 0.75 * fade });
+							break;
+						}
+						case 'heaven': {
+							// light pouring down from above into the cell
+							const top = Math.min(0, y0 - S * 2);
+							g.rect(mx - S * 0.32, top, S * 0.64, y0 + S - top).fill({ color: 0xfff3c0, alpha: 0.28 * fade });
+							g.rect(mx - S * 0.1, top, S * 0.2, y0 + S - top).fill({ color: 0xffffff, alpha: 0.4 * fade });
+							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffe9a0, alpha: 0.6 * fade });
+							break;
+						}
+						case 'hell': {
+							// fire rising up through the cell from below
+							for (let i = 0; i < 3; i++) {
+								const fxX = x0 + S * (0.22 + 0.28 * i);
+								const flick = 0.75 + 0.25 * Math.sin(now / 60 + i * 2 + f.reel);
+								const h = S * (0.7 + 0.6 * t) * flick * fade + S * 0.2;
+								g.moveTo(fxX - S * 0.16, y0 + S)
+									.quadraticCurveTo(fxX - S * 0.05, y0 + S - h * 0.6, fxX, y0 + S - h)
+									.quadraticCurveTo(fxX + S * 0.05, y0 + S - h * 0.6, fxX + S * 0.16, y0 + S)
+									.closePath()
+									.fill({ color: i === 1 ? 0xffa531 : 0xff4a1a, alpha: 0.75 * fade });
+							}
+							for (let i = 0; i < 4; i++) {
+								const ex = x0 + S * seed(f.reel, f.row, i + 20);
+								g.circle(ex, y0 + S - S * 1.4 * t - i * S * 0.12, 1.8).fill({ color: 0xffc070, alpha: fade });
+							}
+							break;
+						}
+					}
+				}
+				// freed ghosts rise up out of their opened cells and fade
+				for (const f of freed) {
+					if (now < f.start) continue;
+					const t = Math.min(1, (now - f.start) / FREED_MS);
+					const x = cx(f.reel) + Math.sin(t * 6) * S * 0.08;
+					const y = cy(f.row) - S * 0.9 * t;
+					const c = GHOST[zoneOf(f.row)];
+					const a = 0.75 * (1 - t);
+					wisp(g, x, y, S * (0.5 + 0.15 * t), c, a, now / 120);
+				}
+			}}
+		/>
+	{/if}
+
+	{#if context.stateGameDerived.isFullGrid()}
+		<Rectangle
+			x={-4}
+			y={-4}
+			width={width + 8}
+			height={height + 8}
+			borderRadius={10}
+			backgroundAlpha={0}
+			borderColor={0xffd54a}
+			borderWidth={4}
+			borderAlpha={rimAlpha}
+		/>
+	{/if}
+</Container>

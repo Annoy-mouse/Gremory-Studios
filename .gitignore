@@ -57,3 +57,10 @@ packages/e2e/math-testing/*/*.json
 packages/e2e/math-testing/*/*.png
 packages/e2e/math-testing/*/*.txt
 packages/e2e/math-testing/__pycache__/*
+# Claude Code: each clone makes .claude/ with `node soul/claude/install.mjs` (sources in soul/claude/)
+.claude/
+# Git LFS writes these into core.hooksPath (soul/hooks) on `git lfs install`; each clone makes its own
+soul/hooks/post-checkout
+soul/hooks/post-commit
+soul/hooks/post-merge
+soul/hooks/pre-push

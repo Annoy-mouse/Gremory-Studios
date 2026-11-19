@@ -1,0 +1,3 @@
+# The root .gitignore ignores every "build" folder. soul/build holds generated engine configs that
+# are committed on purpose: reviewers see config changes, and `soul check` can verify them in CI.
+!build/

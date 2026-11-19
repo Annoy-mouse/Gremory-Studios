@@ -1,0 +1,25 @@
+{
+	"description": "'Bonus' and 'bonus' are the same mode once upper-cased",
+	"expect": [
+		"E_BETMODE_NAME"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true
+				},
+				"Bonus": {
+					"cost": 10,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,115 @@
+{
+	"description": "21 bet modes",
+	"expect": [
+		"E_BETMODE_COUNT"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"buy_0": {
+					"cost": 10,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_1": {
+					"cost": 11,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_2": {
+					"cost": 12,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_3": {
+					"cost": 13,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_4": {
+					"cost": 14,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_5": {
+					"cost": 15,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_6": {
+					"cost": 16,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_7": {
+					"cost": 17,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_8": {
+					"cost": 18,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_9": {
+					"cost": 19,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_10": {
+					"cost": 20,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_11": {
+					"cost": 21,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_12": {
+					"cost": 22,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_13": {
+					"cost": 23,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_14": {
+					"cost": 24,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_15": {
+					"cost": 25,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_16": {
+					"cost": 26,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_17": {
+					"cost": 27,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_18": {
+					"cost": 28,
+					"feature": false,
+					"buyBonus": true
+				},
+				"buy_19": {
+					"cost": 29,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

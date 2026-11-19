@@ -1,0 +1,157 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+
+	import { EnablePixiExtension } from 'components-pixi';
+	import { EnableHotkey } from 'components-shared';
+	import { MainContainer } from 'components-layout';
+	import { App } from 'pixi-svelte';
+	import { stateModal } from 'state-shared';
+
+	import { GameVersion, Modals, EngineHud, createEngineHudAdapter } from 'components-ui-html';
+	import { SOUL_COLLECTOR_HUD_INFO, SOUL_COLLECTOR_BONUS_EXTRAS } from '../game/hudInfo';
+	import { resumeState } from '../game/resume.svelte';
+
+	import { getContext } from '../game/context';
+	import EnableSound from './EnableSound.svelte';
+	import EnableGameActor from './EnableGameActor.svelte';
+	import ResumeBet from './ResumeBet.svelte';
+	import Sound from './Sound.svelte';
+	import Background from './Background.svelte';
+	import LoadingScreen from './LoadingScreen.svelte';
+	import BoardFrame from './BoardFrame.svelte';
+	import BoardGlow from './BoardGlow.svelte';
+	import MultiplierGrid from './MultiplierGrid.svelte';
+	import Board from './Board.svelte';
+	import ScatterMeter from './ScatterMeter.svelte';
+	import FeaturePlaque from './FeaturePlaque.svelte';
+	import SpinsOrb from './SpinsOrb.svelte';
+	import FeatureOverlay from './FeatureOverlay.svelte';
+	import SoulWisps from './SoulWisps.svelte';
+	import Anticipations from './Anticipations.svelte';
+	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
+	import TumbleBoard from './TumbleBoard.svelte';
+	import TumbleWinAmount from './TumbleWinAmount.svelte';
+	import GlobalMultiplier from './GlobalMultiplier.svelte';
+	import Win from './Win.svelte';
+	import FreeSpinIntro from './FreeSpinIntro.svelte';
+	import FreeSpinCounter from './FreeSpinCounter.svelte';
+	import FreeSpinOutro from './FreeSpinOutro.svelte';
+	import Transition from './Transition.svelte';
+	import { preloadSoulSfx } from '../game/soulSfx';
+	import { requestSkip } from '../game/skip';
+	import { OnPressFullScreen } from 'components-layout';
+	import Camera from './Camera.svelte';
+
+	const context = getContext();
+
+	onMount(() => {
+		context.stateLayout.showLoadingScreen = true;
+		preloadSoulSfx();
+	});
+
+	// Gremory HUD (components-ui-html/src/hud): its adapter, so the game can tell it when a feature triggers
+	let hud = $state<ReturnType<typeof createEngineHudAdapter> | undefined>();
+
+	context.eventEmitter.subscribeOnMount({
+		buyBonusConfirm: () => {
+			stateModal.modal = { name: 'buyBonusConfirm' };
+		},
+		// free spins starting: stops autoplay if the player chose "stop on feature"
+		freeSpinIntroShow: () => hud?.notifyFeature(),
+		featureIntro: () => hud?.notifyFeature(),
+	});
+</script>
+
+<App>
+	<EnableSound />
+	<EnableHotkey />
+	<EnableGameActor />
+	<EnablePixiExtension />
+
+	<Background />
+
+	{#if context.stateLayout.showLoadingScreen}
+		<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
+	{:else}
+		<ResumeBet />
+		<!--
+			The reason why <Sound /> is rendered after clicking the loading screen:
+			"Autoplay with sound is allowed if: The user has interacted with the domain (click, tap, etc.)."
+			Ref: https://developer.chrome.com/blog/autoplay
+		-->
+		<Sound />
+
+		<MainContainer>
+			<Camera>
+				<BoardGlow />
+				<BoardFrame />
+			</Camera>
+		</MainContainer>
+
+		<MainContainer>
+			<MultiplierGrid />
+		</MainContainer>
+
+		<MainContainer>
+			<Camera>
+				<Board />
+				<FeaturePlaque />
+				<SpinsOrb />
+				<SoulWisps />
+				<ScatterMeter />
+				<Anticipations />
+				<TumbleWinAmount />
+				<GlobalMultiplier />
+			</Camera>
+		</MainContainer>
+
+		<MainContainer>
+			<Camera>
+				<TumbleBoard />
+				<ClusterWinAmounts />
+			</Camera>
+		</MainContainer>
+
+		<!-- tap to finish: a tap anywhere on the game while a round plays ends it quickly (game/skip.ts) -->
+		<OnPressFullScreen onpress={() => requestSkip()} />
+		<FeatureOverlay />
+		<Win />
+		<FreeSpinIntro />
+		{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
+			<FreeSpinCounter />
+		{/if}
+		<FreeSpinOutro />
+		<Transition />
+	{/if}
+</App>
+
+<!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
+{#if !context.stateLayout.showLoadingScreen}
+	<EngineHud
+		info={SOUL_COLLECTOR_HUD_INFO}
+		bonusExtras={SOUL_COLLECTOR_BONUS_EXTRAS}
+		historyKey="soul-collector-history"
+		stopOnFeature
+		onadapter={(a) => (hud = a)}
+		resume={resumeState.prompt}
+	/>
+{/if}
+
+<Modals>
+	{#snippet version()}
+		<GameVersion version="0.1.0" />
+	{/snippet}
+</Modals>
+
+<style>
+	/* the canvas laid out inline left a 5px text-baseline gap under it: the page grew past the window and scrollbars
+	   appeared in the Stake viewer (as in Santa Paws) */
+	:global(#storybook-root canvas),
+	:global(body > div canvas) {
+		display: block;
+	}
+	/* the game never scrolls: no scrollbars in the Storybook viewer */
+	:global(body.sb-show-main) {
+		overflow: hidden;
+	}
+</style>

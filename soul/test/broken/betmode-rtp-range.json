@@ -1,0 +1,21 @@
+{
+	"description": "Mode RTP of 1.5",
+	"expect": [
+		"E_BETMODE_RTP"
+	],
+	"games": {
+		"g": {
+			"extends": "lines",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"rtp": 1.5
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,108 @@
+<script lang="ts" module>
+	import type { WinLevelData } from '../game/winLevelMap';
+
+	export type EmitterEventWin =
+		| { type: 'winShow' }
+		| { type: 'winHide' }
+		| { type: 'winUpdate'; amount: number; winLevelData: WinLevelData };
+</script>
+
+<script lang="ts">
+	import { Container, Text } from 'pixi-svelte';
+	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
+	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
+	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
+	import { CanvasSizeRectangle, MainContainer } from 'components-layout';
+	import { OnMount } from 'components-shared';
+
+	import SoulWin from './SoulWin.svelte';
+	import PressToContinue from './PressToContinue.svelte';
+	import { SYMBOL_SIZE } from '../game/constants';
+	import { getContext } from '../game/context';
+	import { isSkipping } from '../game/skip';
+
+	const context = getContext();
+
+	let show = $state(false);
+	let amount = $state(0);
+	let winLevelData = $state<WinLevelData>();
+	let oncomplete = $state(() => {});
+	let onCountUpComplete = $state(() => {});
+
+	context.eventEmitter.subscribeOnMount({
+		winShow: () => (show = true),
+		winHide: () => (show = false),
+		winUpdate: async (emitterEvent) => {
+			amount = emitterEvent.amount;
+			winLevelData = emitterEvent.winLevelData;
+			await waitForResolve((resolve) => (oncomplete = resolve));
+		},
+	});
+</script>
+
+<FadeContainer {show}>
+	{#if winLevelData}
+		{@const isBigWin = winLevelData.type === 'big'}
+		<!-- after a tap to finish the round, the count-up is short too -->
+		{@const duration = isSkipping()
+			? Math.min(900, winLevelData.presentDuration)
+			: winLevelData.presentDuration}
+		<WinCountUpProvider {amount} {duration} oncomplete={() => onCountUpComplete()}>
+			{#snippet children({ countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
+				{#if isBigWin}
+					<CanvasSizeRectangle backgroundColor={0x07040c} backgroundAlpha={0.72} />
+				{/if}
+
+				<OnMount
+					onmount={async () => {
+						await startCountUp();
+						await waitForTimeout(300);
+						oncomplete();
+					}}
+				/>
+
+				<MainContainer>
+					<Container
+						x={context.stateGameDerived.boardLayout().x}
+						y={context.stateGameDerived.boardLayout().y}
+					>
+						{#if winLevelData?.animation}
+							<SoulWin title={winLevelData.text ?? 'BIG WIN'}>
+								<Text
+									anchor={0.5}
+									text={bookEventAmountToCurrencyString(countUpAmount)}
+									style={{
+										fill: 0xffffff,
+										fontSize: SYMBOL_SIZE * 1.25,
+										fontWeight: '900',
+										fontFamily: 'Arial',
+										stroke: { color: 0x2a1446, width: 7 },
+										dropShadow: { color: 0xc9a6ff, blur: 12, distance: 0, alpha: 0.9 },
+									}}
+								/>
+							</SoulWin>
+						{:else}
+							<ResponsiveBitmapText
+								anchor={0.5}
+								maxWidth={context.stateLayoutDerived.canvasSizes().width /
+									context.stateLayoutDerived.mainLayout().scale}
+								text={bookEventAmountToCurrencyString(countUpAmount)}
+								style={{
+									fontFamily: 'gold',
+									fontSize: SYMBOL_SIZE,
+									align: 'center',
+									fontWeight: 'bold',
+									letterSpacing: 0,
+								}}
+							/>
+						{/if}
+					</Container>
+				</MainContainer>
+
+				<!-- the sample game's coin shower is gone; SoulWin's rays carry the moment -->
+
+				<PressToContinue onpress={() => (countUpCompleted ? oncomplete() : finishCountUp())} />
+			{/snippet}
+		</WinCountUpProvider>
+	{/if}
+</FadeContainer>

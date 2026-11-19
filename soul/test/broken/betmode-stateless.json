@@ -1,0 +1,21 @@
+{
+	"description": "A jackpot on a bet mode",
+	"expect": [
+		"E_STATELESS"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"bonus": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true,
+					"jackpot": true
+				}
+			}
+		}
+	}
+}

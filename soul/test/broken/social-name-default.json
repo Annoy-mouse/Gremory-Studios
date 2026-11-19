@@ -1,0 +1,20 @@
+{
+	"description": "No socialSafe: a mode called buy_normal warns",
+	"expect": [
+		"W_SOCIAL_NAME"
+	],
+	"games": {
+		"g": {
+			"extends": "ways",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"betModes": {
+				"buy_normal": {
+					"cost": 100,
+					"feature": false,
+					"buyBonus": true
+				}
+			}
+		}
+	}
+}

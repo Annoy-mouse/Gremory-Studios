@@ -1,0 +1,19 @@
+{
+	"description": "Ranges 5-10 and 8-12 overlap",
+	"expect": [
+		"E_PAYTABLE_COUNT"
+	],
+	"games": {
+		"g": {
+			"extends": "cluster",
+			"gameName": "Test",
+			"gameID": "test_game",
+			"paytable": {
+				"H1": {
+					"5-10": 1,
+					"8-12": 2
+				}
+			}
+		}
+	}
+}

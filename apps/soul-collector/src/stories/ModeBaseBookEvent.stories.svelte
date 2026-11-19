@@ -1,0 +1,124 @@
+<script lang="ts" module>
+	import { defineMeta } from '@storybook/addon-svelte-csf';
+
+	const { Story } = defineMeta({
+		title: 'MODE_BASE/bookEvent',
+	});
+</script>
+
+<script lang="ts">
+	import {
+		StoryGameTemplate,
+		StoryLocale,
+		type TemplateArgs,
+		templateArgs,
+	} from 'components-storybook';
+
+	import Game from '../components/Game.svelte';
+	import { setContext } from '../game/context';
+	import { playBookEvent } from '../game/utils';
+	import events from './data/base_events';
+
+	setContext();
+</script>
+
+{#snippet template(args: TemplateArgs<any>)}
+	<StoryGameTemplate
+		skipLoadingScreen={args.skipLoadingScreen}
+		action={async () => {
+			await args.action?.(args.data);
+		}}
+	>
+		<StoryLocale lang="en">
+			<Game />
+		</StoryLocale>
+	</StoryGameTemplate>
+{/snippet}
+
+<!-- the opening 30 positions; this example has 2+ Scatters, so the meter fills -->
+<Story
+	name="reveal"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.reveal,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- a cluster win in a later wave: plaque at x2 or more, the win plate counts up -->
+<Story
+	name="winInfo"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.winInfo,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- queued: the cells open with the next cascade (play "cascade" after it) -->
+<Story
+	name="unlock"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.unlock,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- winners explode, opened cells flash, survivors and fresh symbols fall (play "reveal" first, for the falls) -->
+<Story
+	name="cascade"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.cascade,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- a late Scatter lands on a refill; the meter fills -->
+<Story
+	name="scatterLanding"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.scatterLanding,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- sets the round total -->
+<Story
+	name="setTotalWin"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.setTotalWin,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- 15x or more: the Big / Super / Mega tier count-up -->
+<Story
+	name="finalWin (Big+)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.finalWinBig,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
+<!-- 100x or more: Epic, or Eternal Fortune from 500x -->
+<Story
+	name="finalWin (Epic+)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.finalWinEpic,
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
