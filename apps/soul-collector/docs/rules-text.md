@@ -24,7 +24,7 @@ _TODO: "shown before purchase" wording._
 
 | Feature | Cost | Max win |
 |---|---|---|
-| Soul Collect 3 | 30x | 250,000x |
+| Soul Collect 3 | 9x | 250,000x |
 | Soul Collect 4 | 100x | 250,000x |
 | Soul's Choice | 200x | 250,000x |
 | Eternal Soul Collect | 500x | 250,000x |

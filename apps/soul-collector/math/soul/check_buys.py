@@ -18,7 +18,7 @@ from game_optimization import WINCAP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUBLISH = os.path.join(HERE, "library", "publish_files")
-COST = {"soul_collect_3": 30.0, "soul_collect_4": 100.0, "souls_choice": 200.0,
+COST = {"soul_collect_3": 9.0, "soul_collect_4": 100.0, "souls_choice": 200.0,
         "eternal_soul_collect": 500.0}
 PAYS_BACK = (0.20, 0.30)
 TYPICAL = (0.40, 0.60)

@@ -110,6 +110,9 @@ MIN_CLUSTER = 6
 MAX_CLUSTER = MAX_POSITIONS                  # 98
 MAX_SCATTERS = 6
 FEATURE_SCATTER_RATE = 0.03    # chance per feature spin that one Scatter lands (upgrade ladder)
+# Soul Collect 3 is the frequent, light feature (about 1 spin in 30), so its upgrades are rarer:
+# an upgrade is worth far more than the feature itself and would otherwise be most of its value.
+FEATURE_SCATTER_RATES = {"SOUL_COLLECT_3": 0.004}
 LATE_LAND_CHANCE = 0.75        # scheduled (planted) late Scatter: chance per cascade wave
 LATE_PLAN = ((0, 0.65), (1, 0.25), (2, 0.10))   # how many trigger Scatters arrive late
 TIE_BREAK_PEARLY = 0.40        # 5-scatter tie: 40% Pearly Gates (Heaven), 60% River Styx (Hell)
@@ -233,7 +236,7 @@ ZERO_TEASE_CLUSTER = 0.20     # a 5-cluster, one short of a win
 
 TARGET_RTP = 0.963          # 0.3% above Stake's 96.0% minimum, as a safety margin
 BUY_COSTS = {
-    "soul_collect_3": 30.0,
+    "soul_collect_3": 9.0,      # the light, frequent feature: the buy costs what it is worth
     "soul_collect_4": 100.0,
     "souls_choice": 200.0,
     "eternal_soul_collect": 500.0,
@@ -414,10 +417,15 @@ class GameState(BaseGameState):
     BLUE_STEPS = [0.2, 0.5, 1, 2, 5, 10, 25, 50, 100, 250, 500]
     # far fewer 500x souls, many more small ones (features last, small values keep landing)
     BLUE_STEPS_W = [520, 360, 210, 100, 42, 16, 6, 2, 0.6, 0.15, 0.04]
-    SOUL_COLLECT_3_BLUE_STEPS_W = [700, 450, 230, 100, 35, 12, 4, 1.5, 0.4, 0.06, 0.01]
+    # Earth Bound (the Soul's Choice miss) keeps the values it has always had
+    EARTH_BOUND_BLUE_STEPS_W = [700, 450, 230, 100, 35, 12, 4, 1.5, 0.4, 0.06, 0.01]
+    # Soul Collect 3 is light and frequent: mostly small souls, and the big ones are very rare
+    SOUL_COLLECT_3_BLUE_STEPS_W = [1100, 430, 130, 32, 8, 2.2, 0.6, 0.18, 0.05, 0.008, 0.001]
     SOUL_COLLECT_4_BLUE_STEPS_W = [680, 450, 230, 105, 40, 15, 6, 2, 0.6, 0.12, 0.02]
     # the big features (Pearly Gates, River Styx, Six to Heaven, Eternal): more mid values, still few 500x
     BIG_FEATURE_BLUE_STEPS_W = [400, 320, 230, 130, 60, 25, 10, 3.5, 1, 0.2, 0.05]
+    # Six to Heaven is the top feature and pays clearly more than Pearly Gates: richer souls
+    SIX_TO_HEAVEN_BLUE_STEPS_W = [300, 300, 250, 170, 95, 45, 18, 6, 1.6, 0.3, 0.07]
 
     GREEN_LO, GREEN_HI = 2.0, 50.0
     GREEN_STEPS = [2, 3, 5, 8, 12, 20, 30, 50]
@@ -471,7 +479,7 @@ class GameState(BaseGameState):
 
     # souls landed per spin scale with the feature's board (more open cells, more souls)
     SOULS_PER_SPIN = {
-        "SOUL_COLLECT_3": (2, 4), "SOUL_COLLECT_4": (3, 7),
+        "SOUL_COLLECT_3": (1, 3), "SOUL_COLLECT_4": (3, 7),
         "PEARLY_GATES": (5, 10), "RIVER_STYX": (5, 10),
         "SIX_TO_HEAVEN": (6, 10), "ETERNAL_SOUL_COLLECT": (6, 10),
     }
@@ -668,6 +676,10 @@ class GameState(BaseGameState):
             return self.SOUL_COLLECT_3_BLUE_STEPS_W
         if feature == "SOUL_COLLECT_4":
             return self.SOUL_COLLECT_4_BLUE_STEPS_W
+        if feature == "EARTH_BOUND":
+            return self.EARTH_BOUND_BLUE_STEPS_W
+        if feature == "SIX_TO_HEAVEN":
+            return self.SIX_TO_HEAVEN_BLUE_STEPS_W
         if feature in self.PRISM_FEATURES:
             return self.BIG_FEATURE_BLUE_STEPS_W
         return self.BLUE_STEPS_W
@@ -825,7 +837,7 @@ class GameState(BaseGameState):
             # --- a late Scatter may land and UPGRADE the feature ---------------
             if (scatters is not None and len(scatters) < MAX_SCATTERS
                     and not force_cap and feature != "ETERNAL_SOUL_COLLECT"
-                    and rng.random() < FEATURE_SCATTER_RATE):
+                    and rng.random() < FEATURE_SCATTER_RATES.get(feature, FEATURE_SCATTER_RATE)):
                 cells = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
                          if mask[r][c] and (r, c) not in held
                          and (r, c) not in scatters]
@@ -879,7 +891,7 @@ class GameState(BaseGameState):
                     n = max(n, 1)
                 for pos in rng.sample(free, min(len(free), n)):
                     spins_left, seq = self._land_soul(
-                        "BLUE", pos, rng, held, mask, book, "SOUL_COLLECT_3",
+                        "BLUE", pos, rng, held, mask, book, "EARTH_BOUND",
                         False, spins_left, seq, False)
                 continue
 

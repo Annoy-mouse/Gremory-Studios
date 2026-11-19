@@ -43,19 +43,21 @@ MODE_RTP = Decimal("0.963")      # 0.3% above Stake's 96.0% minimum, as a safety
 # ----------------------------------------------------------------------------
 # PROPOSED fence table.  name -> (1-in-N hit rate, target average win in x bet)
 # ----------------------------------------------------------------------------
-BASE_FENCES = {                         # rebalanced for base Blue Souls and no cascade multiplier
+# The game is feature-led: Soul Collect 3 comes about 1 spin in 30 and is light (about 8.7x), Pearly
+# Gates and River Styx about 1 in 3,800 each, and the base game's own wins are smaller to pay for it.
+BASE_FENCES = {
     "base_tiny":      (9,       0.68),     # sub-1x partial refunds
-    "base_mid":       (50,      5.5),      # the 5-6x tier
-    "base_large":     (200,     12.5),     # the old mid tier (about 12x)
-    "base_high":      (400,     24.0),
-    "base_blue":      (8,       1.0),      # base Blue Souls: about 1 spin in 8 (books: mean 1.0x, median 0.5x)
-    "soul_collect_3": (200,     28.0),
-    "soul_collect_4": (1100,    95.0),     # averages from the books
-    "pearly_gates":   (18000,   330.0),
-    "river_styx":     (22000,   290.0),
-    "six_to_heaven":  (150000,  410.0),
+    "base_mid":       (60,      5.5),      # the 5-6x tier
+    "base_large":     (300,     12.5),     # about 12x
+    "base_high":      (700,     24.0),
+    "base_blue":      (10,      0.8),      # base Blue Souls: about 1 spin in 10
+    "soul_collect_3": (30,      8.65),     # the frequent feature; the same average as its 9x buy
+    "soul_collect_4": (1100,    95.0),
+    "pearly_gates":   (3800,    292.0),
+    "river_styx":     (3800,    262.0),
+    "six_to_heaven":  (150000,  700.0),    # the top feature: clearly more than Pearly Gates
 }
-BASE_LOW_HR = 14.0                    # base_low RTP is the residual to MODE_RTP
+BASE_LOW_HR = 26.0                    # base_low RTP is the residual to MODE_RTP
 BASE_WINCAP_RTP = Decimal("0.025")    # exact 250000x  -> 1 in 10,000,000
 
 # Soul's Choice: branch odds are set HERE, by hit rate (exactly 40/27/27/6).
@@ -65,9 +67,9 @@ MYSTERY_ODDS = {"souls_choice_earth_bound": 0.40,
                 "souls_choice_six_to_heaven": 0.06}
 MYSTERY_TARGET_MEAN = {                 # x bet, cost 200
     "souls_choice_earth_bound": 2.26,      # Earth Bound pays its Blue Souls
-    "souls_choice_pearly_gates": 336.0,     # averages from the books
-    "souls_choice_river_styx": 301.0,
-    "souls_choice_six_to_heaven": 412.0,
+    "souls_choice_pearly_gates": 292.0,
+    "souls_choice_river_styx": 262.0,
+    "souls_choice_six_to_heaven": 700.0,    # the top card: about 2.4x Pearly Gates
 }
 MYSTERY_COST = 200.0
 
@@ -101,7 +103,7 @@ _BANDS = {
     "pays_back": (1.0, INF, 0.25, 2.70),
 }
 BUY_TARGETS = {
-    "soul_collect_3": {"criterion": "buy_soul_collect_3", "cost": 30.0, "bands": _BANDS},
+    "soul_collect_3": {"criterion": "buy_soul_collect_3", "cost": 9.0, "bands": _BANDS},
     "soul_collect_4": {"criterion": "buy_soul_collect_4", "cost": 100.0, "bands": _BANDS},
     "eternal_soul_collect": {"criterion": "eternal_soul_collect", "cost": 500.0, "bands": _BANDS},
 }

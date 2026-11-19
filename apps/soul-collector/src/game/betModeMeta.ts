@@ -46,7 +46,7 @@ export const SOUL_COLLECTOR_BET_MODE_META: BetModeMeta = {
 		189_273.6,
 		'buy',
 		'SOUL COLLECT 3',
-		`Starts Soul Collect 3 (5 spins) at 30x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
+		`Starts Soul Collect 3 (5 spins) at 9x. It is the light, frequent feature. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
 		'Soul Collect with 3 Scatters.',
 	),
 	soul_collect_4: mode(
