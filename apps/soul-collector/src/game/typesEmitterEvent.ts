@@ -5,6 +5,7 @@ import type { EmitterEventCascadePlaque } from '../components/CascadePlaque.svel
 import type { EmitterEventFeaturePlaque } from '../components/FeaturePlaque.svelte';
 import type { EmitterEventSoulWisps } from '../components/SoulWisps.svelte';
 import type { EmitterEventBoardAnticipation } from '../components/BoardAnticipation.svelte';
+import type { EmitterEventBoardSpotlight } from '../components/BoardSpotlight.svelte';
 import type { EmitterEventFeatureOverlay } from '../components/FeatureOverlay.svelte';
 import type { EmitterEventSoulLayer } from '../components/SoulLayer.svelte';
 import type { EmitterEventScatterMeter } from '../components/ScatterMeter.svelte';
@@ -28,6 +29,7 @@ export type EmitterEventGame =
 	| EmitterEventScatterMeter
 	| EmitterEventFeatureOverlay
 	| EmitterEventBoardAnticipation
+	| EmitterEventBoardSpotlight
 	| EmitterEventSoulWisps
 	| EmitterEventFeaturePlaque
 	| EmitterEventSoulLayer

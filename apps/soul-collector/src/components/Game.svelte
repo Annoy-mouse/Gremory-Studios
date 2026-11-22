@@ -41,6 +41,8 @@
 	import { requestSkip } from '../game/skip';
 	import { OnPressFullScreen } from 'components-layout';
 	import Camera from './Camera.svelte';
+	import BoardContainer from './BoardContainer.svelte';
+	import BoardSpotlight from './BoardSpotlight.svelte';
 
 	const context = getContext();
 
@@ -109,6 +111,15 @@
 			<Camera>
 				<TumbleBoard />
 				<ClusterWinAmounts />
+			</Camera>
+		</MainContainer>
+
+		<!-- the showpieces' spotlight: above every symbol, so the board darkens around the one cell -->
+		<MainContainer>
+			<Camera>
+				<BoardContainer>
+					<BoardSpotlight />
+				</BoardContainer>
 			</Camera>
 		</MainContainer>
 

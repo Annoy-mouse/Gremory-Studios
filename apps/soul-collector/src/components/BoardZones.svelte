@@ -15,7 +15,14 @@
 		| { type: 'boardUnlockReset' }
 		// a gold burst on cells that are already open (a Scatter landing)
 		| { type: 'scatterBurst'; positions: MathPosition[] }
-		| { type: 'boardUnlock'; positions: MathPosition[]; kind?: UnlockKind; from?: MathPosition }
+		// haul: the ladder climb's heavy chains (slower, thicker) on the portal board
+		| {
+				type: 'boardUnlock';
+				positions: MathPosition[];
+				kind?: UnlockKind;
+				from?: MathPosition;
+				haul?: boolean;
+		  }
 		// columns 7 = the whole grid (Six to Heaven only), 6 = everything but the 7th column
 		| { type: 'boardUnlockAll'; columns?: number }
 		// Earth Bound: only the Earth row is open
@@ -109,6 +116,7 @@
 		start: number;
 		kind: Exclude<UnlockKind, 'all' | 'seventh'>;
 		from?: { reel: number; row: number };
+		haul?: boolean; // the ladder climb: heavy chains
 	};
 	let fx = $state<Fx[]>([]);
 	let freed = $state<{ reel: number; row: number; start: number }[]>([]);
@@ -119,7 +127,11 @@
 			// kept until the cell's effect (and on the portal board its chain) has finished
 			if (
 				fx.length &&
-				fx.every((f) => t - f.start > Math.max(FX_MS[f.kind], portal ? CHAIN_OUT_MS : 0))
+				fx.every(
+					(f) =>
+						t - f.start >
+						Math.max(FX_MS[f.kind], portal ? (f.haul ? HAUL_OUT_MS : CHAIN_OUT_MS) : 0),
+				)
 			)
 				fx = [];
 			if (freed.length && freed.every((f) => t - f.start > FREED_MS)) freed = [];
@@ -138,6 +150,7 @@
 		cells: { reel: number; row: number }[],
 		kind: UnlockKind,
 		from?: { reel: number; row: number },
+		haul = false,
 	) => {
 		const t0 = performance.now();
 		const fresh = cells.filter(({ reel, row }) => !context.stateGameDerived.isUnlocked(reel, row));
@@ -156,7 +169,7 @@
 			// the 7th column waits for the rest of the grid, then runs down the column cell by cell
 			const start =
 				t0 + (kind === 'seventh' ? SEVENTH_WAIT_MS + c.row * STAGGER_MS : delayOf(k, c.row));
-			added.push({ ...c, start, kind: k, from });
+			added.push({ ...c, start, kind: k, from, haul });
 			if (hasGhost(c.reel, c.row)) ghosts.push({ ...c, start });
 		}
 		fx = [...fx, ...added];
@@ -191,9 +204,10 @@
 			fx = [];
 			freed = [];
 		},
-		boardUnlock: ({ positions, kind, from }) => {
+		boardUnlock: ({ positions, kind, from, haul }) => {
 			if (kind === 'heaven' || kind === 'hell') soulSfx('gates_open');
-			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined);
+			if (haul && portal) soulSfx('chain_yank');
+			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined, haul);
 		},
 		boardOmen: ({ feature }) => {
 			omen = feature && OMEN[feature] ? { feature, start: performance.now() } : undefined;
@@ -227,8 +241,19 @@
 	// from the portal itself. PLACEHOLDER LOOK: links drawn in code until the chain art exists.
 	const CHAIN_IN_MS = 260; // shoots in, ending as the cell's own effect starts
 	const CHAIN_OUT_MS = 520; // yanks back
+	// the ladder climb's haul: heavier chains, a strain before the yank
+	const HAUL_IN_MS = 420;
+	const HAUL_OUT_MS = 1100;
 	const LINK = S * 0.2;
-	const chain = (g: any, edgeY: number, tipY: number, x: number, hell: boolean, alpha: number) => {
+	const chain = (
+		g: any,
+		edgeY: number,
+		tipY: number,
+		x: number,
+		hell: boolean,
+		alpha: number,
+		heavy = false,
+	) => {
 		const dir = Math.sign(tipY - edgeY) || 1;
 		const n = Math.floor(Math.abs(tipY - edgeY) / LINK);
 		const color = hell ? 0x8a2f1c : 0xe8c46a;
@@ -237,15 +262,15 @@
 			const y = tipY - dir * i * LINK;
 			// links alternate: one seen flat, the next edge-on
 			const flat = i % 2 === 0;
-			const w = flat ? S * 0.16 : S * 0.05;
+			const w = (flat ? S * 0.16 : S * 0.05) * (heavy ? 1.6 : 1);
 			g.roundRect(x - w / 2, y - LINK * 0.62, w, LINK * 1.24, w / 2).stroke({
 				color: glow,
-				width: 5,
+				width: heavy ? 9 : 5,
 				alpha: alpha * 0.18,
 			});
 			g.roundRect(x - w / 2, y - LINK * 0.62, w, LINK * 1.24, w / 2).stroke({
 				color,
-				width: 2.5,
+				width: heavy ? 4 : 2.5,
 				alpha,
 			});
 		}
@@ -355,20 +380,33 @@
 					const f = fx[i];
 					if (f.row === EARTH_ROW) continue;
 					const dt = now - f.start;
-					if (dt < -CHAIN_IN_MS || dt > CHAIN_OUT_MS) continue;
+					const inMs = f.haul ? HAUL_IN_MS : CHAIN_IN_MS;
+					const outMs = f.haul ? HAUL_OUT_MS : CHAIN_OUT_MS;
+					if (dt < -inMs || dt > outMs) continue;
 					const hell = f.row > EARTH_ROW;
 					const edge = hell ? hellEdge : heavenEdge;
 					// the cell's near edge: its side facing the chain's screen edge
 					const hook = hell ? cellY(f.row) + S * 0.85 : cellY(f.row) + S * 0.15;
-					const k = dt < 0 ? 1 + dt / CHAIN_IN_MS : 1 - dt / CHAIN_OUT_MS; // 0..1 of the way in
-					const eased = dt < 0 ? 1 - (1 - k) ** 3 : k * k;
+					const k = dt < 0 ? 1 + dt / inMs : 1 - dt / outMs; // 0..1 of the way in
+					// a haul strains for a moment (a small shudder, taut) before it yanks back
+					const straining = f.haul && dt >= 0 && dt < outMs * 0.3;
+					const strain = straining ? Math.sin(dt / 22) * S * 0.04 : 0;
+					const eased =
+						dt < 0
+							? 1 - (1 - k) ** 3
+							: f.haul
+								? straining
+									? 1
+									: ((1 - dt / outMs) / 0.7) ** 2
+								: k * k;
 					chain(
 						g,
 						edge,
-						edge + (hook - edge) * eased,
+						edge + (hook - edge) * eased + strain,
 						cellX(f.reel) + S / 2,
 						hell,
 						dt < 0 ? 0.95 : 0.95 * k + 0.05,
+						f.haul,
 					);
 					drawn++;
 				}
@@ -379,24 +417,57 @@
 	<!-- PLACEHOLDER zone pictures: once every Heaven (or Hell) cell is open, its picture shows through the tiles -->
 	{#if heavenCols}
 		<!-- dimmed: Blue Souls have to read against the sky -->
-		<Sprite
-			key="zone.heaven"
-			x={0}
-			y={0}
-			width={heavenCols * S}
-			height={EARTH_ROW * S}
-			alpha={0.55}
-		/>
+		{#if portal}
+			<!-- the portal board turns the board: the picture turns back upright (wider than tall) -->
+			<Container
+				x={(heavenCols * S) / 2}
+				y={(EARTH_ROW * S) / 2}
+				rotation={context.stateGameDerived.uprightTurn()}
+			>
+				<Sprite
+					key="zone.heaven"
+					anchor={0.5}
+					width={EARTH_ROW * S}
+					height={heavenCols * S}
+					alpha={0.55}
+				/>
+			</Container>
+		{:else}
+			<Sprite
+				key="zone.heaven"
+				x={0}
+				y={0}
+				width={heavenCols * S}
+				height={EARTH_ROW * S}
+				alpha={0.55}
+			/>
+		{/if}
 	{/if}
 	{#if hellCols}
-		<Sprite
-			key="zone.hell"
-			x={0}
-			y={cellY(EARTH_ROW + 1)}
-			width={hellCols * S}
-			height={(ROWS - EARTH_ROW - 1) * S}
-			alpha={0.7}
-		/>
+		{#if portal}
+			<Container
+				x={(hellCols * S) / 2}
+				y={cellY(EARTH_ROW + 1) + ((ROWS - EARTH_ROW - 1) * S) / 2}
+				rotation={context.stateGameDerived.uprightTurn()}
+			>
+				<Sprite
+					key="zone.hell"
+					anchor={0.5}
+					width={(ROWS - EARTH_ROW - 1) * S}
+					height={hellCols * S}
+					alpha={0.7}
+				/>
+			</Container>
+		{:else}
+			<Sprite
+				key="zone.hell"
+				x={0}
+				y={cellY(EARTH_ROW + 1)}
+				width={hellCols * S}
+				height={(ROWS - EARTH_ROW - 1) * S}
+				alpha={0.7}
+			/>
+		{/if}
 	{/if}
 
 	{#each Array.from({ length: COLS }) as _, reel}

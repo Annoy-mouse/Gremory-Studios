@@ -90,6 +90,18 @@
 	{template}
 />
 
+<!-- the late drop (a showpiece): the Scatter that lands on a refill is the 3rd, so the feature arrives
+     at the last second: the board holds its breath around it, then slams -->
+<Story
+	name="scatterLanding (late drop)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: { ...events.scatterLanding, scatterCount: 3 },
+		action: async (data) => await playBookEvent(data, { bookEvents: [] }),
+	})}
+	{template}
+/>
+
 <!-- sets the round total -->
 <Story
 	name="setTotalWin"

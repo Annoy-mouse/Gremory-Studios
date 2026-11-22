@@ -12,7 +12,7 @@ import type { BookEventHandlerMap } from 'utils-book';
 import { stateBet } from 'state-shared';
 
 import { eventEmitter } from './eventEmitter';
-import { playBookEvent, getSymbolY } from './utils';
+import { playBookEvent, getSymbolX, getSymbolY } from './utils';
 import { winLevelMap, type WinLevelData } from './winLevelMap';
 import { winLevelFor, winSceneFor } from './winTiers';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
@@ -22,8 +22,17 @@ import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
 import { featureBed, soulSfx } from './soulSfx';
 import { isSkipping, skippableWait } from './skip';
-import { shakeBoard } from './juice.svelte';
-import { COLS, OPEN_COLS, maskFromBoard, sideOf, toEngineBoard, toSlot, type MathPosition } from './soulBoard';
+import { pushIn, release, shakeBoard } from './juice.svelte';
+import {
+	COLS,
+	OPEN_COLS,
+	fromMath,
+	maskFromBoard,
+	sideOf,
+	toEngineBoard,
+	toSlot,
+	type MathPosition,
+} from './soulBoard';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
 
 // a tap to finish the round (skip.ts) makes everything run at its short length and ends waits at once
@@ -162,6 +171,26 @@ const callout = (position: MathPosition, text: string, color: number, big = fals
 /** a soul with no free cell to sit on (Green / Black, position null) beams from the board's middle */
 const BOARD_MIDDLE: MathPosition = [7, 3];
 const beat = (base: number) => wait(turbo() ? base * 0.4 : base);
+
+/**
+ * A showpiece (the late Scatter drop, the ladder climb): the camera leans in on the cell, the board
+ * goes dark around it and holds its breath, then the moment slams in (burst, shake, flash) and the
+ * camera eases back. A tap skips it; turbo plays it short.
+ */
+const showpiece = async (position: MathPosition, tone: 'gold' | 'heaven' | 'hell', hold = 900) => {
+	if (isSkipping()) return;
+	const quick = turbo();
+	const { reel, row } = fromMath(position);
+	soulSfx('late_drop_hold');
+	eventEmitter.broadcast({ type: 'boardSpotlight', phase: 'hold', position, tone });
+	void pushIn(getSymbolX(reel), row * SYMBOL_SIZE + SYMBOL_SIZE / 2, 1, quick ? 160 : 520);
+	await wait(quick ? 260 : hold);
+	eventEmitter.broadcast({ type: 'boardSpotlight', phase: 'slam', position, tone });
+	soulSfx('late_drop_slam');
+	shakeBoard(9, 420);
+	eventEmitter.broadcast({ type: 'boardFlash', strength: 1 });
+	await release(quick || isSkipping() ? 140 : 420);
+};
 
 // The heartbeat (last 2 spins): a loop that starts quiet at 2 spins left and gets louder at 1 and on
 // the last spin; an Hourglass that lifts Spins Left above 2 silences it ("wait, it's not over").
@@ -307,6 +336,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			await beat(450);
 			const up = bookEvent.upgrade;
 			if (!up) return;
+			// the ladder climb (a showpiece): the upgrading Scatter gets the spotlight first
+			const tone = up.to === 'PEARLY_GATES' ? 'heaven' : up.to === 'RIVER_STYX' ? 'hell' : 'gold';
+			const at = bookEvent.positions[bookEvent.positions.length - 1];
+			if (at) await showpiece(at, tone, 1100);
+			soulSfx('ladder_climb');
 			stateGame.feature = up.to;
 			stateGame.spinsLeft = up.remainingSpins;
 			await eventEmitter.broadcastAsync({
@@ -325,7 +359,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					positions: up.openedPositions,
 					// Pearly Gates opens Heaven (light pours down), River Styx opens Hell (fire rises)
 					kind: up.to === 'PEARLY_GATES' ? 'heaven' : up.to === 'RIVER_STYX' ? 'hell' : 'cluster',
+					// the ladder climb: heavy chains haul the new cells open (on the portal board)
+					haul: true,
 				});
+			// let the haul be seen before the next spin
+			await beat(up.fullGrid ? 700 : 1000);
 			return;
 		}
 		// the cascade board already holds the new Scatters: play their land and fill the meter
@@ -336,8 +374,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'scatterBurst', positions: bookEvent.positions });
 		shakeBoard(2.5, 220);
 		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: bookEvent.scatterCount });
+		const reached = bookEvent.scatterCount >= 3 && stateGame.anticipation < 3;
 		anticipate(bookEvent.scatterCount);
 		await wait(turbo() ? 150 : 450);
+		// the late drop (a showpiece): this cascade's Scatter is the one that starts the feature
+		const last = bookEvent.positions[bookEvent.positions.length - 1];
+		if (reached && last) await showpiece(last, 'gold');
 	},
 
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
@@ -405,7 +447,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the countdown (change list item 10): every spin slams down; the final one is LAST SPIN
 		const last = bookEvent.remainingSpins === 0;
 		eventEmitter.broadcast({ type: 'spinsTick', last });
-		eventEmitter.broadcast({ type: 'soundOnce', name: last ? 'sfx_scatter_reveal' : 'sfx_reel_stop_1' });
+		eventEmitter.broadcast({
+			type: 'soundOnce',
+			name: last ? 'sfx_scatter_reveal' : 'sfx_reel_stop_1',
+		});
 		await beat(last ? 750 : 450);
 	},
 
@@ -423,7 +468,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			case 'PURPLE':
 				// the Hourglass Soul buys time: its spins pour into the counter
 				hold(e.position, { orb: 'PURPLE', spins: e.addedSpins });
-				callout(e.position, `+${e.addedSpins} ${e.addedSpins === 1 ? 'SPIN' : 'SPINS'}`, SAY.PURPLE, true);
+				callout(
+					e.position,
+					`+${e.addedSpins} ${e.addedSpins === 1 ? 'SPIN' : 'SPINS'}`,
+					SAY.PURPLE,
+					true,
+				);
 				stateGame.spinsLeft = e.remainingSpins;
 				heartbeat(e.remainingSpins);
 				eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
@@ -480,7 +530,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					.map((b) => ({ p: b.p, value: b.soul.value ?? 0 }));
 				const collectedHere = blues.reduce((sum, b) => sum + b.value, 0);
 				let stored = Math.max(0, e.storedValue - collectedHere); // what it held before this
-				const landsOnBlue = !!e.position && blues.some((b) => key(b.p[0], b.p[1]) === key(at[0], at[1]));
+				const landsOnBlue =
+					!!e.position && blues.some((b) => key(b.p[0], b.p[1]) === key(at[0], at[1]));
 				if (e.position && !landsOnBlue) hold(e.position, { orb: 'BLACK', stored });
 				await beat(350);
 				const flight = turbo() ? 180 : 420;
@@ -553,7 +604,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);
 		await beat(big ? 900 : 350);
 		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-		eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: e.runningRoundPayout, animate: true });
+		eventEmitter.broadcast({
+			type: 'tumbleWinAmountUpdate',
+			amount: e.runningRoundPayout,
+			animate: true,
+		});
 		if (e.unlocked.length) {
 			eventEmitter.broadcast({
 				type: 'boardUnlock',
@@ -631,7 +686,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (!round.featureActive && round.running > 0) {
 			eventEmitter.broadcast({ type: 'cascadePlaqueUpdate', multiplier: round.cascadeMultiplier });
 			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-			eventEmitter.broadcast({ type: 'tumbleWinAmountUpdate', amount: round.running, animate: false });
+			eventEmitter.broadcast({
+				type: 'tumbleWinAmountUpdate',
+				amount: round.running,
+				animate: false,
+			});
 		}
 		const total = _.findLast(bookEvent.bookEvents, (e) => e.type === 'setTotalWin');
 		if (total) await playBookEvent(total, { bookEvents: bookEvent.bookEvents });
