@@ -61,7 +61,7 @@
 	// Teach as you go (change list item 9): the intro lists the souls the feature can produce
 	const SOUL_LINES: Partial<Record<OrbKind, string>> = {
 		BLUE: 'Holds a value',
-		PURPLE: 'Buys time: +spins',
+		PURPLE: 'Adds time: +spins',
 		GOLDEN: 'Opens locked cells',
 		GREEN: 'Multiplies Blue Souls',
 		BLACK: 'Banks every Blue Soul',
