@@ -26,6 +26,14 @@
 	const target = () => {
 		const layout = context.stateGameDerived.boardLayout();
 		const S = SYMBOL_SIZE * 0.62;
+		if (context.stateGameDerived.portal()) {
+			// the portal board: the meter sits above the top open row in board space (the screen's left)
+			const top = context.stateGameDerived.viewRows().top;
+			return {
+				x: layout.x - SYMBOL_SIZE / 2,
+				y: layout.y - layout.height / 2 + top * SYMBOL_SIZE - S * 1.9,
+			};
+		}
 		return context.stateLayoutDerived.layoutType() !== 'portrait'
 			? { x: layout.x - layout.width / 2 - S * 1.6, y: layout.y }
 			: { x: layout.x, y: layout.y - layout.height / 2 - S * 3.6 };

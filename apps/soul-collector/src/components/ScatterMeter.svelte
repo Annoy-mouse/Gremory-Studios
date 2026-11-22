@@ -60,9 +60,7 @@
 		wasWaiting = w;
 		wasFeature = f;
 	});
-	const nearMiss = $derived(
-		waiting ? 0 : Math.max(0, 1 - (t * 1000 - nearMissAt) / NEAR_MISS_MS),
-	);
+	const nearMiss = $derived(waiting ? 0 : Math.max(0, 1 - (t * 1000 - nearMissAt) / NEAR_MISS_MS));
 
 	const S = SYMBOL_SIZE * 0.62;
 	const GAP = S * 0.28;
@@ -74,18 +72,27 @@
 	const viewMidY = $derived(
 		layout.y - layout.height / 2 + ((rows.top + rows.bottom + 1) / 2) * SYMBOL_SIZE,
 	);
+	// the portal board (wide screens): the camera turns the board, so "above the top open row" in board
+	// space is the screen's left; the slots run along the columns (bottom-up on screen) and turn upright
+	const portal = $derived(context.stateGameDerived.portal());
+	const upright = $derived(context.stateGameDerived.uprightTurn());
 	const slotAt = (i: number) =>
-		vertical
+		portal
 			? {
-					x: layout.x - layout.width / 2 - S * 1.6,
-					// beside the rows in view (the camera zooms in on them in the base game)
-					y: viewMidY + ((SLOTS - 1) / 2 - i) * (S + GAP),
-				}
-			: {
-					// above the top open row, centred on the six columns
 					x: layout.x - SYMBOL_SIZE / 2 + (i - (SLOTS - 1) / 2) * (S + GAP),
 					y: viewTopY - S * 1.9,
-				};
+				}
+			: vertical
+				? {
+						x: layout.x - layout.width / 2 - S * 1.6,
+						// beside the rows in view (the camera zooms in on them in the base game)
+						y: viewMidY + ((SLOTS - 1) / 2 - i) * (S + GAP),
+					}
+				: {
+						// above the top open row, centred on the six columns
+						x: layout.x - SYMBOL_SIZE / 2 + (i - (SLOTS - 1) / 2) * (S + GAP),
+						y: viewTopY - S * 1.9,
+					};
 </script>
 
 <!-- hidden in a feature: fully lit there, it says nothing -->
@@ -95,7 +102,12 @@
 	{@const filled = n <= count}
 	{@const next = waiting && n === count + 1}
 	{@const missed = !next && n === SLOTS && nearMiss > 0}
-	<Container x={p.x} y={p.y} scale={next ? 1 + 0.18 * beat : missed ? 1 + 0.15 * nearMiss : 1}>
+	<Container
+		x={p.x}
+		y={p.y}
+		rotation={upright}
+		scale={next ? 1 + 0.18 * beat : missed ? 1 + 0.15 * nearMiss : 1}
+	>
 		{#if missed}
 			<Rectangle
 				anchor={0.5}
@@ -152,22 +164,25 @@
 {/each}
 
 {#if waiting}
-	{@const top = vertical ? slotAt(SLOTS - 1) : { x: slotAt(0).x + (slotAt(SLOTS - 1).x - slotAt(0).x) / 2, y: slotAt(0).y }}
-	<Text
-		anchor={0.5}
-		x={top.x}
-		y={vertical ? top.y - S * 1.3 : top.y - S * 1.5}
-		scale={1 + 0.06 * beat}
-		text={NEXT[count] ?? ''}
-		style={{
-			fill: 0xffe39a,
-			fontSize: S * 0.42,
-			fontWeight: '900',
-			fontFamily: 'Arial',
-			stroke: { color: 0x2a1446, width: 4 },
-			align: 'center',
-			wordWrap: true,
-			wordWrapWidth: vertical ? S * 3.4 : S * 9,
-		}}
-	/>
+	{@const top = vertical
+		? slotAt(SLOTS - 1)
+		: { x: slotAt(0).x + (slotAt(SLOTS - 1).x - slotAt(0).x) / 2, y: slotAt(0).y }}
+	<Container x={top.x} y={top.y} rotation={upright}>
+		<Text
+			anchor={0.5}
+			y={vertical ? -S * 1.3 : -S * 1.5}
+			scale={1 + 0.06 * beat}
+			text={NEXT[count] ?? ''}
+			style={{
+				fill: 0xffe39a,
+				fontSize: S * 0.42,
+				fontWeight: '900',
+				fontFamily: 'Arial',
+				stroke: { color: 0x2a1446, width: 4 },
+				align: 'center',
+				wordWrap: true,
+				wordWrapWidth: vertical ? S * 3.4 : S * 9,
+			}}
+		/>
+	</Container>
 {/if}

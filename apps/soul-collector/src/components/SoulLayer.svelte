@@ -42,11 +42,18 @@
 	);
 	const CALLOUT_MS = 1100;
 	let callouts = $state<
-		{ id: number; position: MathPosition; text: string; color: number; big: boolean; start: number }[]
+		{
+			id: number;
+			position: MathPosition;
+			text: string;
+			color: number;
+			big: boolean;
+			start: number;
+		}[]
 	>([]);
-	let pulled = $state<{ id: number; from: MathPosition; to: MathPosition; start: number; flight: number }[]>(
-		[],
-	);
+	let pulled = $state<
+		{ id: number; from: MathPosition; to: MathPosition; start: number; flight: number }[]
+	>([]);
 	let nextId = 0;
 	let now = $state(performance.now());
 	const busy = $derived(beams.length + callouts.length + pulled.length > 0);
@@ -143,21 +150,27 @@
 		<!-- callouts: rise from the cell, hold, fade -->
 		{#each callouts as c (c.id)}
 			{@const t = Math.max(0, Math.min(1, (now - c.start) / CALLOUT_MS))}
-			<Text
-				anchor={0.5}
+			<!-- upright on the portal board, so the callout rises up the screen -->
+			<Container
 				x={cx(c.position[1])}
-				y={cy(c.position[0]) - SYMBOL_SIZE * (0.35 + 0.55 * Math.min(1, t * 2.2))}
-				scale={t < 0.12 ? 0.6 + (t / 0.12) * 0.55 : 1.15 - Math.min(0.15, (t - 0.12) * 0.6)}
-				alpha={t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1}
-				text={c.text}
-				style={{
-					fill: c.color,
-					fontSize: SYMBOL_SIZE * (c.big ? 0.5 : 0.4),
-					fontWeight: '900',
-					fontFamily: 'Arial',
-					stroke: { color: 0x0a0614, width: 5 },
-				}}
-			/>
+				y={cy(c.position[0])}
+				rotation={context.stateGameDerived.uprightTurn()}
+			>
+				<Text
+					anchor={0.5}
+					y={-SYMBOL_SIZE * (0.35 + 0.55 * Math.min(1, t * 2.2))}
+					scale={t < 0.12 ? 0.6 + (t / 0.12) * 0.55 : 1.15 - Math.min(0.15, (t - 0.12) * 0.6)}
+					alpha={t > 0.7 ? 1 - (t - 0.7) / 0.3 : 1}
+					text={c.text}
+					style={{
+						fill: c.color,
+						fontSize: SYMBOL_SIZE * (c.big ? 0.5 : 0.4),
+						fontWeight: '900',
+						fontFamily: 'Arial',
+						stroke: { color: 0x0a0614, width: 5 },
+					}}
+				/>
+			</Container>
 		{/each}
 	</Container>
 {/if}

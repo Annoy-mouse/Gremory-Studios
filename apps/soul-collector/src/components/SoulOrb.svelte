@@ -9,6 +9,7 @@
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 	import { SYMBOL_SIZE } from '../game/constants';
+	import { getContext } from '../game/context';
 	import type { HeldSoul } from '../game/soulFeature';
 
 	type Props = { x: number; y: number; soul: HeldSoul; pulse: number };
@@ -55,7 +56,13 @@
 	const BIG = 2000;
 	const SMALL = 100;
 	const tier = $derived(
-		props.soul.orb !== 'BLUE' ? 'mid' : (props.soul.value ?? 0) >= BIG ? 'big' : (props.soul.value ?? 0) < SMALL ? 'small' : 'mid',
+		props.soul.orb !== 'BLUE'
+			? 'mid'
+			: (props.soul.value ?? 0) >= BIG
+				? 'big'
+				: (props.soul.value ?? 0) < SMALL
+					? 'small'
+					: 'mid',
 	);
 	// Souls float in from a random direction (they are spirits, not falling symbols): a curved glide
 	// that fades in, then a small settle. Small Blue Souls (under 1x) come from close by and quickly;
@@ -188,6 +195,7 @@
 <Container
 	x={props.x + offset.x}
 	y={props.y + offset.y}
+	rotation={getContext().stateGameDerived.uprightTurn()}
 	scale={scale.current}
 	alpha={Math.min(1, (1 - glide.current) * 2.5)}
 >
@@ -211,13 +219,31 @@
 		<!-- the Hourglass Soul: it buys time -->
 		<Graphics
 			draw={(g) => {
-				const w = D * 0.3, h = D * 0.26, y0 = -D * 0.12;
-				g.moveTo(-w, y0 - h).lineTo(w, y0 - h).lineTo(0, y0).closePath().fill({ color: 0xffe39a, alpha: 0.9 });
-				g.moveTo(0, y0).lineTo(w, y0 + h).lineTo(-w, y0 + h).closePath().fill({ color: 0xffe39a, alpha: 0.35 });
-				g.moveTo(-w, y0 - h).lineTo(w, y0 - h).lineTo(-w, y0 + h).lineTo(w, y0 + h).closePath()
+				const w = D * 0.3,
+					h = D * 0.26,
+					y0 = -D * 0.12;
+				g.moveTo(-w, y0 - h)
+					.lineTo(w, y0 - h)
+					.lineTo(0, y0)
+					.closePath()
+					.fill({ color: 0xffe39a, alpha: 0.9 });
+				g.moveTo(0, y0)
+					.lineTo(w, y0 + h)
+					.lineTo(-w, y0 + h)
+					.closePath()
+					.fill({ color: 0xffe39a, alpha: 0.35 });
+				g.moveTo(-w, y0 - h)
+					.lineTo(w, y0 - h)
+					.lineTo(-w, y0 + h)
+					.lineTo(w, y0 + h)
+					.closePath()
 					.stroke({ color: 0xffd54a, width: 1.5 });
-				g.moveTo(-w * 1.15, y0 - h).lineTo(w * 1.15, y0 - h).stroke({ color: 0xffd54a, width: 2.5 });
-				g.moveTo(-w * 1.15, y0 + h).lineTo(w * 1.15, y0 + h).stroke({ color: 0xffd54a, width: 2.5 });
+				g.moveTo(-w * 1.15, y0 - h)
+					.lineTo(w * 1.15, y0 - h)
+					.stroke({ color: 0xffd54a, width: 2.5 });
+				g.moveTo(-w * 1.15, y0 + h)
+					.lineTo(w * 1.15, y0 + h)
+					.stroke({ color: 0xffd54a, width: 2.5 });
 			}}
 		/>
 	{/if}
@@ -233,14 +259,27 @@
 	{/if}
 	<Text
 		anchor={0.5}
-		y={props.soul.orb === 'SCATTER' || isHole ? 0 : props.soul.orb === 'PURPLE' ? D * 0.31 : D * 0.2}
+		y={props.soul.orb === 'SCATTER' || isHole
+			? 0
+			: props.soul.orb === 'PURPLE'
+				? D * 0.31
+				: D * 0.2}
 		alpha={isHole ? 0.88 + 0.12 * breath : 1}
 		text={hasArt && props.soul.orb === 'SCATTER' ? '' : label}
 		style={{
 			fill: isHole ? 0xffffff : hasArt ? 0xffffff : look.ink,
 			stroke: hasArt ? { color: 0x0a0614, width: 4 } : undefined,
-			dropShadow: isHole ? { color: 0xc9a6ff, blur: 4 + 5 * breath, distance: 0, alpha: 1 } : undefined,
-			fontSize: props.soul.orb === 'SCATTER' ? D * 0.5 : isHole ? D * 0.25 : props.soul.orb === 'PURPLE' ? D * 0.26 : D * 0.32,
+			dropShadow: isHole
+				? { color: 0xc9a6ff, blur: 4 + 5 * breath, distance: 0, alpha: 1 }
+				: undefined,
+			fontSize:
+				props.soul.orb === 'SCATTER'
+					? D * 0.5
+					: isHole
+						? D * 0.25
+						: props.soul.orb === 'PURPLE'
+							? D * 0.26
+							: D * 0.32,
 			fontWeight: '800',
 			fontFamily: 'Arial',
 		}}

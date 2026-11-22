@@ -116,7 +116,12 @@
 	$effect(() => {
 		let frame = requestAnimationFrame(function tick(t) {
 			now = t;
-			if (fx.length && fx.every((f) => t - f.start > FX_MS[f.kind])) fx = [];
+			// kept until the cell's effect (and on the portal board its chain) has finished
+			if (
+				fx.length &&
+				fx.every((f) => t - f.start > Math.max(FX_MS[f.kind], portal ? CHAIN_OUT_MS : 0))
+			)
+				fx = [];
 			if (freed.length && freed.every((f) => t - f.start > FREED_MS)) freed = [];
 			frame = requestAnimationFrame(tick);
 		});
@@ -176,7 +181,10 @@
 	context.eventEmitter.subscribeOnMount({
 		scatterBurst: ({ positions }) => {
 			const start = performance.now();
-			fx = [...fx, ...positions.map(fromMath).map((c) => ({ ...c, start, kind: 'golden' as const }))];
+			fx = [
+				...fx,
+				...positions.map(fromMath).map((c) => ({ ...c, start, kind: 'golden' as const })),
+			];
 		},
 		boardUnlockReset: () => {
 			context.stateGame.unlocked = openingMask();
@@ -213,17 +221,64 @@
 	const lineX = $derived(((now % LINE_PERIOD_MS) / LINE_PERIOD_MS) * (width + S) - S);
 	const rimAlpha = $derived(0.65 + 0.35 * Math.sin(now / 400));
 	// a soul wisp: a soft flame, round at the bottom, its tip flickering upward
-	const wisp = (g: any, x: number, y: number, h: number, color: number, alpha: number, phase: number) => {
+	// The portal board's chains (wide screens): each cell that opens is pulled open by a chain from its
+	// side of the screen. Heaven's chains (gold) come from the left, Hell's (iron, glowing red) from the
+	// right: the chain shoots in, hooks the cell, then yanks back as the cell opens. Earth row cells open
+	// from the portal itself. PLACEHOLDER LOOK: links drawn in code until the chain art exists.
+	const CHAIN_IN_MS = 260; // shoots in, ending as the cell's own effect starts
+	const CHAIN_OUT_MS = 520; // yanks back
+	const LINK = S * 0.2;
+	const chain = (g: any, edgeY: number, tipY: number, x: number, hell: boolean, alpha: number) => {
+		const dir = Math.sign(tipY - edgeY) || 1;
+		const n = Math.floor(Math.abs(tipY - edgeY) / LINK);
+		const color = hell ? 0x8a2f1c : 0xe8c46a;
+		const glow = hell ? 0xff5a2a : 0xfff0b0;
+		for (let i = 0; i <= n; i++) {
+			const y = tipY - dir * i * LINK;
+			// links alternate: one seen flat, the next edge-on
+			const flat = i % 2 === 0;
+			const w = flat ? S * 0.16 : S * 0.05;
+			g.roundRect(x - w / 2, y - LINK * 0.62, w, LINK * 1.24, w / 2).stroke({
+				color: glow,
+				width: 5,
+				alpha: alpha * 0.18,
+			});
+			g.roundRect(x - w / 2, y - LINK * 0.62, w, LINK * 1.24, w / 2).stroke({
+				color,
+				width: 2.5,
+				alpha,
+			});
+		}
+		// the hook on the cell
+		g.circle(x, tipY, S * 0.09).stroke({ color: glow, width: 3, alpha });
+	};
+
+	// On the portal board (wide screens) the camera turns the board a quarter turn, so "up on screen" is
+	// +x in board space: the wisp is drawn turned to match, so its tip still flickers upward on screen.
+	const portal = $derived(context.stateGameDerived.portal());
+	const wisp = (
+		g: any,
+		x: number,
+		y: number,
+		h: number,
+		color: number,
+		alpha: number,
+		phase: number,
+	) => {
 		const w = h * 0.42;
-		const tipX = x + Math.sin(phase) * w * 0.35;
-		g.circle(x, y + h * 0.12, w * 1.5).fill({ color, alpha: alpha * 0.25 });
-		g.moveTo(x - w, y + h * 0.15)
-			.quadraticCurveTo(x - w * 0.9, y - h * 0.25, tipX, y - h * 0.6)
-			.quadraticCurveTo(x + w * 0.9, y - h * 0.25, x + w, y + h * 0.15)
-			.arc(x, y + h * 0.15, w, 0, Math.PI)
+		// (dx, dy) in the wisp's upright frame -> board space
+		const T = (dx: number, dy: number): [number, number] =>
+			portal ? [x - dy, y + dx] : [x + dx, y + dy];
+		const turn = portal ? Math.PI / 2 : 0;
+		const sway = Math.sin(phase) * w * 0.35;
+		g.circle(...T(0, h * 0.12), w * 1.5).fill({ color, alpha: alpha * 0.25 });
+		g.moveTo(...T(-w, h * 0.15))
+			.quadraticCurveTo(...T(-w * 0.9, -h * 0.25), ...T(sway, -h * 0.6))
+			.quadraticCurveTo(...T(w * 0.9, -h * 0.25), ...T(w, h * 0.15))
+			.arc(...T(0, h * 0.15), w, turn, turn + Math.PI)
 			.closePath()
 			.fill({ color, alpha });
-		g.circle(x, y + h * 0.12, w * 0.45).fill({ color: 0xffffff, alpha: alpha * 0.8 });
+		g.circle(...T(0, h * 0.12), w * 0.45).fill({ color: 0xffffff, alpha: alpha * 0.8 });
 	};
 	const locked = (reel: number, row: number) => !context.stateGameDerived.isUnlocked(reel, row);
 </script>
@@ -236,14 +291,21 @@
 			const om = omen ? Math.min(1, (now - omen.start) / 1800) : 0;
 			const tell = omen ? OMEN[omen.feature] : undefined;
 			for (let i = 0; i < WANDERERS; i++) {
-				const a1 = seed(i, 31) * 6.28, a2 = seed(i, 32) * 6.28, a3 = seed(i, 33) * 6.28;
+				const a1 = seed(i, 31) * 6.28,
+					a2 = seed(i, 32) * 6.28,
+					a3 = seed(i, 33) * 6.28;
 				const sp = 0.6 + 0.8 * seed(i, 34);
 				// a slow, never-repeating drift over the whole board, a little past its edges
-				let x = width * (0.5 + 0.42 * Math.sin((now / 9000) * sp + a1) + 0.14 * Math.sin((now / 3700) * sp + a2));
-				let y = height * (0.5 + 0.44 * Math.sin((now / 11000) * sp + a2) + 0.1 * Math.sin((now / 4300) * sp + a3));
+				let x =
+					width *
+					(0.5 + 0.42 * Math.sin((now / 9000) * sp + a1) + 0.14 * Math.sin((now / 3700) * sp + a2));
+				let y =
+					height *
+					(0.5 + 0.44 * Math.sin((now / 11000) * sp + a2) + 0.1 * Math.sin((now / 4300) * sp + a3));
 				// the tell for Pearly Gates / River Styx / Six to Heaven: the souls lean toward that zone
 				if (tell?.pull) y += tell.pull * S * 1.6 * om;
-				const reel = Math.floor(x / S), row = Math.max(0, Math.min(ROWS - 1, Math.floor(y / S)));
+				const reel = Math.floor(x / S),
+					row = Math.max(0, Math.min(ROWS - 1, Math.floor(y / S)));
 				const inBoard = reel >= 0 && reel < COLS && y >= 0 && y < height;
 				const overOpen = inBoard && !locked(reel, row);
 				let color = GHOST[zoneOf(row)];
@@ -281,10 +343,50 @@
 		}}
 	/>
 
+	<!-- the portal board's chains: one per opening Heaven or Hell cell -->
+	{#if portal}
+		<Graphics
+			draw={(g) => {
+				// the screen's edges in board space: past the board's top (left) and bottom (right)
+				const heavenEdge = -S * 3;
+				const hellEdge = ROWS * S + S * 3;
+				let drawn = 0;
+				for (let i = fx.length - 1; i >= 0 && drawn < 40; i--) {
+					const f = fx[i];
+					if (f.row === EARTH_ROW) continue;
+					const dt = now - f.start;
+					if (dt < -CHAIN_IN_MS || dt > CHAIN_OUT_MS) continue;
+					const hell = f.row > EARTH_ROW;
+					const edge = hell ? hellEdge : heavenEdge;
+					// the cell's near edge: its side facing the chain's screen edge
+					const hook = hell ? cellY(f.row) + S * 0.85 : cellY(f.row) + S * 0.15;
+					const k = dt < 0 ? 1 + dt / CHAIN_IN_MS : 1 - dt / CHAIN_OUT_MS; // 0..1 of the way in
+					const eased = dt < 0 ? 1 - (1 - k) ** 3 : k * k;
+					chain(
+						g,
+						edge,
+						edge + (hook - edge) * eased,
+						cellX(f.reel) + S / 2,
+						hell,
+						dt < 0 ? 0.95 : 0.95 * k + 0.05,
+					);
+					drawn++;
+				}
+			}}
+		/>
+	{/if}
+
 	<!-- PLACEHOLDER zone pictures: once every Heaven (or Hell) cell is open, its picture shows through the tiles -->
 	{#if heavenCols}
 		<!-- dimmed: Blue Souls have to read against the sky -->
-		<Sprite key="zone.heaven" x={0} y={0} width={heavenCols * S} height={EARTH_ROW * S} alpha={0.55} />
+		<Sprite
+			key="zone.heaven"
+			x={0}
+			y={0}
+			width={heavenCols * S}
+			height={EARTH_ROW * S}
+			alpha={0.55}
+		/>
 	{/if}
 	{#if hellCols}
 		<Sprite
@@ -329,7 +431,10 @@
 					if (now < f.start) continue;
 					const t = Math.min(1, (now - f.start) / FX_MS[f.kind]);
 					const fade = 1 - t;
-					const x0 = cellX(f.reel), y0 = cellY(f.row), mx = cx(f.reel), my = cy(f.row);
+					const x0 = cellX(f.reel),
+						y0 = cellY(f.row),
+						mx = cx(f.reel),
+						my = cy(f.row);
 					const zone = zoneOf(f.row);
 					switch (f.kind) {
 						case 'cluster': {
@@ -340,7 +445,10 @@
 								const a = seed(f.reel, f.row, i + 2) * Math.PI * 2;
 								const kink = (seed(f.reel, f.row, i + 9) - 0.5) * 0.9;
 								g.moveTo(mx, my)
-									.lineTo(mx + Math.cos(a + kink) * reach * 0.5, my + Math.sin(a + kink) * reach * 0.5)
+									.lineTo(
+										mx + Math.cos(a + kink) * reach * 0.5,
+										my + Math.sin(a + kink) * reach * 0.5,
+									)
 									.lineTo(mx + Math.cos(a) * reach, my + Math.sin(a) * reach)
 									.stroke({ color: 0xffffff, alpha: fade, width: 2 });
 							}
@@ -348,20 +456,34 @@
 						}
 						case 'blue': {
 							// soft blue light reaching from the Blue Soul to the cell
-							const sx = f.from ? cx(f.from.reel) : mx, sy = f.from ? cy(f.from.row) : my;
+							const sx = f.from ? cx(f.from.reel) : mx,
+								sy = f.from ? cy(f.from.row) : my;
 							const reachT = Math.min(1, t / 0.45);
-							const ex = sx + (mx - sx) * reachT, ey = sy + (my - sy) * reachT;
-							g.moveTo(sx, sy).lineTo(ex, ey).stroke({ color: 0x8fd0ff, alpha: 0.35 * fade, width: 10 });
-							g.moveTo(sx, sy).lineTo(ex, ey).stroke({ color: 0xd8f0ff, alpha: 0.9 * fade, width: 2.5 });
+							const ex = sx + (mx - sx) * reachT,
+								ey = sy + (my - sy) * reachT;
+							g.moveTo(sx, sy)
+								.lineTo(ex, ey)
+								.stroke({ color: 0x8fd0ff, alpha: 0.35 * fade, width: 10 });
+							g.moveTo(sx, sy)
+								.lineTo(ex, ey)
+								.stroke({ color: 0xd8f0ff, alpha: 0.9 * fade, width: 2.5 });
 							if (t > 0.4)
-								g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0x5fb0ff, alpha: 0.6 * (1 - (t - 0.4) / 0.6) });
+								g.roundRect(x0, y0, S, S, S * 0.12).fill({
+									color: 0x5fb0ff,
+									alpha: 0.6 * (1 - (t - 0.4) / 0.6),
+								});
 							break;
 						}
 						case 'golden': {
 							// a gold burst from the Golden Soul: a ring and rays, the cells flash gold
-							const sx = f.from ? cx(f.from.reel) : mx, sy = f.from ? cy(f.from.row) : my;
+							const sx = f.from ? cx(f.from.reel) : mx,
+								sy = f.from ? cy(f.from.row) : my;
 							const r = S * (0.3 + 2.4 * t);
-							g.circle(sx, sy, r).stroke({ color: 0xffd54a, alpha: 0.8 * fade, width: 4 * fade + 1 });
+							g.circle(sx, sy, r).stroke({
+								color: 0xffd54a,
+								alpha: 0.8 * fade,
+								width: 4 * fade + 1,
+							});
 							for (let i = 0; i < 8; i++) {
 								const a = (i / 8) * Math.PI * 2 + t;
 								g.moveTo(sx + Math.cos(a) * r * 0.4, sy + Math.sin(a) * r * 0.4)
@@ -374,8 +496,14 @@
 						case 'heaven': {
 							// light pouring down from above into the cell
 							const top = Math.min(0, y0 - S * 2);
-							g.rect(mx - S * 0.32, top, S * 0.64, y0 + S - top).fill({ color: 0xfff3c0, alpha: 0.28 * fade });
-							g.rect(mx - S * 0.1, top, S * 0.2, y0 + S - top).fill({ color: 0xffffff, alpha: 0.4 * fade });
+							g.rect(mx - S * 0.32, top, S * 0.64, y0 + S - top).fill({
+								color: 0xfff3c0,
+								alpha: 0.28 * fade,
+							});
+							g.rect(mx - S * 0.1, top, S * 0.2, y0 + S - top).fill({
+								color: 0xffffff,
+								alpha: 0.4 * fade,
+							});
 							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffe9a0, alpha: 0.6 * fade });
 							break;
 						}
@@ -393,7 +521,10 @@
 							}
 							for (let i = 0; i < 4; i++) {
 								const ex = x0 + S * seed(f.reel, f.row, i + 20);
-								g.circle(ex, y0 + S - S * 1.4 * t - i * S * 0.12, 1.8).fill({ color: 0xffc070, alpha: fade });
+								g.circle(ex, y0 + S - S * 1.4 * t - i * S * 0.12, 1.8).fill({
+									color: 0xffc070,
+									alpha: fade,
+								});
 							}
 							break;
 						}

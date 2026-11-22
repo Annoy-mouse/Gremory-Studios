@@ -28,6 +28,7 @@
 	y={view.current.y}
 	pivot={{ x: view.current.focusX, y: view.current.focusY }}
 	scale={view.current.scale}
+	rotation={view.current.rotation}
 >
 	{@render props.children()}
 </Container>

@@ -135,95 +135,104 @@
 </script>
 
 {#if s.featureActive}
+	<!-- placed in the plaque's own (upright) frame, so it sits on the plaque's left end on any board -->
 	<Container
-		x={context.stateGameDerived.plaqueLayout().x - PLAQUE_W / 2 + R * 0.45}
+		x={context.stateGameDerived.plaqueLayout().x}
 		y={context.stateGameDerived.plaqueLayout().y}
+		rotation={context.stateGameDerived.uprightTurn()}
 	>
-		<!-- the glass -->
-		<Graphics
-			draw={(g) => {
-				g.circle(0, 0, R).fill({ color: 0x120c1e, alpha: 0.88 });
-				g.circle(0, 0, R * 0.86).stroke({ color: SAND, alpha: 0.1, width: R * 0.18 });
-				// a little settled sand in the bottom of the orb
-				g.moveTo(-R * 0.7, R * 0.7)
-					.quadraticCurveTo(0, R * 0.55, R * 0.7, R * 0.7)
-					.arc(0, 0, R * 0.99, Math.PI * 0.25, Math.PI * 0.75)
-					.closePath()
-					.fill({ color: SAND, alpha: 0.35 });
-			}}
-		/>
-
-		<!-- the sand number, masked so it fills and drains -->
-		<Container scale={pop.current * (1 + 0.09 * thump)}>
-			<Text
-				anchor={0.5}
-				y={R * 0.04}
-				text={String(shown)}
-				style={{
-					fill: red ? 0xf09a6a : SAND,
-					fontSize,
-					fontWeight: '900',
-					fontFamily: 'Georgia, serif',
-					stroke: { color: SAND_DARK, width: R * 0.07 },
-					dropShadow: { color: 0x000000, alpha: 0.6, blur: 4, distance: 2, angle: Math.PI / 2 },
-				}}
-			/>
+		<Container x={-PLAQUE_W / 2 + R * 0.45}>
+			<!-- the glass -->
 			<Graphics
-				isMask
 				draw={(g) => {
-					const top = R - 2 * R * level.current;
-					g.rect(-R, top, R * 2, R * 2 * level.current).fill(0xffffff);
+					g.circle(0, 0, R).fill({ color: 0x120c1e, alpha: 0.88 });
+					g.circle(0, 0, R * 0.86).stroke({ color: SAND, alpha: 0.1, width: R * 0.18 });
+					// a little settled sand in the bottom of the orb
+					g.moveTo(-R * 0.7, R * 0.7)
+						.quadraticCurveTo(0, R * 0.55, R * 0.7, R * 0.7)
+						.arc(0, 0, R * 0.99, Math.PI * 0.25, Math.PI * 0.75)
+						.closePath()
+						.fill({ color: SAND, alpha: 0.35 });
 				}}
 			/>
+
+			<!-- the sand number, masked so it fills and drains -->
+			<Container scale={pop.current * (1 + 0.09 * thump)}>
+				<Text
+					anchor={0.5}
+					y={R * 0.04}
+					text={String(shown)}
+					style={{
+						fill: red ? 0xf09a6a : SAND,
+						fontSize,
+						fontWeight: '900',
+						fontFamily: 'Georgia, serif',
+						stroke: { color: SAND_DARK, width: R * 0.07 },
+						dropShadow: { color: 0x000000, alpha: 0.6, blur: 4, distance: 2, angle: Math.PI / 2 },
+					}}
+				/>
+				<Graphics
+					isMask
+					draw={(g) => {
+						const top = R - 2 * R * level.current;
+						g.rect(-R, top, R * 2, R * 2 * level.current).fill(0xffffff);
+					}}
+				/>
+			</Container>
+
+			<!-- the pour: a thin stream from the top of the orb -->
+			{#if pour.current > 0.02}
+				<Graphics
+					draw={(g) => {
+						g.rect(-R * 0.035, -R * 0.98, R * 0.07, R * 1.6 * pour.current).fill({
+							color: SAND,
+							alpha: 0.85 * pour.current,
+						});
+					}}
+				/>
+			{/if}
+
+			<!-- falling grains -->
+			{#if grains.length}
+				<Graphics
+					draw={(g) => {
+						for (const gr of grains)
+							g.circle(gr.x, gr.y, gr.r).fill({ color: SAND, alpha: gr.life });
+					}}
+				/>
+			{/if}
+
+			<!-- rim and highlight -->
+			<Graphics
+				draw={(g) => {
+					if (thump > 0.02)
+						g.circle(0, 0, R + 3).stroke({
+							color: red ? 0xff4a4a : 0xffa531,
+							alpha: 0.7 * thump,
+							width: 6 + 8 * thump,
+						});
+					if (glow > 0)
+						g.circle(0, 0, R + 4).stroke({ color: 0xff4a4a, alpha: 0.35 * glow, width: 10 });
+					g.circle(0, 0, R).stroke({ color: red ? 0xff4a4a : 0xd9b54a, width: 3.5 });
+					g.ellipse(-R * 0.35, -R * 0.5, R * 0.32, R * 0.16).fill({ color: 0xffffff, alpha: 0.16 });
+				}}
+			/>
+
+			{#if added && plus.current > 0.02}
+				<Text
+					anchor={0.5}
+					y={-R * 1.25 - plus.current * R * 0.15}
+					alpha={plus.current}
+					text={`+${added}`}
+					style={{
+						fill: 0xffe39a,
+						fontSize: R * 0.55,
+						fontWeight: '900',
+						fontFamily: 'Georgia, serif',
+						stroke: { color: 0x2a1446, width: 4 },
+					}}
+				/>
+			{/if}
 		</Container>
-
-		<!-- the pour: a thin stream from the top of the orb -->
-		{#if pour.current > 0.02}
-			<Graphics
-				draw={(g) => {
-					g.rect(-R * 0.035, -R * 0.98, R * 0.07, R * 1.6 * pour.current).fill({
-						color: SAND,
-						alpha: 0.85 * pour.current,
-					});
-				}}
-			/>
-		{/if}
-
-		<!-- falling grains -->
-		{#if grains.length}
-			<Graphics
-				draw={(g) => {
-					for (const gr of grains) g.circle(gr.x, gr.y, gr.r).fill({ color: SAND, alpha: gr.life });
-				}}
-			/>
-		{/if}
-
-		<!-- rim and highlight -->
-		<Graphics
-			draw={(g) => {
-				if (thump > 0.02)
-					g.circle(0, 0, R + 3).stroke({ color: red ? 0xff4a4a : 0xffa531, alpha: 0.7 * thump, width: 6 + 8 * thump });
-				if (glow > 0)
-					g.circle(0, 0, R + 4).stroke({ color: 0xff4a4a, alpha: 0.35 * glow, width: 10 });
-				g.circle(0, 0, R).stroke({ color: red ? 0xff4a4a : 0xd9b54a, width: 3.5 });
-				g.ellipse(-R * 0.35, -R * 0.5, R * 0.32, R * 0.16).fill({ color: 0xffffff, alpha: 0.16 });
-			}}
-		/>
-
-		{#if added && plus.current > 0.02}
-			<Text
-				anchor={0.5}
-				y={-R * 1.25 - plus.current * R * 0.15}
-				alpha={plus.current}
-				text={`+${added}`}
-				style={{
-					fill: 0xffe39a,
-					fontSize: R * 0.55,
-					fontWeight: '900',
-					fontFamily: 'Georgia, serif',
-					stroke: { color: 0x2a1446, width: 4 },
-				}}
-			/>
-		{/if}
 	</Container>
 {/if}

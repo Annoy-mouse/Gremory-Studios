@@ -82,7 +82,11 @@
 </script>
 
 {#if s.featureActive}
-	<Container x={context.stateGameDerived.plaqueLayout().x} y={context.stateGameDerived.plaqueLayout().y}>
+	<Container
+		x={context.stateGameDerived.plaqueLayout().x}
+		y={context.stateGameDerived.plaqueLayout().y}
+		rotation={context.stateGameDerived.uprightTurn()}
+	>
 		{#if glow.current > 0.02}
 			<Rectangle
 				anchor={0.5}

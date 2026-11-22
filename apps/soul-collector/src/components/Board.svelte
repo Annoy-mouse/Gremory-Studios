@@ -59,7 +59,10 @@
 
 	<BoardContext animate={true}>
 		<BoardContainer>
+			{#if context.stateGameDerived.portal()}<BoardMask openRows />{/if}
 			<BoardBase />
+		</BoardContainer>
+		<BoardContainer>
 			<SoulLayer />
 			<BoardAnticipation />
 		</BoardContainer>

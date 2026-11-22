@@ -75,7 +75,7 @@
 
 <FadeContainer {show}>
 	<BoardContainer>
-		<Container {...position} {scale}>
+		<Container {...position} {scale} rotation={context.stateGameDerived.uprightTurn()}>
 			<SpineProvider key="globalMultiplier" width={PANEL_WIDTH}>
 				<SpineTrack
 					trackIndex={0}

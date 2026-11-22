@@ -5,6 +5,7 @@
 	import { getContextBoard } from 'components-shared';
 
 	import { SYMBOL_SIZE, BOARD_DIMENSIONS } from '../game/constants';
+	import { getContext } from '../game/context';
 
 	type Props = {
 		x: number;
@@ -15,6 +16,7 @@
 
 	const props: Props = $props();
 	const boardContext = getContextBoard();
+	const context = getContext();
 	const show = $derived(
 		(boardContext.animate && props.animating) || (!boardContext.animate && !props.animating),
 	);
@@ -24,7 +26,8 @@
 </script>
 
 {#if show && inFrame}
-	<Container x={props.x} y={props.y}>
+	<!-- on the portal board (wide screens) the camera turns the board; the symbol turns back upright -->
+	<Container x={props.x} y={props.y} rotation={context.stateGameDerived.uprightTurn()}>
 		{@render props.children()}
 	</Container>
 {/if}
