@@ -8,7 +8,7 @@
 // Step 3: mystery_selection, the Soul's Choice reveal (FeatureOverlay.svelte).
 import _ from 'lodash';
 
-import type { BookEventHandlerMap } from 'utils-book';
+import { recordBookEvent, type BookEventHandlerMap } from 'utils-book';
 import { stateBet } from 'state-shared';
 
 import { eventEmitter } from './eventEmitter';
@@ -395,6 +395,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	// --- features (step 2) ---
 
 	freegame_trigger: async (bookEvent: BookEventOfType<'freegame_trigger'>) => {
+		// progress for the RGS: a round cut off from here on resumes at the feature's start
+		recordBookEvent({ bookEvent });
 		flushUnlock();
 		stateGame.anticipation = 0; // the wait is over
 		eventEmitter.broadcast({ type: 'boardOmen' });
@@ -442,6 +444,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	featureSpin: async (bookEvent: BookEventOfType<'featureSpin'>) => {
+		// progress for the RGS: a round cut off during this spin resumes at its start
+		recordBookEvent({ bookEvent });
 		stateGame.spinsLeft = bookEvent.remainingSpins;
 		heartbeat(bookEvent.remainingSpins);
 		// the countdown (change list item 10): every spin slams down; the final one is LAST SPIN
@@ -683,6 +687,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		stateGameDerived.enhancedBoard.settle(toEngineBoard(round.board));
 		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: round.scatterCount });
+		// back mid-feature: the feature's quiet bed plays again, as it did before the cut
+		if (round.featureActive) featureBed(true);
 		if (!round.featureActive && round.running > 0) {
 			eventEmitter.broadcast({ type: 'cascadePlaqueUpdate', multiplier: round.cascadeMultiplier });
 			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });

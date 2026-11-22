@@ -90,7 +90,7 @@ The game plays Soul Collector's real events: the base game (reveal, cluster wins
 win tiers) and the features (intro, the 5-Scatter tie-break on a pair of scales, feature spins, the six soul orbs,
 upgrades, Prisms and the Feature Win plate). Soul's Choice opens with a mystery card: a miss evaporates into smoke; Pearly Gates or River Styx bring out the
 scales, souls land on the pans and the heavier side wins; Six to Heaven fills both pans evenly and the scales split
-in half. Still to come: resuming a round in the middle of a feature.
+in half. A round cut off mid-feature resumes where it stopped: the game saves its place with the RGS at the feature's start and every feature spin, and on reload replays what was already played silently (held souls, banked totals, spins left), then plays on.
 
 Storybook's **MODE_BONUS/book** has one story per feature case (tie-break, upgrade, Black Soul, Golden Soul, Prisms,
 Six to Heaven, Eternal, max win). The look is placeholder (discs and text drawn in code) until the art exists.

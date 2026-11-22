@@ -53,7 +53,10 @@ const BOOK_EVENT_TYPES_TO_RESERVE_FOR_SNAPSHOT: string[] = [
 ];
 
 export const convertTorResumableBet = (betToResume: Bet) => {
-	const resumingIndex = Number(betToResume.event);
+	// where the RGS says the round stopped (the game records it at the feature's start and each feature
+	// spin); with nothing recorded (a base-game round cut off) the round plays again from its start
+	const recorded = Number(betToResume.event);
+	const resumingIndex = Number.isFinite(recorded) && betToResume.event !== null ? recorded : 0;
 	const bookEventsBeforeResume = betToResume.state.filter(
 		(_, eventIndex) => eventIndex < resumingIndex,
 	);
