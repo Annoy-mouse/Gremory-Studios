@@ -8,8 +8,10 @@ import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
 
 import config from './config';
 
-const RTP = '96.00%';
-const MAX_WIN = '250,000× bet';
+// RTP, max win and buy prices come from config.ts (generated from the math), so this text never goes stale
+const RTP = `${(config.rtp * 100).toFixed(2)}%`;
+const MAX_WIN = `${config.betModes.base.max_win.toLocaleString('en-US')}×`;
+const price = (mode: keyof typeof config.betModes) => `${config.betModes[mode].cost.toLocaleString('en-US')}×`;
 const MIN_CLUSTER = 6;
 
 /** symbol id -> display name (front-end brief; the ids match math/soul/run.py) */
@@ -61,7 +63,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 			id: 'paytable',
 			label: 'Paytable',
 			blocks: [
-				{ type: 'text', text: 'Pays are shown at your current bet, by cluster size.' },
+				{ type: 'text', text: 'Wins are shown for your current spin amount, by cluster size.' },
 				{ type: 'paytable', symbols: paying },
 			],
 		},
@@ -70,7 +72,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 			label: 'Features',
 			blocks: [
 				{ type: 'heading', text: 'Symbol wins' },
-				{ type: 'text', text: `Wins pay for clusters of ${MIN_CLUSTER} or more matching symbols.` },
+				{ type: 'text', text: `Clusters of ${MIN_CLUSTER} or more matching symbols win.` },
 				{ type: 'heading', text: 'Cascades' },
 				{
 					type: 'text',
@@ -98,13 +100,13 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{ type: 'heading', text: 'Souls' },
 				{
 					type: 'text',
-					text: 'In a feature, souls land on every spin and stay where they land. The feature is a countdown: spins do not reset, only the Hourglass Soul buys more time.',
+					text: 'In a feature, souls land on every spin and stay where they land. The feature is a countdown: spins do not reset, only the Hourglass Soul adds more time.',
 				},
 				{
 					type: 'list',
 					items: [
-						'Blue Soul: holds a value, paid at the end of the feature.',
-						'Hourglass Soul (purple): rare. It buys time, +1 or +2 spins.',
+						'Blue Soul: holds a value, counted at the end of the feature.',
+						'Hourglass Soul (purple): rare. It adds time, +1 or +2 spins.',
 						'Golden Soul: opens 3 to 10 locked cells.',
 						'Green Soul: multiplies up to 5 Blue Souls on the board, ×2 to ×50.',
 						'Black Soul: pulls in every Blue Soul, banks their total and frees their cells. It comes when the board is crowded.',
@@ -113,7 +115,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				},
 				{
 					type: 'text',
-					text: 'When the spins run out, the feature pays the banked totals plus every Blue Soul on the board, times every Prism.',
+					text: 'When the spins run out, the feature win is the banked totals plus every Blue Soul on the board, times every Prism.',
 				},
 				{ type: 'heading', text: 'Judgement' },
 				{
@@ -144,15 +146,15 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 		},
 		{
 			id: 'modes',
-			label: 'Bonus buys',
+			label: 'Bonus features',
 			blocks: [
 				{
 					type: 'list',
 					items: [
-						'Soul Collect 3: 9× bet. Max win 6,558× bet.',
-						'Soul Collect 4: 100× bet. Max win 137,250× bet.',
-						"Soul's Choice: 200× bet. Scatters can upgrade the feature. Max win 250,000× bet.",
-						'Eternal Soul Collect: 500× bet. Max win 250,000× bet.',
+						`Soul Collect 3: ${price('soul_collect_3')}.`,
+						`Soul Collect 4: ${price('soul_collect_4')}.`,
+						`Soul's Choice: ${price('souls_choice')}. A mystery card picks the feature; Scatters can upgrade it.`,
+						`Eternal Soul Collect: ${price('eternal_soul_collect')}.`,
 					],
 				},
 				{ type: 'text', text: `Every mode returns ${RTP}.` },
@@ -168,7 +170,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				},
 				{
 					type: 'text',
-					text: `The theoretical return to player is ${RTP} in every mode. Malfunction voids all pays and plays. Wins are shown in your currency.`,
+					text: `The theoretical return to player is ${RTP} in every mode. Malfunction voids all wins and plays. Wins are shown in the same units as your balance.`,
 				},
 				{
 					type: 'text',
