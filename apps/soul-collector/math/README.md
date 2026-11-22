@@ -15,7 +15,7 @@ math/
 │   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode; BUY_TARGETS (how the buys pay)
 │   ├── band_buys.py          sorts each buy's books into payout bands for the BUY_TARGETS fences
 │   ├── check_buys.py         every buy against its targets: RTP 96.3%, pays back 20-30%, typical 40-60%
-│   ├── test_soul.py          rules test suite (156 tests; runs without the SDK)
+│   ├── test_soul.py          rules test suite (161 tests; runs without the SDK)
 │   ├── test_optimization.py  optimizer setup tests
 │   ├── check_fences.py       checks every fence's target average win against its smallest win
 │   ├── ancestor_check.py     checks the optimizer's create_ancestors step converges
@@ -43,7 +43,7 @@ The event schema the books follow is [docs/SCATTER_EVENTS.md](../docs/SCATTER_EV
 ## Before generating books
 
 ```
-python math/soul/test_soul.py          # expect "Ran 148 tests ... OK"
+python math/soul/test_soul.py          # expect "Ran 161 tests ... OK"
 python math/soul/test_optimization.py
 python games/soul/check_fences.py       # from the SDK root: needs the SDK on the path
 ```
