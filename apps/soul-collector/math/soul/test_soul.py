@@ -1620,9 +1620,6 @@ class TestLateScatters(unittest.TestCase):
             self.assertEqual(counts, sorted(counts))
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
 
 class TestFeatureRules(unittest.TestCase):
     """Rev 5: no cascade multiplier, base Blue Souls, Earth Bound, Heaven / Hell
@@ -1802,3 +1799,7 @@ class TestFeatureLedBalance(unittest.TestCase):
                 for i in range(4000)]
         mean = sum(pays) / len(pays)
         self.assertTrue(6.0 < mean < 14.0, mean)      # the optimizer sets it to 8.67x exactly
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
