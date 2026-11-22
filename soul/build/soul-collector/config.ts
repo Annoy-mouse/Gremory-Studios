@@ -2,20 +2,22 @@
 // Source of truth: soul/games/soul-collector.json (inherits base)
 // To change it, edit the game file and run: node soul/cli.mjs build soul-collector
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: 87967b08b8cea5e04ca1bf59c8f0f5c56f30c0b096e50a53f46e79807c4c0738
+// soul-body-sha256: 80864702e6f5469462c6fb7b3dcc534bf0d5b8bc9321f6ea5252b00584d5478e
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Soul Collector',
 	gameID: 'soul',
-	rtp: 0.963,
+	rtp: 0.964,
 	numReels: 7,
 	numRows: [14, 14, 14, 14, 14, 14, 14],
 	betModes: {
-		base: { cost: 1, feature: false, buyBonus: false, rtp: 0.963, max_win: 250000 },
-		soul_collect_3: { cost: 9, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
-		soul_collect_4: { cost: 100, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
-		souls_choice: { cost: 200, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
-		eternal_soul_collect: { cost: 500, feature: false, buyBonus: true, rtp: 0.963, max_win: 250000 },
+		base: { cost: 1, feature: false, buyBonus: false, rtp: 0.964, max_win: 250000 },
+		soul_collect_3: { cost: 20, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
+		soul_collect_4: { cost: 80, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
+		souls_choice: { cost: 100, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
+		eternal_soul_collect: { cost: 500, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
+		bonus_enhancer_3: { cost: 2, feature: true, buyBonus: false, rtp: 0.964, max_win: 250000 },
+		bonus_enhancer_5: { cost: 3, feature: true, buyBonus: false, rtp: 0.964, max_win: 250000 },
 	},
 	symbols: {
 		J: {

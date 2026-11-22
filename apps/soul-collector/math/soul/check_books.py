@@ -2,7 +2,8 @@ import csv, io, json, sys
 import zstandard
 
 base = "games/soul/library/publish_files"
-COST = {"base": 1, "soul_collect_3": 30, "soul_collect_4": 100, "souls_choice": 200, "eternal_soul_collect": 500}
+COST = {"base": 1, "soul_collect_3": 20, "soul_collect_4": 80, "souls_choice": 100, "eternal_soul_collect": 500,
+        "bonus_enhancer_3": 2, "bonus_enhancer_5": 3}
 CAP = 250000 * 100
 all_ok = True
 for mode, cost in COST.items():

@@ -13,8 +13,9 @@ except ImportError:                                    # pragma: no cover
     zstandard = None
 
 BASE = os.path.join("games", "soul", "library", "publish_files")
-COST = {"base": 1, "soul_collect_3": 30, "soul_collect_4": 100,
-        "souls_choice": 200, "eternal_soul_collect": 500}
+COST = {"base": 1, "soul_collect_3": 20, "soul_collect_4": 80,
+        "souls_choice": 100, "eternal_soul_collect": 500,
+        "bonus_enhancer_3": 2, "bonus_enhancer_5": 3}
 EDGES = [0.0, 1.0, 2.0, 5.0, 20.0, 100.0, 1000.0, float("inf")]
 NAMES = ["under 1x", "1x - 2x", "2x - 5x", "5x - 20x", "20x - 100x",
          "100x - 1,000x", "1,000x and up"]

@@ -8,7 +8,7 @@ import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
 
 import config from './config';
 
-const RTP = '96.00%';
+const RTP = '96.40%';
 const MAX_WIN = '250,000× bet';
 const MIN_CLUSTER = 6;
 
@@ -135,7 +135,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 					type: 'list',
 					items: [
 						'3 → 4: +2 spins, same grid.',
-						'4 → 5: Pearly Gates +1 spin and all of Heaven opens / River Styx opens all of Hell.',
+						'4 → 5: Pearly Gates +2 spins and all of Heaven opens / River Styx +1 spin and all of Hell opens.',
 						'5 → 6: Six to Heaven (+1 from Pearly Gates / +2 from River Styx), full grid.',
 					],
 				},
@@ -149,11 +149,23 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'Soul Collect 3: 9× bet. Max win 6,558× bet.',
-						'Soul Collect 4: 100× bet. Max win 137,250× bet.',
-						"Soul's Choice: 200× bet. Scatters can upgrade the feature. Max win 250,000× bet.",
+						'Soul Collect 3: 20× bet. Max win 6,354× bet.',
+						'Soul Collect 4: 80× bet. Max win 116,310× bet.',
+						"Soul's Choice: 100× bet. Scatters can upgrade the feature. Max win 250,000× bet.",
 						'Eternal Soul Collect: 500× bet. Max win 250,000× bet.',
 					],
+				},
+				{ type: 'heading', text: 'Bonus enhancers' },
+				{
+					type: 'list',
+					items: [
+						'Bonus Enhancer 3×: each spin costs 2× bet, and every feature is 3 times as likely.',
+						'Bonus Enhancer 5×: each spin costs 3× bet, and every feature is 5 times as likely.',
+					],
+				},
+				{
+					type: 'text',
+					text: 'The features are the same as in the base game. Base-game wins land less often while an enhancer is on.',
 				},
 				{ type: 'text', text: `Every mode returns ${RTP}.` },
 			],

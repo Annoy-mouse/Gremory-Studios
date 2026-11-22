@@ -14,7 +14,7 @@ math/
 │   ├── run_optimizer.py      runs band_buys.py, then the Rust optimizer for all five modes
 │   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode; BUY_TARGETS (how the buys pay)
 │   ├── band_buys.py          sorts each buy's books into payout bands for the BUY_TARGETS fences
-│   ├── check_buys.py         every buy against its targets: RTP 96.3%, pays back 20-30%, typical 40-60%
+│   ├── check_buys.py         every buy against its targets: RTP 96.4%, pays back 20-30%, typical 40-60%
 │   ├── test_soul.py          rules test suite (161 tests; runs without the SDK)
 │   ├── test_optimization.py  optimizer setup tests
 │   ├── check_fences.py       checks every fence's target average win against its smallest win
@@ -74,7 +74,7 @@ Re-running `band_buys.py` is safe. The results are in [FINAL.md](FINAL.md).
 
 The final files land in `math/soul/library/publish_files/` (`index.json`, `books_<mode>.jsonl.zst`,
 `lookUpTable_<mode>_0.csv`). That folder is what the local RGS serves and what gets uploaded to Stake. Expected
-modes: base, soul_collect_3, soul_collect_4, souls_choice, eternal_soul_collect.
+modes: base, soul_collect_3, soul_collect_4, souls_choice, eternal_soul_collect, bonus_enhancer_3, bonus_enhancer_5.
 
 Check them with `python scripts/verify_rtp.py math/soul/library/publish_files` (from `apps/soul-collector`; exact
 RTP per mode, a 10M-spin simulation, and every book's payout against the lookup table).
@@ -106,7 +106,12 @@ All in `soul/run.py` and `soul/game_optimization.py`:
 - **Earth Bound** is the Soul's Choice miss: Earth row only, 3 spins, Blue Souls only.
 - **Judgement** (event `judgement`): about 1 in 6.5 features on the last spin; Mercy +2/+3 spins or Damnation
   x2/x3 on Blue Souls; Heaven's value counts 10% more.
-- Target RTP 96.3% in every mode (0.3% above Stake's minimum, as a safety margin).
+- **Upgrade spins** (`UPGRADE_SPINS`): 3 → 4 +2; 4 → Pearly Gates +2, 4 → River Styx +1; Pearly Gates → Six +1,
+  River Styx → Six +2.
+- **Bonus enhancers** (`ENHANCERS`): `bonus_enhancer_3` (2x a spin) and `bonus_enhancer_5` (3x a spin) play the
+  base game with every feature and the max win exactly 3 / 5 times as likely; the base game's own wins land less
+  often to pay for it. Their criteria are named `<mode>__<base criterion>`.
+- Target RTP 96.4% in every mode (0.4% above Stake's minimum, as a safety margin).
 
 Before upload, run Stake's verifier from the SDK root (`utils/rgs_verification.py`; this game's config is in
 `run.py`, so call `execute_all_tests(run.GameConfig())`).

@@ -3,7 +3,8 @@ import csv, json, os
 import zstandard
 
 BASE = os.path.join("games", "soul", "library", "publish_files")
-MODES = ["base", "soul_collect_3", "soul_collect_4", "souls_choice", "eternal_soul_collect"]
+MODES = ["base", "soul_collect_3", "soul_collect_4", "souls_choice", "eternal_soul_collect",
+         "bonus_enhancer_3", "bonus_enhancer_5"]
 
 
 def weights(mode):

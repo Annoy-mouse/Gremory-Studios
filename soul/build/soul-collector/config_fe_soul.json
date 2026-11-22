@@ -4,12 +4,12 @@
         "Source of truth: soul/games/soul-collector.json (inherits base)",
         "To change it, edit the game file and run: node soul/cli.mjs build soul-collector",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: 67a7ab840442425cce01ccda02e3fc653b5aed4c93a198808980207f58112311"
+        "soul-body-sha256: dca48490f24520ff9cbc59e23730c33905eeb925a738e52f98bc17f81f0c114b"
     ],
     "providerName": "gremory_studios",
     "gameName": "Soul Collector",
     "gameID": "soul",
-    "rtp": 0.963,
+    "rtp": 0.964,
     "numReels": 7,
     "numRows": [
         14,
@@ -25,35 +25,49 @@
             "cost": 1,
             "feature": false,
             "buyBonus": false,
-            "rtp": 0.963,
+            "rtp": 0.964,
             "max_win": 250000
         },
         "soul_collect_3": {
-            "cost": 9,
+            "cost": 20,
             "feature": false,
             "buyBonus": true,
-            "rtp": 0.963,
+            "rtp": 0.964,
             "max_win": 250000
         },
         "soul_collect_4": {
-            "cost": 100,
+            "cost": 80,
             "feature": false,
             "buyBonus": true,
-            "rtp": 0.963,
+            "rtp": 0.964,
             "max_win": 250000
         },
         "souls_choice": {
-            "cost": 200,
+            "cost": 100,
             "feature": false,
             "buyBonus": true,
-            "rtp": 0.963,
+            "rtp": 0.964,
             "max_win": 250000
         },
         "eternal_soul_collect": {
             "cost": 500,
             "feature": false,
             "buyBonus": true,
-            "rtp": 0.963,
+            "rtp": 0.964,
+            "max_win": 250000
+        },
+        "bonus_enhancer_3": {
+            "cost": 2,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.964,
+            "max_win": 250000
+        },
+        "bonus_enhancer_5": {
+            "cost": 3,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.964,
             "max_win": 250000
         }
     },

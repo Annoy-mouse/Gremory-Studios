@@ -15,7 +15,7 @@ HOW THE FENCES WORK (read from the SDK's Rust optimizer)
 * A fence with hr="x" takes the leftover probability (1 - sum of the other
   fences' 1/hr); so does the exact-zero fence. At most ONE leftover fence per
   mode.
-* Sum of fence RTPs == MODE_RTP (0.963) per mode (checked by verify_optimization_input).
+* Sum of fence RTPs == MODE_RTP (0.964) per mode (checked by verify_optimization_input).
 
 STATUS
 ------
@@ -38,7 +38,7 @@ except ImportError:                                   # pragma: no cover
         verify_optimization_input)
 
 WINCAP = 250000.0
-MODE_RTP = Decimal("0.963")      # 0.3% above Stake's 96.0% minimum, as a safety margin
+MODE_RTP = Decimal("0.964")      # 0.4% above Stake's 96.0% minimum, as a safety margin
 
 # ----------------------------------------------------------------------------
 # PROPOSED fence table.  name -> (1-in-N hit rate, target average win in x bet)
@@ -51,10 +51,10 @@ BASE_FENCES = {
     "base_large":     (300,     12.5),     # about 12x
     "base_high":      (700,     24.0),
     "base_blue":      (10,      0.8),      # base Blue Souls: about 1 spin in 10
-    "soul_collect_3": (30,      8.65),     # the frequent feature; the same average as its 9x buy
-    "soul_collect_4": (1100,    95.0),
-    "pearly_gates":   (3800,    292.0),
-    "river_styx":     (3800,    262.0),
+    "soul_collect_3": (30,      8.65),     # the frequent feature (its buy costs 20x and lands richer Blue Souls)
+    "soul_collect_4": (500,     43.0),     # more often, many small souls
+    "pearly_gates":   (1500,    115.0),
+    "river_styx":     (1500,    104.0),
     "six_to_heaven":  (150000,  700.0),    # the top feature: clearly more than Pearly Gates
 }
 BASE_LOW_HR = 26.0                    # base_low RTP is the residual to MODE_RTP
@@ -67,11 +67,11 @@ MYSTERY_ODDS = {"souls_choice_earth_bound": 0.40,
                 "souls_choice_six_to_heaven": 0.06}
 MYSTERY_TARGET_MEAN = {                 # x bet, cost 200
     "souls_choice_earth_bound": 2.26,      # Earth Bound pays its Blue Souls
-    "souls_choice_pearly_gates": 292.0,
-    "souls_choice_river_styx": 262.0,
-    "souls_choice_six_to_heaven": 700.0,    # the top card: about 2.4x Pearly Gates
+    "souls_choice_pearly_gates": 104.0,
+    "souls_choice_river_styx": 94.1,
+    "souls_choice_six_to_heaven": 700.0,    # the top card: about 6.7x Pearly Gates
 }
-MYSTERY_COST = 200.0
+MYSTERY_COST = 100.0
 
 ETERNAL_WINCAP_RTP = Decimal("0.025")   # exact 250000x -> 1 in 20,000 (cost 500)
 
@@ -102,29 +102,38 @@ _BANDS = {
     "60_to_100": (0.6, 1.0, 0.15, 0.78),
     "pays_back": (1.0, INF, 0.25, 2.70),
 }
+# Soul Collect 4's buy (80x, Nov 22 2026): its rare big Green Soul hits lift its average to about 78x,
+# so at 80x it takes the classic band shape below with little reweighting.
 BUY_TARGETS = {
-    "soul_collect_3": {"criterion": "buy_soul_collect_3", "cost": 9.0, "bands": _BANDS},
-    "soul_collect_4": {"criterion": "buy_soul_collect_4", "cost": 100.0, "bands": _BANDS},
+    "soul_collect_3": {"criterion": "buy_soul_collect_3", "cost": 20.0, "bands": _BANDS},
+    "soul_collect_4": {"criterion": "buy_soul_collect_4", "cost": 80.0, "bands": _BANDS},
     "eternal_soul_collect": {"criterion": "eternal_soul_collect", "cost": 500.0, "bands": _BANDS},
 }
-# Soul's Choice keeps its card odds (MYSTERY_ODDS). Each feature card is banded inside its own odds,
-# so that with the 40% Earth Bound card the whole buy still pays back about 25% of the time and a
-# typical buy returns 40-60% of its price: 15% of feature cards land under 40% of the price.
-_CARD_BANDS = {                          # from the books (a feature card rarely pays under 40%)
-    "under_40":  (0.0, 0.4, 0.05, 0.33),
-    "40_to_60":  (0.4, 0.6, 0.15, 0.50),
-    "60_to_100": (0.6, 1.0, 0.38, 0.78),
-    "pays_back": (1.0, INF, 0.42, None),   # takes the card's leftover RTP
+# Soul's Choice keeps its card odds (MYSTERY_ODDS). Each feature card is banded inside its own odds.
+# Steady (Nov 22 2026): a Pearly Gates card pays back 30% of the time and a River Styx card 28%, at
+# 1.9x the price when they do; with the 40% Earth Bound card and Six to Heaven (about 7x the price,
+# always pays back) the whole buy pays back on about 22% of buys and a typical buy returns about
+# half its price. The 60-100% band takes each card's leftover RTP.
+_PEARLY_CARD_BANDS = {
+    "under_60":  (0.0, 0.6, 0.30, 0.45),
+    "60_to_100": (0.6, 1.0, 0.40, None),
+    "pays_back": (1.0, INF, 0.30, 1.90),
 }
-_SIX_CARD_BANDS = {                      # Six to Heaven almost never pays under 60% of the price
-    "under_60":  (0.0, 0.6, 0.05, 0.52),
-    "60_to_100": (0.6, 1.0, 0.38, 0.80),
-    "pays_back": (1.0, INF, 0.57, None),
+_RIVER_CARD_BANDS = {
+    "under_60":  (0.0, 0.6, 0.30, 0.45),
+    "60_to_100": (0.6, 1.0, 0.42, None),
+    "pays_back": (1.0, INF, 0.28, 1.90),
+}
+_SIX_CARD_BANDS = {
+    "all": (0.0, INF, 1.00, None),
 }
 CARD_TARGETS = {
-    card: {"criterion": card, "cost": 200.0,
-           "bands": _SIX_CARD_BANDS if card.endswith("six_to_heaven") else _CARD_BANDS}
-    for card in ("souls_choice_pearly_gates", "souls_choice_river_styx", "souls_choice_six_to_heaven")
+    "souls_choice_pearly_gates": {"criterion": "souls_choice_pearly_gates", "cost": MYSTERY_COST,
+                                  "bands": _PEARLY_CARD_BANDS},
+    "souls_choice_river_styx": {"criterion": "souls_choice_river_styx", "cost": MYSTERY_COST,
+                                "bands": _RIVER_CARD_BANDS},
+    "souls_choice_six_to_heaven": {"criterion": "souls_choice_six_to_heaven", "cost": MYSTERY_COST,
+                                   "bands": _SIX_CARD_BANDS},
 }
 
 
@@ -229,6 +238,59 @@ def eternal_mode():
     })
 
 
+# BONUS ENHANCERS: the base fences with every feature fence (and the max win) exactly k times as
+# likely. The base game's own wins keep their averages and come base_scale times as often, so the
+# round price (run.ENHANCERS) still returns MODE_RTP. base_low takes the rounding.
+ENHANCED_FENCES = ("soul_collect_3", "soul_collect_4", "pearly_gates", "river_styx", "six_to_heaven")
+
+
+def _base_rtps():
+    return {k: _r5(m / hr) for k, (hr, m) in BASE_FENCES.items()}
+
+
+def enhancer_base_scale(k, cost):
+    """How often the base game's own wins come, relative to the base game."""
+    r = _base_rtps()
+    feat = sum(r[n] for n in ENHANCED_FENCES) + BASE_WINCAP_RTP
+    rest = MODE_RTP - feat                            # base wins + base_low at cost 1
+    f = (MODE_RTP * Decimal(str(cost)) - k * feat) / rest
+    assert f > Decimal("0.2"), f"{k}x features at {cost}x leaves almost no base-game wins"
+    return f
+
+
+def _enhancer_rtps(k, cost):
+    """Every enhancer fence's RTP except base_low, and its hit rate."""
+    cost_d, f, r = Decimal(str(cost)), enhancer_base_scale(k, cost), _base_rtps()
+    out = {"wincap": (_r5(BASE_WINCAP_RTP * k / cost_d), None)}
+    for name, (hr, _m) in BASE_FENCES.items():
+        mult = Decimal(k) if name in ENHANCED_FENCES else f
+        out[name] = (_r5(r[name] * mult / cost_d), hr / float(mult))
+    return out
+
+
+def enhancer_rtp_left(k, cost):
+    """RTP left for base_low once every other fence is set."""
+    return MODE_RTP - sum(v for v, _ in _enhancer_rtps(k, cost).values())
+
+
+def enhancer_mode(name, k, cost):
+    from run import enhancer_criterion as ec
+    rtps = _enhancer_rtps(k, cost)
+    f = float(enhancer_base_scale(k, cost))
+    conds = {
+        ec(name, "wincap"): _cond(rtp=float(rtps["wincap"][0]), av_win=WINCAP,
+                                  search_conditions=WINCAP),
+        ec(name, "zero"): _cond(rtp=0, av_win=0, search_conditions=0),
+        ec(name, "base_low"): _cond(rtp=float(enhancer_rtp_left(k, cost)), hr=BASE_LOW_HR / f,
+                                    search_conditions=_by_criterion(ec(name, "base_low"))),
+    }
+    for fence in BASE_FENCES:
+        rtp, hr = rtps[fence]
+        conds[ec(name, fence)] = _cond(rtp=float(rtp), hr=hr,
+                                       search_conditions=_by_criterion(ec(name, fence)))
+    return _mode(conds)
+
+
 def build_opt_params():
     return {
         "base": base_mode(),
@@ -236,7 +298,13 @@ def build_opt_params():
         "soul_collect_4": buy_mode("soul_collect_4"),
         "souls_choice": souls_choice_mode(),
         "eternal_soul_collect": eternal_mode(),
+        **{n: enhancer_mode(n, k, c) for n, (k, c) in _enhancers().items()},
     }
+
+
+def _enhancers():
+    from run import ENHANCERS
+    return ENHANCERS
 
 
 class OptimizationSetup:

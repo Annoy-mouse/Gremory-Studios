@@ -21,7 +21,7 @@ Winning positions unlock their locked neighbours.
 
 SCATTERS
 --------
-Scatters land ONLY on the opening deal and never move. At most
+Scatters land on the opening deal and on cascade refills, and never move. At most
 MAX_SCATTERS = 6 can ever be on the board (extras are replaced by ordinary
 symbols). Ladder, six evaluated first:
   3 -> Soul Collect 3   (5 spins, original 30-position grid)
@@ -66,8 +66,9 @@ Bound.
 
 MODES (cost in x bet)
 ---------------------
-base 1 | soul_collect_3 30 | soul_collect_4 100 | souls_choice 200 |
-eternal_soul_collect 500
+base 1 | soul_collect_3 20 | soul_collect_4 80 | souls_choice 100 |
+eternal_soul_collect 500 | bonus_enhancer_3 2 | bonus_enhancer_5 3
+(the enhancers: the base game with every feature 3x / 5x as likely)
 souls_choice (Mystery): 40% Earth Bound / 27% Pearly Gates / 27% River Styx /
 6% Six to Heaven.  Final odds are set by the optimizer fences
 (game_optimization.py), because each branch is its own criterion.
@@ -114,7 +115,7 @@ FEATURE_SCATTER_RATE = 0.03    # chance per feature spin that one Scatter lands 
 # an upgrade is worth far more than the feature itself and would otherwise be most of its value.
 FEATURE_SCATTER_RATES = {"SOUL_COLLECT_3": 0.004}
 LATE_LAND_CHANCE = 0.75        # scheduled (planted) late Scatter: chance per cascade wave
-LATE_PLAN = ((0, 0.65), (1, 0.25), (2, 0.10))   # how many trigger Scatters arrive late
+LATE_PLAN = ((0, 0.42), (1, 0.40), (2, 0.18))   # how many trigger Scatters arrive late (about 30% of features land one late)
 TIE_BREAK_PEARLY = 0.40        # 5-scatter tie: 40% Pearly Gates (Heaven), 60% River Styx (Hell)
 WINCAP = 250000.0
 PAYTABLE_SCALE = 5.50          # cluster pays carry the whole base game (no cascade multiplier)
@@ -231,16 +232,45 @@ SCAT_WEIGHTS = dict(MAIN_WEIGHTS, **{SCATTER: 1})
 NEIGHBOURS = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
 # share of DEAD spins (the "zero" criterion) that are planted teases
-ZERO_TEASE_SCATTER = 0.20     # exactly 2 Scatters on the board
+ZERO_TEASE_SCATTER = 0.045    # exactly 2 Scatters: with natural boards about 1 dead spin in 9
 ZERO_TEASE_CLUSTER = 0.20     # a 5-cluster, one short of a win
 
-TARGET_RTP = 0.963          # 0.3% above Stake's 96.0% minimum, as a safety margin
+TARGET_RTP = 0.964          # 0.4% above Stake's 96.0% minimum, as a safety margin
 BUY_COSTS = {
-    "soul_collect_3": 9.0,      # the light, frequent feature: the buy costs what it is worth
-    "soul_collect_4": 100.0,
-    "souls_choice": 200.0,
+    "soul_collect_3": 20.0,     # the bought feature lands richer Blue Souls (rich_blues)
+    "soul_collect_4": 80.0,
+    "souls_choice": 100.0,
     "eternal_soul_collect": 500.0,
 }
+
+# BONUS ENHANCERS: the base game with every feature (and the max win) exactly k times as likely,
+# at a round price, as Pragmatic's Ante Bets and Hacksaw's Bonushunt do. The base game's own wins
+# keep their sizes and land more or less often, so the mode still returns TARGET_RTP
+# (game_optimization.enhancer_base_scale). name -> (k, cost in x bet).
+ENHANCERS = {
+    "bonus_enhancer_3": (3, 2.0),
+    "bonus_enhancer_5": (5, 3.0),
+}
+ENHANCED_CRITERIA = ("soul_collect_3", "soul_collect_4", "pearly_gates",
+                     "river_styx", "six_to_heaven", "wincap")
+
+
+def enhancer_criterion(mode, crit):
+    """Criterion names must be unique across modes: <mode>__<base criterion>."""
+    return "%s__%s" % (mode, crit)
+
+
+def _dist_criteria(d):
+    return d.get_criteria() if hasattr(d, "get_criteria") else d.criteria
+
+
+def _dist_conditions(d):
+    return dict(getattr(d, "_conditions", None) or getattr(d, "conditions", {}))
+
+
+def base_criterion(crit):
+    return crit.split("__", 1)[1] if "__" in crit else crit
+
 
 MYSTERY_BRANCHES = {"earth_bound": 0.40, "pearly_gates": 0.27,
                     "river_styx": 0.27, "six_to_heaven": 0.06}
@@ -367,6 +397,24 @@ class GameConfig(Config):
                            is_feature=False, is_buybonus=True,
                            distributions=dists)
 
+        def enhancer_mode(name, k, cost):
+            dists = []
+            for d in base_dists[1:]:
+                crit = _dist_criteria(d)
+                q = d.soul_quota * (k if crit in ENHANCED_CRITERIA else 1)
+                kw = {"criteria": enhancer_criterion(name, crit),
+                      "quota": round(q, 6), "conditions": _dist_conditions(d)}
+                if crit == "wincap":
+                    kw["win_criteria"] = WINCAP
+                dists.append(SoulDistribution(**kw))
+            rest = round(1.0 - sum(d.soul_quota for d in dists), 6)
+            dists.insert(0, SoulDistribution(
+                criteria=enhancer_criterion(name, "zero"), quota=rest,
+                win_criteria=0.0, conditions=_dist_conditions(base_dists[0])))
+            return BetMode(name=name, cost=cost, rtp=self.rtp, max_win=WINCAP,
+                           auto_close_disabled=False, is_feature=True,
+                           is_buybonus=False, distributions=dists)
+
         mystery_dists = [
             SoulDistribution(
                 criteria="souls_choice_%s" % branch, quota=q,
@@ -378,7 +426,7 @@ class GameConfig(Config):
                     auto_close_disabled=False, is_feature=False,
                     is_buybonus=False, distributions=base_dists),
             buy_mode("soul_collect_3", [SoulDistribution(
-                criteria="buy_soul_collect_3", quota=1.0, conditions=dict(sc3))]),
+                criteria="buy_soul_collect_3", quota=1.0, conditions=dict(sc3, rich_blues=True))]),
             buy_mode("soul_collect_4", [SoulDistribution(
                 criteria="buy_soul_collect_4", quota=1.0, conditions=dict(sc4))]),
             buy_mode("souls_choice", mystery_dists),
@@ -398,6 +446,7 @@ class GameConfig(Config):
                     conditions={"force_feature": "ETERNAL_SOUL_COLLECT",
                                 "force_wincap": True}),
             ]),
+            *[enhancer_mode(n, k, c) for n, (k, c) in ENHANCERS.items()],
         ]
 
     def tier_spec(self):
@@ -420,8 +469,13 @@ class GameState(BaseGameState):
     # Earth Bound (the Soul's Choice miss) keeps the values it has always had
     EARTH_BOUND_BLUE_STEPS_W = [700, 450, 230, 100, 35, 12, 4, 1.5, 0.4, 0.06, 0.01]
     # Soul Collect 3 is light and frequent: mostly small souls, and the big ones are very rare
-    SOUL_COLLECT_3_BLUE_STEPS_W = [1100, 430, 130, 32, 8, 2.2, 0.6, 0.18, 0.05, 0.008, 0.001]
-    SOUL_COLLECT_4_BLUE_STEPS_W = [680, 450, 230, 105, 40, 15, 6, 2, 0.6, 0.12, 0.02]
+    SOUL_COLLECT_3_BLUE_STEPS_W = [600, 520, 260, 60, 10, 1.6, 0.35, 0.08, 0.02, 0.003, 0.0004]   # fewer duds, fewer spikes
+    # the BOUGHT Soul Collect 3 (20x): same feature, richer Blue Souls (about twice the base average)
+    SOUL_COLLECT_3_BUY_BLUE_STEPS_W = [350, 420, 330, 140, 40, 9, 2, 0.5, 0.12, 0.02, 0.003]
+    # Soul Collect 4 / Pearly Gates / River Styx: many small souls (busy boards, modest pays) so they
+    # can come far more often
+    SOUL_COLLECT_4_BLUE_STEPS_W = [1000, 520, 220, 80, 24, 8, 2.5, 0.8, 0.2, 0.04, 0.006]
+    ZONE_FEATURE_BLUE_STEPS_W = [800, 500, 260, 110, 40, 14, 5, 1.6, 0.45, 0.08, 0.015]
     # the big features (Pearly Gates, River Styx, Six to Heaven, Eternal): more mid values, still few 500x
     BIG_FEATURE_BLUE_STEPS_W = [400, 320, 230, 130, 60, 25, 10, 3.5, 1, 0.2, 0.05]
     # Six to Heaven is the top feature and pays clearly more than Pearly Gates: richer souls
@@ -673,6 +727,8 @@ class GameState(BaseGameState):
     # -- Soul Collect ---------------------------------------------------
     def _blue_weights_for(self, feature):
         if feature == "SOUL_COLLECT_3":
+            if getattr(self, "_rich_blues", False):
+                return self.SOUL_COLLECT_3_BUY_BLUE_STEPS_W
             return self.SOUL_COLLECT_3_BLUE_STEPS_W
         if feature == "SOUL_COLLECT_4":
             return self.SOUL_COLLECT_4_BLUE_STEPS_W
@@ -680,6 +736,8 @@ class GameState(BaseGameState):
             return self.EARTH_BOUND_BLUE_STEPS_W
         if feature == "SIX_TO_HEAVEN":
             return self.SIX_TO_HEAVEN_BLUE_STEPS_W
+        if feature in ("PEARLY_GATES", "RIVER_STYX"):
+            return self.ZONE_FEATURE_BLUE_STEPS_W
         if feature in self.PRISM_FEATURES:
             return self.BIG_FEATURE_BLUE_STEPS_W
         return self.BLUE_STEPS_W
@@ -854,8 +912,7 @@ class GameState(BaseGameState):
                           "hellScatterCount": b_, "upgrade": None}
                     new_feature = self._trigger_from(scatters, rng)
                     if new_feature and new_feature != feature:
-                        add = max(0, self._starting_spins(new_feature)
-                                  - self._starting_spins(feature))
+                        add = self._upgrade_spins(feature, new_feature)
                         opened = []
                         if self._opens_full_grid(new_feature):
                             opened = [[r, c] for r in range(MAX_ROWS)
@@ -1060,6 +1117,20 @@ class GameState(BaseGameState):
 
     def _starting_spins(self, feature):
         return self.STARTING_SPINS.get(feature, 0)
+
+    # spins a late Scatter adds when it moves the feature up the ladder
+    UPGRADE_SPINS = {
+        ("SOUL_COLLECT_3", "SOUL_COLLECT_4"): 2,
+        ("SOUL_COLLECT_4", "PEARLY_GATES"): 2,
+        ("SOUL_COLLECT_4", "RIVER_STYX"): 1,
+        ("PEARLY_GATES", "SIX_TO_HEAVEN"): 1,
+        ("RIVER_STYX", "SIX_TO_HEAVEN"): 2,
+    }
+
+    def _upgrade_spins(self, old, new):
+        if (old, new) in self.UPGRADE_SPINS:
+            return self.UPGRADE_SPINS[(old, new)]
+        return max(0, self._starting_spins(new) - self._starting_spins(old))
 
     def _opens_full_grid(self, feature):
         return feature in self.FULL_GRID_FEATURES
@@ -1375,6 +1446,7 @@ class GameState(BaseGameState):
             book.add_event(trigger_event)
             seq += 1
             book.final_feature = feature
+            self._rich_blues = bool(cond.get("rich_blues"))
             feat_total, seq = self._soul_feature(
                 rng, feature, spins, book, inherit_mask=mask,
                 force_cap=cond.get("force_wincap", False), seq=seq,
@@ -1489,6 +1561,7 @@ class GameState(BaseGameState):
     # -- criterion validation --------------------------------------------
     def _round_satisfies(self, book, crit, cond):
         """Post-round validation. Mismatched rounds are RETRIED, never mutated."""
+        crit = base_criterion(crit)
         feature = getattr(book, "triggered_feature", None)
         capped = int(round(WINCAP * 100))
 
@@ -1568,5 +1641,5 @@ if __name__ == "__main__":
     num_sim_args["base"] = 500000
 
     create_books(gamestate, config, num_sim_args, batch_size=10000,
-                 threads=1, compress=True, profiling=False)
+                 threads=2, compress=True, profiling=False)
     print("Books written to library/publish_files/")

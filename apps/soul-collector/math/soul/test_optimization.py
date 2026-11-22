@@ -23,7 +23,7 @@ class _D:
 class _BM:
     def __init__(s, n, dists): s._n, s._distributions = n, dists
     def get_name(s): return s._n
-    def get_rtp(s): return 0.963
+    def get_rtp(s): return 0.964
 
 
 class _Cfg:
@@ -51,7 +51,7 @@ class TestOptimizationSetup(unittest.TestCase):
     def test_rtp_sums_to_target_per_mode(self):
         for name, v in self.opt.items():
             self.assertAlmostEqual(
-                sum(c["rtp"] for c in v["conditions"].values()), 0.963, places=5,
+                sum(c["rtp"] for c in v["conditions"].values()), 0.964, places=5,
                 msg=name)
 
     def test_exact_fences_come_first(self):
@@ -94,7 +94,7 @@ class TestOptimizationSetup(unittest.TestCase):
         self.assertAlmostEqual(sum(got.values()), 1.0, places=9)
 
     def test_buys_pay_back_on_a_quarter_of_buys(self):
-        # BUY_TARGETS: the pays_back band is 25% of each buy (target 20-30%)
+        # BUY_TARGETS: the pays_back band is 25% of the classic buys (target 20-30%)
         for mode in ("soul_collect_3", "soul_collect_4", "eternal_soul_collect"):
             c = self.opt[mode]["conditions"]
             back = [v for v in c.values() if v["force_search"].get("band") == "pays_back"]

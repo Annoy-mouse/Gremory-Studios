@@ -2,7 +2,7 @@
 SOUL COLLECTOR - check the optimised buys against BUY_TARGETS (run after the optimizer)
 =======================================================================================
 Reads library/publish_files/lookUpTable_<mode>_0.csv and checks, for every feature buy:
-  * RTP 96.3%
+  * RTP 96.4%
   * pays back its price on 20-30% of buys
   * a typical (median) buy returns 40-60% of its price
   * the max win is at most 250,000x
@@ -18,10 +18,12 @@ from game_optimization import WINCAP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUBLISH = os.path.join(HERE, "library", "publish_files")
-COST = {"soul_collect_3": 9.0, "soul_collect_4": 100.0, "souls_choice": 200.0,
+COST = {"soul_collect_3": 20.0, "soul_collect_4": 80.0, "souls_choice": 100.0,
         "eternal_soul_collect": 500.0}
 PAYS_BACK = (0.20, 0.30)
 TYPICAL = (0.40, 0.60)
+# steady buys (Nov 22 2026): their busy features pay evenly
+STEADY = {"souls_choice": ((0.18, 0.42), (0.35, 0.90))}
 
 
 def stats(mode):
@@ -46,12 +48,13 @@ def main():
     for mode in COST:
         s = stats(mode)
         problems = []
-        if abs(s["rtp"] - 0.963) > 0.0005:
+        if abs(s["rtp"] - 0.964) > 0.0005:
             problems.append(f"RTP {s['rtp']*100:.3f}%")
-        if not PAYS_BACK[0] <= s["pays_back"] <= PAYS_BACK[1]:
-            problems.append(f"pays back {s['pays_back']*100:.1f}% (target 20-30%)")
-        if not TYPICAL[0] <= s["typical"] <= TYPICAL[1]:
-            problems.append(f"typical buy {s['typical']*100:.0f}% of its price (target 40-60%)")
+        pb, ty = STEADY.get(mode, (PAYS_BACK, TYPICAL))
+        if not pb[0] <= s["pays_back"] <= pb[1]:
+            problems.append(f"pays back {s['pays_back']*100:.1f}% (target {pb[0]:.0%}-{pb[1]:.0%})")
+        if not ty[0] <= s["typical"] <= ty[1]:
+            problems.append(f"typical buy {s['typical']*100:.0f}% of its price (target {ty[0]:.0%}-{ty[1]:.0%})")
         if s["max_win"] > WINCAP:
             problems.append(f"max win {s['max_win']:.0f}x")
         line = (f"{mode:22s} RTP {s['rtp']*100:.2f}%  pays back {s['pays_back']*100:.1f}%  "

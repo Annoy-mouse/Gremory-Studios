@@ -391,18 +391,18 @@ class TestSoulRanges(unittest.TestCase):
             gs.SOUL_COLLECT_4_GREEN_STEPS_W,
         )
 
-    def test_premium_features_use_big_feature_blue_weights(self):
+    def test_eternal_uses_big_feature_blue_weights(self):
         gs = fresh()
-        for feature in (
-            "PEARLY_GATES",
-            "RIVER_STYX",
-            "ETERNAL_SOUL_COLLECT",
-        ):
+        self.assertIs(gs._blue_weights_for("ETERNAL_SOUL_COLLECT"), gs.BIG_FEATURE_BLUE_STEPS_W)
+
+    def test_zone_features_use_many_small_blue_souls(self):
+        gs = fresh()
+        for feature in ("PEARLY_GATES", "RIVER_STYX"):
             with self.subTest(feature=feature):
-                self.assertIs(
-                    gs._blue_weights_for(feature),
-                    gs.BIG_FEATURE_BLUE_STEPS_W,
-                )
+                self.assertIs(gs._blue_weights_for(feature), gs.ZONE_FEATURE_BLUE_STEPS_W)
+        z, big = gs.ZONE_FEATURE_BLUE_STEPS_W, gs.BIG_FEATURE_BLUE_STEPS_W
+        self.assertGreater(z[0] / sum(z), big[0] / sum(big))      # more 0.2x souls
+        self.assertLess(z[-1] / sum(z), big[-1] / sum(big))       # fewer 500x souls
 
     def test_premium_features_keep_global_green_weights(self):
         gs = fresh()
@@ -844,8 +844,8 @@ class TestBuys(unittest.TestCase):
             self.assertLessEqual(total, R.WINCAP)
 
     def test_all_buy_prices_configurable(self):
-        for name, price in (("soul_collect_3", 9.0), ("soul_collect_4", 100.0),
-                            ("souls_choice", 200.0),
+        for name, price in (("soul_collect_3", 20.0), ("soul_collect_4", 80.0),
+                            ("souls_choice", 100.0),
                             ("eternal_soul_collect", 500.0)):
             with self.subTest(mode=name):
                 self.assertEqual(self._mode(name).cost, price)
@@ -960,9 +960,9 @@ class TestCriticalFixes(unittest.TestCase):
                     self.assertTrue(5 <= row <= 9 and 0 <= col <= 5)
 
     def test_buy_costs_are_direct_multipliers(self):
-        self.assertEqual(R.BUY_COSTS, {"soul_collect_3": 9.0,
-                                       "soul_collect_4": 100.0,
-                                       "souls_choice": 200.0,
+        self.assertEqual(R.BUY_COSTS, {"soul_collect_3": 20.0,
+                                       "soul_collect_4": 80.0,
+                                       "souls_choice": 100.0,
                                        "eternal_soul_collect": 500.0})
 
     def test_no_soul_mult_cap_constant(self):
@@ -1184,9 +1184,10 @@ class TestRev2(unittest.TestCase):
     def test_mode_names_and_costs(self):
         cfg = R.GameConfig()
         self.assertEqual([(m.name, m.cost) for m in cfg.bet_modes],
-                         [("base", 1.0), ("soul_collect_3", 9.0),
-                          ("soul_collect_4", 100.0), ("souls_choice", 200.0),
-                          ("eternal_soul_collect", 500.0)])
+                         [("base", 1.0), ("soul_collect_3", 20.0),
+                          ("soul_collect_4", 80.0), ("souls_choice", 100.0),
+                          ("eternal_soul_collect", 500.0), ("bonus_enhancer_3", 2.0),
+                          ("bonus_enhancer_5", 3.0)])
 
     def test_criteria_names_unique_across_modes(self):
         names = [d.criteria for m in R.GameConfig().bet_modes
@@ -1394,7 +1395,7 @@ class TestPacingRev3(unittest.TestCase):
             self.assertIsNone(b.triggered_feature)
             counts[2 if b.trigger_scatters == 2 else "other"] += 1
         # at least the planted 20% (plus natural 2-scatter boards)
-        self.assertGreater(counts[2] / 1500, 0.18)
+        self.assertTrue(0.08 < counts[2] / 1500 < 0.15)      # about 1 dead spin in 9
 
     def test_tier_validation_by_payout(self):
         b = stub_book(); b.triggered_feature = None; b.tier = "low"
@@ -1571,7 +1572,7 @@ class TestLateScatters(unittest.TestCase):
                 self.assertEqual(e["scatterCount"], 4)
         self.assertEqual(seen, {("SOUL_COLLECT_3", "SOUL_COLLECT_4")})
 
-    def test_upgrade_adds_the_spin_difference_and_opens_full_grid_at_six(self):
+    def test_upgrade_to_six_adds_its_spins_and_opens_full_grid(self):
         rng = random.Random(17)
         gs = self.gs
         for start, pos, want_to, add in (
@@ -1595,6 +1596,14 @@ class TestLateScatters(unittest.TestCase):
                     self.assertEqual(book.final_feature, "SIX_TO_HEAVEN")
                     break
             self.assertTrue(hit)
+
+    def test_upgrade_spins_follow_the_ladder(self):
+        g = self.gs
+        self.assertEqual(g._upgrade_spins("SOUL_COLLECT_3", "SOUL_COLLECT_4"), 2)
+        self.assertEqual(g._upgrade_spins("SOUL_COLLECT_4", "PEARLY_GATES"), 2)
+        self.assertEqual(g._upgrade_spins("SOUL_COLLECT_4", "RIVER_STYX"), 1)
+        self.assertEqual(g._upgrade_spins("PEARLY_GATES", "SIX_TO_HEAVEN"), 1)
+        self.assertEqual(g._upgrade_spins("RIVER_STYX", "SIX_TO_HEAVEN"), 2)
 
     def test_six_and_eternal_never_get_landings(self):
         rng = random.Random(18)
@@ -1790,7 +1799,7 @@ class TestFeatureLedBalance(unittest.TestCase):
         gs = fresh()
         self.assertEqual(gs.SOULS_PER_SPIN["SOUL_COLLECT_3"], (1, 3))
         self.assertLess(R.FEATURE_SCATTER_RATES["SOUL_COLLECT_3"], R.FEATURE_SCATTER_RATE)
-        self.assertEqual(R.BUY_COSTS["soul_collect_3"], 9.0)
+        self.assertEqual(R.BUY_COSTS["soul_collect_3"], 20.0)
 
     def test_soul_collect_3_pays_about_its_price(self):
         gs, rng = fresh(), random.Random(11)
@@ -1798,7 +1807,7 @@ class TestFeatureLedBalance(unittest.TestCase):
         pays = [gs.validated_round(_spec(d.criteria, d.conditions, i), rng=rng).payout_multiplier / 100
                 for i in range(4000)]
         mean = sum(pays) / len(pays)
-        self.assertTrue(6.0 < mean < 14.0, mean)      # the optimizer sets it to 8.67x exactly
+        self.assertTrue(14.0 < mean < 26.0, mean)     # bought (rich Blue Souls); the optimizer sets 19.28x
 
 
 if __name__ == "__main__":

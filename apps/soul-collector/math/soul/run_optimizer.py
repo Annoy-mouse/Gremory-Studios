@@ -7,7 +7,7 @@ import band_buys
 band_buys.main()             # sort each buy's books into payout bands (BUY_TARGETS)
 config = GameConfig()
 OptimizationSetup(config)
-modes = ["base", "soul_collect_3", "soul_collect_4", "souls_choice", "eternal_soul_collect"]
+modes = [m.get_name() for m in config.bet_modes]
 try:
     OptimizationExecution.run_all_modes(config, modes, 1)
 except subprocess.CalledProcessError as e:
