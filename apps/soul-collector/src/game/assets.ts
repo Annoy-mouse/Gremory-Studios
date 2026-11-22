@@ -1,12 +1,19 @@
 import { symbolArt } from './symbolArt';
+import { dropInArt } from './dropInArt';
 
 // PLACEHOLDER soul pictures (Jessica's stand-ins until the real soul art exists). Not symbols in the
 // game file, so they are plain sprites here, not `soul art` output. SoulOrb.svelte draws them.
 const soulArt = {
 	'soul.BLUE': { type: 'sprite', src: new URL('../assets/souls/BLUE.png', import.meta.url).href },
 	'soul.GREEN': { type: 'sprite', src: new URL('../assets/souls/GREEN.png', import.meta.url).href },
-	'soul.PURPLE': { type: 'sprite', src: new URL('../assets/souls/PURPLE.png', import.meta.url).href },
-	'soul.GOLDEN': { type: 'sprite', src: new URL('../assets/souls/GOLDEN.png', import.meta.url).href },
+	'soul.PURPLE': {
+		type: 'sprite',
+		src: new URL('../assets/souls/PURPLE.png', import.meta.url).href,
+	},
+	'soul.GOLDEN': {
+		type: 'sprite',
+		src: new URL('../assets/souls/GOLDEN.png', import.meta.url).href,
+	},
 	'soul.PRISM': { type: 'sprite', src: new URL('../assets/souls/PRISM.png', import.meta.url).href },
 	// PLACEHOLDER background (Background.svelte): Heaven's windows above, Hell's crack below
 	background: {
@@ -15,14 +22,25 @@ const soulArt = {
 		preload: true,
 	},
 	// PLACEHOLDER zone pictures, shown behind Heaven / Hell once the whole zone is open (BoardZones)
-	'zone.heaven': { type: 'sprite', src: new URL('../assets/zones/zone_heaven.jpg', import.meta.url).href },
-	'zone.hell': { type: 'sprite', src: new URL('../assets/zones/zone_hell.jpg', import.meta.url).href },
-	'soul.SCATTER': { type: 'sprite', src: new URL('../assets/souls/SCATTER.png', import.meta.url).href },
+	'zone.heaven': {
+		type: 'sprite',
+		src: new URL('../assets/zones/zone_heaven.jpg', import.meta.url).href,
+	},
+	'zone.hell': {
+		type: 'sprite',
+		src: new URL('../assets/zones/zone_hell.jpg', import.meta.url).href,
+	},
+	'soul.SCATTER': {
+		type: 'sprite',
+		src: new URL('../assets/souls/SCATTER.png', import.meta.url).href,
+	},
 } as const;
 
 export default {
 	...symbolArt,
 	...soulArt,
+	// drop-in art (dropInArt.ts): only the pieces that have a file in src/assets/art
+	...dropInArt,
 	loader: {
 		type: 'spine',
 		src: {
@@ -34,7 +52,8 @@ export default {
 	},
 	pressToContinueText: {
 		type: 'sprites',
-		src: new URL('../../assets/sprites/pressToContinueText/MM_pressanywhere.json', import.meta.url).href,
+		src: new URL('../../assets/sprites/pressToContinueText/MM_pressanywhere.json', import.meta.url)
+			.href,
 		preload: true,
 	},
 	H1: {
@@ -185,7 +204,8 @@ export default {
 		type: 'spine',
 		src: {
 			atlas: new URL('../../assets/spines/globalMultiplier/multiframe.atlas', import.meta.url).href,
-			skeleton: new URL('../../assets/spines/globalMultiplier/multiframe.json', import.meta.url).href,
+			skeleton: new URL('../../assets/spines/globalMultiplier/multiframe.json', import.meta.url)
+				.href,
 			scale: 2,
 		},
 	},
@@ -225,8 +245,14 @@ export default {
 	foregroundFeatureAnimation: {
 		type: 'spine',
 		src: {
-			atlas: new URL('../../assets/spines/foregroundFeatureAnimation/mm_bg_feature.atlas', import.meta.url).href,
-			skeleton: new URL('../../assets/spines/foregroundFeatureAnimation/mm_bg_feature.json', import.meta.url).href,
+			atlas: new URL(
+				'../../assets/spines/foregroundFeatureAnimation/mm_bg_feature.atlas',
+				import.meta.url,
+			).href,
+			skeleton: new URL(
+				'../../assets/spines/foregroundFeatureAnimation/mm_bg_feature.json',
+				import.meta.url,
+			).href,
 			scale: 2,
 		},
 		preload: true,
@@ -235,7 +261,8 @@ export default {
 		type: 'spine',
 		src: {
 			atlas: new URL('../../assets/spines/tumbleWin/tumble_win.atlas', import.meta.url).href,
-			skeleton: new URL('../../assets/spines/tumbleWin/tumble_multiplier.json', import.meta.url).href,
+			skeleton: new URL('../../assets/spines/tumbleWin/tumble_multiplier.json', import.meta.url)
+				.href,
 			scale: 2,
 		},
 	},
@@ -266,7 +293,8 @@ export default {
 	},
 	winSmall: {
 		type: 'sprites',
-		src: new URL('../../assets/sprites/winSmall/MM_Localisation_winsmall.json', import.meta.url).href,
+		src: new URL('../../assets/sprites/winSmall/MM_Localisation_winsmall.json', import.meta.url)
+			.href,
 	},
 	clusterWin: {
 		type: 'spine',

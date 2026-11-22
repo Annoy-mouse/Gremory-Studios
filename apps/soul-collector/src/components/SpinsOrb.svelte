@@ -9,7 +9,8 @@
 	// PLACEHOLDER LOOK: drawn in code until the orb art exists.
 	import { Tween } from 'svelte/motion';
 	import { cubicIn, cubicOut, backOut } from 'svelte/easing';
-	import { Container, Graphics, Text } from 'pixi-svelte';
+	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import { hasArt } from '../game/dropInArt';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -142,19 +143,23 @@
 		rotation={context.stateGameDerived.uprightTurn()}
 	>
 		<Container x={-PLAQUE_W / 2 + R * 0.45}>
-			<!-- the glass -->
-			<Graphics
-				draw={(g) => {
-					g.circle(0, 0, R).fill({ color: 0x120c1e, alpha: 0.88 });
-					g.circle(0, 0, R * 0.86).stroke({ color: SAND, alpha: 0.1, width: R * 0.18 });
-					// a little settled sand in the bottom of the orb
-					g.moveTo(-R * 0.7, R * 0.7)
-						.quadraticCurveTo(0, R * 0.55, R * 0.7, R * 0.7)
-						.arc(0, 0, R * 0.99, Math.PI * 0.25, Math.PI * 0.75)
-						.closePath()
-						.fill({ color: SAND, alpha: 0.35 });
-				}}
-			/>
+			<!-- the glass (drop-in art if its file exists: dropInArt.ts) -->
+			{#if hasArt('spins.orb')}
+				<Sprite key="spins.orb" anchor={0.5} width={R * 2} height={R * 2} />
+			{:else}
+				<Graphics
+					draw={(g) => {
+						g.circle(0, 0, R).fill({ color: 0x120c1e, alpha: 0.88 });
+						g.circle(0, 0, R * 0.86).stroke({ color: SAND, alpha: 0.1, width: R * 0.18 });
+						// a little settled sand in the bottom of the orb
+						g.moveTo(-R * 0.7, R * 0.7)
+							.quadraticCurveTo(0, R * 0.55, R * 0.7, R * 0.7)
+							.arc(0, 0, R * 0.99, Math.PI * 0.25, Math.PI * 0.75)
+							.closePath()
+							.fill({ color: SAND, alpha: 0.35 });
+					}}
+				/>
+			{/if}
 
 			<!-- the sand number, masked so it fills and drains -->
 			<Container scale={pop.current * (1 + 0.09 * thump)}>

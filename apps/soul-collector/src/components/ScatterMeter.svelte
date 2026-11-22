@@ -10,7 +10,8 @@
 	// land; the rungs at 3, 4, 5 and 6 name the feature they reach.
 	// PLACEHOLDER LOOK: plates and text drawn in code until the art exists.
 	import { onMount } from 'svelte';
-	import { Container, Rectangle, Text } from 'pixi-svelte';
+	import { Container, Rectangle, Sprite, Text } from 'pixi-svelte';
+	import { hasArt } from '../game/dropInArt';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -128,16 +129,21 @@
 				backgroundAlpha={0.18 + 0.3 * beat}
 			/>
 		{/if}
-		<Rectangle
-			anchor={0.5}
-			width={S}
-			height={S}
-			borderRadius={S / 2}
-			backgroundColor={filled ? 0xf2c14e : 0x1a1426}
-			backgroundAlpha={filled ? 1 : 0.7}
-			borderColor={RUNGS[n] ? 0xd9b54a : 0x6b5a8e}
-			borderWidth={RUNGS[n] ? 2.5 : 1.5}
-		/>
+		{#if hasArt(filled ? 'meter.lit' : 'meter.empty')}
+			<!-- drop-in art (dropInArt.ts) -->
+			<Sprite key={filled ? 'meter.lit' : 'meter.empty'} anchor={0.5} width={S} height={S} />
+		{:else}
+			<Rectangle
+				anchor={0.5}
+				width={S}
+				height={S}
+				borderRadius={S / 2}
+				backgroundColor={filled ? 0xf2c14e : 0x1a1426}
+				backgroundAlpha={filled ? 1 : 0.7}
+				borderColor={RUNGS[n] ? 0xd9b54a : 0x6b5a8e}
+				borderWidth={RUNGS[n] ? 2.5 : 1.5}
+			/>
+		{/if}
 		{#if next || missed}
 			<Text
 				anchor={0.5}

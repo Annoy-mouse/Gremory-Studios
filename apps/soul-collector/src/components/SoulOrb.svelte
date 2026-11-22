@@ -9,6 +9,7 @@
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 	import { SYMBOL_SIZE } from '../game/constants';
+	import { hasArt as hasDropInArt } from '../game/dropInArt';
 	import { getContext } from '../game/context';
 	import type { HeldSoul } from '../game/soulFeature';
 
@@ -45,7 +46,16 @@
 	});
 
 	// souls that have a picture (assets.ts `soul.<ORB>`); the rest keep the drawn disc
-	const ART = new Set<HeldSoul['orb']>(['BLUE', 'GREEN', 'PURPLE', 'GOLDEN', 'PRISM', 'SCATTER']);
+	// (the Black Soul too, once its drop-in file exists: dropInArt.ts)
+	const ART = new Set<HeldSoul['orb']>([
+		'BLUE',
+		'GREEN',
+		'PURPLE',
+		'GOLDEN',
+		'PRISM',
+		'SCATTER',
+		...(hasDropInArt('soul.BLACK') ? (['BLACK'] as const) : []),
+	]);
 	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;

@@ -16,7 +16,8 @@
 	// PLACEHOLDER LOOK: drawn in code until the art exists.
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
-	import { Container, Rectangle, Text } from 'pixi-svelte';
+	import { Container, Rectangle, Sprite, Text } from 'pixi-svelte';
+	import { hasArt } from '../game/dropInArt';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 	import { getContext } from '../game/context';
@@ -97,16 +98,27 @@
 				backgroundAlpha={0.3 * glow.current}
 			/>
 		{/if}
-		<Rectangle
-			anchor={0.5}
-			width={W}
-			height={H}
-			borderRadius={12}
-			backgroundColor={red ? 0x3a0c14 : 0x1a1426}
-			backgroundAlpha={0.92}
-			borderColor={red ? 0xff4a4a : glow.current > 0.05 ? 0xffe39a : 0xd9b54a}
-			borderWidth={2.5 + glow.current * 2}
-		/>
+		{#if hasArt('feature.plaque')}
+			<!-- drop-in art (dropInArt.ts); tinted red on the last spin, like the drawn one -->
+			<Sprite
+				key="feature.plaque"
+				anchor={0.5}
+				width={W}
+				height={H}
+				tint={red ? 0xff8a8a : 0xffffff}
+			/>
+		{:else}
+			<Rectangle
+				anchor={0.5}
+				width={W}
+				height={H}
+				borderRadius={12}
+				backgroundColor={red ? 0x3a0c14 : 0x1a1426}
+				backgroundAlpha={0.92}
+				borderColor={red ? 0xff4a4a : glow.current > 0.05 ? 0xffe39a : 0xd9b54a}
+				borderWidth={2.5 + glow.current * 2}
+			/>
+		{/if}
 		<Text
 			anchor={0.5}
 			x={SYMBOL_SIZE * 0.6}

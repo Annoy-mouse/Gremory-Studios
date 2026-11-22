@@ -17,7 +17,8 @@
 	// Lives in the board's container (Board.svelte), so the cell lines up on any board, sideways or not.
 	// PLACEHOLDER LOOK: drawn in code until the effect art exists.
 	import { onMount } from 'svelte';
-	import { Graphics } from 'pixi-svelte';
+	import { Graphics, Sprite } from 'pixi-svelte';
+	import { hasArt } from '../game/dropInArt';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -129,3 +130,18 @@
 		}
 	}}
 />
+
+<!-- the burst's drop-in art (dropInArt.ts), over the drawn shockwave -->
+{#if phase === 'slam' && hasArt('showpiece.burst') && now - since < SLAM_MS}
+	{@const t = (now - since) / SLAM_MS}
+	<Sprite
+		key="showpiece.burst"
+		anchor={0.5}
+		x={cell.x}
+		y={cell.y}
+		rotation={context.stateGameDerived.uprightTurn()}
+		width={S * (1.5 + 7 * (1 - (1 - t) ** 3))}
+		height={S * (1.5 + 7 * (1 - (1 - t) ** 3))}
+		alpha={1 - t}
+	/>
+{/if}

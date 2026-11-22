@@ -42,6 +42,7 @@
 	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
 	import { Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
 	import { soulSfx } from '../game/soulSfx';
+	import { hasArt } from '../game/dropInArt';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -258,11 +259,19 @@
 		const n = Math.floor(Math.abs(tipY - edgeY) / LINK);
 		const color = hell ? 0x8a2f1c : 0xe8c46a;
 		const glow = hell ? 0xff5a2a : 0xfff0b0;
+		// drop-in art (dropInArt.ts): one link picture, drawn flat and squeezed edge-on in turn
+		const linkArt = context.stateApp.loadedAssets?.[hell ? 'chain.hell' : 'chain.heaven'] as any;
+		const hookArt = context.stateApp.loadedAssets?.['chain.hook'] as any;
 		for (let i = 0; i <= n; i++) {
 			const y = tipY - dir * i * LINK;
 			// links alternate: one seen flat, the next edge-on
 			const flat = i % 2 === 0;
 			const w = (flat ? S * 0.16 : S * 0.05) * (heavy ? 1.6 : 1);
+			if (linkArt) {
+				g.setFillStyle({ alpha });
+				g.texture(linkArt, 0xffffff, x - w / 2, y - LINK * 0.62, w, LINK * 1.24);
+				continue;
+			}
 			g.roundRect(x - w / 2, y - LINK * 0.62, w, LINK * 1.24, w / 2).stroke({
 				color: glow,
 				width: heavy ? 9 : 5,
@@ -275,7 +284,11 @@
 			});
 		}
 		// the hook on the cell
-		g.circle(x, tipY, S * 0.09).stroke({ color: glow, width: 3, alpha });
+		if (hookArt) {
+			const hs = S * 0.2 * (heavy ? 1.4 : 1);
+			g.setFillStyle({ alpha });
+			g.texture(hookArt, 0xffffff, x - hs / 2, tipY - hs / 2, hs, hs);
+		} else g.circle(x, tipY, S * 0.09).stroke({ color: glow, width: 3, alpha });
 	};
 
 	// On the portal board (wide screens) the camera turns the board a quarter turn, so "up on screen" is
@@ -414,6 +427,15 @@
 		/>
 	{/if}
 
+	<!-- the Earth portal (drop-in art, dropInArt.ts): a strip along the Earth row, long side up on the
+	     sideways board (where the row runs down the screen), turned on the upright board -->
+	{#if hasArt('earth.portal')}
+		{@const cols = context.stateGameDerived.isUnlocked(COLS - 1, EARTH_ROW) ? COLS : OPEN_COLS}
+		<Container x={cellX(0) + (cols * S) / 2} y={cellY(EARTH_ROW) + S / 2} rotation={Math.PI / 2}>
+			<Sprite key="earth.portal" anchor={0.5} width={S} height={cols * S} alpha={0.9} />
+		</Container>
+	{/if}
+
 	<!-- PLACEHOLDER zone pictures: once every Heaven (or Hell) cell is open, its picture shows through the tiles -->
 	{#if heavenCols}
 		<!-- dimmed: Blue Souls have to read against the sky -->
@@ -425,7 +447,7 @@
 				rotation={context.stateGameDerived.uprightTurn()}
 			>
 				<Sprite
-					key="zone.heaven"
+					key={hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven'}
 					anchor={0.5}
 					width={EARTH_ROW * S}
 					height={heavenCols * S}

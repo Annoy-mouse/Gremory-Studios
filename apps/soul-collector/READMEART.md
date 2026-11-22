@@ -10,24 +10,30 @@ All images: PNG with a transparent background unless it says otherwise. Square i
 centred on their cell. Pictures that fill an area are stretched to fit it exactly, so paint them at the
 ratio given.
 
+## Drop-in folder
+
+Pieces that are still drawn in code can take art without any code change: save the image in
+`src/assets/art/` under the file name in its row below (PNG, JPG or WebP) and the game uses it; delete it
+and the drawing comes back. `src/assets/art/README.md` lists the names.
+
 ## Board
 
 | Piece | On screen | Paint at | Now | File / key |
 |---|---|---|---|---|
 | Symbol (J Q K A, wings, pitchfork, books, Demon, Angel, Scatter) | 1 × 1 cell (90–100% of it) | 512 × 512 master, 256 in game | 512 masters, done | `art/symbols/<SYMBOL>.kra` → `soul art` |
 | Soul orb (Blue, Green, Purple, Golden, Prism, Scatter) | 0.84 cell across | 256 × 256 | done | `src/assets/souls/<ORB>.png` |
-| **Black Soul** | 0.84 cell | 256 × 256 | **missing** (drawn in code) | `src/assets/souls/BLACK.png` |
-| Heaven picture (shows once all of Heaven is open) | upright board: 6 wide × 7 tall; sideways board: 7 wide × 6 tall | **two images:** 1536 × 1792 (tall) and 1792 × 1536 (wide) | one 414 × 483: too small, and stretched on the sideways board | `src/assets/zones/zone_heaven.jpg` (JPG fine) |
+| **Black Soul** | 0.84 cell | 256 × 256 | **missing** (drawn in code) | `src/assets/art/soul_black.png` |
+| Heaven picture (shows once all of Heaven is open) | upright board: 6 wide × 7 tall; sideways board: 7 wide × 6 tall | **two images:** 1536 × 1792 (tall) and 1792 × 1536 (wide) | one 414 × 483: too small, and stretched on the sideways board | tall: `src/assets/zones/zone_heaven.jpg`; wide: `src/assets/art/zone_heaven_wide.jpg` |
 | Hell picture | 6 × 6 cells | 1536 × 1536 | 414 × 414: too small | `src/assets/zones/zone_hell.jpg` |
-| Earth portal (the Earth row: a column on the sideways board) | 1 × 6 cells (1 × 7 in Six to Heaven) | 256 × 1792, painted to work either way round (it is turned on the upright board) | drawn in code | not wired yet |
+| Earth portal (the Earth row: a column on the sideways board) | 1 × 6 cells (1 × 7 in Six to Heaven) | 256 × 1792, painted to work either way round (it is turned on the upright board) | drawn in code | `src/assets/art/earth_portal.png` |
 
 ## Chains (sideways board)
 
-| Piece | On screen | Paint at | Now |
+| Piece | On screen | Paint at | Now (drop-in file) |
 |---|---|---|---|
-| Chain link, Heaven (gold) | 0.2 cell long, 0.16 wide (heavy chains 1.6×) | 96 × 128, one link seen flat; the next link is the same art turned edge-on | drawn in code |
-| Chain link, Hell (iron, glowing red) | same | 96 × 128 | drawn in code |
-| Hook | 0.2 cell | 96 × 96 | drawn in code |
+| Chain link, Heaven (gold) | 0.2 cell long, 0.16 wide (heavy chains 1.6×) | 96 × 128, one link seen flat; the next link is the same art squeezed edge-on | drawn in code (`chain_link_heaven`) |
+| Chain link, Hell (iron, glowing red) | same | 96 × 128 | drawn in code (`chain_link_hell`) |
+| Hook | 0.2 cell | 96 × 96 | drawn in code (`chain_hook`) |
 
 Links repeat along the chain, so one link of each kind is enough.
 
@@ -35,11 +41,11 @@ Links repeat along the chain, so one link of each kind is enough.
 
 | Piece | On screen | Paint at | Now |
 |---|---|---|---|
-| Feature plaque (feature name and running total) | 6.6 × 1.15 cells | 1680 × 300, with plain ends so it can stretch | drawn in code |
-| Spins orb (spins left, at the plaque's left end) | 2.2 cells across | 512 × 512 | drawn in code |
-| Scatter meter slot (empty and lit) | 0.62 cell | 160 × 160, two images | drawn in code |
+| Feature plaque (feature name and running total) | 6.6 × 1.15 cells | 1680 × 300, with plain ends so it can stretch | drawn in code (`feature_plaque`) |
+| Spins orb (spins left, at the plaque's left end) | 2.2 cells across | 512 × 512 | drawn in code (`spins_orb`) |
+| Scatter meter slot (empty and lit) | 0.62 cell | 160 × 160, two images | drawn in code (`meter_slot_empty`, `meter_slot_lit`) |
 | Scales (Judgement, tie-break, Soul's Choice) | about two thirds of the screen's height, over the board | 1536 × 1536, the beam and each pan as separate pieces so they can tip | drawn in code |
-| Showpiece burst (late Scatter drop, ladder climb) | grows to 8 cells across | 1024 × 1024, rays on transparent | drawn in code |
+| Showpiece burst (late Scatter drop, ladder climb) | grows to 8 cells across | 1024 × 1024, rays on transparent | drawn in code (`showpiece_burst`) |
 
 ## Backgrounds (JPG, no transparency)
 
