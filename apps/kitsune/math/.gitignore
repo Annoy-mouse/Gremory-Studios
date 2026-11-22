@@ -1,0 +1,5 @@
+# Simulation outputs (books, lookup tables, configs, optimisation files) are generated.
+library/
+__pycache__/
+*.pyc
+.pytest_cache/

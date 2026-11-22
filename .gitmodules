@@ -1,0 +1,3 @@
+[submodule "apps/kitsune/math-sdk"]
+	path = apps/kitsune/math-sdk
+	url = https://github.com/engineio/math-sdk.git
