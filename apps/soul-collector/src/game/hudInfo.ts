@@ -79,7 +79,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{ type: 'heading', text: 'Blue Souls in the base game' },
 				{
 					type: 'text',
-					text: 'A Blue Soul can land on any open cell. It awards its value at once (0.2× to 50×), opens the 2 or 3 nearest locked cells, and stays until the spin ends.',
+					text: 'A Blue Soul can land on any open cell. It awards its value at once (0.2×, 0.5×, 1×, 2×, 5×, 10×, 20× or 50× bet), opens the 2 or 3 nearest locked cells, and stays until the spin ends.',
 				},
 				{ type: 'heading', text: 'The feature ladder' },
 				{ type: 'text', text: 'The number of Scatters decides the feature:' },
@@ -103,12 +103,12 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'Blue Soul: holds a value, paid at the end of the feature.',
+						'Blue Soul: holds a value, paid at the end of the feature: 0.2×, 0.5×, 1×, 2×, 5×, 10×, 25×, 50×, 100×, 250× or 500× bet.',
 						'Hourglass Soul (purple): rare. It buys time, +1 or +2 spins.',
 						'Golden Soul: opens 3 to 10 locked cells.',
-						'Green Soul: multiplies up to 5 Blue Souls on the board, ×2 to ×50.',
+						'Green Soul: multiplies up to 5 Blue Souls on the board by ×2, ×3, ×5, ×8, ×12, ×20, ×30 or ×50.',
 						'Black Soul: pulls in every Blue Soul, banks their total and frees their cells. It comes when the board is crowded.',
-						'Prism Soul: multiplies the whole feature win at the end, ×2 to ×50 (Pearly Gates, River Styx, Six to Heaven and Eternal Soul Collect only).',
+						'Prism Soul: multiplies the whole feature win at the end by ×2, ×3, ×5, ×8, ×12, ×20, ×30 or ×50; Prisms multiply each other (Pearly Gates, River Styx, Six to Heaven and Eternal Soul Collect only).',
 					],
 				},
 				{
@@ -149,7 +149,7 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'Soul Collect 3: 20× bet. Max win 6,354× bet.',
+						'Soul Collect 3: 20× bet. Max win 6,354× bet. A Soul Collect 3 started from the bonus menu lands richer Blue Souls than one triggered in the base game.',
 						'Soul Collect 4: 80× bet. Max win 116,310× bet.',
 						"Soul's Choice: 100× bet. Scatters can upgrade the feature. Max win 250,000× bet.",
 						'Eternal Soul Collect: 500× bet. Max win 250,000× bet.',
@@ -159,8 +159,8 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'Bonus Enhancer 3×: each spin costs 2× bet, and every feature is 3 times as likely.',
-						'Bonus Enhancer 5×: each spin costs 3× bet, and every feature is 5 times as likely.',
+						'Bonus Enhancer 3×: each spin costs 2× bet, and every feature is 3 times as likely. Max win 250,000× bet.',
+						'Bonus Enhancer 5×: each spin costs 3× bet, and every feature is 5 times as likely. Max win 250,000× bet.',
 					],
 				},
 				{
@@ -180,7 +180,12 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 				},
 				{
 					type: 'text',
-					text: `The theoretical return to player is ${RTP} in every mode. Malfunction voids all pays and plays. Wins are shown in your currency.`,
+					text: `The theoretical return to player is ${RTP} in every mode. It is the expected return over a very large number of rounds, not a promise for any one session. Wins are shown in your currency.`,
+				},
+				{
+					type: 'text',
+					// Stake Engine's required disclaimer (approval guidelines), in our words
+					text: "Every round's result is decided before it is shown: the game server sends a pre-calculated outcome, and the animation only presents it. Nothing on screen changes what a round pays. Malfunction voids all pays and plays. A steady internet connection is needed; if you are disconnected, reload the game to finish any unfinished round. What you see is for illustration only and does not represent a physical machine. Wins are settled by the game server.",
 				},
 				{
 					type: 'text',
@@ -193,3 +198,29 @@ export const SOUL_COLLECTOR_HUD_INFO: HudGameInfo = {
 
 /** card details for the HUD's Bonus panel (volatility 1–5); fill in once the math team rates each buy */
 export const SOUL_COLLECTOR_BONUS_EXTRAS: Record<string, { volatility?: number }> = {};
+
+// Social mode (stake.us): the rules must not use Stake's restricted phrases (soul/lib/model.mjs
+// SOCIAL_RESTRICTED: bet, pay, paid, currency, buy, ...). The same rules, reworded word by word.
+const SOCIAL_SWAPS: [RegExp, string][] = [
+	[/Wins are shown in your currency\./g, 'Wins are shown in the coins you play with.'],
+	[/\bBonus buys\b/g, 'Bonus features'],
+	[/\bbought\b/g, 'started from the bonus menu'],
+	[/\bpays\b/g, 'awards'],
+	[/\bPays\b/g, 'Awards'],
+	[/\bpaid\b/g, 'awarded'],
+	[/\bpay\b/g, 'award'],
+	[/\bbets\b/g, 'plays'],
+	[/\bbet\b/g, 'play'],
+	[/\bBet\b/g, 'Play'],
+];
+const socialText = (text: string) =>
+	SOCIAL_SWAPS.reduce((t, [from, to]) => t.replace(from, to), text);
+const socialize = <T>(value: T): T => {
+	if (typeof value === 'string') return socialText(value) as T;
+	if (Array.isArray(value)) return value.map(socialize) as T;
+	if (value && typeof value === 'object')
+		return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, socialize(v)])) as T;
+	return value;
+};
+/** the rules for social mode (stake.us) */
+export const SOUL_COLLECTOR_HUD_INFO_SOCIAL = socialize(SOUL_COLLECTOR_HUD_INFO);

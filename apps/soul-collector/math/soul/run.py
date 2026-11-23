@@ -297,6 +297,7 @@ class GameConfig(Config):
     def __init__(self):
         super().__init__()
         self.game_id = "soul"
+        self.provider_name = "gremory_studios"   # matches soul's game file (providerName)
         self.provider_number = 0
         self.version = "2.0.0"
         self.wincap = WINCAP

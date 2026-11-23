@@ -8,7 +8,12 @@
 	import { stateModal } from 'state-shared';
 
 	import { GameVersion, Modals, EngineHud, createEngineHudAdapter } from 'components-ui-html';
-	import { SOUL_COLLECTOR_HUD_INFO, SOUL_COLLECTOR_BONUS_EXTRAS } from '../game/hudInfo';
+	import {
+		SOUL_COLLECTOR_HUD_INFO,
+		SOUL_COLLECTOR_HUD_INFO_SOCIAL,
+		SOUL_COLLECTOR_BONUS_EXTRAS,
+	} from '../game/hudInfo';
+	import { stateConfig, stateUrlDerived } from 'state-shared';
 	import { resumeState } from '../game/resume.svelte';
 
 	import { getContext } from '../game/context';
@@ -139,7 +144,9 @@
 <!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
 {#if !context.stateLayout.showLoadingScreen}
 	<EngineHud
-		info={SOUL_COLLECTOR_HUD_INFO}
+		info={stateUrlDerived.social() || stateConfig.jurisdiction.socialCasino
+			? SOUL_COLLECTOR_HUD_INFO_SOCIAL
+			: SOUL_COLLECTOR_HUD_INFO}
 		bonusExtras={SOUL_COLLECTOR_BONUS_EXTRAS}
 		historyKey="soul-collector-history"
 		stopOnFeature
