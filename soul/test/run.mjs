@@ -178,7 +178,7 @@ console.log('\n# The real games in soul/games');
 	// Warnings each real game is known to have, with the reason. Anything else fails, so a new
 	// warning is noticed; when a game is fixed, take its line out.
 	const KNOWN = {
-		'soul-collector': ['W_BETMODE_MAXWIN_EXPOSURE'], // 250,000x max win, above the 100,000x non-critical limit
+		'soul-fall': ['W_BETMODE_MAXWIN_EXPOSURE'], // 250,000x max win, above the 100,000x non-critical limit
 	};
 	const v = run('validate', '--json');
 	let res = [];

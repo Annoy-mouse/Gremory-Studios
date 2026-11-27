@@ -1,0 +1,318 @@
+import _ from 'lodash';
+import type { Tween } from 'svelte/motion';
+
+import { stateBet } from 'state-shared';
+import { createEnhanceBoard, createReelForCascading } from 'utils-slots';
+import { createGetWinLevelDataByWinLevelAlias } from 'utils-shared/winLevel';
+
+import type { GameType, RawSymbol, SymbolState } from './types';
+import { stateLayoutDerived } from './stateLayout';
+import { winLevelMap } from './winLevelMap';
+import { eventEmitter } from './eventEmitter';
+import { countOpen, openingMask, POSITIONS, ROWS, COLS, OPEN_COLS } from './soulBoard';
+import type { HeldSoul } from './soulFeature';
+import {
+	SYMBOL_SIZE,
+	BOARD_SIZES,
+	INITIAL_BOARD,
+	BOARD_DIMENSIONS,
+	SPIN_OPTIONS_DEFAULT,
+	SPIN_OPTIONS_FAST,
+	INITIAL_SYMBOL_STATE,
+	SCATTER_LAND_SOUND_MAP,
+} from './constants';
+
+const onSymbolLand = ({ rawSymbol }: { rawSymbol: RawSymbol }) => {
+	if (rawSymbol.name === 'S') {
+		eventEmitter.broadcast({ type: 'soundScatterCounterIncrease' });
+		eventEmitter.broadcast({
+			type: 'soundOnce',
+			name: SCATTER_LAND_SOUND_MAP[scatterLandIndex()],
+		});
+	}
+
+	// (the sample's Wild landing sound is gone: Soul Fall has no Wild symbol)
+};
+
+const board = _.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
+	const reel = createReelForCascading({
+		reelIndex,
+		symbolHeight: SYMBOL_SIZE,
+		initialSymbols: INITIAL_BOARD[reelIndex],
+		initialSymbolState: INITIAL_SYMBOL_STATE,
+		onReelStopping: () => {
+			eventEmitter.broadcast({
+				type: 'soundOnce',
+				name: 'sfx_reel_stop_1',
+				forcePlay: !stateBet.isTurbo,
+			});
+		},
+		onSymbolLand,
+	});
+
+	reel.reelState.spinOptions = () =>
+		reel.reelState.spinType === 'fast' ? SPIN_OPTIONS_FAST : SPIN_OPTIONS_DEFAULT;
+
+	return reel;
+});
+
+export type Reel = (typeof board)[number];
+export type ReelSymbol = Reel['reelState']['symbols'][number];
+
+export type TumbleSymbol = {
+	symbolY: Tween<number>;
+	rawSymbol: RawSymbol;
+	symbolState: SymbolState;
+	oncomplete: () => void;
+};
+
+export type MultiplierSymbol = {
+	initX: number;
+	initY: number;
+	symbolX: Tween<number>;
+	symbolY: Tween<number>;
+	rawSymbol: RawSymbol;
+	symbolState: SymbolState;
+	oncomplete: () => void;
+};
+
+export const stateGame = $state({
+	board,
+	gameType: 'basegame' as GameType,
+	tumbleBoardAdding: [] as TumbleSymbol[][],
+	tumbleBoardBase: [] as TumbleSymbol[][],
+	multiplierBoard: [] as (MultiplierSymbol | undefined)[][],
+	scatterCounter: 0,
+	// [reel][row]: which of the 98 positions are open. A round starts on the opening 30 (soulBoard.ts);
+	// winning clusters, Golden Souls and some features open more. Locked positions are see-through.
+	unlocked: openingMask(),
+	// the round so far, in the math's own terms (bookEventHandlerMap.ts keeps these up to date)
+	mathBoard: null as (string | null)[][] | null,
+	scatterCount: 0,
+	heavenWin: 0, // x100, from clusters mostly above the Earth row (picks Mega/Epic's Heaven or Hell version)
+	hellWin: 0,
+	feature: undefined as string | undefined,
+	winScene: undefined as 'heaven' | 'hell' | undefined, // for the Heaven / Hell Mega and Epic art
+	// features (soulFeature.ts): a hold-and-win on the open cells
+	featureActive: false,
+	souls: {} as Record<string, HeldSoul>, // key "row,col" (math positions)
+	banked: 0, // x100 bet, Black Soul totals
+	spinsLeft: 0,
+	scatterPositions: [] as [number, number][], // fixed Scatters, math [row, col]
+	// base-game anticipation (BoardAnticipation.svelte): the Scatters on the board once 2 or more have
+	// landed and no feature has started yet; 0 = none
+	anticipation: 0,
+});
+
+const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row] ?? false;
+const isFullGrid = () => countOpen(stateGame.unlocked) === POSITIONS;
+
+// Portrait: the HTML control bar covers about the bottom 230 units of the main layout, and the
+// Scatter meter and the cascade / feature plaque need about 130 above the board, so the board sits in what is left.
+const PORTRAIT_TOP = 130;
+const PORTRAIT_BOTTOM_BAR = 230;
+const WIDE_BOTTOM_BAR = 0.145;
+const boardCentreY = () => {
+	const height = stateLayoutDerived.mainLayout().height;
+	// Desktop / landscape: the control bar covers about the bottom 14% of the screen. The 14-row board
+	// is centred in what is left above it, so the bottom row is never under the bar.
+	if (stateLayoutDerived.layoutType() !== 'portrait') return (height * (1 - WIDE_BOTTOM_BAR)) / 2;
+	const free = height - PORTRAIT_TOP - PORTRAIT_BOTTOM_BAR - BOARD_SIZES.height;
+	return PORTRAIT_TOP + Math.max(0, free) / 2 + BOARD_SIZES.height / 2;
+};
+
+const boardLayout = () => ({
+	x: stateLayoutDerived.mainLayout().width * 0.5,
+	y: boardCentreY(),
+	anchor: { x: 0.5, y: 0.5 },
+	pivot: { x: BOARD_SIZES.width / 2, y: BOARD_SIZES.height / 2 },
+	...BOARD_SIZES,
+});
+
+// Where the feature plaque (and the spins orb on its left end) sits. Phone: above the board.
+// Desktop / landscape: the board fills the height, so the plaque goes to the right of it, at the top.
+const PLAQUE_W = SYMBOL_SIZE * 6.6;
+const PLAQUE_H = SYMBOL_SIZE * 1.15;
+const ORB_R = SYMBOL_SIZE * 1.1;
+const PLAQUE_GAP = SYMBOL_SIZE * 0.7; // between the board and the plaque on a wide screen
+const plaqueLayout = () => {
+	const b = boardLayout();
+	if (portal()) {
+		// the portal board: right of the board on screen (past the last open row in board space), level
+		// with the board's top edge on screen (its last open column)
+		const { bottom } = viewRows();
+		const cols = seventhOpen() ? COLS : OPEN_COLS;
+		return {
+			x: b.x - b.width / 2 + cols * SYMBOL_SIZE - ORB_R - 6,
+			y: b.y - b.height / 2 + (bottom + 1) * SYMBOL_SIZE + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W / 2,
+		};
+	}
+	if (stateLayoutDerived.layoutType() === 'portrait')
+		return { x: b.x, y: b.y - b.height / 2 - ORB_R - 6 }; // the orb clears the top row
+	// wide screen: beside the board, level with the top of the rows in view (the camera zooms in on them)
+	return {
+		x: b.x + b.width / 2 + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W / 2,
+		y: b.y - b.height / 2 + viewRows().top * SYMBOL_SIZE + ORB_R + 6,
+	};
+};
+
+// --- the camera -----------------------------------------------------------------------------------
+// The layout keeps room for all 14 rows, which left the base game's five rows tiny. So the base game is
+// zoomed in on the rows that are open (growing as cells unlock). In a feature a wide screen does the
+// same, with the feature plaque beside the board in the frame, so a feature that uses five rows fills the
+// screen and the view pulls back as Heaven and Hell open. A phone shows the whole board in a feature:
+// it is as wide as the screen there, so zooming would gain nothing.
+// Camera.svelte applies this to everything board-related; backgrounds and overlays stay put.
+const inFeature = () => stateGame.featureActive || stateGame.gameType === 'freegame';
+/** the rows in view: the open ones, or all of them in a feature on a phone */
+const viewRows = () => {
+	if (inFeature() && stateLayoutDerived.layoutType() === 'portrait')
+		return { top: 0, bottom: ROWS - 1 };
+	let top = ROWS;
+	let bottom = -1;
+	for (const reel of stateGame.unlocked)
+		reel.forEach((open, row) => {
+			if (!open) return;
+			top = Math.min(top, row);
+			bottom = Math.max(bottom, row);
+		});
+	return bottom < 0 ? { top: 0, bottom: ROWS - 1 } : { top, bottom };
+};
+// --- the portal board (wide screens) ------------------------------------------------------------
+// On desktop and phone landscape the board lies on its side: Heaven on the left, Hell on the right and
+// the Earth row a portal down the middle. The board itself is unchanged (cells, neighbours and the math
+// are the same); the camera turns it a quarter turn and every symbol is turned back upright. The 7th
+// column (Six to Heaven only) becomes a row along the top, out of view until it opens.
+const PORTAL_WIDE = true;
+const portal = () =>
+	PORTAL_WIDE && ['desktop', 'landscape'].includes(stateLayoutDerived.layoutType());
+/** the turn the camera gives the board, and the turn a symbol needs to stand upright again */
+const PORTAL_TURN = -Math.PI / 2;
+const uprightTurn = () => (portal() ? -PORTAL_TURN : 0);
+const seventhOpen = () => stateGame.unlocked[COLS - 1]?.some(Boolean) ?? false;
+const cameraPortal = () => {
+	const main = stateLayoutDerived.mainLayout();
+	const board = boardLayout();
+	const { top, bottom } = viewRows();
+	const left = board.x - board.width / 2;
+	const boardTop = board.y - board.height / 2;
+	const cols = seventhOpen() ? COLS : OPEN_COLS;
+	const pad = SYMBOL_SIZE * 0.6;
+	// in a feature the plaque sits right of the board on screen, so the frame makes room for it
+	const extra = inFeature() ? PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W : 0;
+	const across = (bottom - top + 1) * SYMBOL_SIZE + extra + pad * 2; // the rows run across the screen
+	const down = cols * SYMBOL_SIZE + pad * 2; // the columns run down it
+	const areaTop = 6;
+	const areaBottom = main.height * (1 - WIDE_BOTTOM_BAR);
+	return {
+		x: main.width / 2,
+		y: (areaTop + areaBottom) / 2,
+		focusX: left + (cols * SYMBOL_SIZE) / 2,
+		focusY: boardTop + ((top + bottom + 1) / 2) * SYMBOL_SIZE + extra / 2,
+		scale: Math.max(0.5, Math.min(2.3, (main.width - 12) / across, (areaBottom - areaTop) / down)),
+		rotation: PORTAL_TURN,
+	};
+};
+
+const camera = () => {
+	if (portal()) return cameraPortal();
+	const main = stateLayoutDerived.mainLayout();
+	const board = boardLayout();
+	const portrait = stateLayoutDerived.layoutType() === 'portrait';
+	const still = { x: board.x, y: board.y, focusX: board.x, focusY: board.y, scale: 1, rotation: 0 };
+	if (inFeature() && portrait) return still;
+	const { top, bottom } = viewRows();
+	const left = board.x - board.width / 2;
+	const boardTop = board.y - board.height / 2;
+	if (inFeature()) {
+		// a feature on a wide screen: frame the open rows of the whole board width and the plaque beside it
+		const pad = SYMBOL_SIZE * 0.25;
+		const width = board.width + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W;
+		// never shorter than the spins orb and the LAST SPIN line under it
+		const height = Math.max((bottom - top + 1) * SYMBOL_SIZE, ORB_R * 2 + SYMBOL_SIZE * 1.6);
+		const areaTop = 6;
+		const areaBottom = main.height * (1 - WIDE_BOTTOM_BAR);
+		return {
+			x: main.width / 2,
+			y: (areaTop + areaBottom) / 2,
+			focusX: left + width / 2,
+			focusY: boardTop + top * SYMBOL_SIZE + height / 2,
+			scale: Math.max(
+				1,
+				Math.min(
+					2.1,
+					(main.width - 12) / (width + pad * 2),
+					(areaBottom - areaTop) / (height + pad * 2),
+				),
+			),
+			rotation: 0,
+		};
+	}
+	// what must fit: the open rows of the six columns, plus room for the Scatter meter
+	// (beside the board on a wide screen, above it on a phone)
+	const padX = portrait ? SYMBOL_SIZE * 0.3 : SYMBOL_SIZE * 2.3;
+	const padTop = portrait ? SYMBOL_SIZE * 2.5 : SYMBOL_SIZE * 1.5; // room for the meter's "ONE MORE" line
+	const padBottom = SYMBOL_SIZE * 0.5;
+	const width = OPEN_COLS * SYMBOL_SIZE + padX * 2;
+	const height = (bottom - top + 1) * SYMBOL_SIZE + padTop + padBottom;
+	const areaTop = portrait ? 60 : 6;
+	const areaBottom = portrait
+		? main.height - PORTRAIT_BOTTOM_BAR
+		: main.height * (1 - WIDE_BOTTOM_BAR);
+	const scale = Math.max(
+		1,
+		Math.min(portrait ? 1.6 : 2.3, (main.width - 12) / width, (areaBottom - areaTop) / height),
+	);
+	return {
+		x: main.width / 2,
+		y: (areaTop + areaBottom) / 2,
+		focusX: left + (OPEN_COLS * SYMBOL_SIZE) / 2,
+		focusY: boardTop + top * SYMBOL_SIZE - padTop + height / 2,
+		scale,
+		rotation: 0,
+	};
+};
+
+const boardRaw = () =>
+	board.map((reel) => reel.reelState.symbols.map((reelSymbol) => reelSymbol.rawSymbol));
+
+const tumbleBoardCombined = () => {
+	const tumbleBoardCombined = stateGame.tumbleBoardBase.map((tumbleReelBase, reelIndex) => {
+		const tumbleReelAdding = stateGame.tumbleBoardAdding[reelIndex] ?? [];
+		return [...tumbleReelAdding, ...tumbleReelBase];
+	});
+
+	return tumbleBoardCombined;
+};
+
+const scatterLandIndex = () => {
+	if (stateGame.scatterCounter > 5) return 5;
+	if (stateGame.scatterCounter < 1) return 1;
+	return stateGame.scatterCounter as 1 | 2 | 3 | 4 | 5;
+};
+
+const { enhanceBoard } = createEnhanceBoard();
+const enhancedBoard = enhanceBoard({ board: stateGame.board });
+
+// win levels
+
+export const { getWinLevelDataByWinLevelAlias } = createGetWinLevelDataByWinLevelAlias({
+	winLevelMap,
+});
+
+export const stateGameDerived = {
+	onSymbolLand,
+	isUnlocked,
+	isFullGrid,
+	boardLayout,
+	plaqueLayout,
+	viewRows,
+	camera,
+	portal,
+	uprightTurn,
+	boardRaw,
+	tumbleBoardCombined,
+	scatterLandIndex,
+	enhancedBoard,
+	getWinLevelDataByWinLevelAlias,
+};

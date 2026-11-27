@@ -116,15 +116,15 @@ Every template gives a new game only the `base` bet mode. Bonus buys and feature
 Each game's app lives on its own branch. `soul/games/` and `soul/build/` are the same on every branch, but `soul build --install` and `soul check` only reach an app on the branch that has it.
 
 - `santa-paws`: extends `ways`. Its app is on `game/santa-paws`, where soul generates `apps/santa-paws/src/game/config.ts`.
-- `soul-collector`: extends `base`, with values from the Soul Collector math (rev 4). Its app is on `game/soul-collector`, where soul generates `apps/soul-collector/src/game/config.ts` and the app uses the real symbols (on placeholder art until the symbol art exists).
+- `soul-fall`: extends `base`, with values from the Soul Fall math (rev 4). Its app is on `game/soul-fall`, where soul generates `apps/soul-fall/src/game/config.ts` and the app uses the real symbols (on placeholder art until the symbol art exists).
 
 ## Symbol art (Krita → PixiJS)
 
 Paint one file per symbol in `apps/<app>/art/symbols/`, named exactly like the symbol in the game file: `H1.kra`, `S.kra`, … Krita files are read directly (a `.kra` keeps a full-size flattened copy, `mergedimage.png`, which soul uses), so there's no export step. A `.png` works too; if both exist the `.kra` wins.
 
 ```sh
-node soul/cli.mjs art soul-collector            # check only: what's painted, what's missing, what's wrong
-node soul/cli.mjs art soul-collector --install  # copy into the app
+node soul/cli.mjs art soul-fall            # check only: what's painted, what's missing, what's wrong
+node soul/cli.mjs art soul-fall --install  # copy into the app
 ```
 
 `--install` writes `apps/<app>/src/assets/symbols/<SYMBOL>.png` and `apps/<app>/src/game/symbolArt.ts`, a generated PixiJS asset map (`'symbol.H1': { type: 'sprite', src }`) plus `symbolsWithoutArt` and `symbolArtKey(symbol)`, so the app can show painted symbols and keep its placeholders for the rest. Spread it into the app's `assets.ts`: `{ ...symbolArt, ... }`. Same rules as the config: generated files are read-only, a hand-edited `symbolArt.ts` is refused, a rerun with no change touches nothing, and nothing is written while any art has an error.

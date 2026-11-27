@@ -569,7 +569,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/eslint-config-custom
 
-  apps/soul-collector:
+  apps/soul-fall:
     dependencies:
       '@lingui/core':
         specifier: 5.2.0
