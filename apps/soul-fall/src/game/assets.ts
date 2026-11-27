@@ -21,7 +21,7 @@ const soulArt = {
 		src: new URL('../assets/background/cathedral.jpg', import.meta.url).href,
 		preload: true,
 	},
-	// PLACEHOLDER zone pictures, shown behind Heaven / Hell once the whole zone is open (BoardZones)
+	// PLACEHOLDER zone pictures, always behind Heaven / Hell, revealed as their cells open (BoardZones, ZoneFog)
 	'zone.heaven': {
 		type: 'sprite',
 		src: new URL('../assets/zones/zone_heaven.jpg', import.meta.url).href,

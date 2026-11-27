@@ -15,3 +15,5 @@ code-drawn placeholder. Remove it and the drawing comes back. Sizes: READMEART.m
 | `meter_slot_empty` / `meter_slot_lit` | a Scatter meter slot |
 | `zone_heaven_wide` | Heaven's picture for the sideways board |
 | `showpiece_burst` | the showpieces' burst |
+| `fog_heaven` / `fog_hell` | the clouds over Heaven / the smoke over Hell (opaque) |
+| `fog_heaven_wisps` / `fog_hell_wisps` | loose clouds / smoke drifting over them (transparent) |

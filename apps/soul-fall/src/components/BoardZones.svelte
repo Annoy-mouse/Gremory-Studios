@@ -36,13 +36,17 @@
 	// The board's three zones and its locked / open positions (front-end brief, "The board"):
 	//   Heaven rows 0-6: violet-gold glass tiles. Earth row 7: emerald-teal stone with a looping
 	//   energy line. Hell rows 8-13: dark red obsidian. All 98 open: a gold rim glow around the grid.
-	// Locked cells have no frame and no fog: lost souls wander freely through that space, sometimes
-	// flaring into a soul's colour as they graze the open board. When a cell opens a soul is freed and
-	// rises away. Before a feature the souls give a subtle tell (OMEN).
+	// Locked cells have no frame. Heaven's and Hell's pictures are always under the board, veiled by
+	// clouds (Heaven) and smoke (Hell) over the locked space (ZoneFog); each cell that opens burns a soft
+	// hole in the veil, so the pictures show bit by bit and in full only once the whole board is open.
+	// Lost souls wander the locked space, sinking into the fog and surfacing again, sometimes flaring into
+	// a soul's colour as they graze the open board. When a cell opens a soul is freed and rises away.
+	// Before a feature the souls give a subtle tell (OMEN).
 	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
 	import { Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
 	import { soulSfx } from '../game/soulSfx';
 	import { hasArt } from '../game/dropInArt';
+	import ZoneFog from './ZoneFog.svelte';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -68,6 +72,8 @@
 		// near-black, so the red symbols (A, the demon, the red book) stand out on it
 		hell: { fill: 0x1a0507, edge: 0x9c1f1a },
 	};
+	// how much an open tile tints the picture under it (raise it if symbols get hard to read on the art)
+	const TILE_OVER_PICTURE: Record<Zone, number> = { heaven: 0.32, earth: 0.6, hell: 0.5 };
 	const CRACK: Record<Zone, number> = { heaven: 0xffd76a, earth: 0xbfffee, hell: 0xff6a1a };
 	const GHOST: Record<Zone, number> = { heaven: 0xeee4ff, earth: 0xc8fff0, hell: 0xffc2b0 };
 	const GAP = 2;
@@ -188,6 +194,18 @@
 	};
 	const heavenCols = $derived(zoneCols(0, EARTH_ROW));
 	const hellCols = $derived(zoneCols(EARTH_ROW + 1, ROWS));
+	// open, as far as the look goes: a cell waiting for its light or fire to reach it is still shut
+	const shownOpen = (reel: number, row: number) =>
+		context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row);
+	// The pictures are always there under the veil, six columns wide. The 7th column has no veil (it is
+	// the Six to Heaven surprise), so a picture only widens over it once that zone's part of the column
+	// has opened.
+	const seventhShown = (rowFrom: number, rowTo: number) => {
+		for (let row = rowFrom; row < rowTo; row++) if (!shownOpen(COLS - 1, row)) return false;
+		return true;
+	};
+	const heavenPictureCols = $derived(seventhShown(0, EARTH_ROW) ? COLS : OPEN_COLS);
+	const hellPictureCols = $derived(seventhShown(EARTH_ROW + 1, ROWS) ? COLS : OPEN_COLS);
 
 	const waiting = (reel: number, row: number) =>
 		fx.some((f) => f.reel === reel && f.row === row && f.start > now);
@@ -322,8 +340,60 @@
 </script>
 
 <Container>
-	<!-- the locked space: no frames, no fog. Lost souls wander through it; now and then one flares
-	     into a soul's colour as it grazes the open board (a tease). -->
+	<!-- PLACEHOLDER zone pictures: always under the board, veiled by ZoneFog until their cells open.
+	     Heaven is dimmed: Blue Souls have to read against the sky. -->
+	{#if portal}
+		<!-- the portal board turns the board: each picture turns back upright -->
+		<Container
+			x={(heavenPictureCols * S) / 2}
+			y={(EARTH_ROW * S) / 2}
+			rotation={context.stateGameDerived.uprightTurn()}
+		>
+			<Sprite
+				key={hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven'}
+				anchor={0.5}
+				width={EARTH_ROW * S}
+				height={heavenPictureCols * S}
+				alpha={0.55}
+			/>
+		</Container>
+		<Container
+			x={(hellPictureCols * S) / 2}
+			y={cellY(EARTH_ROW + 1) + ((ROWS - EARTH_ROW - 1) * S) / 2}
+			rotation={context.stateGameDerived.uprightTurn()}
+		>
+			<Sprite
+				key="zone.hell"
+				anchor={0.5}
+				width={(ROWS - EARTH_ROW - 1) * S}
+				height={hellPictureCols * S}
+				alpha={0.7}
+			/>
+		</Container>
+	{:else}
+		<Sprite
+			key="zone.heaven"
+			x={0}
+			y={0}
+			width={heavenPictureCols * S}
+			height={EARTH_ROW * S}
+			alpha={0.55}
+		/>
+		<Sprite
+			key="zone.hell"
+			x={0}
+			y={cellY(EARTH_ROW + 1)}
+			width={hellPictureCols * S}
+			height={(ROWS - EARTH_ROW - 1) * S}
+			alpha={0.7}
+		/>
+	{/if}
+
+	<!-- the veil: clouds over Heaven, smoke over Hell, a soft hole burnt for every open cell -->
+	<ZoneFog isOpen={shownOpen} />
+
+	<!-- the locked space: no frames. Lost souls wander through it, sinking into the fog and surfacing
+	     again; now and then one flares into a soul's colour as it grazes the open board (a tease). -->
 	<Graphics
 		draw={(g) => {
 			const om = omen ? Math.min(1, (now - omen.start) / 1800) : 0;
@@ -349,6 +419,12 @@
 				let color = GHOST[zoneOf(row)];
 				let alpha = 0.3 + 0.12 * Math.sin(now / 900 + a1 * 2);
 				let size = S * 0.5;
+				// depth: over the fog a soul slowly sinks into it (dim, a little smaller) and surfaces again
+				if (!overOpen) {
+					const depth = 0.5 + 0.5 * Math.sin((now / 6500) * sp + a3 * 2);
+					alpha *= 0.2 + 0.8 * depth;
+					size *= 0.85 + 0.15 * depth;
+				}
 
 				// the tease: every so often a soul flares into a soul colour for a moment
 				const period = 9000 + 7000 * seed(i, 35);
@@ -436,62 +512,6 @@
 		</Container>
 	{/if}
 
-	<!-- PLACEHOLDER zone pictures: once every Heaven (or Hell) cell is open, its picture shows through the tiles -->
-	{#if heavenCols}
-		<!-- dimmed: Blue Souls have to read against the sky -->
-		{#if portal}
-			<!-- the portal board turns the board: the picture turns back upright (wider than tall) -->
-			<Container
-				x={(heavenCols * S) / 2}
-				y={(EARTH_ROW * S) / 2}
-				rotation={context.stateGameDerived.uprightTurn()}
-			>
-				<Sprite
-					key={hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven'}
-					anchor={0.5}
-					width={EARTH_ROW * S}
-					height={heavenCols * S}
-					alpha={0.55}
-				/>
-			</Container>
-		{:else}
-			<Sprite
-				key="zone.heaven"
-				x={0}
-				y={0}
-				width={heavenCols * S}
-				height={EARTH_ROW * S}
-				alpha={0.55}
-			/>
-		{/if}
-	{/if}
-	{#if hellCols}
-		{#if portal}
-			<Container
-				x={(hellCols * S) / 2}
-				y={cellY(EARTH_ROW + 1) + ((ROWS - EARTH_ROW - 1) * S) / 2}
-				rotation={context.stateGameDerived.uprightTurn()}
-			>
-				<Sprite
-					key="zone.hell"
-					anchor={0.5}
-					width={(ROWS - EARTH_ROW - 1) * S}
-					height={hellCols * S}
-					alpha={0.7}
-				/>
-			</Container>
-		{:else}
-			<Sprite
-				key="zone.hell"
-				x={0}
-				y={cellY(EARTH_ROW + 1)}
-				width={hellCols * S}
-				height={(ROWS - EARTH_ROW - 1) * S}
-				alpha={0.7}
-			/>
-		{/if}
-	{/if}
-
 	{#each Array.from({ length: COLS }) as _, reel}
 		{#each Array.from({ length: ROWS }) as __, row}
 			{#if context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row)}
@@ -503,11 +523,11 @@
 					height={S - GAP}
 					borderRadius={S * 0.12}
 					backgroundColor={TILE[zone].fill}
-					backgroundAlpha={(zone === 'heaven' && heavenCols) || (zone === 'hell' && hellCols)
-						? 0.22
-						: zone === 'hell'
-							? 0.85
-							: 0.6}
+					backgroundAlpha={zone === 'earth'
+						? 0.6
+						: (zone === 'heaven' && heavenCols) || (zone === 'hell' && hellCols)
+							? 0.22
+							: TILE_OVER_PICTURE[zone]}
 					borderColor={TILE[zone].edge}
 					borderWidth={1.5}
 					borderAlpha={0.8}

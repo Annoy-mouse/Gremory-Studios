@@ -21,6 +21,10 @@ export const ART_SLOTS = {
 	'meter.lit': 'meter_slot_lit', // a Scatter meter slot, lit (160 x 160)
 	'zone.heavenWide': 'zone_heaven_wide', // Heaven's picture for the sideways board (1792 x 1536)
 	'showpiece.burst': 'showpiece_burst', // the showpieces' burst (1024 x 1024)
+	'fog.heaven': 'fog_heaven', // the clouds veiling Heaven's locked space, opaque (2048 x 2048)
+	'fog.heavenWisps': 'fog_heaven_wisps', // loose clouds drifting over them, transparent (2048 x 2048)
+	'fog.hell': 'fog_hell', // the smoke veiling Hell's locked space, opaque (2048 x 2048)
+	'fog.hellWisps': 'fog_hell_wisps', // loose smoke drifting over it, transparent (2048 x 2048)
 } as const;
 
 export type ArtSlot = keyof typeof ART_SLOTS;
