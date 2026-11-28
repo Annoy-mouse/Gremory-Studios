@@ -36,6 +36,24 @@ def load(folder, mode):
         return books
 
 
+def load_max_wins(folder, mode):
+    """Every max-win (250,000x) round of a mode: they are rare and spread through the file, so this
+    reads all of it instead of the first 20,000."""
+    plain = os.path.join(folder, f"books_{mode}.json")
+    if os.path.exists(plain):
+        with open(plain, encoding="utf-8") as f:
+            return [b for b in json.load(f) if b["payoutMultiplier"] == 25000000]
+    import zstandard
+
+    out = []
+    with open(os.path.join(folder, f"books_{mode}.jsonl.zst"), "rb") as f:
+        text = io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(f), encoding="utf-8")
+        for line in text:
+            if '"payoutMultiplier": 25000000' in line or '"payoutMultiplier":25000000' in line:
+                out.append(json.loads(line))
+    return out
+
+
 def types(book):
     return {e["type"] for e in book["events"]}
 
@@ -134,7 +152,19 @@ def main(folder):
         ("choicePearlyGates", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "pearly_gates")),
         ("choiceRiverStyx", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "river_styx")),
         ("choiceSixToHeaven", "souls_choice", lambda b: has(b, lambda e: e.get("selectedBranch") == "six_to_heaven")),
-        ("maxWin", "eternal_soul_collect", lambda b: has(b, lambda e: e["type"] == "prism_resolution" and e["cappedFeatureWin"] < e["featureWinAfterPrism"])),
+    ]
+    # max wins: one per way of building up to 250,000x (they come from WINCAP_FLAVOURS in run.py)
+    caps = {m: load_max_wins(folder, m) for m in ("base", "eternal_soul_collect")}
+    spins = lambda b: sum(e["type"] == "featureSpin" for e in b["events"])
+    greens = lambda b: sum(e["type"] == "soul" and e["orb"] == "GREEN" for e in b["events"])
+    max_win_cases = [
+        ("maxWin", "eternal_soul_collect", lambda b: len(prisms(b)) >= 2 and greens(b) >= 1),
+        ("maxWinPrismChain", "base", lambda b: len(prisms(b)) >= 3),
+        ("maxWinGiantPrism", "base", lambda b: any(p >= 30 for p in prisms(b))),
+        ("maxWinGreenStorm", "base", lambda b: greens(b) >= 6),
+        ("maxWinDamnation", "base", lambda b: has(b, lambda e: e["type"] == "judgement" and e["verdict"] == "damnation")),
+        ("maxWinUpgrade", "base", lambda b: upgrade(b, lambda u: u["to"] == "SIX_TO_HEAVEN")),
+        ("maxWinLongHaul", "base", lambda b: spins(b) >= 24),
     ]
     feature_books = {}
     for label, mode, test in cases:
@@ -142,6 +172,14 @@ def main(folder):
         if hit is None:
             print("no book for", label)
             continue
+        feature_books[label] = dict(hit, mode=mode)
+    used = set()
+    for label, mode, test in max_win_cases:
+        hit = next((b for b in caps[mode] if test(b) and b["id"] not in used), None)
+        if hit is None:
+            print("no max win for", label)
+            continue
+        used.add(hit["id"])
         feature_books[label] = dict(hit, mode=mode)
     write_ts("feature_books", feature_books, "one round per feature case (tie-break, upgrade, Black, Prism, Eternal...)")
 

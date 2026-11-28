@@ -136,6 +136,55 @@ HEAVEN_EDGE = 1.10             # Heaven's value counts 10% more on the scales
 MERCY_SPINS = ((2, 0.6), (3, 0.4))
 DAMNATION_MULT = ((2, 0.75), (3, 0.25))
 
+# --- max-win rounds (the "wincap" criteria) ------------------------------------------------------
+# A max-win round is a real feature played "hot": the usual Blue, Golden and Hourglass Souls, Greens,
+# Blacks, Prisms, late Scatters and Judgement, with richer odds, replayed until it reaches the cap
+# without overshooting it absurdly (so the board you see is roughly the board that paid). Each round
+# picks a flavour, so max wins build up in different ways: a chain of Prisms, one giant Prism, a
+# storm of Greens, a Judgement finish, or a long round kept alive by Hourglasses and Black Souls.
+# A round only counts if it shows its flavour (WINCAP_FLAVOUR_SHOWS), and the flavour is picked
+# once per round, so the mix of max wins follows the shares below.
+# Every max-win round pays exactly WINCAP, so none of this changes RTP or hit rates.
+WINCAP_FEATURES = (("SIX_TO_HEAVEN", 0.5), ("PEARLY_GATES", 0.25), ("RIVER_STYX", 0.25))  # base game
+WINCAP_MAX_OVERSHOOT = 4.0     # the uncapped win may be at most 4x the cap
+WINCAP_ATTEMPTS = 4000         # replays allowed to find one
+WINCAP_MIN_SOUL_KINDS = 3      # every max win shows at least three kinds of soul
+# blue values are drawn from BLUE_STEPS [0.2, 0.5, 1, 2, 5, 10, 25, 50, 100, 250, 500]
+_HOT_BLUE = [60, 80, 110, 120, 110, 90, 60, 35, 14, 4, 1.2]
+_RICH_BLUE = [30, 45, 70, 90, 100, 100, 80, 55, 28, 9, 3]
+WINCAP_FLAVOURS = {
+    # name: (share, overrides). Keys: blue_w, purple_share, prism_rate, prism_w (over PRISM_STEPS
+    # [2, 3, 5, 8, 12, 20, 30, 50]), green_cut, green_w (over GREEN_STEPS, same steps), green_targets,
+    # judgement_rate
+    "prism_chain": (0.25, {"blue_w": _HOT_BLUE, "prism_rate": 0.10,
+                           "prism_w": [10, 30, 60, 60, 40, 15, 5, 2]}),
+    "giant_prism": (0.15, {"blue_w": _RICH_BLUE, "prism_rate": 0.035,
+                           "prism_w": [5, 5, 10, 15, 20, 30, 35, 25]}),
+    "green_storm": (0.25, {"blue_w": _HOT_BLUE, "green_cut": 0.45, "green_targets": 8,
+                           "green_w": [80, 120, 120, 90, 50, 25, 10, 4], "prism_rate": 0.05,
+                           "prism_w": [40, 60, 60, 30, 10, 3, 1, 0.5]}),
+    "judgement": (0.15, {"blue_w": _RICH_BLUE, "judgement_rate": 1.0, "prism_rate": 0.06,
+                         "prism_w": [30, 50, 60, 40, 20, 6, 2, 1],
+                         "green_w": [200, 160, 100, 50, 20, 8, 3, 1]}),
+    "long_haul": (0.20, {"blue_w": _HOT_BLUE, "purple_share": 0.045, "prism_rate": 0.06,
+                         "prism_w": [30, 50, 60, 45, 25, 8, 3, 1],
+                         "green_w": [200, 160, 100, 50, 20, 8, 3, 1]}),
+}
+
+
+
+def _events(book, kind, orb=None):
+    return [e for e in book.events if e["type"] == kind and (orb is None or e.get("orb") == orb)]
+
+
+WINCAP_FLAVOUR_SHOWS = {
+    "prism_chain": lambda b: len(_events(b, "soul", "PRISM")) >= 2,
+    "giant_prism": lambda b: any(e["multiplier"] >= 20 for e in _events(b, "soul", "PRISM")),
+    "green_storm": lambda b: len(_events(b, "soul", "GREEN")) >= 5,
+    "judgement": lambda b: bool(_events(b, "judgement")),
+    "long_haul": lambda b: len(_events(b, "featureSpin")) >= 16,
+}
+
 SCATTER = "S"
 
 LOW_SYMBOLS = {"J", "Q", "K", "A"}
@@ -778,9 +827,9 @@ class GameState(BaseGameState):
             orb = "BLUE"
 
         if orb == "BLUE":
-            v = (self.BLUE_HI if force_cap else
-                 rng.choices(self.BLUE_STEPS,
-                             weights=self._blue_weights_for(feature), k=1)[0])
+            v = rng.choices(self.BLUE_STEPS,
+                            weights=self._hot("blue_w") or self._blue_weights_for(feature),
+                            k=1)[0]
             held[pos] = {"orb": "BLUE", "value": round(float(v), 2)}
             book.add_event({"index": seq, "type": "soul", "orb": "BLUE",
                             "position": [pos[0], pos[1]], "value": _c(v),
@@ -895,7 +944,7 @@ class GameState(BaseGameState):
 
             # --- a late Scatter may land and UPGRADE the feature ---------------
             if (scatters is not None and len(scatters) < MAX_SCATTERS
-                    and not force_cap and feature != "ETERNAL_SOUL_COLLECT"
+                    and feature != "ETERNAL_SOUL_COLLECT"
                     and rng.random() < FEATURE_SCATTER_RATES.get(feature, FEATURE_SCATTER_RATE)):
                 cells = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
                          if mask[r][c] and (r, c) not in held
@@ -957,34 +1006,34 @@ class GameState(BaseGameState):
             if free:
                 lo, hi = self.SOULS_PER_SPIN.get(feature, (1, 3))
                 for pos in rng.sample(free, min(len(free), rng.randint(lo, hi))):
-                    roll_o = 0.0 if force_cap else rng.random()
-                    orb = "BLUE" if roll_o < 0.86 - self.PURPLE_SHARE else (
+                    roll_o = rng.random()
+                    purple = self._hot("purple_share") or self.PURPLE_SHARE
+                    orb = "BLUE" if roll_o < 0.86 - purple else (
                         "PURPLE" if roll_o < 0.86 else "GOLDEN")
                     spins_left, seq = self._land_soul(
                         orb, pos, rng, held, mask, book, feature,
                         force_cap, spins_left, seq, allow_golden)
 
             # --- one special roll per spin -----------------------------------
-            if force_cap:
-                prism_count = sum(1 for o in held.values() if o["orb"] == "PRISM")
-                roll = 0.0 if allow_prism and prism_count < 2 else 1.0
-            else:
-                roll = rng.random()
-                # The Black Soul comes when the board is crowded: if fewer cells are free than
-                # the next spin could fill, and spins remain, this spin's special is a Black
-                # Soul. It banks every Blue Soul and reopens their cells, so the board never
-                # sits full with spins still to play.
-                room = sum(1 for r in range(MAX_ROWS) for c in range(MAX_COLS)
-                           if mask[r][c] and (r, c) not in held)
-                if (spins_left > 0 and not earth_bound
-                        and room < self.SOULS_PER_SPIN.get(feature, (1, 3))[1]
-                        and any(o["orb"] == "BLUE" and o["value"] for o in held.values())):
-                    roll = (self.GREEN_CUT + self.BLACK_CUT) / 2
+            prism_rate = self._hot("prism_rate") or self.PRISM_RATE
+            green_cut = self._hot("green_cut") or self.GREEN_CUT
+            # a hot round's wider Green band pushes the Black band up by the same amount
+            black_cut = self.BLACK_CUT + (green_cut - self.GREEN_CUT)
+            roll = rng.random()
+            # The Black Soul comes when the board is crowded: if fewer cells are free than
+            # the next spin could fill, and spins remain, this spin's special is a Black
+            # Soul. It banks every Blue Soul and reopens their cells, so the board never
+            # sits full with spins still to play.
+            room = sum(1 for r in range(MAX_ROWS) for c in range(MAX_COLS)
+                       if mask[r][c] and (r, c) not in held)
+            if (spins_left > 0 and not earth_bound
+                    and room < self.SOULS_PER_SPIN.get(feature, (1, 3))[1]
+                    and any(o["orb"] == "BLUE" and o["value"] for o in held.values())):
+                roll = (green_cut + black_cut) / 2
 
-            if allow_prism and roll < self.PRISM_RATE:
-                pm = (int(self.PRISM_HI) if force_cap else
-                      rng.choices(self.PRISM_STEPS,
-                                  weights=self.PRISM_STEPS_W, k=1)[0])
+            if allow_prism and roll < prism_rate:
+                pm = rng.choices(self.PRISM_STEPS,
+                                 weights=self._hot("prism_w") or self.PRISM_STEPS_W, k=1)[0]
                 spot = self._first_free(mask, held)
                 if spot:
                     held[spot] = {"orb": "PRISM", "value": None, "prism": int(pm)}
@@ -994,16 +1043,17 @@ class GameState(BaseGameState):
                                     "remainingSpins": spins_left})
                     seq += 1
 
-            elif allow_prism and roll < self.PRISM_QUIET_CUT:
+            elif allow_prism and roll < max(self.PRISM_QUIET_CUT, prism_rate):
                 pass
 
-            elif roll < self.GREEN_CUT:
+            elif roll < green_cut:
                 eligible = [p for p, o in held.items() if o["orb"] == "BLUE"]
                 if eligible:
                     m = rng.choices(self.GREEN_STEPS,
-                                    weights=self._green_weights_for(feature), k=1)[0]
-                    targets = rng.sample(eligible, min(self.GREEN_TARGETS_MAX,
-                                                       len(eligible)))
+                                    weights=self._hot("green_w") or self._green_weights_for(feature),
+                                    k=1)[0]
+                    targets = rng.sample(eligible, min(self._hot("green_targets")
+                                                       or self.GREEN_TARGETS_MAX, len(eligible)))
                     affected = []
                     for t in targets:
                         before = held[t]["value"]
@@ -1022,7 +1072,7 @@ class GameState(BaseGameState):
                                     "remainingSpins": spins_left})
                     seq += 1
 
-            elif roll < self.BLACK_CUT:
+            elif roll < black_cut:
                 values = [o["value"] for o in held.values()
                           if o["orb"] == "BLUE" and o["value"]]
                 if values:
@@ -1046,8 +1096,9 @@ class GameState(BaseGameState):
                     seq += 1
 
             # --- Judgement on the last spin -----------------------------------
-            if spins_left == 0 and not force_cap:
-                rate = JUDGEMENT_RATE if not judged else JUDGEMENT_REFIRE
+            if spins_left == 0:
+                rate = (self._hot("judgement_rate") or JUDGEMENT_RATE) if not judged \
+                    else JUDGEMENT_REFIRE
                 if rng.random() < rate:
                     out = self._judgement(rng, held, book, seq, spins_left)
                     if out:
@@ -1065,6 +1116,7 @@ class GameState(BaseGameState):
             combined *= m                    # multiplicative, never additive
         win_after_prism = round(win_before_prism * combined, 2)
         capped = round(min(WINCAP, win_after_prism), 2)
+        book.uncapped_feature_win = win_after_prism
 
         book.add_event({"index": seq, "type": "prism_resolution",
                         "featureWinBeforePrism": _c(win_before_prism),
@@ -1228,8 +1280,45 @@ class GameState(BaseGameState):
         return total, seq + 1
 
     # -- one paid round --------------------------------------------------
+    def _hot(self, key):
+        """A max-win round's override for `key` (None outside max-win rounds: use the normal odds)."""
+        return getattr(self, "_hot_profile", {}).get(key)
+
+    def _wincap_ok(self, book):
+        return (book.payout_multiplier >= int(round(WINCAP * 100))
+                and getattr(book, "uncapped_feature_win", WINCAP) <= WINCAP * WINCAP_MAX_OVERSHOOT)
+
     def _play_round(self, sim, rng=None):
+        """One round. Max-win rounds are replayed (a flavour and, in the base game, a starting
+        feature picked each time) until one reaches the cap without overshooting it absurdly."""
         rng = rng or random.Random()
+        cond = getattr(sim, "conditions", {}) or {}
+        if not cond.get("force_wincap"):
+            self._hot_profile = {}
+            return self._play_round_once(sim, rng)
+        names = list(WINCAP_FLAVOURS)
+        flavour = rng.choices(names, weights=[WINCAP_FLAVOURS[n][0] for n in names], k=1)[0]
+        book = None
+        try:
+            self._hot_profile = WINCAP_FLAVOURS[flavour][1]
+            for attempt in range(WINCAP_ATTEMPTS):
+                c = dict(cond)
+                if c.get("force_feature") == "SIX_TO_HEAVEN":   # the base game's max win
+                    c["force_feature"] = rng.choices([f for f, _ in WINCAP_FEATURES],
+                                                     weights=[w for _, w in WINCAP_FEATURES], k=1)[0]
+                spec = SimpleNamespace(id=getattr(sim, "id", 0),
+                                       criteria=getattr(sim, "criteria", ""), conditions=c)
+                book = self._play_round_once(spec, rng)
+                if (self._wincap_ok(book) and WINCAP_FLAVOUR_SHOWS[flavour](book)
+                        and len({e["orb"] for e in _events(book, "soul")}) >= WINCAP_MIN_SOUL_KINDS):
+                    book.wincap_flavour = flavour
+                    book.wincap_attempts = attempt + 1
+                    break
+        finally:
+            self._hot_profile = {}
+        return book
+
+    def _play_round_once(self, sim, rng):
         crit = getattr(sim, "criteria", "") or ""
         cond = getattr(sim, "conditions", {}) or {}
 
@@ -1452,7 +1541,7 @@ class GameState(BaseGameState):
                 rng, feature, spins, book, inherit_mask=mask,
                 force_cap=cond.get("force_wincap", False), seq=seq,
                 scatter_pos=(list(pos) if feature not in ("ETERNAL_SOUL_COLLECT", "EARTH_BOUND")
-                             and not cond.get("force_wincap") else None),
+                             else None),
                 start_mask=start_mask)
             total = round(total + feat_total, 2)
 
@@ -1571,7 +1660,7 @@ class GameState(BaseGameState):
         if crit == "zero":
             return book.payout_multiplier == 0 and feature is None
         if crit == "wincap":
-            return book.payout_multiplier >= capped
+            return self._wincap_ok(book)
         if crit == "six_to_heaven":
             return feature == "SIX_TO_HEAVEN" and book.payout_multiplier > 0
         if crit in ("soul_collect_3", "soul_collect_4",
@@ -1593,8 +1682,7 @@ class GameState(BaseGameState):
         if crit == "eternal_soul_collect":
             return feature == "ETERNAL_SOUL_COLLECT" and book.payout_multiplier > 0
         if crit == "eternal_soul_collect_wincap":
-            return (feature == "ETERNAL_SOUL_COLLECT"
-                    and book.payout_multiplier >= capped)
+            return feature == "ETERNAL_SOUL_COLLECT" and self._wincap_ok(book)
 
         if crit == "base_blue":
             return (feature is None and getattr(book, "base_souls", 0) > 0

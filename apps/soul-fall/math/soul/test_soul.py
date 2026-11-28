@@ -566,7 +566,7 @@ class TestCaps(unittest.TestCase):
     def test_wincap(self):
         self.assertEqual(R.WINCAP, 250000.0)
 
-    def test_forced_wincap_candidate_uses_full_grid_feature(self):
+    def test_forced_wincap_candidate_is_a_big_feature(self):
         game = fresh()
         distribution = next(
             d for d in R.GameConfig().bet_modes[0].distributions
@@ -575,10 +575,50 @@ class TestCaps(unittest.TestCase):
             SimpleNamespace(id=1, criteria="wincap",
                             conditions=distribution.conditions),
             rng=random.Random(7))
-        self.assertEqual(candidate.triggered_feature, "SIX_TO_HEAVEN")
+        self.assertIn(candidate.triggered_feature, [f for f, _ in R.WINCAP_FEATURES])
         self.assertEqual(candidate.payout_multiplier, int(R.WINCAP * 100))
         self.assertTrue(game._round_satisfies(
             candidate, "wincap", distribution.conditions))
+
+    def _wincap_rounds(self, crit, mode, n):
+        game, d = fresh(), _dist(mode, crit)
+        return game, d, [game._play_round(SimpleNamespace(id=i, criteria=crit, conditions=d.conditions),
+                                          rng=random.Random(500 + i)) for i in range(n)]
+
+    def test_max_wins_have_variety(self):
+        """Max wins are real features: mixed souls and values, several flavours and starting
+        features, never a board of identical top Blue Souls."""
+        for crit, mode in (("wincap", "base"),
+                           ("eternal_soul_collect_wincap", "eternal_soul_collect")):
+            game, d, books = self._wincap_rounds(crit, mode, 40)
+            self.assertGreaterEqual(len({b.wincap_flavour for b in books}), 4)
+            if mode == "base":
+                self.assertGreaterEqual(len({b.triggered_feature for b in books}), 2)
+            for b in books:
+                self.assertTrue(game._round_satisfies(b, crit, d.conditions))
+                self.assertEqual(b.payout_multiplier, int(R.WINCAP * 100))
+                blues = [e["value"] for e in b.events if e["type"] == "soul" and e["orb"] == "BLUE"]
+                self.assertGreaterEqual(len(set(blues)), 5)
+                self.assertLess(blues.count(int(R.GameState.BLUE_HI * 100)), len(blues) / 4)
+                orbs = {e["orb"] for e in b.events if e["type"] == "soul"}
+                self.assertGreaterEqual(len(orbs), 3)
+                self.assertTrue(R.WINCAP_FLAVOUR_SHOWS[b.wincap_flavour](b))
+
+    def test_max_win_overshoot_is_believable(self):
+        for crit, mode in (("wincap", "base"),
+                           ("eternal_soul_collect_wincap", "eternal_soul_collect")):
+            _, _, books = self._wincap_rounds(crit, mode, 25)
+            for b in books:
+                self.assertLessEqual(b.uncapped_feature_win, R.WINCAP * R.WINCAP_MAX_OVERSHOOT)
+
+    def test_hot_odds_only_in_max_win_rounds(self):
+        game = fresh()
+        game._play_round(_spec("buy_soul_collect_4", _dist("soul_collect_4", "buy_soul_collect_4").conditions),
+                         rng=random.Random(3))
+        self.assertIsNone(game._hot("blue_w"))
+        d = _dist("base", "wincap")
+        game._play_round(_spec("wincap", d.conditions), rng=random.Random(3))
+        self.assertIsNone(game._hot("blue_w"))      # cleared again after a max-win round
 
     def test_no_round_cap(self):
         self.assertFalse(hasattr(R, "ROUND_CAP"))

@@ -170,12 +170,90 @@
 />
 
 <Story
-	name="max win cap"
+	name="max win cap (Eternal)"
 	args={templateArgs({
 		skipLoadingScreen: true,
 		data: {},
 		action: async () => {
 			const data = featureBooks['maxWin'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="max win: chain of Prisms"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['maxWinPrismChain'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="max win: one giant Prism"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['maxWinGiantPrism'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="max win: storm of Greens"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['maxWinGreenStorm'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="max win: Damnation finish"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['maxWinDamnation'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="max win: upgrades into Six to Heaven"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['maxWinUpgrade'];
+			await playBet({ ...data, state: data.events });
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="max win: long round"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			const data = featureBooks['maxWinLongHaul'];
 			await playBet({ ...data, state: data.events });
 		},
 	})}
