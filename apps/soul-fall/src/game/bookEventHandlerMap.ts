@@ -270,7 +270,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.mathBoard = bookEvent.board;
 		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
 		eventEmitter.broadcast({ type: 'cascadePlaqueReset' });
-		eventEmitter.broadcast({ type: 'scatterMeterReset' });
 		await stateGameDerived.enhancedBoard.spin({
 			revealEvent: {
 				index: bookEvent.index,
@@ -281,7 +280,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		});
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
 		stateGame.scatterCount = bookEvent.scatterPositions.length;
-		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: stateGame.scatterCount });
 		anticipate(stateGame.scatterCount);
 	},
 
@@ -298,7 +296,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// a cascade win only clicks once the round has reached 1x the bet; below that it is quiet
 		if (bookEvent.runningRoundPayout >= 100)
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
-		// a soul rises from each winning cluster into the Scatter meter (change list item 7)
+		// a soul rises from each winning cluster and drifts away (change list item 7)
 		eventEmitter.broadcast({ type: 'soulWisps', clusters: bookEvent.wins.map((w) => w.positions) });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
 		await Promise.all([
@@ -332,7 +330,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			for (const p of bookEvent.positions) hold(p, { orb: 'SCATTER' });
 			stateGame.scatterCount = bookEvent.scatterCount;
 			eventEmitter.broadcast({ type: 'soundOnce', name: SCATTER_LAND_SOUND_MAP[5] });
-			eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: bookEvent.scatterCount });
 			await beat(450);
 			const up = bookEvent.upgrade;
 			if (!up) return;
@@ -366,14 +363,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			await beat(up.fullGrid ? 700 : 1000);
 			return;
 		}
-		// the cascade board already holds the new Scatters: play their land and fill the meter
+		// the cascade board already holds the new Scatters: play their land
 		for (const p of bookEvent.positions) slotSymbol(p).symbolState = 'land';
 		stateGame.scatterCount = bookEvent.scatterCount;
 		soulSfx('scatter_ping'); // replaces the sample's rising Scatter stops
 		// the Scatter is a still picture now, so its landing gets a gold burst and a small jolt
 		eventEmitter.broadcast({ type: 'scatterBurst', positions: bookEvent.positions });
 		shakeBoard(2.5, 220);
-		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: bookEvent.scatterCount });
 		const reached = bookEvent.scatterCount >= 3 && stateGame.anticipation < 3;
 		anticipate(bookEvent.scatterCount);
 		await wait(turbo() ? 150 : 450);
@@ -666,7 +662,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	// Resuming a round: rebuild the board as it stood (no animation), then carry on.
 	// Resume (change list item 11): the events already played are replayed silently (soulReplay.ts), so
-	// the board, the open cells, the Scatter meter and, mid-feature, the held souls, banked totals and
+	// the board, the open cells and, mid-feature, the held souls, banked totals and
 	// spins left are all back; then the rest of the round plays on.
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
 		const round = replayRound(bookEvent.bookEvents);
@@ -686,7 +682,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			gameType: round.featureActive ? 'freegame' : 'basegame',
 		});
 		stateGameDerived.enhancedBoard.settle(toEngineBoard(round.board));
-		eventEmitter.broadcast({ type: 'scatterMeterUpdate', count: round.scatterCount });
 		// back mid-feature: the feature's quiet bed plays again, as it did before the cut
 		if (round.featureActive) featureBed(true);
 		if (!round.featureActive && round.running > 0) {

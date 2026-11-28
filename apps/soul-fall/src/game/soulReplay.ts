@@ -1,6 +1,6 @@
 // Soul Fall: rebuild a round's state from its book events (change list item 11, resume).
 // When a player comes back to a round that was cut off, the events already played are replayed here,
-// silently, so the board, the open cells, the Scatter meter and, in a feature, every held soul, the
+// silently, so the board, the open cells and, in a feature, every held soul, the
 // banked Black Soul totals and the spins left are all back as they were.
 //
 // It follows the same rules as bookEventHandlerMap.ts, one event at a time (step), and

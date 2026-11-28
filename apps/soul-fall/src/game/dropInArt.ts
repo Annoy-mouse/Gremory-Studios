@@ -17,8 +17,6 @@ export const ART_SLOTS = {
 	'earth.portal': 'earth_portal', // the Earth portal strip, long side up (256 x 1792)
 	'feature.plaque': 'feature_plaque', // the feature plaque (1680 x 300)
 	'spins.orb': 'spins_orb', // the spins orb (512 x 512)
-	'meter.empty': 'meter_slot_empty', // a Scatter meter slot, empty (160 x 160)
-	'meter.lit': 'meter_slot_lit', // a Scatter meter slot, lit (160 x 160)
 	'zone.heavenWide': 'zone_heaven_wide', // Heaven's picture for the sideways board (1792 x 1536)
 	'showpiece.burst': 'showpiece_burst', // the showpieces' burst (1024 x 1024)
 	'fog.heaven': 'fog_heaven', // the clouds veiling Heaven's locked space, opaque (2048 x 2048)

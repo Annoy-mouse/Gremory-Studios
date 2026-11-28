@@ -8,7 +8,6 @@ import type { EmitterEventBoardAnticipation } from '../components/BoardAnticipat
 import type { EmitterEventBoardSpotlight } from '../components/BoardSpotlight.svelte';
 import type { EmitterEventFeatureOverlay } from '../components/FeatureOverlay.svelte';
 import type { EmitterEventSoulLayer } from '../components/SoulLayer.svelte';
-import type { EmitterEventScatterMeter } from '../components/ScatterMeter.svelte';
 import type { EmitterEventClusterWinAmounts } from '../components/ClusterWinAmounts.svelte';
 import type { EmitterEventTumbleBoard } from '../components/TumbleBoard.svelte';
 import type { EmitterEventTumbleWinAmount } from '../components/TumbleWinAmount.svelte';
@@ -26,7 +25,6 @@ export type EmitterEventGame =
 	| EmitterEventBoardFrame
 	| EmitterEventBoardZones
 	| EmitterEventCascadePlaque
-	| EmitterEventScatterMeter
 	| EmitterEventFeatureOverlay
 	| EmitterEventBoardAnticipation
 	| EmitterEventBoardSpotlight

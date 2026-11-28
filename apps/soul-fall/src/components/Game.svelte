@@ -27,7 +27,6 @@
 	import BoardGlow from './BoardGlow.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
-	import ScatterMeter from './ScatterMeter.svelte';
 	import FeaturePlaque from './FeaturePlaque.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
@@ -105,7 +104,6 @@
 				<FeaturePlaque />
 				<SpinsOrb />
 				<SoulWisps />
-				<ScatterMeter />
 				<Anticipations />
 				<TumbleWinAmount />
 				<GlobalMultiplier />

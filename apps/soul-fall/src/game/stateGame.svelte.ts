@@ -108,7 +108,7 @@ const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row
 const isFullGrid = () => countOpen(stateGame.unlocked) === POSITIONS;
 
 // Portrait: the HTML control bar covers about the bottom 230 units of the main layout, and the
-// Scatter meter and the cascade / feature plaque need about 130 above the board, so the board sits in what is left.
+// cascade / feature plaque needs about 130 above the board, so the board sits in what is left.
 const PORTRAIT_TOP = 130;
 const PORTRAIT_BOTTOM_BAR = 230;
 const WIDE_BOTTOM_BAR = 0.145;
@@ -248,10 +248,9 @@ const camera = () => {
 			rotation: 0,
 		};
 	}
-	// what must fit: the open rows of the six columns, plus room for the Scatter meter
-	// (beside the board on a wide screen, above it on a phone)
+	// what must fit: the open rows of the six columns, plus room around them for the plaque and orb
 	const padX = portrait ? SYMBOL_SIZE * 0.3 : SYMBOL_SIZE * 2.3;
-	const padTop = portrait ? SYMBOL_SIZE * 2.5 : SYMBOL_SIZE * 1.5; // room for the meter's "ONE MORE" line
+	const padTop = portrait ? SYMBOL_SIZE * 2.5 : SYMBOL_SIZE * 1.5;
 	const padBottom = SYMBOL_SIZE * 0.5;
 	const width = OPEN_COLS * SYMBOL_SIZE + padX * 2;
 	const height = (bottom - top + 1) * SYMBOL_SIZE + padTop + padBottom;

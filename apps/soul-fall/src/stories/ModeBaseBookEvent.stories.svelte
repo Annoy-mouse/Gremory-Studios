@@ -35,7 +35,7 @@
 	</StoryGameTemplate>
 {/snippet}
 
-<!-- the opening 30 positions; this example has 2+ Scatters, so the meter fills -->
+<!-- the opening 30 positions; this example has 2+ Scatters -->
 <Story
 	name="reveal"
 	args={templateArgs({
@@ -79,7 +79,7 @@
 	{template}
 />
 
-<!-- a late Scatter lands on a refill; the meter fills -->
+<!-- a late Scatter lands on a refill -->
 <Story
 	name="scatterLanding"
 	args={templateArgs({
