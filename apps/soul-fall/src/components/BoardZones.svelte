@@ -43,10 +43,11 @@
 	// a soul's colour as they graze the open board. When a cell opens a soul is freed and rises away.
 	// Before a feature the souls give a subtle tell (OMEN).
 	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
-	import { Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
+	import { BaseSprite, Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
 	import { soulSfx } from '../game/soulSfx';
 	import { hasArt } from '../game/dropInArt';
-	import ZoneFog from './ZoneFog.svelte';
+	import ZoneFog, { VEIL_END_FADE } from './ZoneFog.svelte';
+	import * as PIXI from 'pixi.js';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -204,6 +205,27 @@
 		for (let row = rowFrom; row < rowTo; row++) if (!shownOpen(COLS - 1, row)) return false;
 		return true;
 	};
+	// the pictures fade out over the board's far ends like the veil over them, so they never end in a
+	// hard line either (a thin top-to-bottom strip, stretched across the board)
+	const pictureFade = (() => {
+		const px = 24;
+		const c = document.createElement('canvas');
+		c.width = 2;
+		c.height = ROWS * px;
+		const g2 = c.getContext('2d')!;
+		const end = VEIL_END_FADE * px;
+		const grad = g2.createLinearGradient(0, 0, 0, c.height);
+		const stop = end / c.height;
+		grad.addColorStop(0, '#000');
+		grad.addColorStop(stop * 0.4, '#555');
+		grad.addColorStop(stop, '#fff');
+		grad.addColorStop(1 - stop, '#fff');
+		grad.addColorStop(1 - stop * 0.4, '#555');
+		grad.addColorStop(1, '#000');
+		g2.fillStyle = grad;
+		g2.fillRect(0, 0, 2, c.height);
+		return PIXI.Texture.from(c);
+	})();
 	const heavenPictureCols = $derived(seventhShown(0, EARTH_ROW) ? COLS : OPEN_COLS);
 	const hellPictureCols = $derived(seventhShown(EARTH_ROW + 1, ROWS) ? COLS : OPEN_COLS);
 
@@ -342,52 +364,62 @@
 <Container>
 	<!-- PLACEHOLDER zone pictures: always under the board, veiled by ZoneFog until their cells open.
 	     Heaven is dimmed: Blue Souls have to read against the sky. -->
-	{#if portal}
-		<!-- the portal board turns the board: each picture turns back upright -->
-		<Container
-			x={(heavenPictureCols * S) / 2}
-			y={(EARTH_ROW * S) / 2}
-			rotation={context.stateGameDerived.uprightTurn()}
-		>
+	<Container>
+		{#if portal}
+			<!-- the portal board turns the board: each picture turns back upright -->
+			<Container
+				x={(heavenPictureCols * S) / 2}
+				y={(EARTH_ROW * S) / 2}
+				rotation={context.stateGameDerived.uprightTurn()}
+			>
+				<Sprite
+					key={hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven'}
+					anchor={0.5}
+					width={EARTH_ROW * S}
+					height={heavenPictureCols * S}
+					alpha={0.55}
+				/>
+			</Container>
+			<Container
+				x={(hellPictureCols * S) / 2}
+				y={cellY(EARTH_ROW + 1) + ((ROWS - EARTH_ROW - 1) * S) / 2}
+				rotation={context.stateGameDerived.uprightTurn()}
+			>
+				<Sprite
+					key="zone.hell"
+					anchor={0.5}
+					width={(ROWS - EARTH_ROW - 1) * S}
+					height={hellPictureCols * S}
+					alpha={0.7}
+				/>
+			</Container>
+		{:else}
 			<Sprite
-				key={hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven'}
-				anchor={0.5}
-				width={EARTH_ROW * S}
-				height={heavenPictureCols * S}
+				key="zone.heaven"
+				x={0}
+				y={0}
+				width={heavenPictureCols * S}
+				height={EARTH_ROW * S}
 				alpha={0.55}
 			/>
-		</Container>
-		<Container
-			x={(hellPictureCols * S) / 2}
-			y={cellY(EARTH_ROW + 1) + ((ROWS - EARTH_ROW - 1) * S) / 2}
-			rotation={context.stateGameDerived.uprightTurn()}
-		>
 			<Sprite
 				key="zone.hell"
-				anchor={0.5}
-				width={(ROWS - EARTH_ROW - 1) * S}
-				height={hellPictureCols * S}
+				x={0}
+				y={cellY(EARTH_ROW + 1)}
+				width={hellPictureCols * S}
+				height={(ROWS - EARTH_ROW - 1) * S}
 				alpha={0.7}
 			/>
-		</Container>
-	{:else}
-		<Sprite
-			key="zone.heaven"
-			x={0}
+		{/if}
+		<BaseSprite
+			texture={pictureFade}
+			x={-S * 2}
 			y={0}
-			width={heavenPictureCols * S}
-			height={EARTH_ROW * S}
-			alpha={0.55}
+			width={(COLS + 4) * S}
+			height={ROWS * S}
+			isMask
 		/>
-		<Sprite
-			key="zone.hell"
-			x={0}
-			y={cellY(EARTH_ROW + 1)}
-			width={hellPictureCols * S}
-			height={(ROWS - EARTH_ROW - 1) * S}
-			alpha={0.7}
-		/>
-	{/if}
+	</Container>
 
 	<!-- the veil: clouds over Heaven, smoke over Hell, a soft hole burnt for every open cell -->
 	<ZoneFog isOpen={shownOpen} />

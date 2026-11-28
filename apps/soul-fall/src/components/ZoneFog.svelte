@@ -1,3 +1,9 @@
+<script lang="ts" module>
+	/** how far (in cells) the veil and the pictures under it fade out at the board's far ends (the top of
+	 * Heaven, the bottom of Hell), so neither ends in a hard line against the cathedral */
+	export const VEIL_END_FADE = 1.6;
+</script>
+
 <script lang="ts">
 	// The veil over the board's locked space: clouds over Heaven, smoke over Hell. Heaven's and Hell's
 	// pictures are always there underneath (BoardZones); every open cell burns a soft hole in the veil, so
@@ -37,7 +43,7 @@
 	const CLOSE_MS = 1400; // the veil rolls back in (slower: it should feel like weather, not a reset)
 	const HOLE_SOLID = 0.6; // fully clear out to this far from the cell's middle (in cells)
 	const HOLE_SOFT = 0.9; // ...fading back to fog by here: open neighbours merge, corners stay round
-	const SIDE = 0.6; // the veil reaches this far past the board's sides (in cells), fading out
+	const SIDE = 1.2; // the veil reaches this far past the board's sides (in cells), fading out
 	const PX = 24; // mask pixels per cell: the mask is stretched smooth, so it needs few
 	const OVERSCAN = 0.12; // fog pictures are this much bigger than their zone, so the drift never shows an edge
 
@@ -45,10 +51,29 @@
 	const x0 = getSymbolX(0) - S / 2 - SIDE * S;
 	const areaW = (OPEN_COLS + SIDE * 2) * S;
 	const areaH = ROWS * S;
-	// each zone's fog reaches half a row into the Earth row, under the (always open) Earth holes, so the
-	// two veils meet without a seam
-	const heavenBox = { y: 0, h: (EARTH_ROW + 0.5) * S };
-	const hellBox = { y: (EARTH_ROW + 0.5) * S, h: (ROWS - EARTH_ROW - 0.5) * S };
+	// the two veils overlap across the Earth row and Hell's smoke fades in over Heaven's clouds there
+	// (BLEND rows either side of the Earth row's middle), so beside the board, where no hole covers the
+	// join, they melt into each other instead of meeting in a straight line
+	const BLEND = 1.6;
+	const mid = (EARTH_ROW + 0.5) * S;
+	const heavenBox = { y: 0, h: mid + BLEND * S };
+	const hellBox = { y: mid - BLEND * S, h: ROWS * S - (mid - BLEND * S) };
+	const hellFade = (() => {
+		const c = document.createElement('canvas');
+		c.width = 2;
+		c.height = 64;
+		const g = c.getContext('2d')!;
+		// covers all of Hell's veil: the ramp is its top part, the rest stays solid
+		const ramp = (BLEND * 2 * S) / hellBox.h;
+		const grad = g.createLinearGradient(0, 0, 0, 64);
+		grad.addColorStop(0, '#000');
+		grad.addColorStop(ramp * 0.5, '#808080');
+		grad.addColorStop(ramp, '#fff');
+		grad.addColorStop(1, '#fff');
+		g.fillStyle = grad;
+		g.fillRect(0, 0, 2, 64);
+		return PIXI.Texture.from(c);
+	})();
 
 	// --- the mask ------------------------------------------------------------------------------------
 	const maskW = Math.round((OPEN_COLS + SIDE * 2) * PX);
@@ -71,18 +96,28 @@
 		mctx.globalCompositeOperation = 'source-over';
 		mctx.fillStyle = '#fff';
 		mctx.fillRect(0, 0, maskW, maskH);
-		// past the board's sides the fog thins out to nothing
+		// past the board's sides, and over the last rows at its far ends, the fog thins out to nothing
+		// (an eased fade: a straight one still reads as an edge)
+		const fade = (x0: number, y0: number, x1: number, y1: number) => {
+			const g = mctx.createLinearGradient(x0, y0, x1, y1);
+			g.addColorStop(0, 'rgba(0,0,0,1)');
+			g.addColorStop(0.4, 'rgba(0,0,0,0.55)');
+			g.addColorStop(0.75, 'rgba(0,0,0,0.15)');
+			g.addColorStop(1, 'rgba(0,0,0,0)');
+			mctx.fillStyle = g;
+			mctx.fillRect(
+				Math.min(x0, x1),
+				Math.min(y0, y1),
+				Math.abs(x1 - x0) || maskW,
+				Math.abs(y1 - y0) || maskH,
+			);
+		};
 		const side = SIDE * PX;
-		const l = mctx.createLinearGradient(0, 0, side, 0);
-		l.addColorStop(0, 'rgba(0,0,0,1)');
-		l.addColorStop(1, 'rgba(0,0,0,0)');
-		mctx.fillStyle = l;
-		mctx.fillRect(0, 0, side, maskH);
-		const r = mctx.createLinearGradient(maskW, 0, maskW - side, 0);
-		r.addColorStop(0, 'rgba(0,0,0,1)');
-		r.addColorStop(1, 'rgba(0,0,0,0)');
-		mctx.fillStyle = r;
-		mctx.fillRect(maskW - side, 0, side, maskH);
+		const end = VEIL_END_FADE * PX;
+		fade(0, 0, side, 0);
+		fade(maskW, 0, maskW - side, 0);
+		fade(0, 0, 0, end);
+		fade(0, maskH, 0, maskH - end);
 		// a soft hole per open cell
 		for (let reel = 0; reel < COLS; reel++) {
 			for (let row = 0; row < ROWS; row++) {
@@ -287,7 +322,11 @@
 
 <Container>
 	{@render zone(heavenBox, tex.heaven, tex.heavenWisps, 0)}
-	{@render zone(hellBox, tex.hell, tex.hellWisps, 2.4)}
+	<Container>
+		{@render zone(hellBox, tex.hell, tex.hellWisps, 2.4)}
+		<!-- Hell's smoke fades in across the Earth row; below that it is solid -->
+		<BaseSprite texture={hellFade} x={x0} y={hellBox.y} width={areaW} height={hellBox.h} isMask />
+	</Container>
 	<!-- white = fog, black = open (the mask is stretched over the whole veil) -->
 	<BaseSprite texture={maskTexture} x={x0} y={0} width={areaW} height={areaH} isMask />
 </Container>
