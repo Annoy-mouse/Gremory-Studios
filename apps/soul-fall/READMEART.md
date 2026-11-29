@@ -71,10 +71,13 @@ Links repeat along the chain, so one link of each kind is enough.
 
 | Piece | Ratio | Paint at | Now |
 |---|---|---|---|
-| Desktop / sideways phone | 2039 : 1000 | 3840 × 1884 (2560 × 1256 at least) | cathedral, 768 × 1376: too small for wide screens |
-| Phone held upright | 1242 : 2208 | 1242 × 2208 at least | cathedral, 768 × 1376: too small |
+| One upright background for every screen | 1884 : 3840 | 1884 × 3840 (Heaven at the top, Hell at the bottom) | **done**: `art/background/soul_base_background.kra` |
 
-Keep the middle of each background quiet: the board sits there.
+On a phone it stands upright behind the board. On a wide screen the board lies sideways (Heaven on the
+left), so the game turns the same picture a quarter turn: its top goes to the left. It always covers
+the screen, so a little of its edges is cut off on very tall or very wide screens. To update it, save
+the Krita file and export a 1440-wide JPG to `src/assets/background/soul_base_background.jpg`, or send
+it to Claude. Keep the middle quiet: the board sits there.
 
 ## Where things show
 

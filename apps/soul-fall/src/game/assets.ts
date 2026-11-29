@@ -15,10 +15,11 @@ const soulArt = {
 		src: new URL('../assets/souls/GOLDEN.png', import.meta.url).href,
 	},
 	'soul.PRISM': { type: 'sprite', src: new URL('../assets/souls/PRISM.png', import.meta.url).href },
-	// PLACEHOLDER background (Background.svelte): Heaven's windows above, Hell's crack below
+	// background (Background.svelte): Jessica's Heaven light above, Hell fire below
+	// (source: art/background/soul_base_background.kra)
 	background: {
 		type: 'sprite',
-		src: new URL('../assets/background/cathedral.jpg', import.meta.url).href,
+		src: new URL('../assets/background/soul_base_background.jpg', import.meta.url).href,
 		preload: true,
 	},
 	// PLACEHOLDER zone pictures, always behind Heaven / Hell, revealed as their cells open (BoardZones, ZoneFog)

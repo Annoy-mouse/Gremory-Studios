@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	/** how far (in cells) the veil and the pictures under it fade out at the board's far ends (the top of
-	 * Heaven, the bottom of Hell), so neither ends in a hard line against the cathedral */
+	 * Heaven, the bottom of Hell), so neither ends in a hard line against the background */
 	export const VEIL_END_FADE = 1.6;
 </script>
 
