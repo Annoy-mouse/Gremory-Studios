@@ -384,6 +384,44 @@
 			.fill({ color, alpha });
 		g.circle(...T(0, h * 0.12), w * 0.45).fill({ color: 0xffffff, alpha: alpha * 0.8 });
 	};
+	// The lost souls are Jessica's painted souls (assets.ts `soul.wanderBlue` / `soul.wanderGold`): the
+	// blue one wanders, the gold one shows when a soul flares gold (the Golden tease, a gold tell). Other
+	// colours tint the blue soul toward that colour until those souls have art of their own. Falls back to
+	// the drawn wisp if the pictures haven't loaded.
+	const GOLDS = new Set([0xffd54a, 0xffe9a0]);
+	const lighten = (color: number, k: number) => {
+		const ch = (shift: number) => {
+			const c = (color >> shift) & 0xff;
+			return Math.round(c + (255 - c) * k) << shift;
+		};
+		return ch(16) | ch(8) | ch(0);
+	};
+	const soul = (
+		g: any,
+		x: number,
+		y: number,
+		h: number,
+		color: number,
+		alpha: number,
+		phase: number,
+		plain = false,
+	) => {
+		const gold = GOLDS.has(color);
+		const tex = context.stateApp.loadedAssets?.[
+			gold ? 'soul.wanderGold' : 'soul.wanderBlue'
+		] as any;
+		if (!tex) return wisp(g, x, y, h, color, alpha, phase);
+		// the painted body sits a little below the picture's middle (its tail rises above it)
+		const D = h * 1.9;
+		const bob = Math.sin(phase * 0.35) * h * 0.04;
+		const tint = gold || plain ? 0xffffff : lighten(color, 0.55);
+		g.save();
+		g.translateTransform(x, y + bob);
+		if (portal) g.rotateTransform(Math.PI / 2); // upright on screen on the sideways board
+		g.setFillStyle({ alpha });
+		g.texture(tex, tint, -D / 2, -D * 0.625, D, D);
+		g.restore();
+	};
 	const locked = (reel: number, row: number) => !context.stateGameDerived.isUnlocked(reel, row);
 </script>
 
@@ -451,8 +489,9 @@
 	<!-- the veil: clouds over Heaven, smoke over Hell, a soft hole burnt for every open cell -->
 	<ZoneFog isOpen={shownOpen} />
 
-	<!-- the locked space: no frames. Lost souls wander through it, sinking into the fog and surfacing
-	     again; now and then one flares into a soul's colour as it grazes the open board (a tease). -->
+	<!-- the locked space: no frames. Lost souls (Jessica's blue soul) wander through it, sinking into the
+	     fog and surfacing again; now and then one flares into a soul's colour as it grazes the open board
+	     (a tease), turning into the gold soul for a Golden tease. -->
 	<Graphics
 		draw={(g) => {
 			const om = omen ? Math.min(1, (now - omen.start) / 1800) : 0;
@@ -511,7 +550,16 @@
 						}
 					}
 				}
-				wisp(g, x, y, size, color, Math.min(0.95, alpha), now / 260 + a1);
+				soul(
+					g,
+					x,
+					y,
+					size,
+					color,
+					Math.min(0.95, alpha),
+					now / 260 + a1,
+					color === GHOST[zoneOf(row)],
+				);
 			}
 		}}
 	/>
@@ -706,7 +754,7 @@
 					const y = cy(f.row) - S * 0.9 * t;
 					const c = GHOST[zoneOf(f.row)];
 					const a = 0.75 * (1 - t);
-					wisp(g, x, y, S * (0.5 + 0.15 * t), c, a, now / 120);
+					soul(g, x, y, S * (0.5 + 0.15 * t), c, a, now / 120, true);
 				}
 			}}
 		/>

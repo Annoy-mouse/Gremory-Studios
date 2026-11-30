@@ -15,6 +15,16 @@ const soulArt = {
 		src: new URL('../assets/souls/GOLDEN.png', import.meta.url).href,
 	},
 	'soul.PRISM': { type: 'sprite', src: new URL('../assets/souls/PRISM.png', import.meta.url).href },
+	// Jessica's plain souls (no figure) for the lost souls drifting in and out of the fog (BoardZones):
+	// sources art/souls/gold_soul.kra and blue_soul.kra
+	'soul.wanderGold': {
+		type: 'sprite',
+		src: new URL('../assets/souls/wander_gold.png', import.meta.url).href,
+	},
+	'soul.wanderBlue': {
+		type: 'sprite',
+		src: new URL('../assets/souls/wander_blue.png', import.meta.url).href,
+	},
 	// background (Background.svelte): Jessica's Heaven light above, Hell fire below
 	// (source: art/background/soul_base_background.kra)
 	background: {
