@@ -2,6 +2,7 @@
 	// The big-win title (BIG WIN and above), drawn in code in Soul Fall's own look: slow rays of
 	// light, the tier's name in gold and the amount counting up under it. PLACEHOLDER until the win
 	// scenes are painted; it replaces the sample game's coin-and-banner animation.
+	import { TITLE_FONT } from '../game/fonts';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
@@ -57,7 +58,7 @@
 			fill: 0xffe39a,
 			fontSize: SYMBOL_SIZE * 1.5,
 			fontWeight: '900',
-			fontFamily: 'Georgia, "Times New Roman", serif',
+			fontFamily: TITLE_FONT,
 			letterSpacing: 4,
 			stroke: { color: 0x3a1c05, width: 8 },
 			dropShadow: { color: 0xffb040, blur: 18, distance: 0, alpha: 0.9 },

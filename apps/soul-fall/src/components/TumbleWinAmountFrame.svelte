@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import type { Snippet } from 'svelte';
 
 	import { BitmapText, Container, Sprite, type Sizes } from 'pixi-svelte';
@@ -35,7 +36,7 @@
 		anchor={0.5}
 		y={-TITLE_HEIGHT * 0.025}
 		text="TUMBLE WIN"
-		style={{ fontFamily: 'gold', fontSize: TITLE_HEIGHT * 0.45 }}
+		style={{ ...GOLD_TEXT, fontSize: TITLE_HEIGHT * 0.45 }}
 	/>
 </Container>
 

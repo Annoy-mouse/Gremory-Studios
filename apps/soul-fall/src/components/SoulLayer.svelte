@@ -25,6 +25,7 @@
 <script lang="ts">
 	// The held souls of a feature, drawn over the board cells (state: stateGame.souls, kept by the book
 	// handlers). Lives inside the board container, so positions match BoardZones' cells.
+	import { TEXT_FONT } from '../game/fonts';
 	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
@@ -166,7 +167,7 @@
 						fill: c.color,
 						fontSize: SYMBOL_SIZE * (c.big ? 0.5 : 0.4),
 						fontWeight: '900',
-						fontFamily: 'Arial',
+						fontFamily: TEXT_FONT,
 						stroke: { color: 0x0a0614, width: 5 },
 					}}
 				/>

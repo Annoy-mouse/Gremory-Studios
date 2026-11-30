@@ -27,9 +27,17 @@
 		// the feature's end: prisms, then the total counts up
 		| { type: 'featureEnd'; before: number; prisms: number[]; after: number; capped: number }
 		// Soul's Choice: the mystery card, before the spin
-		| { type: 'soulsChoice'; branch: 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven' }
+		| {
+				type: 'soulsChoice';
+				branch: 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
+		  }
 		// Judgement (math rev 5): the scales weigh Heaven against Hell on a feature's last spin
-		| { type: 'judgement'; verdict: 'mercy' | 'damnation'; addedSpins?: number; multiplier?: number };
+		| {
+				type: 'judgement';
+				verdict: 'mercy' | 'damnation';
+				addedSpins?: number;
+				multiplier?: number;
+		  };
 </script>
 
 <script lang="ts">
@@ -43,6 +51,7 @@
 	//   six_to_heaven              -> the pans fill evenly, the scales hold level, then split in half.
 	// A 5-Scatter tie-break in a feature plays the same scales before its title.
 	// PLACEHOLDER LOOK: dark veil, gold text and code-drawn shapes until the art exists.
+	import { TITLE_FONT, TEXT_FONT } from '../game/fonts';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
 	import { Container, Rectangle, Text } from 'pixi-svelte';
@@ -68,22 +77,26 @@
 		PRISM: 'Multiplies the whole win',
 	};
 	const PRISM_FEATURES = ['PEARLY_GATES', 'RIVER_STYX', 'SIX_TO_HEAVEN', 'ETERNAL_SOUL_COLLECT'];
-	const soulsOf = (feature: string): OrbKind[] => feature === 'EARTH_BOUND' ? ['BLUE'] : [
-		'BLUE',
-		'PURPLE',
-		...(feature === 'ETERNAL_SOUL_COLLECT' ? [] : (['GOLDEN'] as OrbKind[])), // every cell is open
-		'GREEN',
-		'BLACK',
-		...(PRISM_FEATURES.includes(feature) ? (['PRISM'] as OrbKind[]) : []),
-	];
-	const SAMPLE: Record<string, { value?: number; spins?: number; opened?: number; mult?: number }> = {
-		BLUE: { value: 500 },
-		PURPLE: { spins: 2 },
-		GOLDEN: { opened: 5 },
-		GREEN: { mult: 3 },
-		BLACK: { stored: 0 } as never,
-		PRISM: { mult: 5 },
-	};
+	const soulsOf = (feature: string): OrbKind[] =>
+		feature === 'EARTH_BOUND'
+			? ['BLUE']
+			: [
+					'BLUE',
+					'PURPLE',
+					...(feature === 'ETERNAL_SOUL_COLLECT' ? [] : (['GOLDEN'] as OrbKind[])), // every cell is open
+					'GREEN',
+					'BLACK',
+					...(PRISM_FEATURES.includes(feature) ? (['PRISM'] as OrbKind[]) : []),
+				];
+	const SAMPLE: Record<string, { value?: number; spins?: number; opened?: number; mult?: number }> =
+		{
+			BLUE: { value: 500 },
+			PURPLE: { spins: 2 },
+			GOLDEN: { opened: 5 },
+			GREEN: { mult: 3 },
+			BLACK: { stored: 0 } as never,
+			PRISM: { mult: 5 },
+		};
 
 	const context = getContext();
 
@@ -308,7 +321,12 @@
 					<Text
 						anchor={0.5}
 						text="?"
-						style={{ fill: 0xf5e3a3, fontSize: W * 0.22, fontWeight: '900', fontFamily: 'Arial' }}
+						style={{
+							fill: 0xf5e3a3,
+							fontSize: W * 0.22,
+							fontWeight: '900',
+							fontFamily: TITLE_FONT,
+						}}
 					/>
 				</Container>
 			{:else if panel.kind === 'scales'}
@@ -325,7 +343,7 @@
 					anchor={0.5}
 					y={-W * 0.22}
 					text="FEATURE WIN"
-					style={{ fill: 0xf5e3a3, fontSize: W * 0.08, fontWeight: '900', fontFamily: 'Arial' }}
+					style={{ fill: 0xf5e3a3, fontSize: W * 0.08, fontWeight: '900', fontFamily: TITLE_FONT }}
 				/>
 				<Text
 					anchor={0.5}
@@ -334,7 +352,7 @@
 						fill: 0xffffff,
 						fontSize: W * 0.12,
 						fontWeight: '900',
-						fontFamily: 'Arial',
+						fontFamily: TEXT_FONT,
 						stroke: { color: 0x5a2a8a, width: 6 },
 					}}
 				/>
@@ -346,7 +364,7 @@
 							.slice(0, prismShown)
 							.map((m) => `×${m}`)
 							.join('  ') || ' '}
-						style={{ fill: 0xff9ae6, fontSize: W * 0.06, fontWeight: '800', fontFamily: 'Arial' }}
+						style={{ fill: 0xff9ae6, fontSize: W * 0.06, fontWeight: '800', fontFamily: TEXT_FONT }}
 					/>
 				{/if}
 				{#if panel.capped && prismShown === panel.prisms.length}
@@ -354,7 +372,7 @@
 						anchor={0.5}
 						y={W * 0.24}
 						text="MAX WIN"
-						style={{ fill: 0xffcf6a, fontSize: W * 0.06, fontWeight: '900', fontFamily: 'Arial' }}
+						style={{ fill: 0xffcf6a, fontSize: W * 0.06, fontWeight: '900', fontFamily: TEXT_FONT }}
 					/>
 				{/if}
 			{:else}
@@ -366,7 +384,7 @@
 						fill: 0xf5e3a3,
 						fontSize: W * 0.09,
 						fontWeight: '900',
-						fontFamily: 'Arial',
+						fontFamily: TEXT_FONT,
 						align: 'center',
 						wordWrap: true,
 						wordWrapWidth: W,
@@ -380,7 +398,7 @@
 						fill: 0xffffff,
 						fontSize: W * 0.06,
 						fontWeight: '800',
-						fontFamily: 'Arial',
+						fontFamily: TEXT_FONT,
 						align: 'center',
 						wordWrap: true,
 						wordWrapWidth: W,
@@ -391,7 +409,7 @@
 						anchor={0.5}
 						y={W * 0.13}
 						text={panel.note}
-						style={{ fill: 0x9fe0ff, fontSize: W * 0.04, fontWeight: '700', fontFamily: 'Arial' }}
+						style={{ fill: 0x9fe0ff, fontSize: W * 0.04, fontWeight: '700', fontFamily: TEXT_FONT }}
 					/>
 				{/if}
 				{#if panel.souls}
@@ -404,7 +422,13 @@
 								anchor={{ x: 0, y: 0.5 }}
 								x={30}
 								text={`${orb === 'PURPLE' ? 'HOURGLASS' : orb}\n${SOUL_LINES[orb]}`}
-								style={{ fill: 0xf5e3a3, fontSize: 15, fontWeight: '700', fontFamily: 'Arial', lineHeight: 18 }}
+								style={{
+									fill: 0xf5e3a3,
+									fontSize: 15,
+									fontWeight: '700',
+									fontFamily: TEXT_FONT,
+									lineHeight: 18,
+								}}
 							/>
 						</Container>
 					{/each}

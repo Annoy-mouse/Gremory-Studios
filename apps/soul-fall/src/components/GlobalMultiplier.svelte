@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import { Tween } from 'svelte/motion';
 
 	import {
@@ -93,7 +94,7 @@
 							anchor={0.5}
 							text={`${Math.round(previousMultiplier.current)}×`}
 							style={{
-								fontFamily: 'gold',
+								...GOLD_TEXT,
 								fontSize: SYMBOL_SIZE * 5.2,
 							}}
 						/>
@@ -103,7 +104,7 @@
 							anchor={0.5}
 							text={`${multiplier}×`}
 							style={{
-								fontFamily: 'gold',
+								...GOLD_TEXT,
 								fontSize: SYMBOL_SIZE * 5.2,
 							}}
 						/>

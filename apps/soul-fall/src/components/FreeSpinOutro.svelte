@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import { Sprite, SpineProvider, SpineTrack, SpineSlot } from 'pixi-svelte';
 	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
@@ -84,7 +85,7 @@
 								<ResponsiveBitmapText
 									anchor={{ x: 0.5, y: 0.5 }}
 									style={{
-										fontFamily: 'gold',
+										...GOLD_TEXT,
 										fontSize: sizes.width * 0.15,
 									}}
 									text={bookEventAmountToCurrencyString(countUpAmount)}

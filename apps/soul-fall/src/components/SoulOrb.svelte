@@ -2,6 +2,7 @@
 	// One held soul on the board (front-end brief, "Soul orbs"): pops in when it lands, pulses when it
 	// activates, and draws its number on the lower third. PLACEHOLDER LOOK: coloured discs drawn in code
 	// until the orb Spines exist.
+	import { TEXT_FONT } from '../game/fonts';
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut, cubicOut } from 'svelte/easing';
@@ -291,7 +292,7 @@
 							? D * 0.26
 							: D * 0.32,
 			fontWeight: '800',
-			fontFamily: 'Arial',
+			fontFamily: TEXT_FONT,
 		}}
 	/>
 </Container>

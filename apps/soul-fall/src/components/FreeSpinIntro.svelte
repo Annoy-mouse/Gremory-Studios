@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import { CanvasSizeRectangle } from 'components-layout';
 	import { stateUrlDerived } from 'state-shared';
 	import { FadeContainer } from 'components-pixi';
@@ -65,7 +66,7 @@
 						anchor={{ x: 0.5, y: 0.5 }}
 						text={freeSpinsFromEvent}
 						style={{
-							fontFamily: 'gold',
+							...GOLD_TEXT,
 							fontSize: sizes.width * 0.15,
 							fontWeight: 'bold',
 						}}

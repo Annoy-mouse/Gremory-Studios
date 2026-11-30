@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import { Tween } from 'svelte/motion';
 
 	import { SpineProvider, SpineTrack, SpineSlot } from 'pixi-svelte';
@@ -49,7 +50,7 @@
 		<ResponsiveBitmapText
 			anchor={0.5}
 			style={{
-				fontFamily: 'gold',
+				...GOLD_TEXT,
 				fontSize: 0.65 * SYMBOL_SIZE,
 			}}
 			text={bookEventAmountToCurrencyString(amount.current)}

@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+	import { TEXT_FONT, GOLD_TEXT } from '../game/fonts';
 	import { Container, Text } from 'pixi-svelte';
 	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
@@ -75,7 +76,7 @@
 										fill: 0xffffff,
 										fontSize: SYMBOL_SIZE * 1.25,
 										fontWeight: '900',
-										fontFamily: 'Arial',
+										fontFamily: TEXT_FONT,
 										stroke: { color: 0x2a1446, width: 7 },
 										dropShadow: { color: 0xc9a6ff, blur: 12, distance: 0, alpha: 0.9 },
 									}}
@@ -88,7 +89,7 @@
 									context.stateLayoutDerived.mainLayout().scale}
 								text={bookEventAmountToCurrencyString(countUpAmount)}
 								style={{
-									fontFamily: 'gold',
+									...GOLD_TEXT,
 									fontSize: SYMBOL_SIZE,
 									align: 'center',
 									fontWeight: 'bold',

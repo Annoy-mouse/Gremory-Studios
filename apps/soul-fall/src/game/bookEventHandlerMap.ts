@@ -259,6 +259,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		Object.assign(stateGame, {
 			scatterCount: 0,
 			anticipation: 0,
+			roundPayout: 0,
 			heavenWin: 0,
 			hellWin: 0,
 			feature: undefined,
@@ -284,6 +285,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
+		stateGame.roundPayout = bookEvent.runningRoundPayout;
 		for (const win of bookEvent.wins) {
 			const side = sideOf(win.positions);
 			if (side === 'heaven') stateGame.heavenWin += win.win;
@@ -599,6 +601,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	baseSoul: async (bookEvent: BookEventOfType<'baseSoul'>) => {
 		const e = bookEvent;
 		hold(e.position, { orb: 'BLUE', value: e.value });
+		stateGame.roundPayout = e.runningRoundPayout;
 		const big = e.value >= 2000;
 		const small = e.value < 100;
 		soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);

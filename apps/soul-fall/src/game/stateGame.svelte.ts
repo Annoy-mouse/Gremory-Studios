@@ -89,6 +89,7 @@ export const stateGame = $state({
 	// the round so far, in the math's own terms (bookEventHandlerMap.ts keeps these up to date)
 	mathBoard: null as (string | null)[][] | null,
 	scatterCount: 0,
+	roundPayout: 0, // x100 bet, the round's win so far in the base game (runningRoundPayout); the HUD adds the feature's on top
 	heavenWin: 0, // x100, from clusters mostly above the Earth row (picks Mega/Epic's Heaven or Hell version)
 	hellWin: 0,
 	feature: undefined as string | undefined,

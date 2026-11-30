@@ -47,7 +47,11 @@
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardSpotlight from './BoardSpotlight.svelte';
 
+	import { loadFonts } from '../game/fonts';
+
 	const context = getContext();
+	// the game's fonts (Cinzel) must be in before any text is drawn: Pixi bakes text with whatever font is loaded
+	const fontsReady = loadFonts();
 
 	onMount(() => {
 		context.stateLayout.showLoadingScreen = true;
@@ -67,105 +71,107 @@
 	});
 </script>
 
-<App>
-	<EnableSound />
-	<EnableHotkey />
-	<EnableGameActor />
-	<EnablePixiExtension />
+{#await fontsReady then}
+	<App>
+		<EnableSound />
+		<EnableHotkey />
+		<EnableGameActor />
+		<EnablePixiExtension />
 
-	<Background />
+		<Background />
 
-	{#if context.stateLayout.showLoadingScreen}
-		<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
-	{:else}
-		<ResumeBet />
-		<!--
-			The reason why <Sound /> is rendered after clicking the loading screen:
-			"Autoplay with sound is allowed if: The user has interacted with the domain (click, tap, etc.)."
-			Ref: https://developer.chrome.com/blog/autoplay
-		-->
-		<Sound />
+		{#if context.stateLayout.showLoadingScreen}
+			<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
+		{:else}
+			<ResumeBet />
+			<!--
+				The reason why <Sound /> is rendered after clicking the loading screen:
+				"Autoplay with sound is allowed if: The user has interacted with the domain (click, tap, etc.)."
+				Ref: https://developer.chrome.com/blog/autoplay
+			-->
+			<Sound />
 
-		<MainContainer>
-			<Camera>
-				<BoardGlow />
-				<BoardFrame />
-			</Camera>
-		</MainContainer>
+			<MainContainer>
+				<Camera>
+					<BoardGlow />
+					<BoardFrame />
+				</Camera>
+			</MainContainer>
 
-		<MainContainer>
-			<MultiplierGrid />
-		</MainContainer>
+			<MainContainer>
+				<MultiplierGrid />
+			</MainContainer>
 
-		<MainContainer>
-			<Camera>
-				<Board />
-				<SpinsOrb />
-				<SoulWisps />
-				<Anticipations />
-				<TumbleWinAmount />
-				<GlobalMultiplier />
-			</Camera>
-		</MainContainer>
+			<MainContainer>
+				<Camera>
+					<Board />
+					<SpinsOrb />
+					<SoulWisps />
+					<Anticipations />
+					<TumbleWinAmount />
+					<GlobalMultiplier />
+				</Camera>
+			</MainContainer>
 
-		<MainContainer>
-			<Camera>
-				<TumbleBoard />
-				<ClusterWinAmounts />
-			</Camera>
-		</MainContainer>
+			<MainContainer>
+				<Camera>
+					<TumbleBoard />
+					<ClusterWinAmounts />
+				</Camera>
+			</MainContainer>
 
-		<!-- the showpieces' spotlight: above every symbol, so the board darkens around the one cell -->
-		<MainContainer>
-			<Camera>
-				<BoardContainer>
-					<BoardSpotlight />
-				</BoardContainer>
-			</Camera>
-		</MainContainer>
+			<!-- the showpieces' spotlight: above every symbol, so the board darkens around the one cell -->
+			<MainContainer>
+				<Camera>
+					<BoardContainer>
+						<BoardSpotlight />
+					</BoardContainer>
+				</Camera>
+			</MainContainer>
 
-		<!-- tap to finish: a tap anywhere on the game while a round plays ends it quickly (game/skip.ts) -->
-		<OnPressFullScreen onpress={() => requestSkip()} />
-		<FeatureOverlay />
-		<Win />
-		<FreeSpinIntro />
-		{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
-			<FreeSpinCounter />
+			<!-- tap to finish: a tap anywhere on the game while a round plays ends it quickly (game/skip.ts) -->
+			<OnPressFullScreen onpress={() => requestSkip()} />
+			<FeatureOverlay />
+			<Win />
+			<FreeSpinIntro />
+			{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
+				<FreeSpinCounter />
+			{/if}
+			<FreeSpinOutro />
+			<Transition />
 		{/if}
-		<FreeSpinOutro />
-		<Transition />
+	</App>
+
+	<!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
+	{#if !context.stateLayout.showLoadingScreen}
+		<EngineHud
+			info={stateUrlDerived.social() || stateConfig.jurisdiction.socialCasino
+				? SOUL_FALL_HUD_INFO_SOCIAL
+				: SOUL_FALL_HUD_INFO}
+			bonusExtras={SOUL_FALL_BONUS_EXTRAS}
+			historyKey="soul-fall-history"
+			stopOnFeature
+			onadapter={(a) => (hud = a)}
+			resume={resumeState.prompt}
+		/>
 	{/if}
-</App>
 
-<!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
-{#if !context.stateLayout.showLoadingScreen}
-	<EngineHud
-		info={stateUrlDerived.social() || stateConfig.jurisdiction.socialCasino
-			? SOUL_FALL_HUD_INFO_SOCIAL
-			: SOUL_FALL_HUD_INFO}
-		bonusExtras={SOUL_FALL_BONUS_EXTRAS}
-		historyKey="soul-fall-history"
-		stopOnFeature
-		onadapter={(a) => (hud = a)}
-		resume={resumeState.prompt}
-	/>
-{/if}
+	<Modals>
+		{#snippet version()}
+			<GameVersion version="0.1.0" />
+		{/snippet}
+	</Modals>
 
-<Modals>
-	{#snippet version()}
-		<GameVersion version="0.1.0" />
-	{/snippet}
-</Modals>
-
-<style>
-	/* the canvas laid out inline left a 5px text-baseline gap under it: the page grew past the window and scrollbars
-	   appeared in the Stake viewer (as in Santa Paws) */
-	:global(#storybook-root canvas),
-	:global(body > div canvas) {
-		display: block;
-	}
-	/* the game never scrolls: no scrollbars in the Storybook viewer */
-	:global(body.sb-show-main) {
-		overflow: hidden;
-	}
-</style>
+	<style>
+		/* the canvas laid out inline left a 5px text-baseline gap under it: the page grew past the window and scrollbars
+		   appeared in the Stake viewer (as in Santa Paws) */
+		:global(#storybook-root canvas),
+		:global(body > div canvas) {
+			display: block;
+		}
+		/* the game never scrolls: no scrollbars in the Storybook viewer */
+		:global(body.sb-show-main) {
+			overflow: hidden;
+		}
+	</style>
+{/await}

@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 
@@ -71,7 +72,7 @@
 			: bookEventAmountToCurrencyString(props.win.result)}
 		anchor={0.5}
 		style={{
-			fontFamily: 'gold',
+			...GOLD_TEXT,
 			fontSize: SYMBOL_SIZE * 0.5,
 		}}
 	/>

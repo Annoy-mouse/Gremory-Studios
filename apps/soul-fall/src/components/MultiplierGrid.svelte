@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import { BitmapText, Container, SpineProvider, SpineTrack } from 'pixi-svelte';
 
 	import BoardContainer from './BoardContainer.svelte';
@@ -53,7 +54,7 @@
 								}}
 								text={`${multiplier} X`}
 								style={{
-									fontFamily: 'gold',
+									...GOLD_TEXT,
 									fontSize: SYMBOL_SIZE * 0.5,
 									letterSpacing: -5,
 								}}

@@ -14,13 +14,16 @@
 	// - Last spin: the glass turns red and pulses.
 	// One or two digits fit: the number shrinks for 10+.
 	// PLACEHOLDER LOOK: drawn in code until Jessica's vial art exists (drop-in `spins_vial`, dropInArt.ts).
+	import { TEXT_FONT } from '../game/fonts';
 	import { Tween } from 'svelte/motion';
 	import { cubicIn, cubicOut, backOut } from 'svelte/easing';
 	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
 	import { hasArt } from '../game/dropInArt';
 
+	import { stateBet } from 'state-shared';
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
+	import { featureRunningTotal } from '../game/soulFeature';
 
 	const context = getContext();
 	const s = context.stateGame;
@@ -133,6 +136,14 @@
 		}
 	});
 
+	// The HUD's Win shows the round's running total during a feature (the vial shows only spins): the base
+	// game's win so far plus the feature's (banked Black totals + Blue Souls on the board), before Prisms.
+	// The feature end (Prisms) and the round's setTotalWin then set the final amount as usual.
+	$effect(() => {
+		if (!s.featureActive) return;
+		stateBet.winBookEventAmount = s.roundPayout + featureRunningTotal(s.souls, s.banked);
+	});
+
 	const red = $derived(last || (s.featureActive && shown === 0));
 	const glow = $derived(red ? 0.5 + 0.5 * Math.sin(beat * Math.PI * 2) : 0);
 	// the heartbeat (last 2 spins): a double thump in the orb, faster on the last spins
@@ -209,7 +220,7 @@
 						fill: red ? 0xf09a6a : SAND,
 						fontSize,
 						fontWeight: '900',
-						fontFamily: 'Georgia, serif',
+						fontFamily: TEXT_FONT,
 						stroke: { color: SAND_DARK, width: VW * 0.04 },
 						dropShadow: { color: 0x000000, alpha: 0.6, blur: 3, distance: 2, angle: Math.PI / 2 },
 					}}
@@ -282,7 +293,7 @@
 						fill: 0xffe39a,
 						fontSize: VW * 0.42,
 						fontWeight: '900',
-						fontFamily: 'Georgia, serif',
+						fontFamily: TEXT_FONT,
 						stroke: { color: 0x2a1446, width: 3 },
 					}}
 				/>

@@ -3,6 +3,7 @@
 	// light above, Hell's fire below); souls drift up and down over it and the scales of judgement hang in
 	// the middle with a soul on each pan. Title above, loading bar below.
 	// PLACEHOLDER LOOK: scales, souls and title drawn in code until the cover art exists (art brief: LOGO, LOADING).
+	import { TITLE_FONT, TEXT_FONT } from '../game/fonts';
 	import { Container, Graphics, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
@@ -132,7 +133,7 @@
 		fill: 0xffe9a8,
 		fontSize: U * 0.2,
 		fontWeight: '900',
-		fontFamily: 'Georgia, "Times New Roman", serif',
+		fontFamily: TITLE_FONT,
 		letterSpacing: U * 0.035,
 		stroke: { color: 0x3a2206, width: U * 0.012 },
 		dropShadow: { color: 0xffc94a, alpha: 0.55, blur: U * 0.05, distance: 0 },
@@ -147,7 +148,7 @@
 		fill: 0xffe9a8,
 		fontSize: U * 0.1,
 		fontWeight: '900',
-		fontFamily: 'Georgia, "Times New Roman", serif',
+		fontFamily: TITLE_FONT,
 		letterSpacing: U * 0.02,
 		stroke: { color: 0x3a2206, width: U * 0.008 },
 		dropShadow: { color: 0xffc94a, alpha: 0.5, blur: U * 0.04, distance: 0 },
@@ -161,7 +162,7 @@
 	style={{
 		fill: 0xcfc3e8,
 		fontSize: U * 0.034,
-		fontFamily: 'Georgia, serif',
+		fontFamily: TEXT_FONT,
 		letterSpacing: U * 0.012,
 	}}
 />
@@ -191,7 +192,7 @@
 			fill: 0xffe9a8,
 			fontSize: U * 0.05,
 			fontWeight: '700',
-			fontFamily: 'Georgia, serif',
+			fontFamily: TEXT_FONT,
 			letterSpacing: U * 0.02,
 			stroke: { color: 0x3a2206, width: 3 },
 		}}

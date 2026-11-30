@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+	import { GOLD_TEXT } from '../game/fonts';
 	import { MainContainer } from 'components-layout';
 	import { FadeContainer } from 'components-pixi';
 
@@ -72,7 +73,7 @@
 			<BitmapText
 				text={'FREE SPIN'}
 				style={{
-					fontFamily: 'gold',
+					...GOLD_TEXT,
 					fontSize,
 					wordWrap: false,
 				}}
@@ -83,7 +84,7 @@
 				{...counterPosition}
 				anchor={{ x: 0.5, y: 0 }}
 				style={{
-					fontFamily: 'gold',
+					...GOLD_TEXT,
 					fontSize,
 				}}
 				onresize={(sizes) => (counterSizes = sizes)}

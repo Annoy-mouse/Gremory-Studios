@@ -8,6 +8,7 @@
 	// Cascade multiplier plaque on the top bar, x1 to x6 (front-end brief): an "increase" pulse when it
 	// goes up, and the "max" state with flames at x6 (the math's CASCADE_MULT_CAP).
 	// PLACEHOLDER LOOK: gold-trimmed dark plate, text and a flame glow drawn in code until the art exists.
+	import { TEXT_FONT } from '../game/fonts';
 	import { Container, Rectangle, Text } from 'pixi-svelte';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
@@ -67,7 +68,7 @@
 				fill: isMax ? 0xffcf6a : 0xf5e3a3,
 				fontSize: H * 0.62,
 				fontWeight: '800',
-				fontFamily: 'Arial',
+				fontFamily: TEXT_FONT,
 			}}
 		/>
 	</Container>
