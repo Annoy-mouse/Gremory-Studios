@@ -5,7 +5,6 @@
 	import { OnHotkey } from 'components-shared';
 
 	import { getContext } from '../game/context';
-	import TransitionAnimation from './TransitionAnimation.svelte';
 	import CoverArt from './CoverArt.svelte';
 
 	type Props = {
@@ -19,8 +18,15 @@
 	let loadingType = $state<'start' | 'transition'>('start');
 </script>
 
-<!-- the cover, with the loading bar and then the invitation to start -->
-<FadeContainer show={loadingType === 'start'}>
+<!-- the cover, with the loading bar and then the invitation to start. Pressing to start fades it out
+     over the background, then the game appears (the mining sample's falling-rock transition was removed). -->
+<FadeContainer
+	show={loadingType === 'start'}
+	duration={500}
+	oncomplete={() => {
+		if (loadingType === 'transition') props.onloaded();
+	}}
+>
 	<MainContainer>
 		<CoverArt progress={appContext.stateApp.loadingProgress} loaded={context.stateApp.loaded} />
 	</MainContainer>
@@ -31,8 +37,3 @@
 	<OnHotkey hotkey="Space" onpress={() => (loadingType = 'transition')} />
 	<OnPressFullScreen onpress={() => (loadingType = 'transition')} />
 {/if}
-
-<!-- transition between the loading screen and the game -->
-<FadeContainer show={loadingType === 'transition'}>
-	<TransitionAnimation oncomplete={props.onloaded} />
-</FadeContainer>

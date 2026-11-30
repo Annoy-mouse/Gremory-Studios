@@ -39,7 +39,7 @@
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
 	import FreeSpinCounter from './FreeSpinCounter.svelte';
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
-	import Transition from './Transition.svelte';
+	import SoulTransition from './SoulTransition.svelte';
 	import { preloadSoulSfx } from '../game/soulSfx';
 	import { requestSkip } from '../game/skip';
 	import { OnPressFullScreen } from 'components-layout';
@@ -138,7 +138,8 @@
 				<FreeSpinCounter />
 			{/if}
 			<FreeSpinOutro />
-			<Transition />
+			<!-- into and out of a feature: above everything, so the scene changes unseen -->
+			<SoulTransition />
 		{/if}
 	</App>
 

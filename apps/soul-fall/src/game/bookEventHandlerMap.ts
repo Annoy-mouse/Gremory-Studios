@@ -73,8 +73,12 @@ const presentWin = async (amount: number) => {
 	if (winLevelData.type !== 'big') {
 		const name = smallWinSound(amount / 100);
 		if (name) eventEmitter.broadcast({ type: 'soundOnce', name });
+		// a win of 1x or more holds a moment on the board before the next spin can start
+		if (amount >= 100) await wait(turbo() ? 150 : 500);
 		return;
 	}
+	// a breath before the banner: the board goes still, then the win lands
+	await wait(turbo() ? 150 : 600);
 	// Mega / Epic come in a Heaven and a Hell version; kept for the win-scene art (not drawn yet)
 	stateGame.winScene = winSceneFor(level, {
 		feature: stateGame.feature,
@@ -171,6 +175,20 @@ const callout = (position: MathPosition, text: string, color: number, big = fals
 /** a soul with no free cell to sit on (Green / Black, position null) beams from the board's middle */
 const BOARD_MIDDLE: MathPosition = [7, 3];
 const beat = (base: number) => wait(turbo() ? base * 0.4 : base);
+/** the Scatters on the open board, [row, col] */
+const scatterCells = (): MathPosition[] =>
+	(stateGame.mathBoard ?? []).flatMap((row, r) =>
+		row.flatMap((symbol, c) =>
+			symbol === 'S' && stateGameDerived.isUnlocked(c, r) ? [[r, c] as MathPosition] : [],
+		),
+	);
+/** the light a feature's transition blooms in */
+const toneOf = (feature: string) =>
+	feature === 'RIVER_STYX'
+		? 'hell'
+		: feature === 'PEARLY_GATES' || feature === 'SIX_TO_HEAVEN'
+			? 'heaven'
+			: 'soul';
 
 /**
  * A showpiece (the late Scatter drop, the ladder climb): the camera leans in on the cell, the board
@@ -233,6 +251,8 @@ export const jumpToResult = (skipped: BookEvent[]) => {
 	stateGame.anticipation = 0;
 	stateGame.gameType = 'basegame';
 	pendingUnlock = [];
+	// a transition cut off mid-way must not leave the screen covered
+	eventEmitter.broadcast({ type: 'soulTransitionReveal' });
 	eventEmitter.broadcast({ type: 'boardOmen', feature: undefined });
 	const last = _.findLast(skipped, (e) => e.type === 'reveal' || e.type === 'cascade') as
 		| BookEventOfType<'reveal'>
@@ -324,6 +344,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await explode(bookEvent.removed);
 		flushUnlock();
 		await fall(bookEvent.board, bookEvent.removed);
+		// the board settles before the next win is read, so each step of a chain lands as its own moment
+		// (longer while 2+ Scatters are on the board: every fresh symbol could be the next one)
+		await beat(260 * slow());
 	},
 
 	scatterLanding: async (bookEvent: BookEventOfType<'scatterLanding'>) => {
@@ -399,8 +422,32 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.anticipation = 0; // the wait is over
 		eventEmitter.broadcast({ type: 'boardOmen' });
 		eventEmitter.broadcast({ type: 'boardFlash', strength: 0.8 });
+		// the Scatters that won it celebrate together, and the moment is let to land
+		const scatters = scatterCells();
+		if (scatters.length) {
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_scatter_win' });
+			await eventEmitter.broadcastAsync({
+				type: 'boardWithAnimateSymbols',
+				symbolPositions: scatters.map(toSlot),
+			});
+			await beat(450);
+		}
+		// into the feature: the screen sinks into its light, the scene changes unseen, then clears
+		await eventEmitter.broadcastAsync({ type: 'soulTransitionCover', tone: toneOf(bookEvent.feature) });
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 		stateGame.feature = bookEvent.feature;
+		stateGame.gameType = 'freegame'; // the background dims for the feature scene
+		stateGame.featureActive = true; // the camera frames the feature
+		featureBed(true);
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'jng_intro_fs' });
+		// the feature's cells (run.py), set unseen: Soul Collect 3 plays on the opening 30, Earth Bound on
+		// the Earth row only (the grid-opening features open theirs on screen, below)
+		if (bookEvent.feature === 'SOUL_COLLECT_3')
+			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+		if (bookEvent.earthOnly) eventEmitter.broadcast({ type: 'boardEarthOnly' });
+		// held under the cover until the camera has reframed the board (Camera.svelte eases for 700 ms)
+		await beat(750);
+		await eventEmitter.broadcastAsync({ type: 'soulTransitionReveal' });
 		await eventEmitter.broadcastAsync({
 			type: 'featureIntro',
 			feature: bookEvent.feature,
@@ -411,12 +458,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			columns: bookEvent.columns,
 			earthOnly: bookEvent.earthOnly,
 		});
-		// the feature's cells (run.py): Soul Collect 3 plays on the opening 30, Six to Heaven on all 98 (the only
-		// feature that opens the 7th column), Eternal on the six columns (84), Earth Bound on the Earth row only, the rest keep what the base round opened; Pearly Gates
-		// then opens all of Heaven (light pours down) and River Styx all of Hell (fire rises)
-		if (bookEvent.feature === 'SOUL_COLLECT_3')
-			eventEmitter.broadcast({ type: 'boardUnlockReset' });
-		if (bookEvent.earthOnly) eventEmitter.broadcast({ type: 'boardEarthOnly' });
+		// the rest of the feature's cells open on screen: Six to Heaven all 98 (the only feature that opens
+		// the 7th column), Eternal the six columns (84), the rest keep what the base round opened; Pearly
+		// Gates then opens all of Heaven (light pours down) and River Styx all of Hell (fire rises)
 		if (bookEvent.fullGrid)
 			eventEmitter.broadcast({ type: 'boardUnlockAll', columns: bookEvent.columns });
 		if (bookEvent.openedPositions?.length)
@@ -435,10 +479,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		);
 		stateGame.banked = 0;
 		stateGame.spinsLeft = bookEvent.remainingSpins;
-		stateGame.gameType = 'freegame'; // the background cross-fades to the feature scene
-		stateGame.featureActive = true;
-		featureBed(true);
-		await beat(400);
+		// let the opened board be seen before the first spin
+		await beat(700);
 	},
 
 	featureSpin: async (bookEvent: BookEventOfType<'featureSpin'>) => {
@@ -453,7 +495,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'soundOnce',
 			name: last ? 'sfx_scatter_reveal' : 'sfx_reel_stop_1',
 		});
-		await beat(last ? 750 : 450);
+		// each respin is its own moment, and the closing spins (the heartbeat is playing) hang longer:
+		// the board waits to see whether a soul comes
+		await beat(last ? 1300 : bookEvent.remainingSpins <= 2 ? 1000 : 800);
 	},
 
 	soul: async (bookEvent: BookEventOfType<'soul'>) => {
@@ -589,10 +633,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			after: bookEvent.featureWinAfterPrism,
 			capped: bookEvent.cappedFeatureWin,
 		});
-		// back to the base board for the round's final win; cells opened in the feature close again
+		// back to the base board for the round's final win; cells opened in the feature close again,
+		// unseen under the transition
+		await eventEmitter.broadcastAsync({ type: 'soulTransitionCover', tone: 'soul' });
 		endFeature();
 		if (stateGame.mathBoard) stateGame.unlocked = maskFromBoard(stateGame.mathBoard);
 		stateGame.gameType = 'basegame';
+		await beat(250);
+		await eventEmitter.broadcastAsync({ type: 'soulTransitionReveal' });
+		await beat(300);
 	},
 
 	// Soul's Choice: the mystery card, before the spin (a miss is just smoke, then a normal spin)

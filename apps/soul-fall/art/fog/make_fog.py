@@ -9,7 +9,7 @@ the drop-in files ZoneFog.svelte uses. Paint over them, or save your own under t
 How they are made: fractal noise, bent by more noise (domain warping) so it billows and streaks
 like cloud instead of looking like a blur, then lit: Heaven from above (pale lilac tops, warm gold
 rims near the top edge, violet shadows), Hell from below (dark smoke with fire showing through its
-thin parts, a few embers). Both stay dark enough that symbols read on top of them.
+thin parts). Both stay dark enough that symbols read on top of them.
 """
 
 from pathlib import Path
@@ -145,14 +145,7 @@ def hell(rng):
     body = smooth(d, 0.25, 0.7)
     col = fire + (smoke - fire) * body[..., None]
     col += mix((0, 0, 0), (110, 40, 10), lit * body * glow * 0.6)  # fire-lit undersides
-    # a few embers, mostly low down
-    embers = np.zeros((N, N))
-    for _ in range(140):
-        y = int(N * (1 - rng.random() ** 1.8))
-        x = int(rng.random() * N)
-        r = rng.integers(1, 3)
-        embers[max(0, y - r) : y + r, max(0, x - r) : x + r] = rng.random() * 0.9
-    col += mix((0, 0, 0), (255, 150, 60), embers)
+    # no embers: small sharp specks slide around as the smoke drifts and read as falling rocks
     save(col, np.ones((N, N)), "fog_hell.webp")
 
     w = billow(rng, squash=2.2, strength=0.3)
