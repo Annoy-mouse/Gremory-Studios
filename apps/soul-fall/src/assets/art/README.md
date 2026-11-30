@@ -10,8 +10,7 @@ code-drawn placeholder. Remove it and the drawing comes back. Sizes: READMEART.m
 | `chain_link_hell` | one iron chain link, seen flat |
 | `chain_hook` | the hook on a cell |
 | `earth_portal` | the Earth portal strip, long side up |
-| `feature_plaque` | the feature plaque |
-| `spins_orb` | the spins orb |
+| `spins_vial` | the spins vial (spins left during a feature) |
 | `zone_heaven_wide` | Heaven's picture for the sideways board |
 | `showpiece_burst` | the showpieces' burst |
 | `fog_heaven` / `fog_hell` | the clouds over Heaven / the smoke over Hell (opaque) |

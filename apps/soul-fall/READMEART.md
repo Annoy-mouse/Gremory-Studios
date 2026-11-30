@@ -62,8 +62,7 @@ Links repeat along the chain, so one link of each kind is enough.
 
 | Piece | On screen | Paint at | Now |
 |---|---|---|---|
-| Feature plaque (feature name and running total) | 6.6 × 1.15 cells | 1680 × 300, with plain ends so it can stretch | drawn in code (`feature_plaque`) |
-| Spins orb (spins left, at the plaque's left end) | 2.2 cells across | 512 × 512 | drawn in code (`spins_orb`) |
+| Spins vial (spins left, the only feature display: no name, no total) | 0.85 × 1.45 cells, upright | 384 × 656, transparent; leave the body's middle clear for the sand number | drawn in code (`spins_vial`) |
 | Scales (Judgement, tie-break, Soul's Choice) | about two thirds of the screen's height, over the board | 1536 × 1536, the beam and each pan as separate pieces so they can tip | drawn in code |
 | Showpiece burst (late Scatter drop, ladder climb) | grows to 8 cells across | 1024 × 1024, rays on transparent | drawn in code (`showpiece_burst`) |
 

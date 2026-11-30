@@ -1,12 +1,19 @@
+<script lang="ts" module>
+	export type EmitterEventSpinsVial =
+		// a feature spin used up: the number drains (last = this is the final spin)
+		| { type: 'spinsTick'; last: boolean }
+		// an Hourglass Soul bought time: the vial fills back up
+		| { type: 'spinsAdded'; spins: number };
+</script>
+
 <script lang="ts">
-	// Spins Left as sand in a glass orb (change list item 10). During a feature a large glass orb sits on
-	// the left end of the feature plaque, framing the spins left as a number made of sand.
+	// Spins Left as sand in a glass vial, the only thing shown during a feature (no plaque, no name).
 	// - A spin used: the number drains down and crumbles, grains fall, and the new number settles in.
-	// - An Hourglass Soul: sand pours in from the top of the orb and the new, bigger number fills up
-	//   from the bottom, with "+N" above the orb.
-	// - Last spin: the rim turns red and pulses.
+	// - An Hourglass Soul: sand pours in through the neck and the new, bigger number fills up from the
+	//   bottom, with "+N" above the vial.
+	// - Last spin: the glass turns red and pulses.
 	// One or two digits fit: the number shrinks for 10+.
-	// PLACEHOLDER LOOK: drawn in code until the orb art exists.
+	// PLACEHOLDER LOOK: drawn in code until Jessica's vial art exists (drop-in `spins_vial`, dropInArt.ts).
 	import { Tween } from 'svelte/motion';
 	import { cubicIn, cubicOut, backOut } from 'svelte/easing';
 	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
@@ -17,12 +24,17 @@
 
 	const context = getContext();
 	const s = context.stateGame;
-	const layout = $derived(context.stateGameDerived.boardLayout());
 
-	// keep in step with FeaturePlaque.svelte
-	const PLAQUE_W = SYMBOL_SIZE * 6.6;
-	const PLAQUE_H = SYMBOL_SIZE * 1.15;
-	const R = SYMBOL_SIZE * 1.1;
+	// keep in step with VIAL_W / VIAL_H in stateGame.svelte.ts
+	const VW = SYMBOL_SIZE * 0.85;
+	const VH = SYMBOL_SIZE * 1.45;
+	// the vial's parts, centred on (0, 0): a narrow neck on top of a round-bottomed body
+	const NECK_W = VW * 0.38;
+	const NECK_TOP = -VH / 2;
+	const BODY_TOP = -VH / 2 + VH * 0.24;
+	const BODY_BOTTOM = VH / 2;
+	const BODY_MID = (BODY_TOP + BODY_BOTTOM) / 2 + VH * 0.04; // where the number sits
+	const R = VW / 2; // half the body's width (grains, glow)
 
 	const SAND = 0xe7c07a;
 	const SAND_DARK = 0x8a5a22;
@@ -46,7 +58,7 @@
 		if (grains.length) {
 			grains = grains
 				.map((g) => ({ ...g, x: g.x + g.vx, y: g.y + g.vy, vy: g.vy + 0.35, life: g.life - 0.025 }))
-				.filter((g) => g.life > 0 && g.y < R * 0.92);
+				.filter((g) => g.life > 0 && g.y < BODY_BOTTOM - 4);
 		}
 		raf = requestAnimationFrame(tick);
 	};
@@ -56,7 +68,7 @@
 		return () => cancelAnimationFrame(raf);
 	});
 
-	const fontSize = $derived(shown >= 10 ? R * 0.92 : R * 1.25);
+	const fontSize = $derived(shown >= 10 ? VW * 0.5 : VW * 0.7);
 	const crumble = (n: number) => {
 		const w = fontSize * (shown >= 10 ? 1.1 : 0.6);
 		grains = [
@@ -136,60 +148,92 @@
 </script>
 
 {#if s.featureActive}
-	<!-- placed in the plaque's own (upright) frame, so it sits on the plaque's left end on any board -->
+	<!-- upright on any board: the portal board turns it back -->
 	<Container
 		x={context.stateGameDerived.plaqueLayout().x}
 		y={context.stateGameDerived.plaqueLayout().y}
 		rotation={context.stateGameDerived.uprightTurn()}
 	>
-		<Container x={-PLAQUE_W / 2 + R * 0.45}>
-			<!-- the glass (drop-in art if its file exists: dropInArt.ts) -->
-			{#if hasArt('spins.orb')}
-				<Sprite key="spins.orb" anchor={0.5} width={R * 2} height={R * 2} />
+		<Container scale={1 + 0.06 * thump}>
+			<!-- the glass (Jessica's drop-in art if its file exists) -->
+			{#if hasArt('spins.vial')}
+				<Sprite
+					key="spins.vial"
+					anchor={0.5}
+					width={VW}
+					height={VH}
+					tint={red ? 0xff9a9a : 0xffffff}
+				/>
 			{:else}
 				<Graphics
 					draw={(g) => {
-						g.circle(0, 0, R).fill({ color: 0x120c1e, alpha: 0.88 });
-						g.circle(0, 0, R * 0.86).stroke({ color: SAND, alpha: 0.1, width: R * 0.18 });
-						// a little settled sand in the bottom of the orb
-						g.moveTo(-R * 0.7, R * 0.7)
-							.quadraticCurveTo(0, R * 0.55, R * 0.7, R * 0.7)
-							.arc(0, 0, R * 0.99, Math.PI * 0.25, Math.PI * 0.75)
+						const bw = VW / 2;
+						// body: straight sides, round bottom; neck: a short tube with a cork
+						const body = () =>
+							g
+								.moveTo(-bw, BODY_TOP)
+								.lineTo(-bw, BODY_BOTTOM - bw)
+								.arc(0, BODY_BOTTOM - bw, bw, Math.PI, 0, true)
+								.lineTo(bw, BODY_TOP)
+								.quadraticCurveTo(bw, BODY_TOP - VH * 0.06, NECK_W / 2, BODY_TOP - VH * 0.08)
+								.lineTo(NECK_W / 2, NECK_TOP + VH * 0.06)
+								.lineTo(-NECK_W / 2, NECK_TOP + VH * 0.06)
+								.lineTo(-NECK_W / 2, BODY_TOP - VH * 0.08)
+								.quadraticCurveTo(-bw, BODY_TOP - VH * 0.06, -bw, BODY_TOP)
+								.closePath();
+						body().fill({ color: 0x120c1e, alpha: 0.85 });
+						// settled sand in the bottom
+						g.moveTo(-bw, BODY_BOTTOM - bw * 0.7)
+							.quadraticCurveTo(0, BODY_BOTTOM - bw * 0.95, bw, BODY_BOTTOM - bw * 0.7)
+							.arc(0, BODY_BOTTOM - bw, bw, 0.3, Math.PI - 0.3)
 							.closePath()
-							.fill({ color: SAND, alpha: 0.35 });
+							.fill({ color: SAND, alpha: 0.3 });
+						body().stroke({ color: red ? 0xff4a4a : 0xd9b54a, width: 2.5 });
+						// cork
+						g.roundRect(-NECK_W * 0.6, NECK_TOP, NECK_W * 1.2, VH * 0.08, 3).fill(0x6b4423);
+						// glass highlight
+						g.roundRect(-bw * 0.7, BODY_TOP + VH * 0.05, bw * 0.18, VH * 0.4, bw * 0.09).fill({
+							color: 0xffffff,
+							alpha: 0.14,
+						});
 					}}
 				/>
 			{/if}
 
 			<!-- the sand number, masked so it fills and drains -->
-			<Container scale={pop.current * (1 + 0.09 * thump)}>
+			<Container y={BODY_MID} scale={pop.current}>
 				<Text
 					anchor={0.5}
-					y={R * 0.04}
 					text={String(shown)}
 					style={{
 						fill: red ? 0xf09a6a : SAND,
 						fontSize,
 						fontWeight: '900',
 						fontFamily: 'Georgia, serif',
-						stroke: { color: SAND_DARK, width: R * 0.07 },
-						dropShadow: { color: 0x000000, alpha: 0.6, blur: 4, distance: 2, angle: Math.PI / 2 },
+						stroke: { color: SAND_DARK, width: VW * 0.04 },
+						dropShadow: { color: 0x000000, alpha: 0.6, blur: 3, distance: 2, angle: Math.PI / 2 },
 					}}
 				/>
 				<Graphics
 					isMask
 					draw={(g) => {
-						const top = R - 2 * R * level.current;
-						g.rect(-R, top, R * 2, R * 2 * level.current).fill(0xffffff);
+						const h = fontSize * 1.2;
+						const top = h / 2 - h * level.current;
+						g.rect(-VW, top, VW * 2, h * level.current).fill(0xffffff);
 					}}
 				/>
 			</Container>
 
-			<!-- the pour: a thin stream from the top of the orb -->
+			<!-- the pour: a thin stream down through the neck -->
 			{#if pour.current > 0.02}
 				<Graphics
 					draw={(g) => {
-						g.rect(-R * 0.035, -R * 0.98, R * 0.07, R * 1.6 * pour.current).fill({
+						g.rect(
+							-VW * 0.025,
+							NECK_TOP + VH * 0.06,
+							VW * 0.05,
+							(BODY_BOTTOM - NECK_TOP) * 0.8 * pour.current,
+						).fill({
 							color: SAND,
 							alpha: 0.85 * pour.current,
 						});
@@ -199,42 +243,47 @@
 
 			<!-- falling grains -->
 			{#if grains.length}
+				<Container y={BODY_MID}>
+					<Graphics
+						draw={(g) => {
+							for (const gr of grains)
+								g.circle(gr.x, gr.y, gr.r * 0.7).fill({ color: SAND, alpha: gr.life });
+						}}
+					/>
+				</Container>
+			{/if}
+
+			<!-- last spins: a red glow around the glass -->
+			{#if glow > 0 || thump > 0.02}
 				<Graphics
 					draw={(g) => {
-						for (const gr of grains)
-							g.circle(gr.x, gr.y, gr.r).fill({ color: SAND, alpha: gr.life });
+						g.roundRect(
+							-VW / 2 - 4,
+							BODY_TOP - 4,
+							VW + 8,
+							BODY_BOTTOM - BODY_TOP + 8,
+							VW / 2,
+						).stroke({
+							color: red ? 0xff4a4a : 0xffa531,
+							alpha: 0.35 * glow + 0.6 * thump,
+							width: 6 + 6 * thump,
+						});
 					}}
 				/>
 			{/if}
 
-			<!-- rim and highlight -->
-			<Graphics
-				draw={(g) => {
-					if (thump > 0.02)
-						g.circle(0, 0, R + 3).stroke({
-							color: red ? 0xff4a4a : 0xffa531,
-							alpha: 0.7 * thump,
-							width: 6 + 8 * thump,
-						});
-					if (glow > 0)
-						g.circle(0, 0, R + 4).stroke({ color: 0xff4a4a, alpha: 0.35 * glow, width: 10 });
-					g.circle(0, 0, R).stroke({ color: red ? 0xff4a4a : 0xd9b54a, width: 3.5 });
-					g.ellipse(-R * 0.35, -R * 0.5, R * 0.32, R * 0.16).fill({ color: 0xffffff, alpha: 0.16 });
-				}}
-			/>
-
 			{#if added && plus.current > 0.02}
 				<Text
 					anchor={0.5}
-					y={-R * 1.25 - plus.current * R * 0.15}
+					y={NECK_TOP - VH * 0.12 - plus.current * VH * 0.06}
 					alpha={plus.current}
 					text={`+${added}`}
 					style={{
 						fill: 0xffe39a,
-						fontSize: R * 0.55,
+						fontSize: VW * 0.42,
 						fontWeight: '900',
 						fontFamily: 'Georgia, serif',
-						stroke: { color: 0x2a1446, width: 4 },
+						stroke: { color: 0x2a1446, width: 3 },
 					}}
 				/>
 			{/if}

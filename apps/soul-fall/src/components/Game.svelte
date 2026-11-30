@@ -27,7 +27,6 @@
 	import BoardGlow from './BoardGlow.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
-	import FeaturePlaque from './FeaturePlaque.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
 	import SoulWisps from './SoulWisps.svelte';
@@ -101,7 +100,6 @@
 		<MainContainer>
 			<Camera>
 				<Board />
-				<FeaturePlaque />
 				<SpinsOrb />
 				<SoulWisps />
 				<Anticipations />

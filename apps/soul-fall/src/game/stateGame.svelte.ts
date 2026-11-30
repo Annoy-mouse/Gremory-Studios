@@ -108,7 +108,7 @@ const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row
 const isFullGrid = () => countOpen(stateGame.unlocked) === POSITIONS;
 
 // Portrait: the HTML control bar covers about the bottom 230 units of the main layout, and the
-// cascade / feature plaque needs about 130 above the board, so the board sits in what is left.
+// cascade / spins vial needs about 130 above the board, so the board sits in what is left.
 const PORTRAIT_TOP = 130;
 const PORTRAIT_BOTTOM_BAR = 230;
 const WIDE_BOTTOM_BAR = 0.145;
@@ -129,12 +129,12 @@ const boardLayout = () => ({
 	...BOARD_SIZES,
 });
 
-// Where the feature plaque (and the spins orb on its left end) sits. Phone: above the board.
-// Desktop / landscape: the board fills the height, so the plaque goes to the right of it, at the top.
-const PLAQUE_W = SYMBOL_SIZE * 6.6;
-const PLAQUE_H = SYMBOL_SIZE * 1.15;
-const ORB_R = SYMBOL_SIZE * 1.1;
-const PLAQUE_GAP = SYMBOL_SIZE * 0.7; // between the board and the plaque on a wide screen
+// Where the spins vial sits during a feature. Phone: above the board, centred. Desktop / landscape: the
+// board fills the height, so the vial goes to the right of it, level with the top of the rows in view.
+const VIAL_W = SYMBOL_SIZE * 0.85;
+const VIAL_H = SYMBOL_SIZE * 1.45;
+const VIAL_GAP = SYMBOL_SIZE * 0.5; // between the board and the vial on a wide screen
+const VIAL_SIDE = VIAL_GAP + VIAL_W; // the room the vial takes beside the board
 const plaqueLayout = () => {
 	const b = boardLayout();
 	if (portal()) {
@@ -143,23 +143,23 @@ const plaqueLayout = () => {
 		const { bottom } = viewRows();
 		const cols = seventhOpen() ? COLS : OPEN_COLS;
 		return {
-			x: b.x - b.width / 2 + cols * SYMBOL_SIZE - ORB_R - 6,
-			y: b.y - b.height / 2 + (bottom + 1) * SYMBOL_SIZE + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W / 2,
+			x: b.x - b.width / 2 + cols * SYMBOL_SIZE - VIAL_H / 2 - 6,
+			y: b.y - b.height / 2 + (bottom + 1) * SYMBOL_SIZE + VIAL_GAP + VIAL_W / 2,
 		};
 	}
 	if (stateLayoutDerived.layoutType() === 'portrait')
-		return { x: b.x, y: b.y - b.height / 2 - ORB_R - 6 }; // the orb clears the top row
+		return { x: b.x, y: b.y - b.height / 2 - VIAL_H / 2 - 6 }; // the vial clears the top row
 	// wide screen: beside the board, level with the top of the rows in view (the camera zooms in on them)
 	return {
-		x: b.x + b.width / 2 + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W / 2,
-		y: b.y - b.height / 2 + viewRows().top * SYMBOL_SIZE + ORB_R + 6,
+		x: b.x + b.width / 2 + VIAL_GAP + VIAL_W / 2,
+		y: b.y - b.height / 2 + viewRows().top * SYMBOL_SIZE + VIAL_H / 2 + 6,
 	};
 };
 
 // --- the camera -----------------------------------------------------------------------------------
 // The layout keeps room for all 14 rows, which left the base game's five rows tiny. So the base game is
 // zoomed in on the rows that are open (growing as cells unlock). In a feature a wide screen does the
-// same, with the feature plaque beside the board in the frame, so a feature that uses five rows fills the
+// same, with the spins vial beside the board in the frame, so a feature that uses five rows fills the
 // screen and the view pulls back as Heaven and Hell open. A phone shows the whole board in a feature:
 // it is as wide as the screen there, so zooming would gain nothing.
 // Camera.svelte applies this to everything board-related; backgrounds and overlays stay put.
@@ -198,8 +198,8 @@ const cameraPortal = () => {
 	const boardTop = board.y - board.height / 2;
 	const cols = seventhOpen() ? COLS : OPEN_COLS;
 	const pad = SYMBOL_SIZE * 0.6;
-	// in a feature the plaque sits right of the board on screen, so the frame makes room for it
-	const extra = inFeature() ? PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W : 0;
+	// in a feature the spins vial sits right of the board on screen, so the frame makes room for it
+	const extra = inFeature() ? VIAL_SIDE : 0;
 	const across = (bottom - top + 1) * SYMBOL_SIZE + extra + pad * 2; // the rows run across the screen
 	const down = cols * SYMBOL_SIZE + pad * 2; // the columns run down it
 	const areaTop = 6;
@@ -225,11 +225,11 @@ const camera = () => {
 	const left = board.x - board.width / 2;
 	const boardTop = board.y - board.height / 2;
 	if (inFeature()) {
-		// a feature on a wide screen: frame the open rows of the whole board width and the plaque beside it
+		// a feature on a wide screen: frame the open rows of the whole board width and the vial beside it
 		const pad = SYMBOL_SIZE * 0.25;
-		const width = board.width + PLAQUE_GAP + ORB_R * 0.55 + PLAQUE_W;
-		// never shorter than the spins orb and the LAST SPIN line under it
-		const height = Math.max((bottom - top + 1) * SYMBOL_SIZE, ORB_R * 2 + SYMBOL_SIZE * 1.6);
+		const width = board.width + VIAL_SIDE;
+		// never shorter than the spins vial
+		const height = Math.max((bottom - top + 1) * SYMBOL_SIZE, VIAL_H + SYMBOL_SIZE * 0.4);
 		const areaTop = 6;
 		const areaBottom = main.height * (1 - WIDE_BOTTOM_BAR);
 		return {
@@ -248,7 +248,7 @@ const camera = () => {
 			rotation: 0,
 		};
 	}
-	// what must fit: the open rows of the six columns, plus room around them for the plaque and orb
+	// what must fit: the open rows of the six columns, plus room around them for the spins vial
 	const padX = portrait ? SYMBOL_SIZE * 0.3 : SYMBOL_SIZE * 2.3;
 	const padTop = portrait ? SYMBOL_SIZE * 2.5 : SYMBOL_SIZE * 1.5;
 	const padBottom = SYMBOL_SIZE * 0.5;
