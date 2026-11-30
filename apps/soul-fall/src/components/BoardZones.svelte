@@ -44,6 +44,8 @@
 	// Before a feature the souls give a subtle tell (OMEN).
 	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
 	import { BaseSprite, Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
+	import { Tween } from 'svelte/motion';
+	import { cubicOut } from 'svelte/easing';
 	import { soulSfx } from '../game/soulSfx';
 	import { hasArt } from '../game/dropInArt';
 	import ZoneFog, { VEIL_END_FADE } from './ZoneFog.svelte';
@@ -226,6 +228,30 @@
 		g2.fillRect(0, 0, 2, c.height);
 		return PIXI.Texture.from(c);
 	})();
+	// Each zone's picture belongs to its own feature: Heaven's (the Pearly Gates) shows only during
+	// Pearly Gates and Hell's (the River Styx) only during River Styx. It fades in when the feature starts
+	// (or a late Scatter upgrades into it) and out when the feature ends.
+	const PICTURE_FADE_MS = 700;
+	const featureIs = (name: string) =>
+		context.stateGame.featureActive && context.stateGame.feature === name;
+	const heavenShown = new Tween(0, { duration: PICTURE_FADE_MS, easing: cubicOut });
+	const hellShown = new Tween(0, { duration: PICTURE_FADE_MS, easing: cubicOut });
+	$effect(() => {
+		heavenShown.target = featureIs('PEARLY_GATES') ? 1 : 0;
+	});
+	$effect(() => {
+		hellShown.target = featureIs('RIVER_STYX') ? 1 : 0;
+	});
+	// an open tile over no picture is a little more solid, so it still reads as a tile
+	const TILE_NO_PICTURE = 0.6;
+	const tileAlpha = (zone: Zone) => {
+		const shown = zone === 'heaven' ? heavenShown.current : zone === 'hell' ? hellShown.current : 0;
+		const over =
+			(zone === 'heaven' && heavenCols) || (zone === 'hell' && hellCols)
+				? 0.22
+				: TILE_OVER_PICTURE[zone];
+		return TILE_NO_PICTURE + (over - TILE_NO_PICTURE) * shown;
+	};
 	const heavenPictureCols = $derived(seventhShown(0, EARTH_ROW) ? COLS : OPEN_COLS);
 	const hellPictureCols = $derived(seventhShown(EARTH_ROW + 1, ROWS) ? COLS : OPEN_COLS);
 
@@ -362,8 +388,9 @@
 </script>
 
 <Container>
-	<!-- PLACEHOLDER zone pictures: always under the board, veiled by ZoneFog until their cells open.
-	     Heaven is dimmed: Blue Souls have to read against the sky. -->
+	<!-- PLACEHOLDER zone pictures: under the board only during their own feature (Pearly Gates: Heaven,
+	     River Styx: Hell), veiled by ZoneFog until their cells open. Heaven is dimmed: Blue Souls have to
+	     read against the sky. -->
 	<Container>
 		{#if portal}
 			<!-- the portal board turns the board: each picture turns back upright -->
@@ -377,7 +404,7 @@
 					anchor={0.5}
 					width={EARTH_ROW * S}
 					height={heavenPictureCols * S}
-					alpha={0.55}
+					alpha={0.55 * heavenShown.current}
 				/>
 			</Container>
 			<Container
@@ -390,7 +417,7 @@
 					anchor={0.5}
 					width={(ROWS - EARTH_ROW - 1) * S}
 					height={hellPictureCols * S}
-					alpha={0.7}
+					alpha={0.7 * hellShown.current}
 				/>
 			</Container>
 		{:else}
@@ -400,7 +427,7 @@
 				y={0}
 				width={heavenPictureCols * S}
 				height={EARTH_ROW * S}
-				alpha={0.55}
+				alpha={0.55 * heavenShown.current}
 			/>
 			<Sprite
 				key="zone.hell"
@@ -408,7 +435,7 @@
 				y={cellY(EARTH_ROW + 1)}
 				width={hellPictureCols * S}
 				height={(ROWS - EARTH_ROW - 1) * S}
-				alpha={0.7}
+				alpha={0.7 * hellShown.current}
 			/>
 		{/if}
 		<BaseSprite
@@ -555,11 +582,7 @@
 					height={S - GAP}
 					borderRadius={S * 0.12}
 					backgroundColor={TILE[zone].fill}
-					backgroundAlpha={zone === 'earth'
-						? 0.6
-						: (zone === 'heaven' && heavenCols) || (zone === 'hell' && hellCols)
-							? 0.22
-							: TILE_OVER_PICTURE[zone]}
+					backgroundAlpha={zone === 'earth' ? 0.6 : tileAlpha(zone)}
 					borderColor={TILE[zone].edge}
 					borderWidth={1.5}
 					borderAlpha={0.8}
