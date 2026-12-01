@@ -374,17 +374,18 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				fullGrid: up.fullGrid,
 				columns: up.columns,
 			});
-			if (up.fullGrid) eventEmitter.broadcast({ type: 'boardUnlockAll', columns: up.columns });
+			// the ladder climb: the new cells' frames snap in and blow the fog away hard (a gust)
+			if (up.fullGrid)
+				eventEmitter.broadcast({ type: 'boardUnlockAll', columns: up.columns, gust: true });
 			else if (up.openedPositions.length)
 				eventEmitter.broadcast({
 					type: 'boardUnlock',
 					positions: up.openedPositions,
 					// Pearly Gates opens Heaven (light pours down), River Styx opens Hell (fire rises)
 					kind: up.to === 'PEARLY_GATES' ? 'heaven' : up.to === 'RIVER_STYX' ? 'hell' : 'cluster',
-					// the ladder climb: heavy chains haul the new cells open (on the portal board)
-					haul: true,
+					gust: true,
 				});
-			// let the haul be seen before the next spin
+			// let the fog clear before the next spin
 			await beat(up.fullGrid ? 700 : 1000);
 			return;
 		}

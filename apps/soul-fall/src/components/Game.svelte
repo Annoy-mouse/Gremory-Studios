@@ -46,6 +46,7 @@
 	import Camera from './Camera.svelte';
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardSpotlight from './BoardSpotlight.svelte';
+	import FogGust from './FogGust.svelte';
 
 	import { loadFonts } from '../game/fonts';
 
@@ -124,6 +125,8 @@
 			<MainContainer>
 				<Camera>
 					<BoardContainer>
+						<!-- fog blown off opening cells drifts over the symbols as it thins -->
+						<FogGust />
 						<BoardSpotlight />
 					</BoardContainer>
 				</Camera>

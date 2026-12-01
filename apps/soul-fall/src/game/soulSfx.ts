@@ -17,7 +17,6 @@ const FILES = {
 	late_drop_hold: new URL('../assets/sfx/late_drop_hold.mp3', import.meta.url).href, // a late Scatter: the board holds its breath
 	late_drop_slam: new URL('../assets/sfx/late_drop_slam.mp3', import.meta.url).href, // ...and the feature slams in
 	ladder_climb: new URL('../assets/sfx/ladder_climb.mp3', import.meta.url).href, // the feature climbs a rung
-	chain_yank: new URL('../assets/sfx/chain_yank.mp3', import.meta.url).href, // chains haul a zone open
 } as const;
 
 export type SoulSfxName = keyof typeof FILES;

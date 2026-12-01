@@ -10,6 +10,11 @@
 	// the pictures show bit by bit as the board opens and in full only once the whole board is open. When
 	// a round ends and the board closes again, the veil rolls back in.
 	//
+	// Opening is a blast, not a fade: the cell's frame snaps in (BoardZones) and blows the fog away. Its
+	// hole punches out past its size and settles back, and puffs of cloud (Heaven) or smoke (Hell) are
+	// flung off (fogGust.svelte.ts, drawn above the symbols by FogGust.svelte). On the ladder climb
+	// (`gustAt`) the blast is harder and the puffs go further.
+	//
 	// How it is built: each zone has a fog picture (an opaque back layer and an optional see-through
 	// "wisps" layer that drifts on its own, for depth), both masked by one small black-and-white picture
 	// of the board drawn here in code: white = fog, black = open. Each cell's hole is a soft round blot a
@@ -27,10 +32,13 @@
 	import { getSymbolX } from '../game/utils';
 	import { isSkipping } from '../game/skip';
 	import { COLS, ROWS, EARTH_ROW, OPEN_COLS } from '../game/soulBoard';
+	import { fling } from '../game/fogGust.svelte';
 
 	type Props = {
 		/** is this cell open, as far as the look goes (opening effects can hold a cell back for a moment) */
 		isOpen: (reel: number, row: number) => boolean;
+		/** is this cell opening on the ladder climb (a feature upgrade): its fog is blown away harder */
+		gustAt?: (reel: number, row: number) => boolean;
 	};
 	const props: Props = $props();
 
@@ -46,6 +54,10 @@
 	const SIDE = 1.2; // the veil reaches this far past the board's sides (in cells), fading out
 	const PX = 24; // mask pixels per cell: the mask is stretched smooth, so it needs few
 	const OVERSCAN = 0.12; // fog pictures are this much bigger than their zone, so the drift never shows an edge
+	const BLAST_MS = 520; // a hole punches out past its size, then the fog drifts back to its edge
+	const BLAST_GUST_MS = 800;
+	const BLAST = 0.28; // how far past its size a hole punches (a share of its radius)
+	const BLAST_GUST = 0.5;
 
 	// --- the area the veil covers, in board space (cells left to right = reels, top to bottom = rows) ---
 	const x0 = getSymbolX(0) - S / 2 - SIDE * S;
@@ -86,6 +98,20 @@
 
 	// how open each cell's hole is, 0..1, eased toward the cell's state
 	const openness = Array.from({ length: COLS }, () => new Float32Array(ROWS));
+	// when each cell's blast started (0 = none) and whether it is a gust
+	const blastAt = Array.from({ length: COLS }, () => new Float64Array(ROWS));
+	const blastGust = Array.from({ length: COLS }, () => new Uint8Array(ROWS));
+	let clock = performance.now();
+	// 0.. how far past its size a hole is punched right now (rises fast, settles slowly)
+	const blastOf = (reel: number, row: number) => {
+		const at = blastAt[reel][row];
+		if (!at) return 0;
+		const gust = blastGust[reel][row] === 1;
+		const t = (clock - at) / (gust ? BLAST_GUST_MS : BLAST_MS);
+		if (t >= 1) return 0;
+		const k = t < 0.25 ? 1 - (1 - t / 0.25) ** 2 : (1 - (t - 0.25) / 0.75) ** 2;
+		return k * (gust ? BLAST_GUST : BLAST);
+	};
 	const seed = (reel: number, row: number) => {
 		const x = Math.sin(reel * 91.3 + row * 47.9) * 43758.5453;
 		return x - Math.floor(x);
@@ -128,8 +154,9 @@
 				const cy = (row + 0.5) * PX;
 				// a little uneven per cell, so the openings don't look stamped
 				const jitter = 0.92 + 0.16 * seed(reel, row);
-				const r1 = HOLE_SOFT * PX * jitter * (0.35 + 0.65 * e);
-				const r0 = Math.min(r1 * 0.99, HOLE_SOLID * PX * jitter * e);
+				const b = blastOf(reel, row);
+				const r1 = HOLE_SOFT * PX * jitter * (0.35 + 0.65 * e) * (1 + b);
+				const r0 = Math.min(r1 * 0.99, HOLE_SOLID * PX * jitter * e * (1 + b * 0.8));
 				const g = mctx.createRadialGradient(cx, cy, Math.max(0, r0), cx, cy, r1);
 				g.addColorStop(0, `rgba(0,0,0,${Math.min(1, e * 1.4)})`);
 				g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -258,6 +285,7 @@
 			const dt = Math.min(100, t - last);
 			last = t;
 			now = t;
+			clock = t;
 			const snap = first || isSkipping();
 			const openMs = stateBet.isTurbo ? OPEN_TURBO_MS : OPEN_MS;
 			let moved = first;
@@ -265,7 +293,20 @@
 				for (let row = 0; row < ROWS; row++) {
 					const target = props.isOpen(reel, row) ? 1 : 0;
 					const o = openness[reel][row];
+					if (blastAt[reel][row]) {
+						// a blast still settling keeps the mask moving
+						if (blastOf(reel, row) > 0) moved = true;
+						else blastAt[reel][row] = 0;
+					}
 					if (o === target) continue;
+					// a hole starting to open: the frame's blast blows the fog away
+					if (o === 0 && target === 1 && !snap) {
+						const gust = props.gustAt?.(reel, row) ?? false;
+						blastAt[reel][row] = t;
+						blastGust[reel][row] = gust ? 1 : 0;
+						if (!stateBet.isTurbo || gust) fling(reel, row, gust);
+					}
+					if (target === 0) blastAt[reel][row] = 0;
 					const next = snap
 						? target
 						: o < target

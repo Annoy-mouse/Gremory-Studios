@@ -48,16 +48,6 @@ one opening). Players see the picture through whatever is open, so:
 - The clouds and smoke **drift** slowly and are cut by **soft holes**, so paint them with no hard edges
   and nothing that has to line up with the grid.
 
-## Chains (sideways board)
-
-| Piece | On screen | Paint at | Now (drop-in file) |
-|---|---|---|---|
-| Chain link, Heaven (gold) | 0.2 cell long, 0.16 wide (heavy chains 1.6×) | 96 × 128, one link seen flat; the next link is the same art squeezed edge-on | drawn in code (`chain_link_heaven`) |
-| Chain link, Hell (iron, glowing red) | same | 96 × 128 | drawn in code (`chain_link_hell`) |
-| Hook | 0.2 cell | 96 × 96 | drawn in code (`chain_hook`) |
-
-Links repeat along the chain, so one link of each kind is enough.
-
 ## Feature UI
 
 | Piece | On screen | Paint at | Now |

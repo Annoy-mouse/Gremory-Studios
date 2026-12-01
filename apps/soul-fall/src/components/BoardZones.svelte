@@ -15,16 +15,16 @@
 		| { type: 'boardUnlockReset' }
 		// a gold burst on cells that are already open (a Scatter landing)
 		| { type: 'scatterBurst'; positions: MathPosition[] }
-		// haul: the ladder climb's heavy chains (slower, thicker) on the portal board
+		// gust: the ladder climb, so the fog is blown away harder (ZoneFog)
 		| {
 				type: 'boardUnlock';
 				positions: MathPosition[];
 				kind?: UnlockKind;
 				from?: MathPosition;
-				haul?: boolean;
+				gust?: boolean;
 		  }
 		// columns 7 = the whole grid (Six to Heaven only), 6 = everything but the 7th column
-		| { type: 'boardUnlockAll'; columns?: number }
+		| { type: 'boardUnlockAll'; columns?: number; gust?: boolean }
 		// Earth Bound: only the Earth row is open
 		| { type: 'boardEarthOnly' }
 		// A subtle tell that this round will trigger a feature (undefined clears it). Each feature has
@@ -90,6 +90,11 @@
 		hell: 900,
 	};
 	const FREED_MS = 1100;
+	// A cell's frame arrives a little big and snaps into place: it is the frame that blows the fog away
+	// (ZoneFog). On the ladder climb (gust) the snap is bigger.
+	const POP_MS = 320;
+	const POP_SIZE = 0.14;
+	const POP_GUST = 1.6;
 
 	const cellX = (reel: number) => getSymbolX(reel) - S / 2;
 	const cellY = (row: number) => row * S;
@@ -126,7 +131,7 @@
 		start: number;
 		kind: Exclude<UnlockKind, 'all' | 'seventh'>;
 		from?: { reel: number; row: number };
-		haul?: boolean; // the ladder climb: heavy chains
+		gust?: boolean; // the ladder climb: the fog is blown away harder
 	};
 	let fx = $state<Fx[]>([]);
 	let freed = $state<{ reel: number; row: number; start: number }[]>([]);
@@ -134,16 +139,8 @@
 	$effect(() => {
 		let frame = requestAnimationFrame(function tick(t) {
 			now = t;
-			// kept until the cell's effect (and on the portal board its chain) has finished
-			if (
-				fx.length &&
-				fx.every(
-					(f) =>
-						t - f.start >
-						Math.max(FX_MS[f.kind], portal ? (f.haul ? HAUL_OUT_MS : CHAIN_OUT_MS) : 0),
-				)
-			)
-				fx = [];
+			// kept until the cell's effect has finished
+			if (fx.length && fx.every((f) => t - f.start > Math.max(FX_MS[f.kind], POP_MS))) fx = [];
 			if (freed.length && freed.every((f) => t - f.start > FREED_MS)) freed = [];
 			frame = requestAnimationFrame(tick);
 		});
@@ -160,7 +157,7 @@
 		cells: { reel: number; row: number }[],
 		kind: UnlockKind,
 		from?: { reel: number; row: number },
-		haul = false,
+		gust = false,
 	) => {
 		const t0 = performance.now();
 		const fresh = cells.filter(({ reel, row }) => !context.stateGameDerived.isUnlocked(reel, row));
@@ -179,7 +176,7 @@
 			// the 7th column waits for the rest of the grid, then runs down the column cell by cell
 			const start =
 				t0 + (kind === 'seventh' ? SEVENTH_WAIT_MS + c.row * STAGGER_MS : delayOf(k, c.row));
-			added.push({ ...c, start, kind: k, from, haul });
+			added.push({ ...c, start, kind: k, from, gust });
 			if (hasGhost(c.reel, c.row)) ghosts.push({ ...c, start });
 		}
 		fx = [...fx, ...added];
@@ -257,6 +254,15 @@
 
 	const waiting = (reel: number, row: number) =>
 		fx.some((f) => f.reel === reel && f.row === row && f.start > now);
+	const fxAt = (reel: number, row: number) => fx.find((f) => f.reel === reel && f.row === row);
+	// 0..1, how far into its snap a cell's frame still is (0 = settled)
+	const pop = (reel: number, row: number) => {
+		const f = fxAt(reel, row);
+		if (!f) return 0;
+		const t = (now - f.start) / POP_MS;
+		return t < 0 || t >= 1 ? 0 : (1 - t) ** 2 * (f.gust ? POP_GUST : 1);
+	};
+	const gustAt = (reel: number, row: number) => !!fxAt(reel, row)?.gust;
 
 	context.eventEmitter.subscribeOnMount({
 		scatterBurst: ({ positions }) => {
@@ -271,10 +277,9 @@
 			fx = [];
 			freed = [];
 		},
-		boardUnlock: ({ positions, kind, from, haul }) => {
+		boardUnlock: ({ positions, kind, from, gust }) => {
 			if (kind === 'heaven' || kind === 'hell') soulSfx('gates_open');
-			if (haul && portal) soulSfx('chain_yank');
-			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined, haul);
+			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined, gust);
 		},
 		boardOmen: ({ feature }) => {
 			omen = feature && OMEN[feature] ? { feature, start: performance.now() } : undefined;
@@ -286,77 +291,22 @@
 			fx = [];
 			freed = [];
 		},
-		boardUnlockAll: ({ columns }) => {
+		boardUnlockAll: ({ columns, gust }) => {
 			soulSfx('gates_open');
 			const cols = columns ?? OPEN_COLS;
 			const cells = (lo: number, hi: number) =>
 				fullMask()
 					.flatMap((reel, r) => reel.map((_, row) => ({ reel: r, row })))
 					.filter((c) => c.reel >= lo && c.reel < hi);
-			open(cells(0, Math.min(cols, OPEN_COLS)), 'all');
+			open(cells(0, Math.min(cols, OPEN_COLS)), 'all', undefined, gust);
 			// Six to Heaven: the 7th column is the surprise. It opens last, in gold, top to bottom.
-			if (cols > OPEN_COLS) open(cells(OPEN_COLS, cols), 'seventh');
+			if (cols > OPEN_COLS) open(cells(OPEN_COLS, cols), 'seventh', undefined, gust);
 		},
 	});
 
 	const lineX = $derived(((now % LINE_PERIOD_MS) / LINE_PERIOD_MS) * (width + S) - S);
 	const rimAlpha = $derived(0.65 + 0.35 * Math.sin(now / 400));
 	// a soul wisp: a soft flame, round at the bottom, its tip flickering upward
-	// The portal board's chains (wide screens): each cell that opens is pulled open by a chain from its
-	// side of the screen. Heaven's chains (gold) come from the left, Hell's (iron, glowing red) from the
-	// right: the chain shoots in, hooks the cell, then yanks back as the cell opens. Earth row cells open
-	// from the portal itself. PLACEHOLDER LOOK: links drawn in code until the chain art exists.
-	const CHAIN_IN_MS = 260; // shoots in, ending as the cell's own effect starts
-	const CHAIN_OUT_MS = 520; // yanks back
-	// the ladder climb's haul: heavier chains, a strain before the yank
-	const HAUL_IN_MS = 420;
-	const HAUL_OUT_MS = 1100;
-	const LINK = S * 0.2;
-	const chain = (
-		g: any,
-		edgeY: number,
-		tipY: number,
-		x: number,
-		hell: boolean,
-		alpha: number,
-		heavy = false,
-	) => {
-		const dir = Math.sign(tipY - edgeY) || 1;
-		const n = Math.floor(Math.abs(tipY - edgeY) / LINK);
-		const color = hell ? 0x8a2f1c : 0xe8c46a;
-		const glow = hell ? 0xff5a2a : 0xfff0b0;
-		// drop-in art (dropInArt.ts): one link picture, drawn flat and squeezed edge-on in turn
-		const linkArt = context.stateApp.loadedAssets?.[hell ? 'chain.hell' : 'chain.heaven'] as any;
-		const hookArt = context.stateApp.loadedAssets?.['chain.hook'] as any;
-		for (let i = 0; i <= n; i++) {
-			const y = tipY - dir * i * LINK;
-			// links alternate: one seen flat, the next edge-on
-			const flat = i % 2 === 0;
-			const w = (flat ? S * 0.16 : S * 0.05) * (heavy ? 1.6 : 1);
-			if (linkArt) {
-				g.setFillStyle({ alpha });
-				g.texture(linkArt, 0xffffff, x - w / 2, y - LINK * 0.62, w, LINK * 1.24);
-				continue;
-			}
-			g.roundRect(x - w / 2, y - LINK * 0.62, w, LINK * 1.24, w / 2).stroke({
-				color: glow,
-				width: heavy ? 9 : 5,
-				alpha: alpha * 0.18,
-			});
-			g.roundRect(x - w / 2, y - LINK * 0.62, w, LINK * 1.24, w / 2).stroke({
-				color,
-				width: heavy ? 4 : 2.5,
-				alpha,
-			});
-		}
-		// the hook on the cell
-		if (hookArt) {
-			const hs = S * 0.2 * (heavy ? 1.4 : 1);
-			g.setFillStyle({ alpha });
-			g.texture(hookArt, 0xffffff, x - hs / 2, tipY - hs / 2, hs, hs);
-		} else g.circle(x, tipY, S * 0.09).stroke({ color: glow, width: 3, alpha });
-	};
-
 	// On the portal board (wide screens) the camera turns the board a quarter turn, so "up on screen" is
 	// +x in board space: the wisp is drawn turned to match, so its tip still flickers upward on screen.
 	const portal = $derived(context.stateGameDerived.portal());
@@ -487,7 +437,7 @@
 	</Container>
 
 	<!-- the veil: clouds over Heaven, smoke over Hell, a soft hole burnt for every open cell -->
-	<ZoneFog isOpen={shownOpen} />
+	<ZoneFog isOpen={shownOpen} gustAt={gustAt} />
 
 	<!-- the locked space: no frames. Lost souls (Jessica's blue soul) wander through it, sinking into the
 	     fog and surfacing again; now and then one flares into a soul's colour as it grazes the open board
@@ -564,52 +514,6 @@
 		}}
 	/>
 
-	<!-- the portal board's chains: one per opening Heaven or Hell cell -->
-	{#if portal}
-		<Graphics
-			draw={(g) => {
-				// the screen's edges in board space: past the board's top (left) and bottom (right)
-				const heavenEdge = -S * 3;
-				const hellEdge = ROWS * S + S * 3;
-				let drawn = 0;
-				for (let i = fx.length - 1; i >= 0 && drawn < 40; i--) {
-					const f = fx[i];
-					if (f.row === EARTH_ROW) continue;
-					const dt = now - f.start;
-					const inMs = f.haul ? HAUL_IN_MS : CHAIN_IN_MS;
-					const outMs = f.haul ? HAUL_OUT_MS : CHAIN_OUT_MS;
-					if (dt < -inMs || dt > outMs) continue;
-					const hell = f.row > EARTH_ROW;
-					const edge = hell ? hellEdge : heavenEdge;
-					// the cell's near edge: its side facing the chain's screen edge
-					const hook = hell ? cellY(f.row) + S * 0.85 : cellY(f.row) + S * 0.15;
-					const k = dt < 0 ? 1 + dt / inMs : 1 - dt / outMs; // 0..1 of the way in
-					// a haul strains for a moment (a small shudder, taut) before it yanks back
-					const straining = f.haul && dt >= 0 && dt < outMs * 0.3;
-					const strain = straining ? Math.sin(dt / 22) * S * 0.04 : 0;
-					const eased =
-						dt < 0
-							? 1 - (1 - k) ** 3
-							: f.haul
-								? straining
-									? 1
-									: ((1 - dt / outMs) / 0.7) ** 2
-								: k * k;
-					chain(
-						g,
-						edge,
-						edge + (hook - edge) * eased + strain,
-						cellX(f.reel) + S / 2,
-						hell,
-						dt < 0 ? 0.95 : 0.95 * k + 0.05,
-						f.haul,
-					);
-					drawn++;
-				}
-			}}
-		/>
-	{/if}
-
 	<!-- the Earth portal (drop-in art, dropInArt.ts): a strip along the Earth row, long side up on the
 	     sideways board (where the row runs down the screen), turned on the upright board -->
 	{#if hasArt('earth.portal')}
@@ -623,17 +527,19 @@
 		{#each Array.from({ length: ROWS }) as __, row}
 			{#if context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row)}
 				{@const zone = zoneOf(row)}
+				{@const k = pop(reel, row)}
+				{@const size = (S - GAP) * (1 + POP_SIZE * k)}
 				<Rectangle
-					x={cellX(reel) + GAP / 2}
-					y={cellY(row) + GAP / 2}
-					width={S - GAP}
-					height={S - GAP}
+					x={cellX(reel) + S / 2 - size / 2}
+					y={cellY(row) + S / 2 - size / 2}
+					width={size}
+					height={size}
 					borderRadius={S * 0.12}
 					backgroundColor={TILE[zone].fill}
 					backgroundAlpha={zone === 'earth' ? 0.6 : tileAlpha(zone)}
-					borderColor={TILE[zone].edge}
-					borderWidth={1.5}
-					borderAlpha={0.8}
+					borderColor={k > 0 ? 0xffffff : TILE[zone].edge}
+					borderWidth={1.5 + 2 * k}
+					borderAlpha={0.8 + 0.2 * Math.min(1, k)}
 				/>
 			{/if}
 		{/each}

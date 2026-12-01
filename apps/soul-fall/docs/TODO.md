@@ -27,10 +27,10 @@
 - [x] Book adapter step 1, base game: `reveal`, `winInfo`, `unlock`, `cascade`, `scatterLanding` (cascade), `setTotalWin`, `finalWin`, win tiers
 - [x] Book adapter step 2, features: `freegame_trigger` (incl. `tieBreak`), `featureSpin`, `soul` (6 orbs), `golden_replace`, `scatterLanding` upgrades, `prism_resolution`, Feature End plate (placeholder look; checked by `scripts/check-feature.ts`, 0 mismatches over 1,849 features)
 - [x] Book adapter step 3, buys: `mystery_selection` (Soul's Choice: card, then smoke on a miss or the scales; Six to Heaven splits them)
-- [ ] Book adapter step 4: resume with feature state
+- [x] Book adapter step 4: resume with feature state (Nov 22)
 - [x] Storybook books from the math (`scripts/make_story_books.py` -> `src/stories/data`); rerun on the published books
 - [x] Cascade animation: symbols fall as the math moves them (`soulCascade.ts`, checked against 1,372 real cascades)
-- [ ] Late scatter landing + feature upgrade sequence (3→4→5→6 ladder)
+- [x] Late scatter landing + feature upgrade sequence (3→4→5→6 ladder): spotlight on the upgrading Scatter, "UPGRADE! +N SPINS", tie-break scales, then the new cells' frames snap in and blow the fog away (no chains)
 - [x] Pearly Gates / River Styx tie-break presentation (5 scatters): souls land on the scales, the heavier side wins
 - [x] Six to Heaven full 98-cell grid: the 7th column opens only here, last and in gold
 - [x] Soul's Choice reveal (40 / 27 / 27 / 6), placeholder look

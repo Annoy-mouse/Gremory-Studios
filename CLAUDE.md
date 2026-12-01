@@ -45,7 +45,7 @@ node soul/ui/server.mjs                    # local editor at http://127.0.0.1:47
 - **Branches:** soul (`soul/games`, `soul/build`) is the same on every branch; `--install` and `art` only reach the app on that game's branch. Check `git branch --show-current` before installing.
 - **Art requirements** (see `READMEART.md` per game): one square image per symbol on a transparent background. `soul art` checks this.
 - **Assets:** `src/game/assets.ts` maps keys to `{ type: 'sprite' | 'sprites' | 'spriteSheet' | 'spine' | 'font' | 'audio', src }` (pixi-svelte). To use painted symbols, spread `symbolArt` from `./symbolArt` into it and draw with `symbolArtKey(symbol)`, falling back to the placeholder for `symbolsWithoutArt`.
-- **Don't commit or push unless asked.** The pre-commit hook runs `soul check`; never bypass it with `--no-verify` without asking.
+- **Commit and push after each fix.** When a change is done and checked (it builds, and it was looked at in Storybook where it shows), commit it and push it to the game's branch on GitHub, without waiting to be asked. One commit per fix, with a message that says what changed. The pre-commit hook runs `soul check`; never bypass it with `--no-verify` without asking.
 - Windows: use `pnpm.cmd` in PowerShell. Storybook: `pnpm run storybook --filter=<game>`.
 
 ## Slash commands in this repo

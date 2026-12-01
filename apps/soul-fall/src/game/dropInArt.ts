@@ -11,9 +11,6 @@ const files = import.meta.glob('../assets/art/*.{png,jpg,jpeg,webp}', {
 /** asset key -> file name (without its extension) in src/assets/art/ */
 export const ART_SLOTS = {
 	'soul.BLACK': 'soul_black', // the Black Soul (256 x 256)
-	'chain.heaven': 'chain_link_heaven', // one gold chain link, seen flat (96 x 128)
-	'chain.hell': 'chain_link_hell', // one iron chain link, seen flat (96 x 128)
-	'chain.hook': 'chain_hook', // the hook on a cell (96 x 96)
 	'earth.portal': 'earth_portal', // the Earth portal strip, long side up (256 x 1792)
 	'spins.vial': 'spins_vial', // the spins vial, upright, sand showing through the glass (384 x 656)
 	'zone.heavenWide': 'zone_heaven_wide', // Heaven's picture for the sideways board (1792 x 1536)

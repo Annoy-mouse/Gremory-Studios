@@ -90,6 +90,61 @@
 	{template}
 />
 
+<!-- The ladder climb (a late Scatter upgrades the feature): the new cells' frames snap in and blow the
+     fog away hard. Pearly Gates opens Heaven, River Styx opens Hell, Six to Heaven the whole grid. -->
+<Story
+	name="emitterEvent: boardUnlock (ladder climb: Pearly Gates blows Heaven's clouds away)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+			eventEmitter.broadcast({
+				type: 'boardUnlock',
+				positions: Array.from({ length: 5 }, (_, r) =>
+					Array.from({ length: 6 }, (_, c) => [r, c] as [number, number]),
+				).flat(),
+				kind: 'heaven',
+				gust: true,
+			});
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="emitterEvent: boardUnlock (ladder climb: River Styx blows Hell's smoke away)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+			eventEmitter.broadcast({
+				type: 'boardUnlock',
+				positions: Array.from({ length: 4 }, (_, r) =>
+					Array.from({ length: 6 }, (_, c) => [r + 10, c] as [number, number]),
+				).flat(),
+				kind: 'hell',
+				gust: true,
+			});
+		},
+	})}
+	{template}
+/>
+
+<Story
+	name="emitterEvent: boardUnlockAll (ladder climb into Six to Heaven)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: {},
+		action: async () => {
+			eventEmitter.broadcast({ type: 'boardUnlockReset' });
+			eventEmitter.broadcast({ type: 'boardUnlockAll', columns: 7, gust: true });
+		},
+	})}
+	{template}
+/>
+
 <Story
 	name="emitterEvent: boardUnlockAll (Six to Heaven: the 7th column opens, gold rim)"
 	args={templateArgs({
