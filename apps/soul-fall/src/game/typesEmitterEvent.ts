@@ -1,5 +1,4 @@
 import type { EmitterEventBoard } from '../components/Board.svelte';
-import type { EmitterEventBoardFrame } from '../components/BoardFrame.svelte';
 import type { EmitterEventBoardZones } from '../components/BoardZones.svelte';
 import type { EmitterEventCascadePlaque } from '../components/CascadePlaque.svelte';
 import type { EmitterEventSpinsVial } from '../components/SpinsOrb.svelte';
@@ -24,7 +23,6 @@ import type { EmitterEventBaseCharacters } from '../components/BaseCharacters.sv
 export type EmitterEventGame =
 	| EmitterEventBaseCharacters
 	| EmitterEventBoard
-	| EmitterEventBoardFrame
 	| EmitterEventBoardZones
 	| EmitterEventCascadePlaque
 	| EmitterEventFeatureOverlay

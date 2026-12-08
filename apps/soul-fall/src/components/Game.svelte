@@ -23,8 +23,6 @@
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
-	import BoardFrame from './BoardFrame.svelte';
-	import BoardGlow from './BoardGlow.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
@@ -95,13 +93,6 @@
 
 			<!-- the Angel and the Demon watching the base game, behind the board -->
 			<BaseCharacters />
-
-			<MainContainer>
-				<Camera>
-					<BoardGlow />
-					<BoardFrame />
-				</Camera>
-			</MainContainer>
 
 			<MainContainer>
 				<MultiplierGrid />
