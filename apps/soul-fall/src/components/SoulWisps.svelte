@@ -9,6 +9,8 @@
 	// A soul in the base game (change list item 7): each winning cluster frees a faint soul that drifts
 	// up and away, so the theme shows on every win, not only in the features. Visual only.
 	// The soul is Jessica's wisp trail (assets/wisp), flying head first along its curve.
+	// Drawn inside a BoardContainer (Game.svelte), so positions are board space: a cell's centre is
+	// (getSymbolX(column), (row + 0.5) * SYMBOL_SIZE), and the camera's turn and zoom apply to it.
 	import { Container, Sprite } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
@@ -41,15 +43,12 @@
 
 	context.eventEmitter.subscribeOnMount({
 		soulWisps: ({ clusters }) => {
-			const layout = context.stateGameDerived.boardLayout();
-			const left = layout.x - layout.width / 2;
-			const top = layout.y - layout.height / 2;
 			const start = performance.now();
 			wisps = [
 				...wisps,
 				...clusters.map((cells, i) => ({
-					x0: left + cells.reduce((s, [, c]) => s + getSymbolX(c), 0) / cells.length,
-					y0: top + cells.reduce((s, [r]) => s + (r + 0.5) * SYMBOL_SIZE, 0) / cells.length,
+					x0: cells.reduce((s, [, c]) => s + getSymbolX(c), 0) / cells.length,
+					y0: cells.reduce((s, [r]) => s + (r + 0.5) * SYMBOL_SIZE, 0) / cells.length,
 					start: start + i * 120,
 					drift: i % 2 ? 1 : -1,
 				})),

@@ -101,7 +101,6 @@
 				<Camera>
 					<Board />
 					<SpinsOrb />
-					<SoulWisps />
 					<Anticipations />
 					<GlobalMultiplier />
 				</Camera>
@@ -120,6 +119,8 @@
 					<BoardContainer>
 						<!-- fog blown off opening cells drifts over the symbols as it thins -->
 						<FogGust />
+						<!-- the soul freed by each winning cluster, in board space so it starts on the cluster -->
+						<SoulWisps />
 						<BoardSpotlight />
 					</BoardContainer>
 				</Camera>
