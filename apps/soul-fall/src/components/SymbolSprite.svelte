@@ -20,6 +20,7 @@
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { isSkipping } from '../game/skip';
 	import { fxKindOf, fxLight, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
+	import { SPARKS, FEATHERS, emberAt } from '../game/particles';
 	import { soulSfx } from '../game/soulSfx';
 	import type { SymbolState } from '../game/types';
 
@@ -115,7 +116,9 @@
 		shards = [];
 	};
 
-	// the stab's flash at the point, and the sparkles / embers rising from an open book
+	// the stab's flash at the point, and the particles of a win (Jessica's particle sheet, particles.ts):
+	// gold sparkles rise from the heaven book, embers rise and cool to ash from the hell book and the
+	// Demon, feathers fall from the Angel's wings
 	const flash = new Tween(0, { duration: 0 });
 	const motes = new Tween(0, { duration: 0 });
 	const MOTES = Array.from({ length: 12 }, (_, i) => ({
@@ -125,6 +128,8 @@
 		size: 0.1 + Math.random() * 0.12,
 		twinkle: 6 + Math.random() * 10,
 		delay: (i / 12) * 0.45,
+		i,
+		rock: 0.4 + Math.random() * 0.5, // a feather's swing
 	}));
 	// a book's open frames are drawn on a canvas 1.5 times the closed book's (symbolFx.ts)
 	const faceSize = $derived(face?.startsWith('fx.book.') ? 1.5 : 1);
@@ -208,6 +213,8 @@
 	const grin = async () => {
 		void burst(450);
 		void beat();
+		motes.set(0, { duration: 0 });
+		void motes.set(1, { duration: ms(1500) });
 		await scale.set(1.1, { duration: ms(160), easing: cubicOut });
 		await smile.set(1, { duration: ms(220), easing: cubicOut });
 		await scale.set(1, { duration: ms(200), easing: cubicOut });
@@ -373,24 +380,51 @@
 		/>
 	{/if}
 </Container>
-{#if kind === 'book' && motes.current > 0.001 && motes.current < 0.999}
+{#if (kind === 'book' || kind === 'smile') && motes.current > 0.001 && motes.current < 0.999}
 	<Container x={props.x} y={props.y}>
 		{#each MOTES as p}
 			{@const t = Math.max(0, Math.min(1, (motes.current - p.delay) / (1 - p.delay)))}
-			{#if t > 0}
-				<Sprite
-					key="angel.burst"
-					anchor={0.5}
-					x={(p.x + p.drift * t) * SYMBOL_SIZE}
-					y={(-0.05 - p.rise * t) * SYMBOL_SIZE}
-					width={SYMBOL_SIZE * p.size}
-					height={SYMBOL_SIZE * p.size}
-					rotation={t * 3}
-					tint={fxLight[symbol] ?? 0xffffff}
-					alpha={(t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85) *
-						(0.65 + 0.35 * Math.sin(t * p.twinkle))}
-					blendMode="add"
-				/>
+			{@const fade = t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85}
+			{#if t > 0 && t < 1}
+				{#if symbol === 'H1'}
+					<!-- feathers shaken from the wings: thrown out sideways, then falling and rocking -->
+					<Sprite
+						key={FEATHERS[p.i % FEATHERS.length]}
+						anchor={0.5}
+						x={(p.x * 0.5 + Math.sign(p.x || 1) * (0.25 + 0.35 * t)) * SYMBOL_SIZE}
+						y={(-0.15 - 0.25 * Math.sin(t * Math.PI * 0.6) + 0.55 * t * t) * SYMBOL_SIZE}
+						width={SYMBOL_SIZE * (p.size + 0.08)}
+						height={SYMBOL_SIZE * (p.size + 0.08)}
+						rotation={Math.sin(t * 7 + p.i) * p.rock}
+						alpha={fade}
+					/>
+				{:else if symbol === 'L1'}
+					<!-- gold sparkles rising from the pages, twinkling -->
+					<Sprite
+						key={SPARKS[p.i % SPARKS.length]}
+						anchor={0.5}
+						x={(p.x + p.drift * t) * SYMBOL_SIZE}
+						y={(-0.05 - p.rise * t) * SYMBOL_SIZE}
+						width={SYMBOL_SIZE * p.size * 1.6 * (0.75 + 0.25 * Math.sin(t * p.twinkle))}
+						height={SYMBOL_SIZE * p.size * 1.6 * (0.75 + 0.25 * Math.sin(t * p.twinkle))}
+						alpha={fade}
+						blendMode="add"
+					/>
+				{:else}
+					<!-- embers (the hell book, the Demon): rise, turn, cool to ash -->
+					{@const e = emberAt(t)}
+					<Sprite
+						key={e.key}
+						anchor={0.5}
+						x={(p.x + p.drift * t) * SYMBOL_SIZE}
+						y={((kind === 'smile' ? -0.2 : -0.05) - p.rise * t) * SYMBOL_SIZE}
+						width={SYMBOL_SIZE * p.size * 1.2}
+						height={SYMBOL_SIZE * p.size * 1.2}
+						rotation={t * 3}
+						alpha={fade * (e.glowing ? 1 : 0.7)}
+						blendMode={e.glowing ? 'add' : 'normal'}
+					/>
+				{/if}
 			{/if}
 		{/each}
 	</Container>

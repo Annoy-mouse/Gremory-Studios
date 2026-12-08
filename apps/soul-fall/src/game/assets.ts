@@ -109,8 +109,27 @@ const soulArt = {
 	},
 } as const;
 
+// Jessica's particle sheet (assets/particles, 256 x 256 each, cut from black): embers that cool to ash,
+// gold sparkles, feathers, smoke puffs and blue soul wisps. Keys `p.<name>`; see particles.ts.
+const particleArt = Object.fromEntries(
+	[
+		...[0, 1, 2, 3].map((i) => `ember${i}`),
+		'ash0',
+		'ash1',
+		...[0, 1, 2, 3, 4, 5].map((i) => `spark${i}`),
+		...[0, 1, 2, 3, 4, 5].map((i) => `feather${i}`),
+		...[0, 1, 2, 3].map((i) => `smoke${i}`),
+		'wisp0',
+		'wisp1',
+	].map((n) => [
+		`p.${n}`,
+		{ type: 'sprite' as const, src: new URL(`../assets/particles/${n}.png`, import.meta.url).href },
+	]),
+);
+
 export default {
 	...symbolArt,
+	...particleArt,
 	...soulArt,
 	...soulFigures,
 	...scaleArt,
