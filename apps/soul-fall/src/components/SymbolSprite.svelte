@@ -24,12 +24,15 @@
 	const props: Props = $props();
 
 	const scale = new Tween(1, { duration: 0 });
-	// the Angel (H1): his light bursts behind the picture when he lands and when he wins
+	// the Angel (H1) and the Demon (H2): light bursts behind the picture when they land and win;
+	// golden for him, hellfire red for her (it spins the other way)
 	const isAngel = $derived(props.symbolInfo.assetKey === 'symbol.H1');
+	const isDemon = $derived(props.symbolInfo.assetKey === 'symbol.H2');
+	const bursts = $derived(isAngel || isDemon);
 	const glow = new Tween(0, { duration: 0 });
 	const spin = new Tween(0, { duration: 0 });
 	const flash = async (hold: number) => {
-		if (!isAngel) return;
+		if (!bursts) return;
 		spin.set(0, { duration: 0 });
 		spin.set(1.2, { duration: hold + 600, easing: cubicOut });
 		await glow.set(0.9, { duration: quick() ? 60 : 140, easing: cubicOut });
@@ -77,9 +80,10 @@
 	y={props.y}
 	width={SYMBOL_SIZE * 1.9}
 	height={SYMBOL_SIZE * 1.9}
-	rotation={spin.current}
+	rotation={isDemon ? -spin.current : spin.current}
+	tint={isDemon ? 0xff3b1a : 0xffffff}
 	alpha={glow.current}
-	visible={isAngel && glow.current > 0.01}
+	visible={bursts && glow.current > 0.01}
 	blendMode="add"
 />
 <Container x={props.x} y={props.y} scale={scale.current}>

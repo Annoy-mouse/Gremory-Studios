@@ -66,6 +66,7 @@
 	import SoulScales from './SoulScales.svelte';
 	import SoulOrb from './SoulOrb.svelte';
 	import AngelRig from './AngelRig.svelte';
+	import DemonRig from './DemonRig.svelte';
 	import type { OrbKind } from '../game/soulFeature';
 
 	// Teach as you go (change list item 9): the intro lists the souls the feature can produce
@@ -109,6 +110,7 @@
 				note?: string;
 				souls?: OrbKind[]; // the intro teaches the souls this feature can produce
 				angel?: boolean; // Heaven's features: the Angel presents the Golden Soul beside the title
+				demon?: boolean; // Hell's feature: the Demon holds up hellfire on the other side
 		  }
 		| { kind: 'end'; prisms: number[]; capped: boolean }
 		| { kind: 'card'; fading?: boolean }
@@ -221,6 +223,7 @@
 									: undefined,
 					souls: quick ? [] : soulsOf(e.feature),
 					angel: e.feature === 'PEARLY_GATES' || e.feature === 'SIX_TO_HEAVEN',
+					demon: e.feature === 'RIVER_STYX',
 				},
 				quick ? 1100 : 4200,
 			);
@@ -300,6 +303,16 @@
 				mode="claim"
 				alpha={alpha.current}
 				x={wide ? layout.width * 0.14 : layout.width / 2}
+				y={wide ? layout.height * 0.86 : layout.height / 2 - W * 0.1}
+				height={wide ? layout.height * 0.76 : layout.height * 0.36}
+			/>
+		{/if}
+		{#if panel.kind === 'intro' && panel.demon}
+			<!-- the Demon holds up hellfire: on Hell's side (right) on a wide screen, above the title on a phone -->
+			<DemonRig
+				mode="claim"
+				alpha={alpha.current}
+				x={wide ? layout.width * 0.86 : layout.width / 2}
 				y={wide ? layout.height * 0.86 : layout.height / 2 - W * 0.1}
 				height={wide ? layout.height * 0.76 : layout.height * 0.36}
 			/>

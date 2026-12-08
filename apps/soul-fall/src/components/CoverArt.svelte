@@ -8,6 +8,7 @@
 
 	import { getContext } from '../game/context';
 	import AngelRig from './AngelRig.svelte';
+	import DemonRig from './DemonRig.svelte';
 	import { Tween } from 'svelte/motion';
 
 	type Props = { progress: number; loaded: boolean };
@@ -58,7 +59,8 @@
 		g.circle(x, y + h * 0.12, w * 0.45).fill({ color: 0xffffff, alpha: alpha * 0.8 });
 	};
 
-	// the Angel stands beside the scales (Heaven's side) once his pictures have loaded
+	// the Angel (Heaven's side, left) and the Demon (Hell's side, right) stand beside the scales once
+	// their pictures have loaded; on a phone they stand below the scales so the scales stay clear
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
 	const angelIn = new Tween(0, { duration: 900 });
 	$effect(() => {
@@ -89,9 +91,16 @@
 	<AngelRig
 		mode="idle"
 		alpha={angelIn.current}
-		x={portrait ? W * 0.2 : cx - U * 0.85}
-		y={portrait ? H * 0.8 : H * 0.98}
-		height={portrait ? H * 0.42 : H * 0.85}
+		x={portrait ? W * 0.25 : cx - U * 0.85}
+		y={portrait ? H * 0.94 : H * 0.98}
+		height={portrait ? H * 0.38 : H * 0.85}
+	/>
+	<DemonRig
+		mode="idle"
+		alpha={angelIn.current}
+		x={portrait ? W * 0.75 : cx + U * 0.85}
+		y={portrait ? H * 0.94 : H * 0.98}
+		height={portrait ? H * 0.38 : H * 0.85}
 	/>
 {/if}
 

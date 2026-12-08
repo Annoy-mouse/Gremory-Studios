@@ -18,6 +18,7 @@
 
 	import SoulWin from './SoulWin.svelte';
 	import AngelRig from './AngelRig.svelte';
+	import DemonRig from './DemonRig.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
@@ -68,11 +69,18 @@
 				{#if isBigWin && winLevelData?.animation}
 					<!-- the Angel celebrates behind the title: beside the board on a wide screen, above it on a phone -->
 					<MainContainer>
+						<!-- the Angel and the Demon on either side of the title, both celebrating -->
 						<AngelRig
 							mode="bigWin"
-							x={portrait ? main.width / 2 : main.width * 0.2}
+							x={portrait ? main.width * 0.27 : main.width * 0.2}
 							y={portrait ? main.height * 0.66 : main.height * 0.86}
-							height={portrait ? main.height * 0.6 : main.height * 0.85}
+							height={portrait ? main.height * 0.5 : main.height * 0.85}
+						/>
+						<DemonRig
+							mode="bigWin"
+							x={portrait ? main.width * 0.73 : main.width * 0.8}
+							y={portrait ? main.height * 0.66 : main.height * 0.86}
+							height={portrait ? main.height * 0.5 : main.height * 0.85}
 						/>
 					</MainContainer>
 				{/if}

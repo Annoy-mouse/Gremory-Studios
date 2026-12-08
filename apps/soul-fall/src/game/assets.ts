@@ -1,6 +1,7 @@
 import { symbolArt } from './symbolArt';
 import { dropInArt } from './dropInArt';
 import { angelArt } from './angelRig';
+import { demonArt } from './demonRig';
 
 // PLACEHOLDER soul pictures (Jessica's stand-ins until the real soul art exists). Not symbols in the
 // game file, so they are plain sprites here, not `soul art` output. SoulOrb.svelte draws them.
@@ -55,6 +56,8 @@ export default {
 	...dropInArt,
 	// the Angel's full-body rig (AngelRig.svelte), built by art/angel/build_angel.py
 	...angelArt,
+	// the Demon's full-body rig (DemonRig.svelte), built by art/demon/build_demon.py
+	...demonArt,
 	loader: {
 		type: 'spine',
 		src: {
