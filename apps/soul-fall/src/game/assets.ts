@@ -142,8 +142,42 @@ const particleArt = Object.fromEntries(
 	]),
 );
 
+// Soul's Choice (FeatureOverlay.svelte): Jessica's yin-yang card, its glowing outlines (plain while it
+// waits, gold for Heaven, rainbow for Six to Heaven) and the rings that light under it
+const choiceFile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/soulchoice/${file}.png`, import.meta.url).href,
+});
+const choiceArt = {
+	'choice.card': choiceFile('card_yinyang'),
+	'choice.outline.plain': choiceFile('card_outline_plain'),
+	'choice.outline.gold': choiceFile('card_outline_gold'),
+	'choice.outline.rainbow': choiceFile('card_outline_rainbow'),
+	'choice.ring.gold': choiceFile('ring_gold'),
+	'choice.ring.red': choiceFile('ring_red'),
+};
+// the soul freed by a winning cluster (SoulWisps.svelte): Jessica's blue wisp trail, head on the left
+const wispArt = {
+	'soul.wisp': { type: 'sprite' as const, src: new URL('../assets/wisp/soul_wisp_streak.png', import.meta.url).href },
+};
+
+// Jessica's fog tiles (ZoneFog.svelte, FogGust.svelte): a cloud tile over every locked cell (tinted
+// ember-red in Hell); golden puffs blown off Heaven's cells and smoke plumes off Hell's as they open
+const fogTile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/fogtiles/${file}.png`, import.meta.url).href,
+});
+const fogTileArt = Object.fromEntries([
+	...[0, 1, 2, 3, 4, 5].map((i) => [`fogtile.heaven.${i}`, fogTile(`heaven_${i}`)]),
+	...[0, 1, 2, 3, 4].map((i) => [`fogtile.hell.${i}`, fogTile(`hell_${i}`)]),
+	...[0, 1, 2, 3, 4].map((i) => [`fogtile.puff.${i}`, fogTile(`puff_${i}`)]),
+]);
+
 export default {
 	...symbolArt,
+	...fogTileArt,
+	...choiceArt,
+	...wispArt,
 	...particleArt,
 	...soulArt,
 	...soulFigures,
