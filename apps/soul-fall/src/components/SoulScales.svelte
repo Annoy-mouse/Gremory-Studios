@@ -4,13 +4,21 @@
 	// heavier side wins and tips all the way down.
 	//   outcome 'heaven' -> Pearly Gates, 'hell' -> River Styx: 3 souls against 2.
 	//   outcome 'split'  -> Six to Heaven: 3 against 3, the beam holds level, then breaks in half.
-	// Used by Soul's Choice and by the 5-Scatter tie-break in a feature. Calls `done` when it has played.
+	// Used by Soul's Choice, Judgement and the 5-Scatter tie-break in a feature. Calls `ontip` when the
+	// verdict is in (the Angel and the Demon react to it) and `done` when it has played.
 	// PLACEHOLDER LOOK: drawn in code until the scales art exists.
 	import { onMount } from 'svelte';
 	import { Container, Graphics } from 'pixi-svelte';
 
 	type Outcome = 'heaven' | 'hell' | 'split';
-	type Props = { outcome: Outcome; size: number; turbo?: boolean; done?: () => void };
+	type Props = {
+		outcome: Outcome;
+		size: number;
+		turbo?: boolean;
+		/** the verdict is in: the beam commits (or, for a split, breaks) */
+		ontip?: () => void;
+		done?: () => void;
+	};
 	const props: Props = $props();
 
 	const SOUL = { heaven: 0xbfe6ff, hell: 0xff5a3a };
@@ -37,6 +45,14 @@
 	const end = last + T_HESITATE + T_SETTLE + (props.outcome === 'split' ? T_SPLIT : 0);
 
 	let t = $state(0);
+	const tipAt = last + T_HESITATE + (props.outcome === 'split' ? T_SETTLE : 0);
+	let tipped = false;
+	$effect(() => {
+		if (t >= tipAt && !tipped) {
+			tipped = true;
+			props.ontip?.();
+		}
+	});
 	onMount(() => {
 		const start = performance.now();
 		let frame = requestAnimationFrame(function tick(now) {

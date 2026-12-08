@@ -159,9 +159,27 @@
 			skip = finish;
 			panel = p;
 		});
+	// the Angel and the Demon watch the weighing from either side; when the verdict is in the winner
+	// celebrates (his shout, her laugh) and then holds up the prize; the loser falls back into shadow
+	let verdict = $state<'heaven' | 'hell' | 'split' | undefined>();
+	let celebrated = $state(false);
+	const angelLight = new Tween(1, { duration: 400 });
+	const demonLight = new Tween(1, { duration: 400 });
+	const rigMode = (side: 'heaven' | 'hell') =>
+		!verdict ? 'idle' : verdict !== side && verdict !== 'split' ? 'idle' : celebrated ? 'claim' : 'land';
+	const onTip = (outcome: 'heaven' | 'hell' | 'split') => {
+		verdict = outcome;
+		angelLight.set(outcome === 'hell' ? 0.4 : 1);
+		demonLight.set(outcome === 'heaven' ? 0.4 : 1);
+	};
 	const weigh = async (outcome: 'heaven' | 'hell' | 'split') => {
+		verdict = undefined;
+		celebrated = false;
+		angelLight.set(1, { duration: 0 });
+		demonLight.set(1, { duration: 0 });
 		await play({ kind: 'scales', outcome });
-		await hold(turbo() ? 150 : 450);
+		// long enough for the winner's shout or laugh to land before the next panel
+		await hold(turbo() ? 300 : 1000);
 	};
 
 	// the mystery card: grows in and pulses
@@ -317,6 +335,25 @@
 				height={wide ? layout.height * 0.76 : layout.height * 0.36}
 			/>
 		{/if}
+		{#if panel.kind === 'scales'}
+			<!-- the weighing: the Angel on Heaven's side, the Demon on Hell's; above the scales on a phone -->
+			<AngelRig
+				mode={rigMode('heaven')}
+				alpha={alpha.current * angelLight.current}
+				x={wide ? layout.width * 0.14 : layout.width * 0.27}
+				y={wide ? layout.height * 0.86 : layout.height * 0.44}
+				height={wide ? layout.height * 0.76 : layout.height * 0.3}
+				oncomplete={() => (celebrated = true)}
+			/>
+			<DemonRig
+				mode={rigMode('hell')}
+				alpha={alpha.current * demonLight.current}
+				x={wide ? layout.width * 0.86 : layout.width * 0.73}
+				y={wide ? layout.height * 0.86 : layout.height * 0.44}
+				height={wide ? layout.height * 0.76 : layout.height * 0.3}
+				oncomplete={() => (celebrated = true)}
+			/>
+		{/if}
 		<!-- on a wide screen the panel sits in the space above the control bar, a little smaller -->
 		<Container
 			alpha={alpha.current}
@@ -357,10 +394,12 @@
 				</Container>
 			{:else if panel.kind === 'scales'}
 				{#key panel}
+					{@const outcome = panel.outcome}
 					<SoulScales
-						outcome={panel.outcome}
+						{outcome}
 						size={W * 0.75}
 						turbo={turbo()}
+						ontip={() => onTip(outcome)}
 						done={() => animationDone?.()}
 					/>
 				{/key}
