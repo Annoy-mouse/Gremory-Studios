@@ -90,6 +90,23 @@ const soulArt = {
 		type: 'sprite',
 		src: new URL('../assets/souls/wander_blue.png', import.meta.url).href,
 	},
+	// the cover (CoverArt.svelte): Jessica's loading screens (landscape / portrait) and her logo. Loaded
+	// first, with the background, so the cover is there while everything else loads
+	'cover.landscape': {
+		type: 'sprite',
+		src: new URL('../assets/cover/cover_landscape.jpg', import.meta.url).href,
+		preload: true,
+	},
+	'cover.portrait': {
+		type: 'sprite',
+		src: new URL('../assets/cover/cover_portrait.jpg', import.meta.url).href,
+		preload: true,
+	},
+	'cover.logo': {
+		type: 'sprite',
+		src: new URL('../assets/cover/logo.png', import.meta.url).href,
+		preload: true,
+	},
 	// background (Background.svelte): Jessica's Heaven light above, Hell fire below
 	// (source: art/background/soul_base_background.kra)
 	background: {
