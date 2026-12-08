@@ -24,6 +24,18 @@
 	const props: Props = $props();
 
 	const scale = new Tween(1, { duration: 0 });
+	// the Angel (H1): his light bursts behind the picture when he lands and when he wins
+	const isAngel = $derived(props.symbolInfo.assetKey === 'symbol.H1');
+	const glow = new Tween(0, { duration: 0 });
+	const spin = new Tween(0, { duration: 0 });
+	const flash = async (hold: number) => {
+		if (!isAngel) return;
+		spin.set(0, { duration: 0 });
+		spin.set(1.2, { duration: hold + 600, easing: cubicOut });
+		await glow.set(0.9, { duration: quick() ? 60 : 140, easing: cubicOut });
+		await new Promise((r) => setTimeout(r, quick() ? 0 : hold));
+		await glow.set(0, { duration: quick() ? 120 : 380 });
+	};
 	const quick = () => stateBet.isTurbo || isSkipping();
 
 	const pulse = async () => {
@@ -43,15 +55,33 @@
 		props.symbolInfo;
 		const state = props.state;
 		const done = props.oncomplete;
-		if (state === 'win') void pulse().then(() => done?.());
-		else if (state === 'land') void settle().then(() => done?.());
-		else {
+		if (state === 'win') {
+			void flash(450);
+			void pulse().then(() => done?.());
+		} else if (state === 'land') {
+			void flash(60);
+			void settle().then(() => done?.());
+		} else {
 			scale.set(1, { duration: 0 });
+			glow.set(0, { duration: 0 });
 			done?.();
 		}
 	});
 </script>
 
+<!-- always present (hidden when unused) so it stays behind the picture -->
+<Sprite
+	key="angel.burst"
+	anchor={0.5}
+	x={props.x}
+	y={props.y}
+	width={SYMBOL_SIZE * 1.9}
+	height={SYMBOL_SIZE * 1.9}
+	rotation={spin.current}
+	alpha={glow.current}
+	visible={isAngel && glow.current > 0.01}
+	blendMode="add"
+/>
 <Container x={props.x} y={props.y} scale={scale.current}>
 	<Sprite
 		anchor={0.5}
