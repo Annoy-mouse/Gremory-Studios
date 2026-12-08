@@ -116,6 +116,10 @@
 		| { kind: 'card'; fading?: boolean }
 		| { kind: 'scales'; outcome: 'heaven' | 'hell' | 'split' };
 	let panel = $state<Panel | undefined>();
+	// the Angel and the Demon on stage step back while a panel is up (it shows its own copy)
+	$effect(() => {
+		context.stateGame.overlay = !!panel;
+	});
 	const alpha = new Tween(0, { duration: 220 });
 	const veil = new Tween(1, { duration: 220 }); // the dark backdrop alone (a miss fades it under the smoke)
 	const amount = new Tween(0, { duration: 0, easing: cubicOut });

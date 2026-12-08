@@ -34,6 +34,17 @@
 	let oncomplete = $state(() => {});
 	let onCountUpComplete = $state(() => {});
 
+	// a big win: one of them celebrates. A feature's own side, otherwise the side that won more
+	const champion = $derived.by(() => {
+		const g = context.stateGame;
+		if (g.feature === 'RIVER_STYX') return 'demon';
+		if (g.feature === 'PEARLY_GATES' || g.feature === 'SIX_TO_HEAVEN') return 'angel';
+		return g.hellWin > g.heavenWin ? 'demon' : 'angel';
+	});
+	$effect(() => {
+		context.stateGame.bigWinShowing = show && winLevelData?.type === 'big' && !!winLevelData.animation;
+	});
+
 	context.eventEmitter.subscribeOnMount({
 		winShow: () => (show = true),
 		winHide: () => (show = false),
@@ -67,21 +78,23 @@
 				/>
 
 				{#if isBigWin && winLevelData?.animation}
-					<!-- the Angel celebrates behind the title: beside the board on a wide screen, above it on a phone -->
+					<!-- the Angel or the Demon celebrates behind the title, on their own side (above it on a phone) -->
 					<MainContainer>
-						<!-- the Angel and the Demon on either side of the title, both celebrating -->
-						<AngelRig
-							mode="bigWin"
-							x={portrait ? main.width * 0.27 : main.width * 0.2}
-							y={portrait ? main.height * 0.66 : main.height * 0.86}
-							height={portrait ? main.height * 0.5 : main.height * 0.85}
-						/>
-						<DemonRig
-							mode="bigWin"
-							x={portrait ? main.width * 0.73 : main.width * 0.8}
-							y={portrait ? main.height * 0.66 : main.height * 0.86}
-							height={portrait ? main.height * 0.5 : main.height * 0.85}
-						/>
+						{#if champion === 'angel'}
+							<AngelRig
+								mode="bigWin"
+								x={portrait ? main.width / 2 : main.width * 0.2}
+								y={portrait ? main.height * 0.66 : main.height * 0.86}
+								height={portrait ? main.height * 0.6 : main.height * 0.85}
+							/>
+						{:else}
+							<DemonRig
+								mode="bigWin"
+								x={portrait ? main.width / 2 : main.width * 0.8}
+								y={portrait ? main.height * 0.66 : main.height * 0.86}
+								height={portrait ? main.height * 0.6 : main.height * 0.85}
+							/>
+						{/if}
 					</MainContainer>
 				{/if}
 

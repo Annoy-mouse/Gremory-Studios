@@ -92,6 +92,14 @@ const presentWin = async (amount: number) => {
 	eventEmitter.broadcast({ type: 'winHide' });
 };
 
+// --- the Angel and the Demon (Characters.svelte): small reactions to what happens on the board ---
+
+const whoOf = (side: 'heaven' | 'hell' | undefined) =>
+	side === 'heaven' ? 'angel' : side === 'hell' ? 'demon' : 'both';
+const cue = (who: 'angel' | 'demon' | 'both', c: 'notice' | 'nod' | 'wince' | 'cheer') => {
+	if (!isSkipping()) eventEmitter.broadcast({ type: 'characterCue', who, cue: c });
+};
+
 // --- board helpers ------------------------------------------------------------------------------
 
 const slotSymbol = (p: MathPosition) => {
@@ -306,11 +314,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		stateGame.roundPayout = bookEvent.runningRoundPayout;
+		const sides = new Set<'heaven' | 'hell'>();
 		for (const win of bookEvent.wins) {
 			const side = sideOf(win.positions);
 			if (side === 'heaven') stateGame.heavenWin += win.win;
 			if (side === 'hell') stateGame.hellWin += win.win;
+			if (side) sides.add(side);
 		}
+		// whoever's side won gives a small nod
+		if (sides.size === 2) cue('both', 'nod');
+		else for (const side of sides) cue(whoOf(side), 'nod');
 		eventEmitter.broadcast({
 			type: 'cascadePlaqueUpdate',
 			multiplier: bookEvent.cascadeMultiplier,
@@ -353,6 +366,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.context === 'feature') {
 			// a late Scatter: it stays put, like a held soul, and may upgrade the feature
 			for (const p of bookEvent.positions) hold(p, { orb: 'SCATTER' });
+			cue(whoOf(sideOf(bookEvent.positions)), 'notice');
 			stateGame.scatterCount = bookEvent.scatterCount;
 			eventEmitter.broadcast({ type: 'soundOnce', name: SCATTER_LAND_SOUND_MAP[5] });
 			await beat(450);
@@ -395,6 +409,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		soulSfx('scatter_ping'); // replaces the sample's rising Scatter stops
 		// the Scatter is a still picture now, so its landing gets a gold burst and a small jolt
 		eventEmitter.broadcast({ type: 'scatterBurst', positions: bookEvent.positions });
+		cue(whoOf(sideOf(bookEvent.positions)), 'notice');
 		shakeBoard(2.5, 220);
 		const reached = bookEvent.scatterCount >= 3 && stateGame.anticipation < 3;
 		anticipate(bookEvent.scatterCount);
@@ -410,6 +425,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
 		flushUnlock();
+		// a near miss: 2+ Scatters and no feature. Both sigh (she smirks)
+		if (stateGame.anticipation >= 2 && !stateGame.featureActive) cue('both', 'wince');
 		await presentWin(bookEvent.amount);
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 	},
@@ -421,6 +438,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		recordBookEvent({ bookEvent });
 		flushUnlock();
 		stateGame.anticipation = 0; // the wait is over
+		// the side whose feature it is cheers; Soul Collect and Earth Bound belong to neither
+		const f = bookEvent.feature;
+		cue(
+			f === 'RIVER_STYX' ? 'demon' : f === 'PEARLY_GATES' || f === 'SIX_TO_HEAVEN' ? 'angel' : 'both',
+			f === 'RIVER_STYX' || f === 'PEARLY_GATES' || f === 'SIX_TO_HEAVEN' ? 'cheer' : 'notice',
+		);
 		eventEmitter.broadcast({ type: 'boardOmen' });
 		eventEmitter.broadcast({ type: 'boardFlash', strength: 0.8 });
 		// the Scatters that won it celebrate together, and the moment is let to land

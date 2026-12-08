@@ -103,6 +103,9 @@ export const stateGame = $state({
 	// base-game anticipation (BoardAnticipation.svelte): the Scatters on the board once 2 or more have
 	// landed and no feature has started yet; 0 = none
 	anticipation: 0,
+	// the Angel and the Demon on stage (Characters.svelte) step back while these show their own copy
+	overlay: false, // a feature panel (FeatureOverlay.svelte)
+	bigWinShowing: false, // a big win (Win.svelte)
 });
 
 const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row] ?? false;

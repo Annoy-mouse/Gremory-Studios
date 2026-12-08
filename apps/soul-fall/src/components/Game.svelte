@@ -22,6 +22,7 @@
 	import ResumeBet from './ResumeBet.svelte';
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
+	import Characters from './Characters.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 	import BoardGlow from './BoardGlow.svelte';
@@ -91,6 +92,9 @@
 				Ref: https://developer.chrome.com/blog/autoplay
 			-->
 			<Sound />
+
+			<!-- the Angel and the Demon, behind the board and everything on it -->
+			<Characters />
 
 			<MainContainer>
 				<Camera>
