@@ -13,6 +13,9 @@ import { SYMBOL_SIZE } from './constants';
 import { zoneOf, type Zone } from './soulBoard';
 
 const url = (file: string) => new URL(`../assets/symbolfx/${file}.png`, import.meta.url).href;
+// the rig pieces live in a subfolder: Vite only finds files for a `${file}` that has no slash in it, so
+// the subfolder needs its own pattern (with `rig/` inside `file`, every rig piece came out undefined)
+const rigUrl = (file: string) => new URL(`../assets/symbolfx/rig/${file}.png`, import.meta.url).href;
 
 export const symbolFxArt = {
 	'fx.royal.J.heaven': { type: 'sprite', src: url('royal_J_heaven') },
@@ -23,14 +26,14 @@ export const symbolFxArt = {
 	'fx.royal.Q.hell': { type: 'sprite', src: url('royal_Q_hell') },
 	'fx.royal.K.hell': { type: 'sprite', src: url('royal_K_hell') },
 	'fx.royal.A.hell': { type: 'sprite', src: url('royal_A_hell') },
-	'rig.H1.bust': { type: 'sprite', src: url('rig/angel_bust') },
-	'rig.H1.grin': { type: 'sprite', src: url('rig/angel_bust_grin') },
-	'rig.H1.wingL': { type: 'sprite', src: url('rig/angel_wingL') },
-	'rig.H1.wingR': { type: 'sprite', src: url('rig/angel_wingR') },
-	'rig.H2.bust': { type: 'sprite', src: url('rig/demon_bust') },
-	'rig.H2.grin': { type: 'sprite', src: url('rig/demon_bust_grin') },
-	'rig.H2.wingL': { type: 'sprite', src: url('rig/demon_wingL') },
-	'rig.H2.wingR': { type: 'sprite', src: url('rig/demon_wingR') },
+	'rig.H1.bust': { type: 'sprite', src: rigUrl('angel_bust') },
+	'rig.H1.grin': { type: 'sprite', src: rigUrl('angel_bust_grin') },
+	'rig.H1.wingL': { type: 'sprite', src: rigUrl('angel_wingL') },
+	'rig.H1.wingR': { type: 'sprite', src: rigUrl('angel_wingR') },
+	'rig.H2.bust': { type: 'sprite', src: rigUrl('demon_bust') },
+	'rig.H2.grin': { type: 'sprite', src: rigUrl('demon_bust_grin') },
+	'rig.H2.wingL': { type: 'sprite', src: rigUrl('demon_wingL') },
+	'rig.H2.wingR': { type: 'sprite', src: rigUrl('demon_wingR') },
 	'fx.streak.M1': { type: 'sprite', src: url('streak_trident') },
 	'fx.streak.M2': { type: 'sprite', src: url('streak_spear') },
 	'fx.scatter.ring': { type: 'sprite', src: url('scatter_ring') },

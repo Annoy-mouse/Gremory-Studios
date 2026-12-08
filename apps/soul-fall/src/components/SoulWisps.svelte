@@ -75,17 +75,30 @@
 				})}
 				{@const p = at(e)}
 				{@const q = at(Math.max(0, e - 0.05))}
-				<!-- the head (the trail picture's left end) leads: turned to face the way it flies -->
+				<!-- the head (the trail picture's left end) leads, turned to face the way it flies: a soft glow
+				     under it, then the trail itself drawn solid and bright so it reads on Heaven's light too -->
+				{@const fade = Math.sin(Math.PI * Math.min(1, k * 1.2))}
+				{@const rot = Math.atan2(p.y - q.y, p.x - q.x) + Math.PI}
 				<Sprite
 					key="soul.wisp"
 					anchor={{ x: 0.12, y: 0.5 }}
 					x={p.x}
 					y={p.y}
-					width={SYMBOL_SIZE * 1.7}
-					height={SYMBOL_SIZE * 1.7 * (187 / 640)}
-					rotation={Math.atan2(p.y - q.y, p.x - q.x) + Math.PI}
-					alpha={Math.sin(Math.PI * Math.min(1, k * 1.2))}
+					width={SYMBOL_SIZE * 2.8}
+					height={SYMBOL_SIZE * 2.8 * (187 / 640) * 1.6}
+					rotation={rot}
+					alpha={fade * 0.55}
 					blendMode="add"
+				/>
+				<Sprite
+					key="soul.wisp"
+					anchor={{ x: 0.12, y: 0.5 }}
+					x={p.x}
+					y={p.y}
+					width={SYMBOL_SIZE * 2.4}
+					height={SYMBOL_SIZE * 2.4 * (187 / 640)}
+					rotation={rot}
+					alpha={fade}
 				/>
 			{/if}
 		{/each}
