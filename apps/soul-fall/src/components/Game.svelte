@@ -7,7 +7,7 @@
 	import { App } from 'pixi-svelte';
 	import { stateModal } from 'state-shared';
 
-	import { GameVersion, Modals, EngineHud, createEngineHudAdapter } from 'components-ui-html';
+	import { GameVersion, Modals, EngineHud, HUD_THEMES, createEngineHudAdapter } from 'components-ui-html';
 	import {
 		SOUL_FALL_HUD_INFO,
 		SOUL_FALL_HUD_INFO_SOCIAL,
@@ -147,6 +147,7 @@
 				? SOUL_FALL_HUD_INFO_SOCIAL
 				: SOUL_FALL_HUD_INFO}
 			bonusExtras={SOUL_FALL_BONUS_EXTRAS}
+			theme={{ ...HUD_THEMES.gremory, bonusArt: { width: '150px', height: '200px' } }}
 			historyKey="soul-fall-history"
 			stopOnFeature
 			onadapter={(a) => (hud = a)}
