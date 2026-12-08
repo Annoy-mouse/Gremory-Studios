@@ -197,14 +197,15 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 };
 
 /** card details for the HUD's Bonus panel (volatility 1–5); fill in once the math team rates each buy */
-// The bonus buy cards (Jessica's buy card frame with an illustration in its window; sources in
-// art/buy_cards). Shown in the Gremory HUD's bonus panel, one per buy.
+// The bonus buy cards: Jessica's BUY FEATURE frame holding the picture of the feature each buy starts
+// (sources in art/buy_cards). Shown in the Gremory HUD's bonus panel. The same pictures are the faces
+// Soul's Choice turns over to (FeatureOverlay.svelte).
 const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.png`, import.meta.url).href;
 export const SOUL_FALL_BONUS_EXTRAS: Record<string, { icon?: string; volatility?: number }> = {
-	soul_collect_3: { icon: buyCard('soul_collect_3') }, // Sacred Tomes
-	soul_collect_4: { icon: buyCard('soul_collect_4') }, // Angelic Blessing
-	souls_choice: { icon: buyCard('souls_choice') }, // Wild Soul Merge: Heaven or Hell
-	eternal_soul_collect: { icon: buyCard('eternal_soul_collect') }, // Celestial Ascension
+	soul_collect_3: { icon: buyCard('soul_collect_3') }, // Sacred Tomes (bonus spins)
+	soul_collect_4: { icon: buyCard('soul_collect_4') }, // Sacred Tomes (bonus spins)
+	souls_choice: { icon: buyCard('souls_choice') }, // Wild Soul Merge
+	eternal_soul_collect: { icon: buyCard('eternal_soul_collect') }, // Celestial Ascension (six beams)
 };
 
 // Social mode (stake.us): the rules must not use Stake's restricted phrases (soul/lib/model.mjs

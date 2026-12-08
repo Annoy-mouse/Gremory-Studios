@@ -142,14 +142,18 @@ const particleArt = Object.fromEntries(
 	]),
 );
 
-// Soul's Choice (FeatureOverlay.svelte): Jessica's yin-yang card, its glowing outlines (plain while it
-// waits, gold for Heaven, rainbow for Six to Heaven) and the rings that light under it
+// Soul's Choice (FeatureOverlay.svelte): Jessica's yin-yang card back; its fronts (her plain card frame
+// holding the picture of the feature it picks, the same picture as that feature's buy card); the glowing
+// outlines (plain while it waits, gold for Heaven, rainbow for Six to Heaven) and the rings under it
 const choiceFile = (file: string) => ({
 	type: 'sprite' as const,
 	src: new URL(`../assets/soulchoice/${file}.png`, import.meta.url).href,
 });
 const choiceArt = {
 	'choice.card': choiceFile('card_yinyang'),
+	'choice.front.pearly_gates': choiceFile('front_pearly_gates'), // Angelic Blessing
+	'choice.front.river_styx': choiceFile('front_river_styx'), // Demonic Rage
+	'choice.front.six_to_heaven': choiceFile('front_six_to_heaven'), // Celestial Ascension
 	'choice.outline.plain': choiceFile('card_outline_plain'),
 	'choice.outline.gold': choiceFile('card_outline_gold'),
 	'choice.outline.rainbow': choiceFile('card_outline_rainbow'),

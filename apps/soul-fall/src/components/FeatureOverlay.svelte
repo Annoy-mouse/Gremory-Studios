@@ -165,17 +165,20 @@
 		await hold(turbo() ? 150 : 450);
 	};
 
-	// the mystery card (Jessica's yin-yang card in a plain glowing outline): grows in and pulses, then
-	// shows its side: a gold outline and a gold ring under it for Heaven, a red ring for Hell, a rainbow
-	// outline over both rings for Six to Heaven; Earth Bound stays plain and sinks away
+	// the mystery card (Jessica's yin-yang card back in a plain glowing outline): grows in and pulses,
+	// then flips over to the picture of the feature it picked (the same picture as that feature's buy
+	// card) and shows its side: a gold outline and a gold ring under it for Heaven, a red ring for Hell, a
+	// rainbow outline over both rings for Six to Heaven. Earth Bound never turns over: it sinks away.
 	const cardScale = new Tween(0.6, { duration: 300, easing: cubicOut });
 	const cardAlpha = new Tween(1, { duration: 250 });
 	const reveal = new Tween(0, { duration: 260, easing: cubicOut });
+	const flip = new Tween(0, { duration: 0 }); // 0 = back up, 1 = turned over
 	type SoulsChoiceBranch = 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
 	const showCard = async (branch: SoulsChoiceBranch) => {
 		cardScale.set(0.6, { duration: 0 });
 		cardAlpha.set(1, { duration: 0 });
 		reveal.set(0, { duration: 0 });
+		flip.set(0, { duration: 0 });
 		panel = { kind: 'card', branch };
 		soulSfx('card_flip');
 		alpha.set(1);
@@ -184,7 +187,11 @@
 			await cardScale.set(1.08, { duration: turbo() ? 90 : 200 });
 			await cardScale.set(1, { duration: turbo() ? 90 : 200 });
 		}
-		if (branch !== 'earth_bound') await reveal.set(1, { duration: turbo() ? 120 : 260 });
+		if (branch === 'earth_bound') return;
+		soulSfx('card_flip');
+		await flip.set(1, { duration: turbo() ? 220 : 480, easing: cubicOut });
+		await reveal.set(1, { duration: turbo() ? 120 : 260 });
+		await hold(turbo() ? 250 : 700); // a look at the picture before it bursts into the feature
 	};
 
 	context.eventEmitter.subscribeOnMount({
@@ -383,7 +390,14 @@
 							blendMode="add"
 						/>
 					{/if}
-					<Sprite key="choice.card" anchor={0.5} width={CW} height={CH} />
+					<!-- the card turns over about its upright middle: narrows to an edge, then widens on its face -->
+					{@const f = flip.current}
+					<Sprite
+						key={f > 0.5 && b !== 'earth_bound' ? `choice.front.${b}` : 'choice.card'}
+						anchor={0.5}
+						width={CW * Math.max(0.02, Math.abs(Math.cos(Math.PI * f)))}
+						height={CH * (1 + 0.06 * Math.sin(Math.PI * f))}
+					/>
 				</Container>
 			{:else if panel.kind === 'scales'}
 				{#key panel}
