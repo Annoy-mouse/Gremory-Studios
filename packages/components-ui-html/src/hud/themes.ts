@@ -47,4 +47,5 @@ export const themeStyle = (t: HudTheme) =>
 		`--hud-glyph:${t.glyph ?? t.accentInk}`,
 		`--hud-glyph-active:${t.glyphActive ?? t.glyph ?? t.accentInk}`,
 		...(t.spinFace ? [`--hud-spin-face:${t.spinFace}`] : []),
+		...(t.bonusArt ? [`--hud-bonus-art-w:${t.bonusArt.width}`, `--hud-bonus-art-h:${t.bonusArt.height}`] : []),
 	].join(';');

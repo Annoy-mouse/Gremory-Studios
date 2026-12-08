@@ -178,11 +178,14 @@
 		border-color: var(--hud-accent);
 		box-shadow: 0 0 0 3px var(--hud-accent-soft);
 	}
+	/* flex, not grid: a grid cell sizes to the picture, so a tall picture spilt over the title */
 	.art {
-		display: grid;
-		place-items: center;
-		width: 84px;
-		height: 84px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: var(--hud-bonus-art-w, 84px);
+		height: var(--hud-bonus-art-h, 84px);
 		border-radius: 22px;
 		background: radial-gradient(circle at 50% 35%, var(--hud-accent-soft), transparent 70%);
 		color: var(--hud-accent);
@@ -190,6 +193,7 @@
 	.art img {
 		max-width: 100%;
 		max-height: 100%;
+		object-fit: contain;
 	}
 	.name {
 		margin: 0;
