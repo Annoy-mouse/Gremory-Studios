@@ -197,7 +197,15 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 };
 
 /** card details for the HUD's Bonus panel (volatility 1–5); fill in once the math team rates each buy */
-export const SOUL_FALL_BONUS_EXTRAS: Record<string, { volatility?: number }> = {};
+// The bonus buy cards (Jessica's buy card frame with an illustration in its window; sources in
+// art/buy_cards). Shown in the Gremory HUD's bonus panel, one per buy.
+const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.png`, import.meta.url).href;
+export const SOUL_FALL_BONUS_EXTRAS: Record<string, { icon?: string; volatility?: number }> = {
+	soul_collect_3: { icon: buyCard('soul_collect_3') }, // Sacred Tomes
+	soul_collect_4: { icon: buyCard('soul_collect_4') }, // Angelic Blessing
+	souls_choice: { icon: buyCard('souls_choice') }, // Wild Soul Merge: Heaven or Hell
+	eternal_soul_collect: { icon: buyCard('eternal_soul_collect') }, // Celestial Ascension
+};
 
 // Social mode (stake.us): the rules must not use Stake's restricted phrases (soul/lib/model.mjs
 // SOCIAL_RESTRICTED: bet, pay, paid, currency, buy, ...). The same rules, reworded word by word.
