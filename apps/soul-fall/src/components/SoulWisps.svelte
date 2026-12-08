@@ -8,8 +8,8 @@
 <script lang="ts">
 	// A soul in the base game (change list item 7): each winning cluster frees a faint soul that drifts
 	// up and away, so the theme shows on every win, not only in the features. Visual only.
-	// PLACEHOLDER LOOK: soft glowing dots drawn in code until the wisp art exists.
-	import { Graphics } from 'pixi-svelte';
+	// The soul is Jessica's wisp trail (assets/wisp), flying head first along its curve.
+	import { Container, Sprite } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -60,29 +60,34 @@
 </script>
 
 {#if wisps.length}
-	<Graphics
-		draw={(g) => {
-			for (const w of wisps) {
-				const to = target(w);
-				const k = (now - w.start) / FLIGHT;
-				if (k <= 0 || k >= 1) continue;
-				// rise, curving off to one side
-				const e = 1 - (1 - k) ** 2;
-				const cx = w.x0 - w.drift * SYMBOL_SIZE * 0.4;
-				const cy = (w.y0 + to.y) / 2;
-				const at = (u: number) => ({
+	<Container>
+		{#each wisps as w (w.start + w.x0)}
+			{@const to = target(w)}
+			{@const k = (now - w.start) / FLIGHT}
+			{#if k > 0 && k < 1}
+				<!-- rise, curving off to one side -->
+				{@const e = 1 - (1 - k) ** 2}
+				{@const cx = w.x0 - w.drift * SYMBOL_SIZE * 0.4}
+				{@const cy = (w.y0 + to.y) / 2}
+				{@const at = (u: number) => ({
 					x: (1 - u) ** 2 * w.x0 + 2 * (1 - u) * u * cx + u ** 2 * to.x,
 					y: (1 - u) ** 2 * w.y0 + 2 * (1 - u) * u * cy + u ** 2 * to.y,
-				});
-				const fade = Math.sin(Math.PI * Math.min(1, k * 1.2));
-				for (let j = 6; j >= 0; j--) {
-					const p = at(Math.max(0, e - j * 0.03));
-					g.circle(p.x, p.y, SYMBOL_SIZE * (0.16 - j * 0.015)).fill({
-						color: j ? 0x9fd8ff : 0xffffff,
-						alpha: fade * (j ? 0.18 : 0.75),
-					});
-				}
-			}
-		}}
-	/>
+				})}
+				{@const p = at(e)}
+				{@const q = at(Math.max(0, e - 0.05))}
+				<!-- the head (the trail picture's left end) leads: turned to face the way it flies -->
+				<Sprite
+					key="soul.wisp"
+					anchor={{ x: 0.12, y: 0.5 }}
+					x={p.x}
+					y={p.y}
+					width={SYMBOL_SIZE * 1.7}
+					height={SYMBOL_SIZE * 1.7 * (187 / 640)}
+					rotation={Math.atan2(p.y - q.y, p.x - q.x) + Math.PI}
+					alpha={Math.sin(Math.PI * Math.min(1, k * 1.2))}
+					blendMode="add"
+				/>
+			{/if}
+		{/each}
+	</Container>
 {/if}

@@ -3,9 +3,9 @@
 	// outward over the board, above the symbols, and thin out. Lives in a board container, so it lines up
 	// with BoardZones' cells. A tap to finish clears them at once.
 	import * as PIXI from 'pixi.js';
-	import { Graphics } from 'pixi-svelte';
+	import { Graphics, getContextApp } from 'pixi-svelte';
 
-	import { fogGust, stepPuffs, clearPuffs } from '../game/fogGust.svelte';
+	import { fogGust, stepPuffs, clearPuffs, PUFF_COLOR } from '../game/fogGust.svelte';
 	import { isSkipping } from '../game/skip';
 
 	// a soft, slightly lumpy blot (three overlapping round gradients), tinted per zone
@@ -28,6 +28,17 @@
 		return PIXI.Texture.from(c);
 	})();
 
+	// Jessica's puffs: golden cloud puffs off Heaven's cells, her smoke tiles off Hell's (the code-drawn
+	// blot stays as the fallback, tinted, for the Earth row)
+	const app = getContextApp();
+	const tex = (key: string) => app.stateApp.loadedAssets?.[key] as PIXI.Texture | undefined;
+	const art = (color: number, i: number) =>
+		color === PUFF_COLOR.heaven
+			? tex(`fogtile.puff.${i % 5}`)
+			: color === PUFF_COLOR.hell
+				? tex(`fogtile.hell.${i % 5}`)
+				: undefined;
+
 	let now = $state(performance.now());
 	$effect(() => {
 		let last = performance.now();
@@ -46,7 +57,7 @@
 {#if fogGust.puffs.length}
 	<Graphics
 		draw={(g: any) => {
-			for (const p of fogGust.puffs) {
+			for (const [i, p] of fogGust.puffs.entries()) {
 				const k = (now - p.start) / p.life;
 				if (k < 0 || k >= 1) continue;
 				const d = p.size * (1 + 0.9 * k);
@@ -54,7 +65,8 @@
 				g.translateTransform(p.x, p.y);
 				g.rotateTransform(p.spin * k);
 				g.setFillStyle({ alpha: 0.7 * (1 - k) ** 1.5 });
-				g.texture(puff, p.color, -d / 2, -d / 2, d, d);
+				const own = art(p.color, i);
+				g.texture(own ?? puff, own ? 0xffffff : p.color, -d / 2, -d / 2, d, d);
 				g.restore();
 			}
 		}}
