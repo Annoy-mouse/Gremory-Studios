@@ -1,8 +1,7 @@
 <script lang="ts">
-	// The big-win title (BIG WIN and above): slow rays of light, the tier's plaque (Jessica's BIG WIN,
-	// MEGA WIN and EPIC WIN plaques, assets/wins) popping in over a pulse of light, and the amount
-	// counting up under it. Tiers with no plaque (SUPER WIN, ETERNAL FORTUNE, MAX WIN) keep their name
-	// in gold text.
+	// The big-win title (BIG WIN and above): slow rays of light, the tier's plaque (Jessica's plaques,
+	// assets/wins) popping in over a pulse of light, and the amount counting up under it. A tier with no
+	// plaque falls back to its name in gold text.
 	import { TITLE_FONT } from '../game/fonts';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
@@ -33,11 +32,15 @@
 	const R = SYMBOL_SIZE * 9;
 	const RAYS = 14;
 
-	// the tier's plaque, and its width / height
-	const PLAQUES: Record<string, { key: string; aspect: number }> = {
+	// the tier's plaque, its width / height, and its size against the others (the ETERNAL FORTUNE and
+	// MAX WIN plaques carry wings out to the sides, so they are drawn wider to keep the sign itself as big)
+	const PLAQUES: Record<string, { key: string; aspect: number; size?: number }> = {
 		'BIG WIN': { key: 'win.plaque.big', aspect: 1.405 },
+		'SUPER WIN': { key: 'win.plaque.super', aspect: 1.344 },
 		'MEGA WIN': { key: 'win.plaque.mega', aspect: 1.337 },
 		'EPIC WIN': { key: 'win.plaque.epic', aspect: 1.124 },
+		'ETERNAL FORTUNE': { key: 'win.plaque.eternal', aspect: 1.788, size: 1.25 },
+		'MAX WIN': { key: 'win.plaque.max', aspect: 1.942, size: 1.3 },
 	};
 	const plaque = $derived(PLAQUES[props.title]);
 	// the tier's stinger, as the title arrives
@@ -86,8 +89,8 @@
 			anchor={0.5}
 			y={-SYMBOL_SIZE * 1.9}
 			rotation={0.015 * Math.sin(now / 900)}
-			width={PW * (1 + 0.02 * Math.sin(now / 420))}
-			height={(PW / plaque.aspect) * (1 + 0.02 * Math.sin(now / 420))}
+			width={PW * (plaque.size ?? 1) * (1 + 0.02 * Math.sin(now / 420))}
+			height={((PW * (plaque.size ?? 1)) / plaque.aspect) * (1 + 0.02 * Math.sin(now / 420))}
 		/>
 	{:else}
 	<Text

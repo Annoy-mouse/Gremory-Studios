@@ -56,6 +56,9 @@ const winArt = {
 	'win.plaque.big': winFile('plaque_big_win'),
 	'win.plaque.mega': winFile('plaque_mega_win'),
 	'win.plaque.epic': winFile('plaque_epic_win'),
+	'win.plaque.super': winFile('plaque_super_win'),
+	'win.plaque.eternal': winFile('plaque_eternal_fortune'),
+	'win.plaque.max': winFile('plaque_max_win'),
 };
 const soulArt = {
 	'soul.BLUE.glow': soulGlow('BLUE'),
