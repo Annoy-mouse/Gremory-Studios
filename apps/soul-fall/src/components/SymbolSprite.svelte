@@ -17,6 +17,7 @@
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { isSkipping } from '../game/skip';
 	import { fxKindOf, fxLight, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
+	import { soulSfx } from '../game/soulSfx';
 	import type { SymbolState } from '../game/types';
 
 	type Props = {
@@ -208,6 +209,7 @@
 			void play().then(() => done?.());
 		} else if (state === 'land') {
 			reset();
+			soulSfx('symbol_land', 0.55);
 			if (kind === 'smile') {
 				void burst(60);
 				flap.set(0.18, { duration: ms(110), easing: cubicOut }).then(() =>
@@ -221,6 +223,7 @@
 			void settle().then(() => done?.());
 		} else if (state === 'postWinStatic' || state === 'explosion') {
 			// keep what it turned into until it bursts
+			if (state === 'explosion') soulSfx('symbol_burst', 0.75);
 			done?.();
 		} else {
 			reset();

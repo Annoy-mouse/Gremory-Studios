@@ -1,4 +1,7 @@
-// Soul Fall's own sound effects (Jessica's placeholders), one small file each in assets/sfx.
+// Soul Fall's own sound effects, one small file each. Jessica's real sounds live in assets/sounds
+// (trimmed, faded and levelled); the older placeholders in assets/sfx stay silent (READY below).
+// Only the sounds in READY play: a name whose sound isn't made yet is a quiet no-op, so every call
+// site can stay wired.
 // They sit beside the sample game's audio sprite (sound.ts) and obey the same mute and volume
 // controls: Howler's global mute covers them, and each play reads the sound-effect volume.
 import { Howl } from 'howler';
@@ -17,28 +20,80 @@ const FILES = {
 	late_drop_hold: new URL('../assets/sfx/late_drop_hold.mp3', import.meta.url).href, // a late Scatter: the board holds its breath
 	late_drop_slam: new URL('../assets/sfx/late_drop_slam.mp3', import.meta.url).href, // ...and the feature slams in
 	ladder_climb: new URL('../assets/sfx/ladder_climb.mp3', import.meta.url).href, // the feature climbs a rung
+	// Jessica's sounds (assets/sounds)
+	btn_spin: new URL('../assets/sounds/btn_spin.mp3', import.meta.url).href, // the spin button (other buttons: softer)
+	symbol_land: new URL('../assets/sounds/symbol_land.mp3', import.meta.url).href, // symbols land
+	symbol_burst: new URL('../assets/sounds/symbol_burst.mp3', import.meta.url).href, // a winning symbol bursts
+	win_small: new URL('../assets/sounds/win_small.mp3', import.meta.url).href, // a small or medium win
+	card_flip: new URL('../assets/sounds/card_flip.mp3', import.meta.url).href, // Soul's Choice: the card appears
+	fog_clear: new URL('../assets/sounds/fog_clear.mp3', import.meta.url).href, // fog blown off opening cells
+	scale_creak: new URL('../assets/sounds/scale_creak.mp3', import.meta.url).href, // the scales hesitate
+	mercy: new URL('../assets/sounds/mercy.mp3', import.meta.url).href, // the verdict: Heaven
+	damnation: new URL('../assets/sounds/damnation.mp3', import.meta.url).href, // the verdict: Hell
+	bigwin: new URL('../assets/sounds/bigwin.mp3', import.meta.url).href, // BIG / SUPER WIN
+	megawin: new URL('../assets/sounds/megawin.mp3', import.meta.url).href, // MEGA WIN
+	epicwin: new URL('../assets/sounds/epicwin.mp3', import.meta.url).href, // EPIC WIN and above
+	soul_land_v2: new URL('../assets/sounds/soul_land.mp3', import.meta.url).href,
+	scatter_ping_v2: new URL('../assets/sounds/scatter_ping.mp3', import.meta.url).href,
 } as const;
 
-export type SoulSfxName = keyof typeof FILES;
+type FileName = keyof typeof FILES;
+// what the game asks for -> the file that plays (the souls' three landings share Jessica's one)
+const PLAYS = {
+	soul_land_small: 'soul_land_v2',
+	soul_land: 'soul_land_v2',
+	soul_land_big: 'soul_land_v2',
+	scatter_ping: 'scatter_ping_v2',
+} as Partial<Record<FileName, FileName>>;
+export type SoulSfxName = Exclude<FileName, 'soul_land_v2' | 'scatter_ping_v2'>;
 
-// All sound effects are off for now: the only sound in the game is Jessica's music loop (soulMusic.ts).
-// Every call site stays wired, so turning this back on (with the new sounds dropped into assets/sfx)
-// brings them all back. Sound.svelte reads it too, for the sample's audio-sprite effects.
+// the sounds that are made (Jessica's files); the rest are silent until theirs exist
+const READY = new Set<FileName>([
+	'btn_spin',
+	'symbol_land',
+	'symbol_burst',
+	'win_small',
+	'card_flip',
+	'fog_clear',
+	'scale_creak',
+	'mercy',
+	'damnation',
+	'bigwin',
+	'megawin',
+	'epicwin',
+	'soul_land_v2',
+	'scatter_ping_v2',
+]);
+// a sound asked for many times at once (a whole board landing) plays once
+const MIN_GAP_MS: Partial<Record<FileName, number>> = {
+	symbol_land: 70,
+	symbol_burst: 90,
+	fog_clear: 350,
+	soul_land_v2: 60,
+	scatter_ping_v2: 60,
+};
+const lastPlayed: Partial<Record<FileName, number>> = {};
+
+// The sample game's audio-sprite effects (Sound.svelte) stay off: Soul Fall's sounds are Jessica's.
 export const SFX_ENABLED = false;
 
-const howls: Partial<Record<SoulSfxName, Howl>> = {};
-const get = (name: SoulSfxName) =>
+const howls: Partial<Record<FileName, Howl>> = {};
+const get = (name: FileName) =>
 	(howls[name] ??= new Howl({ src: [FILES[name]], loop: name === 'feature_bed', preload: true }));
 
 /** load them up front so the first soul isn't silent (called when the game mounts) */
 export const preloadSoulSfx = () => {
-	if (SFX_ENABLED) (Object.keys(FILES) as SoulSfxName[]).forEach(get);
+	READY.forEach(get);
 };
 
 export const soulSfx = (name: SoulSfxName, volume = 1) => {
-	if (!SFX_ENABLED) return;
+	const file = PLAYS[name] ?? name;
+	if (!READY.has(file)) return;
+	const now = performance.now();
+	if (now - (lastPlayed[file] ?? -1e9) < (MIN_GAP_MS[file] ?? 0)) return;
+	lastPlayed[file] = now;
 	try {
-		const howl = get(name);
+		const howl = get(file);
 		const id = howl.play();
 		howl.volume(volume * stateSoundDerived.volumeSoundEffect(), id);
 	} catch {
@@ -49,7 +104,7 @@ export const soulSfx = (name: SoulSfxName, volume = 1) => {
 const BED_VOLUME = 0.5;
 let bedOn = false;
 export const featureBed = (on: boolean) => {
-	if (!SFX_ENABLED) return;
+	if (!READY.has('feature_bed')) return;
 	try {
 		const howl = get('feature_bed');
 		if (on === bedOn) return;

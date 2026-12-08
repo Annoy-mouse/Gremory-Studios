@@ -12,6 +12,7 @@
 	import { Container, Sprite, Text } from 'pixi-svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
+	import { soulSfx } from '../game/soulSfx';
 	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
@@ -47,6 +48,7 @@
 			amount = emitterEvent.amount;
 			const fresh = winLevelData?.level !== emitterEvent.winLevelData.level;
 			winLevelData = emitterEvent.winLevelData;
+			if (fresh && emitterEvent.winLevelData.type !== 'big') soulSfx('win_small', 0.8);
 			if (fresh && emitterEvent.winLevelData.type === 'medium') {
 				winPop.set(0, { duration: 0 });
 				void winPop.set(1, { duration: 420, easing: backOut });

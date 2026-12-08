@@ -14,6 +14,7 @@
 	// textures are smaller; anchors are fractions, so the texture size does not matter).
 	import { onMount } from 'svelte';
 	import { Container, Sprite } from 'pixi-svelte';
+	import { soulSfx } from '../game/soulSfx';
 
 	type Outcome = 'heaven' | 'hell' | 'split';
 	type Props = { outcome: Outcome; size: number; turbo?: boolean; done?: () => void };
@@ -52,8 +53,17 @@
 		const start = performance.now();
 		let prevTilt = 0;
 		let vel = 0;
+		// the sounds, each once: the chains creak as it hesitates, then the verdict (bell or fire)
+		const cues = [
+			{ at: last, play: () => soulSfx('scale_creak', 0.8) },
+			props.outcome === 'split'
+				? { at: settled, play: () => (soulSfx('mercy', 0.8), soulSfx('damnation', 0.7)) }
+				: { at: settled - T_SETTLE * 0.25, play: () => soulSfx(props.outcome === 'heaven' ? 'mercy' : 'damnation') },
+		];
+		let cue = 0;
 		let frame = requestAnimationFrame(function tick(now) {
 			t = Math.min(end, now - start);
+			while (cue < cues.length && t >= cues[cue].at) cues[cue++].play();
 			const lean = tiltAt(t);
 			vel += -swing * 0.12 - vel * 0.18 - (lean - prevTilt) * 0.9;
 			swing = Math.max(-0.15, Math.min(0.15, swing + vel));

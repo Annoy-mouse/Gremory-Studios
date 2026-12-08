@@ -9,6 +9,7 @@
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
 	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import { soulSfx } from '../game/soulSfx';
 
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
@@ -38,6 +39,11 @@
 		'EPIC WIN': { key: 'win.plaque.epic', aspect: 1.124 },
 	};
 	const plaque = $derived(PLAQUES[props.title]);
+	// the tier's stinger, as the title arrives
+	onMount(() => {
+		const t = props.title;
+		soulSfx(t === 'MEGA WIN' ? 'megawin' : t === 'BIG WIN' || t === 'SUPER WIN' ? 'bigwin' : 'epicwin');
+	});
 	const PW = SYMBOL_SIZE * 5.6;
 </script>
 
