@@ -90,9 +90,6 @@
 			-->
 			<Sound />
 
-			<!-- the Angel and the Demon watching the base game, behind the board -->
-			<BaseCharacters />
-
 			<MainContainer>
 				<MultiplierGrid />
 			</MainContainer>
@@ -105,6 +102,9 @@
 					<GlobalMultiplier />
 				</Camera>
 			</MainContainer>
+
+			<!-- the Angel and the Demon watching the base game, beside (or above) the board, in front of its fog -->
+			<BaseCharacters />
 
 			<MainContainer>
 				<Camera>

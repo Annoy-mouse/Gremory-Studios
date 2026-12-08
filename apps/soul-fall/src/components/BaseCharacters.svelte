@@ -5,14 +5,14 @@
 
 <script lang="ts">
 	// The Angel and the Demon watch the base game from beside the board, the way the gods watch in
-	// Odin-style games: they idle (breathing, wing beats, hovering) and react to the Scatters.
+	// Odin-style games: at rest they stand still (a small breath and blinks) and react to the Scatters.
 	//   2 Scatters down (stateGame.anticipation >= 2): both go tense - rise on raised, quivering wings,
 	//     a soul / hellfire ready in hand, eyes kindling, leaning in toward the board
 	//   the spin ends on two (nearMiss): the Angel's wings drop and he sighs, the Demon laughs
 	//   the third lands: the feature starts and its own scenes take over (they hide in a feature)
-	// Drawn behind the board (Game.svelte), so they never cover a symbol: on a wide screen they stand at
-	// either side, Heaven's Angel left and Hell's Demon right; on a phone they rise behind the board's top
-	// corners. PLACES ARE A FIRST GUESS: tune LAYOUT once seen on screen.
+	// Drawn after the board (Game.svelte), in front of its fog, which otherwise washes over them. They
+	// never cover a symbol: on a wide screen they stand at either side, Heaven's Angel left and Hell's
+	// Demon right; on a phone they stand above the board's top corners. Tune LAYOUT if that changes.
 	import { MainContainer } from 'components-layout';
 	import { Tween } from 'svelte/motion';
 
