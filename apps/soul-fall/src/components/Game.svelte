@@ -32,7 +32,6 @@
 	import BaseCharacters from './BaseCharacters.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
-	import TumbleWinAmount from './TumbleWinAmount.svelte';
 	import GlobalMultiplier from './GlobalMultiplier.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
@@ -104,7 +103,6 @@
 					<SpinsOrb />
 					<SoulWisps />
 					<Anticipations />
-					<TumbleWinAmount />
 					<GlobalMultiplier />
 				</Camera>
 			</MainContainer>

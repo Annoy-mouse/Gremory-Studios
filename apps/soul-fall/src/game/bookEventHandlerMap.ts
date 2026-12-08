@@ -289,7 +289,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.gameType = 'basegame';
 		stateGame.unlocked = maskFromBoard(bookEvent.board);
 		stateGame.mathBoard = bookEvent.board;
-		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
 		eventEmitter.broadcast({ type: 'cascadePlaqueReset' });
 		await stateGameDerived.enhancedBoard.spin({
 			revealEvent: {
@@ -320,20 +319,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
 		// a soul rises from each winning cluster and drifts away (change list item 7)
 		eventEmitter.broadcast({ type: 'soulWisps', clusters: bookEvent.wins.map((w) => w.positions) });
-		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-		await Promise.all([
-			eventEmitter.broadcastAsync({
-				type: 'boardWithAnimateSymbols',
-				symbolPositions: _.flatten(bookEvent.wins.map((w) => w.positions)).map(toSlot),
-			}),
-			// animate: false, as the sample does. TumbleWinAmountText only reports "done" for an animated
-			// update when its Spine animation changes, so a second animated win in a round would never finish.
-			eventEmitter.broadcastAsync({
-				type: 'tumbleWinAmountUpdate',
-				amount: bookEvent.runningRoundPayout,
-				animate: false,
-			}),
-		]);
+		// the round's win so far counts up in the HUD's Win field (there is no win bar on the board)
+		stateBet.winBookEventAmount = bookEvent.runningRoundPayout;
+		await eventEmitter.broadcastAsync({
+			type: 'boardWithAnimateSymbols',
+			symbolPositions: _.flatten(bookEvent.wins.map((w) => w.positions)).map(toSlot),
+		});
 	},
 
 	unlock: async (bookEvent: BookEventOfType<'unlock'>) => {
@@ -413,7 +404,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// two Scatters and no third: the Angel and the Demon react to the near miss (BaseCharacters)
 		if (stateGame.anticipation === 2 && !stateGame.featureActive) eventEmitter.broadcast({ type: 'nearMiss' });
 		await presentWin(bookEvent.amount);
-		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 	},
 
 	// --- features (step 2) ---
@@ -437,7 +427,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 		// into the feature: the screen sinks into its light, the scene changes unseen, then clears
 		await eventEmitter.broadcastAsync({ type: 'soulTransitionCover', tone: toneOf(bookEvent.feature) });
-		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 		stateGame.feature = bookEvent.feature;
 		stateGame.gameType = 'freegame'; // the background dims for the feature scene
 		stateGame.featureActive = true; // the camera frames the feature
@@ -658,12 +647,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const small = e.value < 100;
 		soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);
 		await beat(big ? 900 : 350);
-		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-		eventEmitter.broadcast({
-			type: 'tumbleWinAmountUpdate',
-			amount: e.runningRoundPayout,
-			animate: true,
-		});
+		stateBet.winBookEventAmount = e.runningRoundPayout;
 		if (e.unlocked.length) {
 			eventEmitter.broadcast({
 				type: 'boardUnlock',
@@ -741,12 +725,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (round.featureActive) featureBed(true);
 		if (!round.featureActive && round.running > 0) {
 			eventEmitter.broadcast({ type: 'cascadePlaqueUpdate', multiplier: round.cascadeMultiplier });
-			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-			eventEmitter.broadcast({
-				type: 'tumbleWinAmountUpdate',
-				amount: round.running,
-				animate: false,
-			});
+			stateBet.winBookEventAmount = round.running;
 		}
 		const total = _.findLast(bookEvent.bookEvents, (e) => e.type === 'setTotalWin');
 		if (total) await playBookEvent(total, { bookEvents: bookEvent.bookEvents });

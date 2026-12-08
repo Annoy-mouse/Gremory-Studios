@@ -9,7 +9,6 @@ import type { EmitterEventFeatureOverlay } from '../components/FeatureOverlay.sv
 import type { EmitterEventSoulLayer } from '../components/SoulLayer.svelte';
 import type { EmitterEventClusterWinAmounts } from '../components/ClusterWinAmounts.svelte';
 import type { EmitterEventTumbleBoard } from '../components/TumbleBoard.svelte';
-import type { EmitterEventTumbleWinAmount } from '../components/TumbleWinAmount.svelte';
 import type { EmitterEventGlobalMultiplier } from '../components/GlobalMultiplier.svelte';
 import type { EmitterEventFreeSpinIntro } from '../components/FreeSpinIntro.svelte';
 import type { EmitterEventFreeSpinCounter } from '../components/FreeSpinCounter.svelte';
@@ -33,7 +32,6 @@ export type EmitterEventGame =
 	| EmitterEventSoulLayer
 	| EmitterEventClusterWinAmounts
 	| EmitterEventTumbleBoard
-	| EmitterEventTumbleWinAmount
 	| EmitterEventGlobalMultiplier
 	| EmitterEventWin
 	| EmitterEventFreeSpinIntro
