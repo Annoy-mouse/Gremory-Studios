@@ -25,10 +25,7 @@ and the drawing comes back. `src/assets/art/README.md` lists the names.
 | **Black Soul** | 0.84 cell | 256 × 256 | **missing** (drawn in code) | `src/assets/art/soul_black.png` |
 | Heaven picture (always under the board, revealed cell by cell as it opens; whole once all of Heaven is open) | upright board: 6 wide × 7 tall; sideways board: 7 wide × 6 tall | **two images:** 1536 × 1792 (tall) and 1792 × 1536 (wide) | one 414 × 483: too small, and stretched on the sideways board | tall: `src/assets/zones/zone_heaven.jpg`; wide: `src/assets/art/zone_heaven_wide.jpg` |
 | Hell picture | 6 × 6 cells | 1536 × 1536 | 414 × 414: too small | `src/assets/zones/zone_hell.jpg` |
-| Heaven clouds (veil over the locked space) | Heaven's area plus a little past the board's sides; square enough to work on both boards | 2048 × 2048, **opaque**, no hard edges (it drifts and is cut by soft holes) | drawn in code | `src/assets/art/fog_heaven.png` |
-| Heaven loose clouds (drift over the veil, for depth) | same | 2048 × 2048, **transparent**, a few loose clouds | drawn in code | `src/assets/art/fog_heaven_wisps.png` |
-| Hell smoke (veil over the locked space) | Hell's area, as above | 2048 × 2048, **opaque** | drawn in code | `src/assets/art/fog_hell.png` |
-| Hell loose smoke | same | 2048 × 2048, **transparent** | drawn in code | `src/assets/art/fog_hell_wisps.png` |
+| Fog tiles (a cloud tile on every locked Heaven cell, a smoke tile on every locked Hell cell, golden puffs blown off as cells open) | 1.4 cells each, overlapping | 384 × 384, transparent | **done**: Jessica's tiles | `src/assets/fogtiles/` (sources `art/incoming/fog_tiles`) |
 | Earth portal (the Earth row: a column on the sideways board) | 1 × 6 cells (1 × 7 in Six to Heaven) | 256 × 1792, painted to work either way round (it is turned on the upright board) | drawn in code | `src/assets/art/earth_portal.png` |
 
 ### Painting Heaven and Hell for the reveal
