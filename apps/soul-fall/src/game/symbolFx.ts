@@ -1,0 +1,78 @@
+// Art for the symbols' win animations (SymbolSprite.svelte). Not `soul art` output: these are extra
+// pictures a symbol changes into when it wins, so they live here and in src/assets/symbolfx/.
+//
+//   royal_<J|Q|K|A>_heaven / _hell   a winning royal turns into its Heaven or Hell letter, by the zone
+//                                    it won in (Earth: Heaven on the even columns, Hell on the odd)
+//   rig/<angel|demon>_*              the Angel (H1) and the Demon (H2) in parts, each on the symbol's 512
+//                                    canvas: wings (they flap), the bust, and the bust grinning
+//   streak_spear / streak_trident    the light trail of a stab
+//   scatter_ring / scatter_soul      the Scatter in two layers: the ring, and the soul that pulses in it
+//   book_<L1|L2>_half / _open        a winning book opens: half open, then flat open (768 x 768,
+//                                    the closed book's 512 canvas centred in it, same scale)
+import { SYMBOL_SIZE } from './constants';
+import { zoneOf, type Zone } from './soulBoard';
+
+const url = (file: string) => new URL(`../assets/symbolfx/${file}.png`, import.meta.url).href;
+
+export const symbolFxArt = {
+	'fx.royal.J.heaven': { type: 'sprite', src: url('royal_J_heaven') },
+	'fx.royal.Q.heaven': { type: 'sprite', src: url('royal_Q_heaven') },
+	'fx.royal.K.heaven': { type: 'sprite', src: url('royal_K_heaven') },
+	'fx.royal.A.heaven': { type: 'sprite', src: url('royal_A_heaven') },
+	'fx.royal.J.hell': { type: 'sprite', src: url('royal_J_hell') },
+	'fx.royal.Q.hell': { type: 'sprite', src: url('royal_Q_hell') },
+	'fx.royal.K.hell': { type: 'sprite', src: url('royal_K_hell') },
+	'fx.royal.A.hell': { type: 'sprite', src: url('royal_A_hell') },
+	'rig.H1.bust': { type: 'sprite', src: url('rig/angel_bust') },
+	'rig.H1.grin': { type: 'sprite', src: url('rig/angel_bust_grin') },
+	'rig.H1.wingL': { type: 'sprite', src: url('rig/angel_wingL') },
+	'rig.H1.wingR': { type: 'sprite', src: url('rig/angel_wingR') },
+	'rig.H2.bust': { type: 'sprite', src: url('rig/demon_bust') },
+	'rig.H2.grin': { type: 'sprite', src: url('rig/demon_bust_grin') },
+	'rig.H2.wingL': { type: 'sprite', src: url('rig/demon_wingL') },
+	'rig.H2.wingR': { type: 'sprite', src: url('rig/demon_wingR') },
+	'fx.streak.M1': { type: 'sprite', src: url('streak_trident') },
+	'fx.streak.M2': { type: 'sprite', src: url('streak_spear') },
+	'fx.scatter.ring': { type: 'sprite', src: url('scatter_ring') },
+	'fx.scatter.soul': { type: 'sprite', src: url('scatter_soul') },
+	'fx.book.L1.half': { type: 'sprite', src: url('book_L1_half') },
+	'fx.book.L1.open': { type: 'sprite', src: url('book_L1_open') },
+	'fx.book.L2.half': { type: 'sprite', src: url('book_L2_half') },
+	'fx.book.L2.open': { type: 'sprite', src: url('book_L2_open') },
+} as const;
+
+export type SymbolFxKind = 'royal' | 'book' | 'stab' | 'smile' | 'scatter' | 'plain';
+
+/** where each wing joins the shoulder, in the 512 canvas (from art/symbols: build_rig) */
+export const WING_ROOTS = {
+	H1: { L: { x: 218.3, y: 304.5 }, R: { x: 293.7, y: 304.5 } },
+	H2: { L: { x: 214, y: 317.4 }, R: { x: 298, y: 317.4 } },
+} as const;
+
+/** which win animation a painted symbol plays */
+export const fxKindOf = (symbol: string): SymbolFxKind => {
+	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 'royal';
+	if (symbol === 'L1' || symbol === 'L2') return 'book';
+	if (symbol === 'M1' || symbol === 'M2') return 'stab';
+	if (symbol === 'H1' || symbol === 'H2') return 'smile';
+	if (symbol === 'S') return 'scatter';
+	return 'plain';
+};
+
+/** the zone a symbol sits in, from its position on the board (board units, before any turn) */
+export const zoneAt = (y: number | undefined): Zone | undefined =>
+	y === undefined ? undefined : zoneOf(Math.max(0, Math.floor(y / SYMBOL_SIZE)));
+
+/** the side a royal turns to when it wins */
+export const royalSide = (zone: Zone | undefined, reel: number | undefined): 'heaven' | 'hell' => {
+	if (zone === 'heaven' || zone === 'hell') return zone;
+	return (reel ?? 0) % 2 === 0 ? 'heaven' : 'hell';
+};
+
+/** the tint of each symbol's light when it wins */
+export const fxLight: Record<string, number> = {
+	L1: 0xffe9a8, // the heaven book: gold sparkles
+	L2: 0xff5a1a, // the hell book: embers
+	M1: 0xff5a1f, // the trident
+	M2: 0xfff0c0, // the spear
+};
