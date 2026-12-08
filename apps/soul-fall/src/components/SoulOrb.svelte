@@ -163,23 +163,11 @@
 		g.circle(0, 0, core * 0.8).fill({ color: 0xc9a6ff, alpha: 0.08 + 0.14 * breath });
 	};
 
-	// The two layers move apart, so the soul looks alive: the glow breathes, flickers and turns slowly
-	// behind; the soul floats on top. Each soul has its own manner (MOTION). `phase` keeps a board full
-	// of souls from moving in step.
+	// A resting soul sits still: movement belongs to the moments it lands (glide, ripple, sparks) and
+	// activates (the `pulse` swell and flare below). `phase` keeps the Prism colours out of step.
 	const phase = Math.random() * 10000;
-	const MOTION: Record<HeldSoul['orb'], { turn: number; bob: number; sway: number; breathe: number }> = {
-		BLUE: { turn: 0.00018, bob: 0.035, sway: 0.04, breathe: 0.05 },
-		GREEN: { turn: 0.00028, bob: 0.03, sway: 0.05, breathe: 0.07 }, // the boost: livelier
-		PURPLE: { turn: 0.00015, bob: 0.025, sway: 0.13, breathe: 0.05 }, // the hourglass rocks
-		GOLDEN: { turn: 0.0004, bob: 0.03, sway: 0.03, breathe: 0.08 }, // the sun: turns and blazes
-		PRISM: { turn: 0.00022, bob: 0.04, sway: 0.04, breathe: 0.06 },
-		BLACK: { turn: -0.0006, bob: 0.02, sway: 0.03, breathe: 0.04 }, // a swirl drawing inward
-		SCATTER: { turn: 0.00025, bob: 0, sway: 0, breathe: 0.09 }, // the ring stays put; its light pulses
-	};
-	const m = $derived(MOTION[props.soul.orb]);
 	const t = $derived(now + phase);
-	const glowBreath = $derived(1 + m.breathe * Math.sin(t / 650) + 0.02 * Math.sin(t / 170));
-	const glowAlpha = $derived(0.5 + 0.18 * Math.sin(t / 420) + 0.06 * Math.sin(t / 97));
+	const glowAlpha = 0.55;
 	// PRISM: its glow runs through the colours
 	const prismTint = $derived.by(() => {
 		if (props.soul.orb !== 'PRISM' && !(props.soul.orb === 'BLUE' && (props.soul.value ?? 0) >= 2000))
@@ -211,7 +199,7 @@
 					}
 				: undefined,
 	);
-	const heartBeat = $derived(0.55 + 0.45 * Math.pow(Math.max(0, Math.sin(t / 380)), 6));
+	const heartBeat = 0.8;
 
 	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up), and the glow flares
 	const flare = new Tween(0, { duration: 0 });
@@ -294,52 +282,42 @@
 		<Sprite
 			anchor={0.5}
 			key={figure?.glow ?? `soul.${props.soul.orb}.glow`}
-			width={D * 1.45 * glowBreath * (1 + 0.45 * flare.current)}
-			height={D * 1.45 * glowBreath * (1 + 0.45 * flare.current)}
-			rotation={t * m.turn}
+			width={D * 1.45 * (1 + 0.45 * flare.current)}
+			height={D * 1.45 * (1 + 0.45 * flare.current)}
 			alpha={Math.min(1, glowAlpha + 0.5 * flare.current)}
 			tint={prismTint}
 			blendMode="add"
 		/>
 		{#if figure}
-			<!-- the figure floats in its flame; its heart beats in the tier's colour -->
-			<Container y={D * m.bob * Math.sin(t / 700)} rotation={m.sway * Math.sin(t / 1100)}>
-				<Sprite
-					anchor={0.5}
-					key={figure.body}
-					width={D * 0.62 * (1 + 0.015 * Math.sin(t / 650))}
-					height={D * 1.24 * (1 + 0.015 * Math.sin(t / 650))}
-				/>
+			<!-- the figure stands in its flame; its heart glows in the tier's colour -->
+			<Container>
+				<Sprite anchor={0.5} key={figure.body} width={D * 0.62} height={D * 1.24} />
 				<Sprite
 					key="angel.burst"
 					anchor={0.5}
 					y={-D * 1.24 * 0.24}
 					width={D * 0.42 * heartBeat * (1 + flare.current)}
 					height={D * 0.42 * heartBeat * (1 + flare.current)}
-					rotation={t * 0.0006}
 					tint={tier6 === 5 && props.soul.orb === 'BLUE' ? prismTint : figure.heart}
 					alpha={0.85}
 					blendMode="add"
 				/>
 			</Container>
 		{:else if props.soul.orb === 'SCATTER'}
-			<!-- the Scatter: the ring holds still, its soul turns slowly and breathes inside it -->
+			<!-- the Scatter: the ring and its soul hold still; the soul swells only when it activates -->
 			<Sprite anchor={0.5} key="fx.scatter.ring" width={D * 1.18} height={D * 1.18} />
 			<Sprite
 				anchor={0.5}
 				key="fx.scatter.soul"
-				rotation={t * 0.0005}
-				width={D * 1.18 * (1 + 0.05 * Math.sin(t / 520) + 0.2 * flare.current)}
-				height={D * 1.18 * (1 + 0.05 * Math.sin(t / 520) + 0.2 * flare.current)}
+				width={D * 1.18 * (1 + 0.2 * flare.current)}
+				height={D * 1.18 * (1 + 0.2 * flare.current)}
 			/>
 		{:else}
 			<Sprite
 				anchor={0.5}
 				key={`soul.${props.soul.orb}`}
-				y={D * m.bob * Math.sin(t / 700)}
-				rotation={m.sway * Math.sin(t / 1100)}
-				width={D * 1.18 * (1 + 0.015 * Math.sin(t / 650))}
-				height={D * 1.18 * (1 + 0.015 * Math.sin(t / 650))}
+				width={D * 1.18}
+				height={D * 1.18}
 			/>
 		{/if}
 	{:else}

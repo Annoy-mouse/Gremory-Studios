@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	/**
-	 * idle   - breathes, wings sway, blinks every few seconds (loading screen)
+	 * idle   - stands still: a very small breath and a blink every few seconds
 	 * land   - a laugh: wings snap up, both fists, eyes blaze; then settles back to idle (~1.1 s)
 	 * claim  - holds a hellfire orb up on her open hand with a half grin, wings raised (River Styx intro)
 	 * bigWin - wings beat, a crown of fire appears, hellfire in hand, red light behind her, embers rise
@@ -75,17 +75,11 @@
 
 	// ---- pose ---------------------------------------------------------------------------------------
 	// her loops run a little out of step with the Angel's so the two never move together
-	const breath = $derived(Math.sin(clock * (mode === 'tense' ? 4 : 1.9) + 1));
-	// resting, the wings give one strong beat every few seconds (up fast, settle slowly), and the whole
-	// body hovers on them: rises a little on the beat and bobs gently between
-	const beatU = $derived((clock + 2.1) % 6.3);
-	const idleBeat = $derived(
-		mode === 'idle' && beatU < 0.9 ? 0.16 * Math.sin(Math.PI * Math.min(1, beatU / 0.9)) * Math.exp(-beatU * 1.5) : 0,
-	);
+	// resting, she only breathes, and barely: movement belongs to hits and near misses, so idle has no
+	// wing beat, hover or sway
+	const breath = $derived(Math.sin(clock * (mode === 'tense' ? 4 : 1.9) + 1) * (mode === 'idle' ? 0.3 : 1));
 	const hover = $derived(
-		mode === 'idle'
-			? 10 * Math.sin(clock * 1.15 + 2.1) - 120 * Math.max(0, idleBeat) * 0.5
-			: mode === 'tense'
+		mode === 'tense'
 				? -16 * ease(t / 300) + 3 * Math.sin(clock * 6.5 + 1)
 				: mode === 'miss'
 					? -10 * Math.abs(Math.sin(t / 110)) * Math.max(0, 1 - t / 1400)
@@ -115,7 +109,7 @@
 			: mode === 'miss'
 				? 0.06 * Math.sin(t / 90) * Math.max(0, 1 - t / 1400)
 				: mode === 'idle'
-			? 0.065 * Math.sin(clock * 1.45 + 0.7) + idleBeat
+			? 0
 			: mode === 'bigWin'
 				? 0.05 * Math.sin(flap * Math.PI * 2)
 				: mode === 'land'
@@ -129,7 +123,7 @@
 	const armFront = $derived<DemonPiece>(
 		mode === 'land' && t < 900 ? 'armFrontFist' : mode === 'bigWin' ? 'armFrontFist' : 'armFront',
 	);
-	const armSway = $derived((mode === 'idle' ? 0.032 : 0.014) * Math.sin(clock * 1.2 + 0.5));
+	const armSway = $derived(mode === 'idle' ? 0 : 0.014 * Math.sin(clock * 1.2 + 0.5));
 
 	const headTilt = $derived(
 		mode === 'land'
@@ -140,7 +134,9 @@
 					? -0.03 + 0.008 * Math.sin(clock * 21)
 					: mode === 'miss'
 						? -0.06 * Math.sin(Math.min(1, t / 300) * Math.PI * 0.5) + 0.03 * Math.sin(t / 70) * Math.max(0, 1 - t / 1400)
-						: 0.04 * Math.sin(clock * 0.85 + 2),
+						: mode === 'idle'
+							? 0
+							: 0.04 * Math.sin(clock * 0.85 + 2),
 	);
 
 	// face patches
