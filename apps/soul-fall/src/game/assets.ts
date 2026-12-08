@@ -90,16 +90,11 @@ const soulArt = {
 		type: 'sprite',
 		src: new URL('../assets/souls/wander_blue.png', import.meta.url).href,
 	},
-	// the cover (CoverArt.svelte): Jessica's loading screens (landscape / portrait) and her logo. Loaded
-	// first, with the background, so the cover is there while everything else loads
-	'cover.landscape': {
+	// the cover (CoverArt.svelte): Jessica's key art as the blurred backdrop, and her logo. Loaded first,
+	// with the background, so the cover is there while everything else loads
+	'cover.backdrop': {
 		type: 'sprite',
-		src: new URL('../assets/cover/cover_landscape.jpg', import.meta.url).href,
-		preload: true,
-	},
-	'cover.portrait': {
-		type: 'sprite',
-		src: new URL('../assets/cover/cover_portrait.jpg', import.meta.url).href,
+		src: new URL('../assets/cover/cover_backdrop.jpg', import.meta.url).href,
 		preload: true,
 	},
 	'cover.logo': {

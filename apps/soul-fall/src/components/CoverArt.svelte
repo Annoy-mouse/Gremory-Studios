@@ -1,11 +1,18 @@
 <script lang="ts">
-	// The game's cover: what the player sees while it loads. Jessica's loading screen fills the screen
-	// (the landscape picture on a wide screen, the portrait one on a phone: Heaven and the Angel, the
-	// split portal, Hell and the Demon), her SOUL FALL logo breathes over it (on the portal's crown in
-	// landscape, over the portal in portrait), a few souls drift up and down, and the loading bar, then
-	// TAP TO ENTER, sit at the bottom. Drawn in screen space (LoadingScreen.svelte), not the game's frame.
+	// The game's cover: what the player sees while it loads, built in layers (screen space,
+	// LoadingScreen.svelte):
+	//   1. the backdrop: Jessica's key art (Heaven, the split portal, Hell), blurred and darkened so
+	//      it sits back (art/loading/key_art.png -> assets/cover/cover_backdrop.jpg)
+	//   2. souls drifting out of the portal
+	//   3. the Angel (Heaven's side) and the Demon (Hell's side), her full-body rigs, sharp and alive,
+	//      each with a soul in hand; they step in once the game has loaded
+	//   4. her SOUL FALL logo, breathing, and the loading bar, then TAP TO ENTER
+	// The flat loading-screen pictures are kept in art/loading for reference.
 	import { TEXT_FONT } from '../game/fonts';
 	import { Graphics, Sprite, Text } from 'pixi-svelte';
+	import { Tween } from 'svelte/motion';
+	import AngelRig from './AngelRig.svelte';
+	import DemonRig from './DemonRig.svelte';
 
 	type Props = { progress: number; loaded: boolean; width: number; height: number };
 	const props: Props = $props();
@@ -13,18 +20,28 @@
 	const W = $derived(props.width);
 	const H = $derived(props.height);
 	const portrait = $derived(H > W);
-	// the pictures' own sizes: each is scaled to cover the screen, centred
-	const PIC = { landscape: { w: 1920, h: 1080 }, portrait: { w: 1080, h: 1920 } };
-	const pic = $derived(PIC[portrait ? 'portrait' : 'landscape']);
-	const k = $derived(Math.max(W / pic.w, H / pic.h));
-	// a point on the picture (0..1) as a point on the screen
-	const px = (u: number) => W / 2 + (u - 0.5) * pic.w * k;
-	const py = (v: number) => H / 2 + (v - 0.5) * pic.h * k;
+	// the backdrop (2048 x 1152) covers the screen, centred on the portal
+	const BG = { w: 2048, h: 1152 };
+	const k = $derived(Math.max(W / BG.w, H / BG.h));
 	const LOGO_RATIO = 1000 / 597;
-	// the logo: on the portal's crown (landscape), over the portal (portrait); never wider than the screen
-	const logoW = $derived(Math.min(W * 0.9, pic.w * k * (portrait ? 0.78 : 0.36)));
-	const logoX = $derived(portrait ? W / 2 : px(0.5));
-	const logoY = $derived(portrait ? py(0.43) : Math.max(py(0.13), logoW / LOGO_RATIO / 2 + 8));
+	const logoW = $derived(portrait ? W * 0.86 : Math.min(W * 0.4, H * 0.62));
+	const logoY = $derived(portrait ? H * 0.17 : H * 0.17);
+	// the characters: either side of the portal on a wide screen; side by side under the logo on a phone
+	const U0 = $derived(Math.min(W, H * 0.62));
+	const angel = $derived(
+		portrait
+			? { x: W * 0.27, y: H * 0.87, height: H * 0.42 }
+			: { x: W / 2 - U0 * 0.85, y: H * 0.99, height: H * 0.86 },
+	);
+	const demon = $derived(
+		portrait
+			? { x: W * 0.73, y: H * 0.87, height: H * 0.42 }
+			: { x: W / 2 + U0 * 0.85, y: H * 0.99, height: H * 0.86 },
+	);
+	const stepIn = new Tween(0, { duration: 900 });
+	$effect(() => {
+		if (props.loaded) stepIn.set(1);
+	});
 	const U = $derived(Math.min(W, H));
 
 	let now = $state(performance.now());
@@ -46,20 +63,13 @@
 	const barW = $derived(Math.min(W * 0.6, U * 0.9));
 </script>
 
-<Sprite
-	key={portrait ? 'cover.portrait' : 'cover.landscape'}
-	anchor={0.5}
-	x={W / 2}
-	y={H / 2}
-	width={pic.w * k}
-	height={pic.h * k}
-/>
+<Sprite key="cover.backdrop" anchor={0.5} x={W / 2} y={H / 2} width={BG.w * k} height={BG.h * k} />
 
 <!-- souls drifting out of the portal: up into Heaven, down into Hell -->
 <Graphics
 	draw={(g) => {
-		const ox = px(0.5),
-			oy = portrait ? py(0.46) : py(0.45);
+		const ox = W / 2,
+			oy = H / 2 + (0.47 - 0.5) * BG.h * k;
 		for (const i of WISPS) {
 			const up = i % 2 === 0;
 			const t = (now / (7000 + seed(i, 1) * 5000) + seed(i, 2)) % 1;
@@ -74,10 +84,15 @@
 	}}
 />
 
+{#if props.loaded}
+	<AngelRig mode="idle" alpha={stepIn.current} {...angel} />
+	<DemonRig mode="idle" alpha={stepIn.current} {...demon} />
+{/if}
+
 <Sprite
 	key="cover.logo"
 	anchor={0.5}
-	x={logoX}
+	x={W / 2}
 	y={logoY + Math.sin(now / 1400) * U * 0.004}
 	width={logoW * (1 + 0.012 * Math.sin(now / 900))}
 	height={(logoW / LOGO_RATIO) * (1 + 0.012 * Math.sin(now / 900))}
