@@ -17,12 +17,15 @@
 	import { OnMount } from 'components-shared';
 
 	import SoulWin from './SoulWin.svelte';
+	import AngelRig from './AngelRig.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
 	import { isSkipping } from '../game/skip';
 
 	const context = getContext();
+	const main = $derived(context.stateLayoutDerived.mainLayout());
+	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
 
 	let show = $state(false);
 	let amount = $state(0);
@@ -61,6 +64,18 @@
 						oncomplete();
 					}}
 				/>
+
+				{#if isBigWin && winLevelData?.animation}
+					<!-- the Angel celebrates behind the title: beside the board on a wide screen, above it on a phone -->
+					<MainContainer>
+						<AngelRig
+							mode="bigWin"
+							x={portrait ? main.width / 2 : main.width * 0.2}
+							y={portrait ? main.height * 0.66 : main.height * 0.86}
+							height={portrait ? main.height * 0.6 : main.height * 0.85}
+						/>
+					</MainContainer>
+				{/if}
 
 				<MainContainer>
 					<Container

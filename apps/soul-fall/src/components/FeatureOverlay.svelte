@@ -65,6 +65,7 @@
 	import { FEATURE_TITLES, tieBreakSide } from '../game/soulFeature';
 	import SoulScales from './SoulScales.svelte';
 	import SoulOrb from './SoulOrb.svelte';
+	import AngelRig from './AngelRig.svelte';
 	import type { OrbKind } from '../game/soulFeature';
 
 	// Teach as you go (change list item 9): the intro lists the souls the feature can produce
@@ -107,6 +108,7 @@
 				line: string;
 				note?: string;
 				souls?: OrbKind[]; // the intro teaches the souls this feature can produce
+				angel?: boolean; // Heaven's features: the Angel presents the Golden Soul beside the title
 		  }
 		| { kind: 'end'; prisms: number[]; capped: boolean }
 		| { kind: 'card'; fading?: boolean }
@@ -218,6 +220,7 @@
 									? 'ALL OF HELL OPENS'
 									: undefined,
 					souls: quick ? [] : soulsOf(e.feature),
+					angel: e.feature === 'PEARLY_GATES' || e.feature === 'SIX_TO_HEAVEN',
 				},
 				quick ? 1100 : 4200,
 			);
@@ -291,6 +294,16 @@
 		/>
 	</Container>
 	<MainContainer>
+		{#if panel.kind === 'intro' && panel.angel}
+			<!-- the Angel claims the soul: beside the title on a wide screen, above it on a phone -->
+			<AngelRig
+				mode="claim"
+				alpha={alpha.current}
+				x={wide ? layout.width * 0.14 : layout.width / 2}
+				y={wide ? layout.height * 0.86 : layout.height / 2 - W * 0.1}
+				height={wide ? layout.height * 0.76 : layout.height * 0.36}
+			/>
+		{/if}
 		<!-- on a wide screen the panel sits in the space above the control bar, a little smaller -->
 		<Container
 			alpha={alpha.current}

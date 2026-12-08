@@ -7,6 +7,8 @@
 	import { Container, Graphics, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
+	import AngelRig from './AngelRig.svelte';
+	import { Tween } from 'svelte/motion';
 
 	type Props = { progress: number; loaded: boolean };
 	const props: Props = $props();
@@ -56,6 +58,13 @@
 		g.circle(x, y + h * 0.12, w * 0.45).fill({ color: 0xffffff, alpha: alpha * 0.8 });
 	};
 
+	// the Angel stands beside the scales (Heaven's side) once his pictures have loaded
+	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
+	const angelIn = new Tween(0, { duration: 900 });
+	$effect(() => {
+		if (props.loaded) angelIn.set(1);
+	});
+
 	// the scales sway gently, never settling
 	const tilt = $derived(Math.sin(now / 2300) * 0.07);
 	const beam = $derived(U * 0.3);
@@ -75,6 +84,16 @@
 		}
 	}}
 />
+
+{#if props.loaded}
+	<AngelRig
+		mode="idle"
+		alpha={angelIn.current}
+		x={portrait ? W * 0.2 : cx - U * 0.85}
+		y={portrait ? H * 0.8 : H * 0.98}
+		height={portrait ? H * 0.42 : H * 0.85}
+	/>
+{/if}
 
 <!-- the scales of judgement -->
 <Container x={cx} y={earthY - U * 0.13}>
