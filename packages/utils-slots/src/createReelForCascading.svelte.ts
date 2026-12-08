@@ -111,7 +111,7 @@ export function createReelForCascading<TRawSymbol extends object, TSymbolState e
 
 			await waitForTimeout(delay);
 			reelSymbol.symbolState = 'spin' as TSymbolState;
-			await reelSymbol.symbolY.set(newSymbolY, { duration });
+			await reelSymbol.symbolY.set(newSymbolY, { duration, easing: reelState.spinOptions().symbolFallOutEasing });
 		});
 
 		reelState.motion = 'hanging';
@@ -152,6 +152,23 @@ export function createReelForCascading<TRawSymbol extends object, TSymbolState e
 			const delay =
 				reelState.spinOptions().symbolFallInInterval *
 				(reelLengthInBoard - reelSymbol.symbolIndexOfBoard);
+			const easing = reelState.spinOptions().symbolFallInEasing;
+			if (easing) {
+				// one smooth eased fall to rest; it counts as landed part way through (the ease is near the bottom by then)
+				const duration = distance / reelState.spinOptions().symbolFallInSpeed;
+				const falling = reelSymbol.symbolY.set(newSymbolY, { duration, delay, easing });
+				await waitForTimeout(delay + duration * (reelState.spinOptions().symbolFallInLandAt ?? 0.6));
+				reelSymbol.symbolState = 'land' as TSymbolState;
+				reelOptions.onSymbolLand({
+					rawSymbol: reelSymbol.rawSymbol,
+					symbolIndexOfBoard: reelSymbol.symbolIndexOfBoard,
+				});
+				if (reelSymbol.symbolIndexOfBoard === reelLengthInBoard - 1) {
+					onSpinFinishing();
+				}
+				await falling;
+				return;
+			}
 			const bounceDistance =
 				reelOptions.symbolHeight * reelState.spinOptions().symbolFallInBounceSizeMulti;
 			const bounceDuration = bounceDistance / reelState.spinOptions().symbolFallInBounceSpeed;
@@ -162,7 +179,10 @@ export function createReelForCascading<TRawSymbol extends object, TSymbolState e
 				delay,
 			});
 			reelSymbol.symbolState = 'land' as TSymbolState;
-			reelOptions.onSymbolLand({ rawSymbol: reelSymbol.rawSymbol });
+			reelOptions.onSymbolLand({
+				rawSymbol: reelSymbol.rawSymbol,
+				symbolIndexOfBoard: reelSymbol.symbolIndexOfBoard,
+			});
 			if (reelSymbol.symbolIndexOfBoard === reelLengthInBoard - 1) {
 				onSpinFinishing();
 			}

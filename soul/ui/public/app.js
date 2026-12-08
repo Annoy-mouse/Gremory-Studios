@@ -167,7 +167,7 @@ async function editorView(name) {
 		updateHeading();
 	}
 
-	// "Editing: Soul Collector": the game's display name, as typed; the file name until it has one
+	// "Editing: Soul Fall": the game's display name, as typed; the file name until it has one
 	function updateHeading() {
 		const gn = data.gameName;
 		const shown = typeof gn === 'string' && gn.trim() && !gn.startsWith('<fill in') ? gn.trim() : name;
