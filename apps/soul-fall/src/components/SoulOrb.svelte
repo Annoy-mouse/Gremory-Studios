@@ -103,6 +103,12 @@
 	// small effects: a fading trail behind the soul as it glides, and a ripple on its cell as it lands
 	const ripple = new Tween(0, { duration: 0 });
 	const TRAIL = [0.05, 0.1, 0.16, 0.23];
+	// the sparks thrown off as it lands (more and further for bigger souls)
+	const SPARKS = Array.from({ length: 10 }, (_, i) => ({
+		a: (i / 10) * Math.PI * 2 + Math.random() * 0.5,
+		reach: 0.7 + Math.random() * 0.6,
+		size: 0.12 + Math.random() * 0.1,
+	}));
 	onMount(() => {
 		if (props.soul.orb === 'SCATTER') return void scale.set(1);
 		const flight = FLIGHT[tier];
@@ -243,6 +249,22 @@
 	/>
 {/if}
 {#if ripple.current > 0.02}
+	{@const k = 1 - ripple.current}
+	{@const far = tier === 'big' ? 1.6 : tier === 'small' ? 0.8 : 1.1}
+	{#each tier === 'small' ? SPARKS.slice(0, 5) : SPARKS as sp}
+		<Sprite
+			key="angel.burst"
+			anchor={0.5}
+			x={props.x + Math.cos(sp.a) * D * (0.4 + sp.reach * far * k)}
+			y={props.y + Math.sin(sp.a) * D * (0.4 + sp.reach * far * k)}
+			width={D * sp.size * (1 - 0.5 * k)}
+			height={D * sp.size * (1 - 0.5 * k)}
+			rotation={k * 3}
+			tint={figure?.heart ?? look.edge}
+			alpha={ripple.current}
+			blendMode="add"
+		/>
+	{/each}
 	<Graphics
 		x={props.x}
 		y={props.y}

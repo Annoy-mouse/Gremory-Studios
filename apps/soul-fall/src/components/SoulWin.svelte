@@ -10,6 +10,7 @@
 	import { backOut } from 'svelte/easing';
 	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
 	import { soulSfx } from '../game/soulSfx';
+	import { shakeBoard } from '../game/juice.svelte';
 
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
@@ -43,6 +44,8 @@
 	onMount(() => {
 		const t = props.title;
 		soulSfx(t === 'MEGA WIN' ? 'megawin' : t === 'BIG WIN' || t === 'SUPER WIN' ? 'bigwin' : 'epicwin');
+		// the plaque slams in: the board jolts (harder for the top tiers)
+		if (t !== 'BIG WIN' && t !== 'SUPER WIN') shakeBoard(t === 'MEGA WIN' ? 5 : 8, t === 'MEGA WIN' ? 360 : 520);
 	});
 	const PW = SYMBOL_SIZE * 5.6;
 </script>

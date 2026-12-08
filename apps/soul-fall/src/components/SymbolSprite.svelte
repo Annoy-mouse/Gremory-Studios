@@ -7,10 +7,13 @@
 	//   spear, trident   pull back and stab, with a flash at the point
 	//   Angel, Demon     their light bursts behind them, their wings beat and they grin
 	//   Scatter   its soul swells and swirls inside the ring, and the ring rings
+	// Bursting (every symbol, after its win): a flash, then the picture breaks into shards that fly out,
+	// spin and fade (cut from the symbol's own picture, so it shatters as itself).
 	// Turbo and a tap to finish play everything short.
 	import { Tween } from 'svelte/motion';
 	import { cubicOut, cubicIn, backOut, quadInOut } from 'svelte/easing';
-	import { Container, Sprite } from 'pixi-svelte';
+	import * as PIXI from 'pixi.js';
+	import { BaseSprite, Container, Sprite, getContextApp } from 'pixi-svelte';
 	import { stateBet } from 'state-shared';
 
 	import { getSymbolInfo } from '../game/utils';
@@ -64,6 +67,53 @@
 	const soulTurn = new Tween(0, { duration: 0 });
 	// the stab's light trail: 0 -> 1 as it shoots up and fades
 	const streak = new Tween(0, { duration: 0 });
+
+	// the burst: the picture cut into a 3 x 3 of shards (sub-textures of the same picture) that fly apart
+	const app = getContextApp();
+	const shatter = new Tween(0, { duration: 0 });
+	type Shard = { tex: PIXI.Texture; x: number; y: number; w: number; h: number; dx: number; dy: number; spin: number };
+	let shards = $state<Shard[]>([]);
+	const makeShards = (): Shard[] => {
+		const key = face ?? props.symbolInfo.assetKey;
+		const base = app.stateApp.loadedAssets?.[key] as PIXI.Texture | undefined;
+		if (!base || base === PIXI.Texture.EMPTY || !base.source) return [];
+		const N = 3;
+		const f = base.frame;
+		const SW = W * faceSize;
+		const SH = H * faceSize;
+		const out: Shard[] = [];
+		for (let i = 0; i < N; i++)
+			for (let j = 0; j < N; j++) {
+				const tex = new PIXI.Texture({
+					source: base.source,
+					frame: new PIXI.Rectangle(f.x + (f.width * i) / N, f.y + (f.height * j) / N, f.width / N, f.height / N),
+				});
+				const x = ((i + 0.5) / N - 0.5) * SW;
+				const y = ((j + 0.5) / N - 0.5) * SH;
+				const len = Math.hypot(x, y) || 1;
+				const push = 0.55 + Math.random() * 0.5;
+				out.push({
+					tex,
+					x,
+					y,
+					w: SW / N,
+					h: SH / N,
+					dx: (x / len) * push + (Math.random() - 0.5) * 0.35,
+					dy: (y / len) * push + (Math.random() - 0.5) * 0.35 - 0.15,
+					spin: (Math.random() - 0.5) * 4,
+				});
+			}
+		return out;
+	};
+	const burstApart = async () => {
+		shards = makeShards();
+		glow.set(0.85, { duration: 0 });
+		void glow.set(0, { duration: ms(320), easing: cubicOut });
+		shatter.set(0, { duration: 0 });
+		await shatter.set(1, { duration: ms(360), easing: cubicOut });
+		for (const s of shards) s.tex.destroy(false);
+		shards = [];
+	};
 
 	// the stab's flash at the point, and the sparkles / embers rising from an open book
 	const flash = new Tween(0, { duration: 0 });
@@ -183,7 +233,7 @@
 
 	const reset = () => {
 		for (const t of [squashX, scale]) t.set(1, { duration: 0 });
-		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, streak])
+		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, streak, shatter])
 			t.set(0, { duration: 0 });
 		face = undefined;
 	};
@@ -221,9 +271,12 @@
 					.set(0.6, { duration: ms(120), easing: cubicOut })
 					.then(() => soulSwell.set(0, { duration: ms(300) }));
 			void settle().then(() => done?.());
-		} else if (state === 'postWinStatic' || state === 'explosion') {
+		} else if (state === 'explosion') {
+			// it bursts: a flash, then the shards fly
+			soulSfx('symbol_burst', 0.75);
+			void burstApart().then(() => done?.());
+		} else if (state === 'postWinStatic') {
 			// keep what it turned into until it bursts
-			if (state === 'explosion') soulSfx('symbol_burst', 0.75);
 			done?.();
 		} else {
 			reset();
@@ -245,10 +298,15 @@
 	rotation={isDemon ? -spin.current : spin.current}
 	tint={glowTint}
 	alpha={glow.current}
-	visible={kind !== 'stab' && kind !== 'plain' && glow.current > 0.01}
+	visible={(shards.length > 0 || (kind !== 'stab' && kind !== 'plain')) && glow.current > 0.01}
 	blendMode="add"
 />
-<Container x={props.x} y={(props.y ?? 0) + lift.current * SYMBOL_SIZE} rotation={tilt.current}>
+<Container
+	x={props.x}
+	y={(props.y ?? 0) + lift.current * SYMBOL_SIZE}
+	rotation={tilt.current}
+	visible={shards.length === 0}
+>
 	<Container scale={{ x: scale.current * squashX.current, y: scale.current }}>
 		{#if kind === 'smile'}
 			<!-- the Angel / the Demon in parts: wings behind (they beat from the shoulder), the bust, the grin -->
@@ -334,6 +392,24 @@
 					blendMode="add"
 				/>
 			{/if}
+		{/each}
+	</Container>
+{/if}
+{#if shards.length}
+	<!-- the burst: the shards fly out from the centre, spinning, shrinking and fading -->
+	<Container x={props.x} y={props.y}>
+		{#each shards as s}
+			{@const t = shatter.current}
+			<BaseSprite
+				texture={s.tex}
+				anchor={0.5}
+				x={s.x + s.dx * SYMBOL_SIZE * 0.9 * t}
+				y={s.y + s.dy * SYMBOL_SIZE * 0.9 * t + SYMBOL_SIZE * 0.35 * t * t}
+				rotation={s.spin * t}
+				width={s.w * (1 - 0.35 * t)}
+				height={s.h * (1 - 0.35 * t)}
+				alpha={t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55}
+			/>
 		{/each}
 	</Container>
 {/if}

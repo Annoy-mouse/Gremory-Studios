@@ -13,8 +13,9 @@
 	// of the pivot and does not turn. All the numbers below are in the full-size cutouts' pixels (the
 	// textures are smaller; anchors are fractions, so the texture size does not matter).
 	import { onMount } from 'svelte';
-	import { Container, Sprite } from 'pixi-svelte';
+	import { Container, Graphics, Sprite } from 'pixi-svelte';
 	import { soulSfx } from '../game/soulSfx';
+	import { shakeBoard } from '../game/juice.svelte';
 
 	type Outcome = 'heaven' | 'hell' | 'split';
 	type Props = { outcome: Outcome; size: number; turbo?: boolean; done?: () => void };
@@ -58,7 +59,13 @@
 			{ at: last, play: () => soulSfx('scale_creak', 0.8) },
 			props.outcome === 'split'
 				? { at: settled, play: () => (soulSfx('mercy', 0.8), soulSfx('damnation', 0.7)) }
-				: { at: settled - T_SETTLE * 0.25, play: () => soulSfx(props.outcome === 'heaven' ? 'mercy' : 'damnation') },
+				: {
+						at: settled - T_SETTLE * 0.25,
+						play: () => {
+							soulSfx(props.outcome === 'heaven' ? 'mercy' : 'damnation');
+							shakeBoard(props.outcome === 'hell' ? 9 : 5, props.outcome === 'hell' ? 520 : 380);
+						},
+					},
 		];
 		let cue = 0;
 		let frame = requestAnimationFrame(function tick(now) {
@@ -245,6 +252,23 @@
 			rotation={verdict * 0.5 * winD}
 			alpha={verdict < 0.6 ? 1 : 1 - (verdict - 0.6) / 0.4}
 			blendMode="add"
+		/>
+	{/if}
+	<!-- the verdict's shockwave: a ring of light racing out from the winning pan -->
+	{#if verdict > 0 && verdict < 0.7}
+		{@const tip = tipOf(winD)}
+		{@const pan = PAN[winSide]}
+		{@const w = verdict / 0.7}
+		<Graphics
+			x={tip.x}
+			y={tip.y + (pan.bowl - pan.ring.y) * k}
+			draw={(g) => {
+				g.circle(0, 0, S * (0.08 + 0.9 * easeOut(w))).stroke({
+					color: winSide === 'heaven' ? 0xffe6a0 : 0xff5a2a,
+					alpha: 0.85 * (1 - w),
+					width: 2 + 10 * (1 - w),
+				});
+			}}
 		/>
 	{/if}
 	<!-- Six to Heaven: both bursts at the break -->
