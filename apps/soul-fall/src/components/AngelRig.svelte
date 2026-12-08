@@ -4,8 +4,11 @@
 	 * land   - a battle shout: wings snap up, both fists, eyes blaze; then settles back to idle (~1.1 s)
 	 * claim  - presents the Golden Soul on his open hand, wings raised, eyes glowing (Pearly Gates intro)
 	 * bigWin - wings beat, halo appears, soul in hand, light bursts behind him, feathers drift off
+	 * tense  - two Scatters are down: he rises on raised, quivering wings, a soul ready on his open hand,
+	 *          eyes kindling, breathing fast, leaning in (base game, BaseCharacters.svelte)
+	 * miss   - the third never came: wings drop, he sags and sighs, then settles back to idle (~1.4 s)
 	 */
-	export type AngelMode = 'idle' | 'land' | 'claim' | 'bigWin';
+	export type AngelMode = 'idle' | 'land' | 'claim' | 'bigWin' | 'tense' | 'miss';
 </script>
 
 <script lang="ts">
@@ -72,7 +75,7 @@
 	const CHEST = { x: 416, y: 470 };
 
 	// ---- pose ---------------------------------------------------------------------------------------
-	const breath = $derived(Math.sin(clock * 2.1)); // -1..1, about every 3 s
+	const breath = $derived(Math.sin(clock * (mode === 'tense' ? 4.2 : 2.1))); // -1..1, about every 3 s
 	// resting, the wings give one strong beat every few seconds (up fast, settle slowly), and the whole
 	// body hovers on them: rises a little on the beat and bobs gently between
 	const beatU = $derived((clock + 0) % 5.5);
@@ -80,15 +83,25 @@
 		mode === 'idle' && beatU < 0.9 ? 0.16 * Math.sin(Math.PI * Math.min(1, beatU / 0.9)) * Math.exp(-beatU * 1.5) : 0,
 	);
 	const hover = $derived(
-		mode === 'idle' ? 10 * Math.sin(clock * 1.15 + 0) - 120 * Math.max(0, idleBeat) * 0.5 : 0,
+		mode === 'idle'
+			? 10 * Math.sin(clock * 1.15 + 0) - 120 * Math.max(0, idleBeat) * 0.5
+			: mode === 'tense'
+				? -16 * ease(t / 300) + 3 * Math.sin(clock * 7)
+				: mode === 'miss'
+					? 18 * Math.sin(Math.min(1, t / 1400) * Math.PI)
+					: 0,
 	);
 	const blinking = $derived(mode === 'idle' && clock % 3.7 < 0.13);
 
 	// wings: which picture, and how far they rock about the roots
 	const flap = $derived(mode === 'bigWin' ? (t / 900) % 1 : 0);
 	const wingSet = $derived(
-		mode === 'claim'
+		mode === 'claim' || mode === 'tense'
 			? 'Raised'
+			: mode === 'miss'
+				? t < 1000
+					? 'Lowered'
+					: ''
 			: mode === 'land'
 				? t < 520
 					? 'Raised'
@@ -102,7 +115,11 @@
 					: '',
 	);
 	const wingRock = $derived(
-		mode === 'idle'
+		mode === 'tense'
+			? 0.03 * Math.sin(clock * 9)
+			: mode === 'miss'
+				? -0.05 * Math.max(0, 1 - t / 1000)
+				: mode === 'idle'
 			? 0.06 * Math.sin(clock * 1.6) + idleBeat
 			: mode === 'bigWin'
 				? 0.05 * Math.sin(flap * Math.PI * 2)
@@ -112,30 +129,38 @@
 	);
 
 	const armBack = $derived<AngelPiece>(
-		mode === 'claim' || mode === 'bigWin' ? 'armBackPalm' : mode === 'land' && t < 900 ? 'armBackFist' : 'armBack',
+		mode === 'claim' || mode === 'bigWin' || mode === 'tense' ? 'armBackPalm' : mode === 'land' && t < 900 ? 'armBackFist' : 'armBack',
 	);
 	const armFront = $derived<AngelPiece>(mode === 'land' && t < 900 ? 'armFrontFist' : 'armFront');
 	const armSway = $derived((mode === 'idle' ? 0.03 : 0.012) * Math.sin(clock * 1.3));
 
 	const headTilt = $derived(
-		mode === 'land' ? -0.04 * Math.sin(Math.min(1, t / 300) * Math.PI) : 0.035 * Math.sin(clock * 0.9),
+		mode === 'land'
+			? -0.04 * Math.sin(Math.min(1, t / 300) * Math.PI)
+			: mode === 'tense'
+				? 0.03 + 0.008 * Math.sin(clock * 23)
+				: mode === 'miss'
+					? -0.035 * Math.sin(Math.min(1, t / 1400) * Math.PI)
+					: 0.035 * Math.sin(clock * 0.9),
 	);
 
 	// face patches
-	const mouthHalf = $derived(mode === 'land' && (between(0, 90) || between(750, 860)));
+	const mouthHalf = $derived((mode === 'land' && (between(0, 90) || between(750, 860))) || (mode === 'miss' && between(150, 700)));
 	const shout = $derived(mode === 'land' && between(90, 750));
 	const blaze = $derived(
 		mode === 'land'
 			? Math.max(0, 1 - Math.max(0, t - 700) / 500)
 			: mode === 'claim'
 				? 0.55 + 0.25 * Math.sin(clock * 3)
+				: mode === 'tense'
+					? 0.4 + 0.3 * Math.sin(clock * 6)
 				: mode === 'bigWin'
 					? 0.75 + 0.25 * Math.sin(clock * 4)
 					: 0,
 	);
 
 	// props
-	const soulIn = $derived(mode === 'claim' || mode === 'bigWin' ? ease(t / 450) : 0);
+	const soulIn = $derived(mode === 'claim' || mode === 'bigWin' || mode === 'tense' ? ease(t / 450) : 0);
 	const haloIn = $derived(mode === 'bigWin' ? ease((t - 250) / 500) : 0);
 	const burstIn = $derived(mode === 'bigWin' ? ease(t / 600) : 0);
 	const punch = $derived(mode === 'land' ? 1 + 0.035 * Math.sin(Math.min(1, t / 260) * Math.PI) : 1);

@@ -19,8 +19,10 @@ import type { EmitterEventWin } from '../components/Win.svelte';
 import type { EmitterEventSound } from '../components/Sound.svelte';
 import type { EmitterEventMultiplierGrid } from '../components/MultiplierGrid.svelte';
 import type { EmitterEventSoulTransition } from '../components/SoulTransition.svelte';
+import type { EmitterEventBaseCharacters } from '../components/BaseCharacters.svelte';
 
 export type EmitterEventGame =
+	| EmitterEventBaseCharacters
 	| EmitterEventBoard
 	| EmitterEventBoardFrame
 	| EmitterEventBoardZones

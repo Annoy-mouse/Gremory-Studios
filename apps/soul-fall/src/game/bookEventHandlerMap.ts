@@ -410,6 +410,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
 		flushUnlock();
+		// two Scatters and no third: the Angel and the Demon react to the near miss (BaseCharacters)
+		if (stateGame.anticipation === 2 && !stateGame.featureActive) eventEmitter.broadcast({ type: 'nearMiss' });
 		await presentWin(bookEvent.amount);
 		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 	},

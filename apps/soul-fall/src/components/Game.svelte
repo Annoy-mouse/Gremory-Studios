@@ -31,6 +31,7 @@
 	import FeatureOverlay from './FeatureOverlay.svelte';
 	import SoulWisps from './SoulWisps.svelte';
 	import Anticipations from './Anticipations.svelte';
+	import BaseCharacters from './BaseCharacters.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
 	import TumbleWinAmount from './TumbleWinAmount.svelte';
@@ -91,6 +92,9 @@
 				Ref: https://developer.chrome.com/blog/autoplay
 			-->
 			<Sound />
+
+			<!-- the Angel and the Demon watching the base game, behind the board -->
+			<BaseCharacters />
 
 			<MainContainer>
 				<Camera>
