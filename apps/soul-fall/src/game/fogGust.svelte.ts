@@ -5,6 +5,7 @@
 import { SYMBOL_SIZE } from './constants';
 import { getSymbolX } from './utils';
 import { EARTH_ROW, OPEN_COLS } from './soulBoard';
+import { soulSfx } from './soulSfx';
 
 const S = SYMBOL_SIZE;
 
@@ -39,6 +40,7 @@ const seed = (a: number, b: number) => {
 export const fling = (reel: number, row: number, gust: boolean) => {
 	// the 7th column has no veil (the Six to Heaven surprise), so there is nothing to blow away there
 	if (reel >= OPEN_COLS || fogGust.puffs.length >= MAX_PUFFS) return;
+	soulSfx('fog_clear', gust ? 0.8 : 0.45); // one whoosh however many cells open at once
 	const t = performance.now();
 	const x = getSymbolX(reel);
 	const y = (row + 0.5) * S;

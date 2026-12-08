@@ -13,6 +13,7 @@ export const ART_SLOTS = {
 	'soul.BLACK': 'soul_black', // the Black Soul (256 x 256)
 	'earth.portal': 'earth_portal', // the Earth portal strip, long side up (256 x 1792)
 	'spins.vial': 'spins_vial', // the spins vial, upright, sand showing through the glass (384 x 656)
+	'spins.liquid': 'spins_liquid', // the liquid inside it, on the same 384 x 656 canvas (drains as spins are used)
 	'zone.heavenWide': 'zone_heaven_wide', // Heaven's picture for the sideways board (1792 x 1536)
 	'showpiece.burst': 'showpiece_burst', // the showpieces' burst (1024 x 1024)
 	'fog.heaven': 'fog_heaven', // the clouds veiling Heaven's locked space, opaque (2048 x 2048)

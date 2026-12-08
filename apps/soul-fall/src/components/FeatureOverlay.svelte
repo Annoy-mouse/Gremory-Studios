@@ -68,6 +68,7 @@
 	import AngelRig from './AngelRig.svelte';
 	import DemonRig from './DemonRig.svelte';
 	import type { OrbKind } from '../game/soulFeature';
+	import { soulSfx } from '../game/soulSfx';
 
 	// Teach as you go (change list item 9): the intro lists the souls the feature can produce
 	const SOUL_LINES: Partial<Record<OrbKind, string>> = {
@@ -171,6 +172,7 @@
 		cardScale.set(0.6, { duration: 0 });
 		cardAlpha.set(1, { duration: 0 });
 		panel = { kind: 'card' };
+		soulSfx('card_flip');
 		alpha.set(1);
 		await cardScale.set(1);
 		for (let i = 0; i < 2; i++) {

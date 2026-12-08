@@ -15,6 +15,9 @@
 		rawSymbol: RawSymbol;
 		oncomplete?: () => void;
 		loop?: boolean;
+		/** the symbol's cell (reel, and its height on the board): which zone it wins in */
+		reel?: number;
+		boardY?: number;
 	};
 
 	const props: Props = $props();
@@ -33,6 +36,8 @@
 		state={props.state}
 		x={props.x}
 		y={props.y}
+		reel={props.reel}
+		boardY={props.boardY}
 		oncomplete={props.oncomplete}
 	/>
 {:else}

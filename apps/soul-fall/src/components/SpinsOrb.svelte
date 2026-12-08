@@ -43,6 +43,22 @@
 	const SAND_DARK = 0x8a5a22;
 
 	let shown = $state(0); // the number in the orb
+	// the vial's liquid (drop-in `spins_liquid`): full at the feature's most spins, draining with each
+	// spin and topping up when an Hourglass Soul adds some; its surface sloshes when it moves
+	let most = $state(1);
+	const liquid = new Tween(1, { duration: 0 });
+	const slosh = new Tween(0, { duration: 0 });
+	// the glass body's inside on the 384 x 656 vial art, as fractions of its height
+	const LIQ_TOP = 0.3537;
+	const LIQ_BOTTOM = 0.8308;
+	$effect(() => {
+		if (!s.featureActive) return void (most = 1);
+		most = Math.max(most, shown, 1);
+		const to = Math.min(1, shown / most);
+		slosh.set(1, { duration: 0 });
+		void slosh.set(0, { duration: 1400 });
+		void liquid.set(to, { duration: 600, easing: cubicOut });
+	});
 	let busy = false; // an animation owns `shown`
 	const level = new Tween(1, { duration: 0 }); // how full the number is, 0 to 1 (fills from the bottom)
 	const pour = new Tween(0, { duration: 0 }); // the sand stream from the top of the orb
@@ -168,6 +184,27 @@
 		<Container scale={1 + 0.06 * thump}>
 			<!-- the glass (Jessica's drop-in art if its file exists) -->
 			{#if hasArt('spins.vial')}
+				{#if hasArt('spins.liquid')}
+					<!-- the liquid behind the glass, cut at its level; the surface rocks after it moves -->
+					<Container>
+						<Sprite key="spins.liquid" anchor={0.5} width={VW} height={VH} />
+						<Graphics
+							isMask
+							draw={(g) => {
+								const top = -VH / 2 + VH * LIQ_TOP;
+								const bottom = -VH / 2 + VH * LIQ_BOTTOM;
+								const y = bottom - (bottom - top) * liquid.current;
+								const wave = VH * 0.02 * slosh.current * Math.sin(beat * Math.PI * 4);
+								g.moveTo(-VW, y - wave)
+									.lineTo(VW, y + wave)
+									.lineTo(VW, VH)
+									.lineTo(-VW, VH)
+									.closePath()
+									.fill(0xffffff);
+							}}
+						/>
+					</Container>
+				{/if}
 				<Sprite
 					key="spins.vial"
 					anchor={0.5}

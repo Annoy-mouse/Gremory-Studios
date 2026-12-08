@@ -20,6 +20,7 @@
 	import BoardMask from './BoardMask.svelte';
 	import BoardBase from './BoardBase.svelte';
 	import BoardZones from './BoardZones.svelte';
+	import AmbientMotes from './AmbientMotes.svelte';
 	import SoulLayer from './SoulLayer.svelte';
 	import BoardAnticipation from './BoardAnticipation.svelte';
 
@@ -53,6 +54,8 @@
 		<BoardContainer>
 			<BoardMask />
 			<BoardZones />
+			<!-- gold motes drifting in Heaven, embers rising in Hell, behind the symbols -->
+			<AmbientMotes />
 			<BoardBase />
 		</BoardContainer>
 	</BoardContext>

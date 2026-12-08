@@ -46,8 +46,8 @@
 		}
 	});
 
-	// souls that have a picture (assets.ts `soul.<ORB>`); the rest keep the drawn disc
-	// (the Black Soul too, once its drop-in file exists: dropInArt.ts)
+	// souls that have a picture (assets.ts `soul.<ORB>` and its glow `soul.<ORB>.glow`); every soul has
+	// one now, so the drawn disc and the code-drawn black hole only show if a picture goes missing
 	const ART = new Set<HeldSoul['orb']>([
 		'BLUE',
 		'GREEN',
@@ -55,8 +55,9 @@
 		'GOLDEN',
 		'PRISM',
 		'SCATTER',
-		...(hasDropInArt('soul.BLACK') ? (['BLACK'] as const) : []),
+		'BLACK',
 	]);
+	void hasDropInArt; // a drop-in soul_black (dropInArt.ts) still replaces the Black Soul's picture
 	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;
@@ -102,6 +103,12 @@
 	// small effects: a fading trail behind the soul as it glides, and a ripple on its cell as it lands
 	const ripple = new Tween(0, { duration: 0 });
 	const TRAIL = [0.05, 0.1, 0.16, 0.23];
+	// the sparks thrown off as it lands (more and further for bigger souls)
+	const SPARKS = Array.from({ length: 10 }, (_, i) => ({
+		a: (i / 10) * Math.PI * 2 + Math.random() * 0.5,
+		reach: 0.7 + Math.random() * 0.6,
+		size: 0.12 + Math.random() * 0.1,
+	}));
 	onMount(() => {
 		if (props.soul.orb === 'SCATTER') return void scale.set(1);
 		const flight = FLIGHT[tier];
@@ -118,10 +125,9 @@
 	});
 	// The Black Soul is a black hole, drawn in code: a dark core with a bright rim, streaks of light
 	// spiralling into it, and its banked amount glowing gently in the centre.
-	const isHole = $derived(props.soul.orb === 'BLACK');
+	const isHole = $derived(props.soul.orb === 'BLACK' && !hasArt);
 	let now = $state(0);
 	onMount(() => {
-		if (props.soul.orb !== 'BLACK') return;
 		let frame = requestAnimationFrame(function tick(t) {
 			now = t;
 			frame = requestAnimationFrame(tick);
@@ -157,9 +163,62 @@
 		g.circle(0, 0, core * 0.8).fill({ color: 0xc9a6ff, alpha: 0.08 + 0.14 * breath });
 	};
 
-	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up)
+	// The two layers move apart, so the soul looks alive: the glow breathes, flickers and turns slowly
+	// behind; the soul floats on top. Each soul has its own manner (MOTION). `phase` keeps a board full
+	// of souls from moving in step.
+	const phase = Math.random() * 10000;
+	const MOTION: Record<HeldSoul['orb'], { turn: number; bob: number; sway: number; breathe: number }> = {
+		BLUE: { turn: 0.00018, bob: 0.035, sway: 0.04, breathe: 0.05 },
+		GREEN: { turn: 0.00028, bob: 0.03, sway: 0.05, breathe: 0.07 }, // the boost: livelier
+		PURPLE: { turn: 0.00015, bob: 0.025, sway: 0.13, breathe: 0.05 }, // the hourglass rocks
+		GOLDEN: { turn: 0.0004, bob: 0.03, sway: 0.03, breathe: 0.08 }, // the sun: turns and blazes
+		PRISM: { turn: 0.00022, bob: 0.04, sway: 0.04, breathe: 0.06 },
+		BLACK: { turn: -0.0006, bob: 0.02, sway: 0.03, breathe: 0.04 }, // a swirl drawing inward
+		SCATTER: { turn: 0.00025, bob: 0, sway: 0, breathe: 0.09 }, // the ring stays put; its light pulses
+	};
+	const m = $derived(MOTION[props.soul.orb]);
+	const t = $derived(now + phase);
+	const glowBreath = $derived(1 + m.breathe * Math.sin(t / 650) + 0.02 * Math.sin(t / 170));
+	const glowAlpha = $derived(0.5 + 0.18 * Math.sin(t / 420) + 0.06 * Math.sin(t / 97));
+	// PRISM: its glow runs through the colours
+	const prismTint = $derived.by(() => {
+		if (props.soul.orb !== 'PRISM' && !(props.soul.orb === 'BLUE' && (props.soul.value ?? 0) >= 2000))
+			return 0xffffff;
+		const h = (t / 2400) % 1;
+		const c = (o: number) => Math.round(200 + 55 * Math.sin(2 * Math.PI * (h + o)));
+		return (c(0) << 16) | (c(1 / 3) << 8) | c(2 / 3);
+	});
+
+	// Blue Souls by value: the higher the value, the hotter the colour of its figure's heart and its
+	// flame (white, green, gold, red, purple, then prism). Values are in hundredths of the bet, so
+	// 100 = 1x: under 1x white ... 20x and up prism. A value_up moves the soul up live.
+	const SOUL_TIERS = [100, 200, 500, 1000, 2000]; // the lower edge of tiers 1 to 5
+	const TIER_HEART = [0xffffff, 0x5dff9a, 0xffc23a, 0xff3355, 0xb25cff, 0xffffff];
+	const tier6 = $derived(
+		SOUL_TIERS.filter((edge) => (props.soul.value ?? 0) >= edge).length,
+	);
+	// a man or a woman, chosen when the soul appears
+	const sex = Math.random() < 0.5 ? 'm' : 'f';
+	// souls drawn as a standing figure in front of a flame (the rest are a single picture)
+	const figure = $derived(
+		props.soul.orb === 'BLUE'
+			? { body: `soul.tier.${tier6}.${sex}`, glow: `soul.tier.${tier6}.glow`, heart: TIER_HEART[tier6] }
+			: props.soul.orb === 'GREEN' || props.soul.orb === 'GOLDEN'
+				? {
+						body: `soul.${props.soul.orb}.${sex}`,
+						glow: `soul.${props.soul.orb}.glow`,
+						heart: props.soul.orb === 'GREEN' ? 0x5dff9a : 0xffc23a,
+					}
+				: undefined,
+	);
+	const heartBeat = $derived(0.55 + 0.45 * Math.pow(Math.max(0, Math.sin(t / 380)), 6));
+
+	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up), and the glow flares
+	const flare = new Tween(0, { duration: 0 });
 	$effect(() => {
-		if (props.pulse) scale.set(1.25, { duration: 110 }).then(() => scale.set(1, { duration: 180 }));
+		if (!props.pulse) return;
+		scale.set(1.25, { duration: 110 }).then(() => scale.set(1, { duration: 180 }));
+		flare.set(1, { duration: 90 }).then(() => flare.set(0, { duration: 600, easing: cubicOut }));
 	});
 </script>
 
@@ -190,6 +249,22 @@
 	/>
 {/if}
 {#if ripple.current > 0.02}
+	{@const k = 1 - ripple.current}
+	{@const far = tier === 'big' ? 1.6 : tier === 'small' ? 0.8 : 1.1}
+	{#each tier === 'small' ? SPARKS.slice(0, 5) : SPARKS as sp}
+		<Sprite
+			key="angel.burst"
+			anchor={0.5}
+			x={props.x + Math.cos(sp.a) * D * (0.4 + sp.reach * far * k)}
+			y={props.y + Math.sin(sp.a) * D * (0.4 + sp.reach * far * k)}
+			width={D * sp.size * (1 - 0.5 * k)}
+			height={D * sp.size * (1 - 0.5 * k)}
+			rotation={k * 3}
+			tint={figure?.heart ?? look.edge}
+			alpha={ripple.current}
+			blendMode="add"
+		/>
+	{/each}
 	<Graphics
 		x={props.x}
 		y={props.y}
@@ -216,7 +291,57 @@
 	{#if isHole}
 		<Graphics draw={drawHole} />
 	{:else if hasArt}
-		<Sprite anchor={0.5} key={`soul.${props.soul.orb}`} width={D * 1.18} height={D * 1.18} />
+		<Sprite
+			anchor={0.5}
+			key={figure?.glow ?? `soul.${props.soul.orb}.glow`}
+			width={D * 1.45 * glowBreath * (1 + 0.45 * flare.current)}
+			height={D * 1.45 * glowBreath * (1 + 0.45 * flare.current)}
+			rotation={t * m.turn}
+			alpha={Math.min(1, glowAlpha + 0.5 * flare.current)}
+			tint={prismTint}
+			blendMode="add"
+		/>
+		{#if figure}
+			<!-- the figure floats in its flame; its heart beats in the tier's colour -->
+			<Container y={D * m.bob * Math.sin(t / 700)} rotation={m.sway * Math.sin(t / 1100)}>
+				<Sprite
+					anchor={0.5}
+					key={figure.body}
+					width={D * 0.62 * (1 + 0.015 * Math.sin(t / 650))}
+					height={D * 1.24 * (1 + 0.015 * Math.sin(t / 650))}
+				/>
+				<Sprite
+					key="angel.burst"
+					anchor={0.5}
+					y={-D * 1.24 * 0.24}
+					width={D * 0.42 * heartBeat * (1 + flare.current)}
+					height={D * 0.42 * heartBeat * (1 + flare.current)}
+					rotation={t * 0.0006}
+					tint={tier6 === 5 && props.soul.orb === 'BLUE' ? prismTint : figure.heart}
+					alpha={0.85}
+					blendMode="add"
+				/>
+			</Container>
+		{:else if props.soul.orb === 'SCATTER'}
+			<!-- the Scatter: the ring holds still, its soul turns slowly and breathes inside it -->
+			<Sprite anchor={0.5} key="fx.scatter.ring" width={D * 1.18} height={D * 1.18} />
+			<Sprite
+				anchor={0.5}
+				key="fx.scatter.soul"
+				rotation={t * 0.0005}
+				width={D * 1.18 * (1 + 0.05 * Math.sin(t / 520) + 0.2 * flare.current)}
+				height={D * 1.18 * (1 + 0.05 * Math.sin(t / 520) + 0.2 * flare.current)}
+			/>
+		{:else}
+			<Sprite
+				anchor={0.5}
+				key={`soul.${props.soul.orb}`}
+				y={D * m.bob * Math.sin(t / 700)}
+				rotation={m.sway * Math.sin(t / 1100)}
+				width={D * 1.18 * (1 + 0.015 * Math.sin(t / 650))}
+				height={D * 1.18 * (1 + 0.015 * Math.sin(t / 650))}
+			/>
+		{/if}
 	{:else}
 		<Circle
 			anchor={0.5}
@@ -272,9 +397,11 @@
 		anchor={0.5}
 		y={props.soul.orb === 'SCATTER' || isHole
 			? 0
-			: props.soul.orb === 'PURPLE'
-				? D * 0.31
-				: D * 0.2}
+			: figure
+				? D * 0.4
+				: props.soul.orb === 'PURPLE'
+					? D * 0.31
+					: D * 0.2}
 		alpha={isHole ? 0.88 + 0.12 * breath : 1}
 		text={hasArt && props.soul.orb === 'SCATTER' ? '' : label}
 		style={{

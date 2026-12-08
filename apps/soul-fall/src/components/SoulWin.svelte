@@ -1,13 +1,16 @@
 <script lang="ts">
-	// The big-win title (BIG WIN and above), drawn in code in Soul Fall's own look: slow rays of
-	// light, the tier's name in gold and the amount counting up under it. PLACEHOLDER until the win
-	// scenes are painted; it replaces the sample game's coin-and-banner animation.
+	// The big-win title (BIG WIN and above): slow rays of light, the tier's plaque (Jessica's BIG WIN,
+	// MEGA WIN and EPIC WIN plaques, assets/wins) popping in over a pulse of light, and the amount
+	// counting up under it. Tiers with no plaque (SUPER WIN, ETERNAL FORTUNE, MAX WIN) keep their name
+	// in gold text.
 	import { TITLE_FONT } from '../game/fonts';
 	import type { Snippet } from 'svelte';
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
-	import { Container, Graphics, Text } from 'pixi-svelte';
+	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import { soulSfx } from '../game/soulSfx';
+	import { shakeBoard } from '../game/juice.svelte';
 
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
@@ -29,6 +32,22 @@
 	const portrait = $derived(getContext().stateLayoutDerived.layoutType() === 'portrait');
 	const R = SYMBOL_SIZE * 9;
 	const RAYS = 14;
+
+	// the tier's plaque, and its width / height
+	const PLAQUES: Record<string, { key: string; aspect: number }> = {
+		'BIG WIN': { key: 'win.plaque.big', aspect: 1.405 },
+		'MEGA WIN': { key: 'win.plaque.mega', aspect: 1.337 },
+		'EPIC WIN': { key: 'win.plaque.epic', aspect: 1.124 },
+	};
+	const plaque = $derived(PLAQUES[props.title]);
+	// the tier's stinger, as the title arrives
+	onMount(() => {
+		const t = props.title;
+		soulSfx(t === 'MEGA WIN' ? 'megawin' : t === 'BIG WIN' || t === 'SUPER WIN' ? 'bigwin' : 'epicwin');
+		// the plaque slams in: the board jolts (harder for the top tiers)
+		if (t !== 'BIG WIN' && t !== 'SUPER WIN') shakeBoard(t === 'MEGA WIN' ? 5 : 8, t === 'MEGA WIN' ? 360 : 520);
+	});
+	const PW = SYMBOL_SIZE * 5.6;
 </script>
 
 <Graphics
@@ -49,6 +68,28 @@
 	}}
 />
 <Container scale={pop.current * (portrait ? 0.68 : 1)}>
+	{#if plaque}
+		<!-- a pulse of light behind the plaque, then the plaque itself, breathing -->
+		<Sprite
+			key="angel.burst"
+			anchor={0.5}
+			y={-SYMBOL_SIZE * 1.9}
+			width={PW * 1.5 * (1 + 0.06 * Math.sin(now / 300))}
+			height={PW * 1.5 * (1 + 0.06 * Math.sin(now / 300))}
+			rotation={now / 4000}
+			tint={0xffd27a}
+			alpha={0.55}
+			blendMode="add"
+		/>
+		<Sprite
+			key={plaque.key}
+			anchor={0.5}
+			y={-SYMBOL_SIZE * 1.9}
+			rotation={0.015 * Math.sin(now / 900)}
+			width={PW * (1 + 0.02 * Math.sin(now / 420))}
+			height={(PW / plaque.aspect) * (1 + 0.02 * Math.sin(now / 420))}
+		/>
+	{:else}
 	<Text
 		anchor={0.5}
 		y={-SYMBOL_SIZE * 1.35}
@@ -64,6 +105,7 @@
 			dropShadow: { color: 0xffb040, blur: 18, distance: 0, alpha: 0.9 },
 		}}
 	/>
+	{/if}
 	<Container y={SYMBOL_SIZE * 0.55}>
 		{@render props.children()}
 	</Container>

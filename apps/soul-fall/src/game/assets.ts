@@ -2,10 +2,70 @@ import { symbolArt } from './symbolArt';
 import { dropInArt } from './dropInArt';
 import { angelArt } from './angelRig';
 import { demonArt } from './demonRig';
+import { symbolFxArt } from './symbolFx';
 
-// PLACEHOLDER soul pictures (Jessica's stand-ins until the real soul art exists). Not symbols in the
-// game file, so they are plain sprites here, not `soul art` output. SoulOrb.svelte draws them.
+// Jessica's soul art, two layers each (SoulOrb.svelte animates them apart): `soul.<ORB>` is the soul
+// itself (the figure, the hourglass) and `soul.<ORB>.glow` the flame behind it. Not symbols in the
+// game file, so they are plain sprites here, not `soul art` output.
+const soulGlow = (orb: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/souls/${orb}_glow.png`, import.meta.url).href,
+});
+// Jessica's soul figures (assets/souls/figures, 320 x 640, a man and a woman of each): a Blue Soul's
+// figure and flame change colour with its value (SOUL_TIERS in SoulOrb.svelte); the Green and Golden
+// Souls have their own figures. `.m` / `.f`: each soul picks one when it appears.
+const fig = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/souls/figures/${file}.png`, import.meta.url).href,
+});
+const soulFigures = Object.fromEntries([
+	...[0, 1, 2, 3, 4, 5].flatMap((t) => [
+		[`soul.tier.${t}.m`, fig(`tier${t}_m`)],
+		[`soul.tier.${t}.f`, fig(`tier${t}_f`)],
+		[`soul.tier.${t}.glow`, fig(`tier${t}_glow`)],
+	]),
+	...['GREEN', 'GOLDEN'].flatMap((o) => [
+		[`soul.${o}.m`, fig(`${o}_m`)],
+		[`soul.${o}.f`, fig(`${o}_f`)],
+	]),
+]);
+// The Scales of Judgement (SoulScales.svelte): Jessica's painted parts and the verdict's bursts
+const scaleFile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/scale/${file}.png`, import.meta.url).href,
+});
+const scaleArt = {
+	'scale.pillar': scaleFile('scale_pillar'),
+	'scale.cap': scaleFile('scale_cap'),
+	'scale.beamL': scaleFile('scale_beamL'),
+	'scale.beamR': scaleFile('scale_beamR'),
+	'scale.panGold': scaleFile('scale_pan_gold'),
+	'scale.panIron': scaleFile('scale_pan_iron'),
+	'scale.glowHeaven': scaleFile('pan_glow_heaven'),
+	'scale.glowHell': scaleFile('pan_glow_hell'),
+	'scale.mercy': scaleFile('burst_mercy'),
+	'scale.damnation': scaleFile('burst_damnation'),
+};
+// The win plaques (Win.svelte, SoulWin.svelte)
+const winFile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/wins/${file}.png`, import.meta.url).href,
+});
+const winArt = {
+	'win.plaque.win': winFile('plaque_win'),
+	'win.plaque.big': winFile('plaque_big_win'),
+	'win.plaque.mega': winFile('plaque_mega_win'),
+	'win.plaque.epic': winFile('plaque_epic_win'),
+};
 const soulArt = {
+	'soul.BLUE.glow': soulGlow('BLUE'),
+	'soul.GREEN.glow': soulGlow('GREEN'),
+	'soul.PURPLE.glow': soulGlow('PURPLE'),
+	'soul.GOLDEN.glow': soulGlow('GOLDEN'),
+	'soul.PRISM.glow': soulGlow('PRISM'),
+	'soul.BLACK.glow': soulGlow('BLACK'),
+	'soul.SCATTER.glow': soulGlow('SCATTER'),
+	'soul.BLACK': { type: 'sprite', src: new URL('../assets/souls/BLACK.png', import.meta.url).href },
 	'soul.BLUE': { type: 'sprite', src: new URL('../assets/souls/BLUE.png', import.meta.url).href },
 	'soul.GREEN': { type: 'sprite', src: new URL('../assets/souls/GREEN.png', import.meta.url).href },
 	'soul.PURPLE': {
@@ -52,6 +112,11 @@ const soulArt = {
 export default {
 	...symbolArt,
 	...soulArt,
+	...soulFigures,
+	...scaleArt,
+	...winArt,
+	// the symbols' win animations (SymbolSprite.svelte): Heaven/Hell royals, smiles, book pages
+	...symbolFxArt,
 	// drop-in art (dropInArt.ts): only the pieces that have a file in src/assets/art
 	...dropInArt,
 	// the Angel's full-body rig (AngelRig.svelte), built by art/angel/build_angel.py
