@@ -54,7 +54,7 @@
 	import { TITLE_FONT, TEXT_FONT } from '../game/fonts';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import { Container, Rectangle, Text } from 'pixi-svelte';
+	import { Container, Rectangle, Sprite, Text } from 'pixi-svelte';
 	import { OnHotkey } from 'components-shared';
 	import { MainContainer, OnPressFullScreen } from 'components-layout';
 	import { isSkipping, requestSkip } from '../game/skip';
@@ -114,7 +114,7 @@
 				demon?: boolean; // Hell's feature: the Demon holds up hellfire on the other side
 		  }
 		| { kind: 'end'; prisms: number[]; capped: boolean }
-		| { kind: 'card'; fading?: boolean }
+		| { kind: 'card'; fading?: boolean; branch: SoulsChoiceBranch }
 		| { kind: 'scales'; outcome: 'heaven' | 'hell' | 'split' };
 	let panel = $state<Panel | undefined>();
 	const alpha = new Tween(0, { duration: 220 });
@@ -165,13 +165,18 @@
 		await hold(turbo() ? 150 : 450);
 	};
 
-	// the mystery card: grows in and pulses
+	// the mystery card (Jessica's yin-yang card in a plain glowing outline): grows in and pulses, then
+	// shows its side: a gold outline and a gold ring under it for Heaven, a red ring for Hell, a rainbow
+	// outline over both rings for Six to Heaven; Earth Bound stays plain and sinks away
 	const cardScale = new Tween(0.6, { duration: 300, easing: cubicOut });
 	const cardAlpha = new Tween(1, { duration: 250 });
-	const showCard = async () => {
+	const reveal = new Tween(0, { duration: 260, easing: cubicOut });
+	type SoulsChoiceBranch = 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
+	const showCard = async (branch: SoulsChoiceBranch) => {
 		cardScale.set(0.6, { duration: 0 });
 		cardAlpha.set(1, { duration: 0 });
-		panel = { kind: 'card' };
+		reveal.set(0, { duration: 0 });
+		panel = { kind: 'card', branch };
 		soulSfx('card_flip');
 		alpha.set(1);
 		await cardScale.set(1);
@@ -179,11 +184,12 @@
 			await cardScale.set(1.08, { duration: turbo() ? 90 : 200 });
 			await cardScale.set(1, { duration: turbo() ? 90 : 200 });
 		}
+		if (branch !== 'earth_bound') await reveal.set(1, { duration: turbo() ? 120 : 260 });
 	};
 
 	context.eventEmitter.subscribeOnMount({
 		soulsChoice: async (e) => {
-			await showCard();
+			await showCard(e.branch);
 			if (e.branch === 'earth_bound') {
 				// the miss: the card sinks down to Earth and is gone; Earth Bound's intro follows
 				cardAlpha.set(0, { duration: turbo() ? 250 : 600 });
@@ -327,35 +333,57 @@
 			scale={wide ? 0.88 : 1}
 		>
 			{#if panel.kind === 'card'}
+				{@const CW = W * 0.34}
+				{@const CH = CW * (998 / 640)}
+				{@const b = panel.branch}
+				{@const r = reveal.current}
 				<Container scale={cardScale.current} alpha={cardAlpha.current}>
-					<Rectangle
+					<!-- the rings light under the card: Heaven gold, Hell red, both for Six to Heaven -->
+					{#if r > 0.01 && (b === 'pearly_gates' || b === 'six_to_heaven')}
+						<Sprite
+							key="choice.ring.gold"
+							anchor={0.5}
+							x={b === 'six_to_heaven' ? -CW * 0.32 : 0}
+							y={CH * 0.5}
+							width={CW * 1.5 * (0.8 + 0.2 * r)}
+							height={CW * 1.5 * (297 / 492) * (0.8 + 0.2 * r)}
+							alpha={r}
+							blendMode="add"
+						/>
+					{/if}
+					{#if r > 0.01 && (b === 'river_styx' || b === 'six_to_heaven')}
+						<Sprite
+							key="choice.ring.red"
+							anchor={0.5}
+							x={b === 'six_to_heaven' ? CW * 0.32 : 0}
+							y={CH * 0.5}
+							width={CW * 1.5 * (0.8 + 0.2 * r)}
+							height={CW * 1.5 * (284 / 492) * (0.8 + 0.2 * r)}
+							alpha={r}
+							blendMode="add"
+						/>
+					{/if}
+					<!-- the plain outline while it waits, then its side's (Hell keeps the plain one, burning red) -->
+					<Sprite
+						key="choice.outline.plain"
 						anchor={0.5}
-						width={W * 0.36}
-						height={W * 0.52}
-						borderRadius={W * 0.03}
-						backgroundColor={0x2a1446}
-						borderColor={0xd9b54a}
-						borderWidth={4}
+						width={CW * 1.24}
+						height={CH * 1.14}
+						alpha={b === 'river_styx' ? 1 : 1 - r}
+						tint={b === 'river_styx' && r > 0 ? 0xff6a3a : 0xffffff}
+						blendMode="add"
 					/>
-					<Rectangle
-						anchor={0.5}
-						width={W * 0.29}
-						height={W * 0.45}
-						borderRadius={W * 0.02}
-						backgroundAlpha={0}
-						borderColor={0x8a5ad1}
-						borderWidth={2}
-					/>
-					<Text
-						anchor={0.5}
-						text="?"
-						style={{
-							fill: 0xf5e3a3,
-							fontSize: W * 0.22,
-							fontWeight: '900',
-							fontFamily: TITLE_FONT,
-						}}
-					/>
+					{#if r > 0.01 && (b === 'pearly_gates' || b === 'six_to_heaven')}
+						<Sprite
+							key={b === 'six_to_heaven' ? 'choice.outline.rainbow' : 'choice.outline.gold'}
+							anchor={0.5}
+							width={CW * 1.42}
+							height={CH * 1.22}
+							alpha={r}
+							blendMode="add"
+						/>
+					{/if}
+					<Sprite key="choice.card" anchor={0.5} width={CW} height={CH} />
 				</Container>
 			{:else if panel.kind === 'scales'}
 				{#key panel}
