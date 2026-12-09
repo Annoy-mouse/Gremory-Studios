@@ -45,8 +45,11 @@ MODE_RTP = Decimal("0.964")      # 0.4% above Stake's 96.0% minimum, as a safety
 # ----------------------------------------------------------------------------
 # Revision 6 moves return from the features into the base game: a wild with a multiplier, and the
 # cascade multiplier (seen through cascade chains). Feel fixes (Dec 9 2026): Soul Link rarer and
-# richer (1 in 55, about 11x; was 1 in 30 at 8.65x), Soul Tied more often (1 in 300; was 1 in 500),
-# fewer sub-1x wins (1 in 14; was 1 in 9) and more 1x-3x wins (1 in 14; was 1 in 26).
+# richer (1 in 60, about 11x; was 1 in 30 at 8.65x), Soul Tied more often (1 in 300; was 1 in 500),
+# fewer sub-1x wins (1 in 14; was 1 in 9) and more 1x-3x wins (1 in 16; was 1 in 26).
+# The 1x-3x tier must average at least twice its smallest win (1.1x): the Rust optimizer's
+# create_ancestors nudge boosts wins between the smallest win and half the target, and an empty
+# range there never converges (seen at 1.84x). It averages about 2.4x.
 BASE_FENCES = {
     "base_tiny":      (14,      0.60),     # sub-1x partial refunds
     "base_mid":       (100,     5.0),      # mid symbols, small clusters
@@ -54,14 +57,14 @@ BASE_FENCES = {
     "base_high":      (1000,    26.0),
     "base_wild":      (140,     8.0),      # a wild multiplied a winning cluster
     "base_chain":     (70,      8.0),      # a win cascades into more: the multiplier climbs
-    "base_blue":      (16,      0.8),      # base Blue Souls
-    "soul_link":      (55,      11.0),
+    "base_blue":      (17,      0.8),      # base Blue Souls
+    "soul_link":      (60,      11.0),
     "soul_tied":      (300,     32.0),
     "pearly_gates":   (1800,    115.0),
     "river_styx":     (1800,    104.0),
     "six_to_heaven":  (120000,  750.0),
 }
-BASE_LOW_HR = 14.0                    # base_low RTP is the residual to MODE_RTP
+BASE_LOW_HR = 16.0                    # base_low RTP is the residual to MODE_RTP
 BASE_WINCAP_RTP = Decimal("0.025")    # exact 100000x -> 1 in 4,000,000
 
 # ----------------------------------------------------------------------------
