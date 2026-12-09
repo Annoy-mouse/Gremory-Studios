@@ -292,6 +292,10 @@ def _paytable():
 
 PAYTABLE = _paytable()
 TINY_MENU = _tiny_menu()
+# the 1x-3x tier plants only clusters that pay 1x-3x (any 6-8 low cluster averaged about 3.8x,
+# too far above the tier's 1.84x for the optimizer to find enough books below it)
+LOW_MENU = [(sym, n) for sym in sorted(LOW_SYMBOLS) for n in range(6, 13)
+            if 1.0 <= PAYTABLE[(sym, n)] <= 3.0]
 
 BASE_5 = {sym: vals[0] for sym, vals in V84.items()}     # strip ordering only
 
@@ -483,6 +487,7 @@ class GameConfig(Config):
                              conditions={"tier": "low", "force_tier": "low",
                                          "tier_symbols": sorted(LOW_SYMBOLS),
                                          "min_cluster": 6, "max_cluster": 8,
+                                         "plant_menu": LOW_MENU,
                                          "exclude_features": True}),
             # the 5-6x tier: mid symbols, small clusters
             SoulDistribution(criteria="base_mid", quota=0.0700,
@@ -1971,8 +1976,14 @@ if __name__ == "__main__":
 
     import sys
     num_sim_args = dict(SIMS)
-    if len(sys.argv) > 1:                 # a trial run: python run.py 2000
-        num_sim_args = {m: int(sys.argv[1]) for m in num_sim_args}
+    args = sys.argv[1:]
+    if "--modes" in args:                 # regenerate some modes only: --modes base,enhancer_3
+        i = args.index("--modes")
+        keep = args[i + 1].split(",")
+        num_sim_args = {m: n for m, n in num_sim_args.items() if m in keep}
+        del args[i:i + 2]
+    if args:                              # a trial run: python run.py 2000
+        num_sim_args = {m: int(args[0]) for m in num_sim_args}
 
     create_books(gamestate, config, num_sim_args, batch_size=10000,
                  threads=2, compress=True, profiling=False)
