@@ -93,7 +93,7 @@ export const winLevelMap = {
 		sound: { sfx: undefined, bgm: 'bgm_winlevel_epic' },
 		animation: { intro: 'epic_win_intro', idle: 'epic_win_idle', outro: 'epic_win_exit' },
 	},
-	// the 250,000x cap: Eternal Fortune's MAX WIN variant
+	// the 100,000x cap: Eternal Fortune's MAX WIN variant
 	11: {
 		level: 11,
 		alias: 'max',

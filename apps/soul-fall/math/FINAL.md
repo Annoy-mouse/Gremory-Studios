@@ -1,120 +1,154 @@
-# Soul Fall math: the final copy
+# Soul Fall math: revision 6 (final)
 
-This is the only math for Soul Fall. Source: `soul/run.py` and `soul/game_optimization.py`.
-Run of Nov 22 2026 (second): 500,000 base rounds, 250,000 per other mode. Max-win rounds rebuilt
-Nov 28 2026 (see "Max wins" below); every other book is unchanged, byte for byte.
+Built Dec 9 2026 from `soul/run.py` (version 3.0.0) and `soul/game_optimization.py`, the plan in
+[PLAN-rev6.md](PLAN-rev6.md). Revision 5 is in git history (this file before commit `5517dce`).
 
-| Mode | Cost | RTP | Notes |
+**Every check passes:** all 12 modes return exactly 96.400%; every book matches its lookup table
+(`check_books.py`: ALL MODES OK); `scripts/verify_rtp.py` (exact RTP, 10,000,000 simulated spins a mode,
+every book against the table, nothing over 100,000x) passes on every mode; `check_buys.py` passes;
+`soul diff` against the math's own `config_fe_soul.json` shows no differences; 183 rules tests pass.
+
+## What changed from revision 5
+
+- **Wild** (W2 / W3 / W5): stands in for every paying symbol, carries x2 / x3 / x5; several wilds in one
+  cluster add their multipliers; one wild can complete clusters of two symbols. About 1 opening board in 4
+  shows a wild.
+- **Cascade multiplier** x1, x2, x3, x5, x8 per spin. Left alone, only about 1 win in 45 cascades again
+  (the refills are small), so the `base_chain` tier plants follow-up clusters in the cells that just dropped
+  in (never in cells already on the board) and the multiplier really climbs.
+- **Max win 100,000x** (was 250,000x): at Stake's risk line, 1 in 4,000,000 base spins.
+- **Modes renamed and reworked** (12 of Stake's 20): Soul Link, Soul Tied, the enhancer slider, three
+  Soul's Choice tiers. Every mode name passes stake.us's restricted words.
+- **Feel fixes**: Soul Link rarer and richer, Soul Tied more often, no planted two-Scatter teases, half the
+  sub-1x wins.
+- **File size**: every published file under 100 MB (largest 72 MB; revision 5 had 448 MB).
+- The book events keep revision 5's schema, plus `meta.wildMultiplier` / `meta.cascadeMultiplier` /
+  `meta.wilds` on each win, wild cells as `W2` / `W3` / `W5` on boards, and `tier` / `card` / `judgement`
+  on `mystery_selection`. Features keep their event ids (`SOUL_COLLECT_3` is Soul Link, `SOUL_COLLECT_4`
+  is Soul Tied) so the front end's feature code still works.
+
+## Modes
+
+| Mode | Price | RTP | Hit rate | Max win | Max win odds |
+|---|---|---|---|---|---|
+| base | 1x | 96.40% | 1 in 4.02 | 100,000x | 1 in 4,000,000 |
+| enhancer_3 (3x) | 2x | 96.40% | 1 in 3.08 | 100,000x | 1 in 1,333,333 |
+| enhancer_5 (5x) | 3x | 96.40% | 1 in 2.49 | 100,000x | 1 in 800,000 |
+| enhancer_7 (7x) | 4x | 96.40% | 1 in 2.09 | 100,000x | 1 in 571,429 |
+| enhancer_10 (10x) | 5.5x | 96.40% | 1 in 1.69 | 100,000x | 1 in 400,000 |
+| enhancer_max (15x) | 8x | 96.40% | 1 in 1.28 | 100,000x | 1 in 266,667 |
+| soul_link | 20x | 96.40% | every buy | 11,396x | |
+| soul_tied | 80x | 96.40% | every buy | 100,000x | 1 in 3,500,000 |
+| eternal_soul_collect | 500x | 96.40% | every buy | 100,000x | 1 in 8,000 |
+| souls_choice_125 | 125x | 96.40% | every buy | 83,875x | |
+| souls_choice_250 | 250x | 96.40% | every buy | 80,849x | |
+| souls_choice_500 | 500x | 96.40% | every buy | 100,000x | 1 in 8,000 |
+
+## Base game
+
+Standard deviation 50.6 (revision 5: 79.6; Stake's line is 60, so **no risk flags remain**).
+
+| Win | How often |
+|---|---|
+| anything | 1 in 4.0 |
+| under 1x | 1 in 8 (revision 5: about 1 in 4.5) |
+| at least 1x | 1 in 8.3 (revision 5: about 1 in 10) |
+| 20x and up | 1 in 116 |
+| 100x and up | 1 in 1,170 |
+| 100,000x | 1 in 4,000,000 |
+
+| Event | How often |
+|---|---|
+| Soul Link | 1 in 60 (about 11x) |
+| Soul Tied | 1 in 300 (about 32x) |
+| Pearly Gates / River Styx | 1 in 1,800 each (about 115x / 104x) |
+| Six to Heaven | 1 in 118,000 (about 750x) |
+| a wild multiplies a win | 1 in 92 |
+| cascade multiplier reaches x2 / x3 / x5 / x8 | 1 in 21 / 660 / 1,900 / 1,460 |
+| Judgement | 1 in 519 |
+| two-Scatter tease | 1 dead spin in 15 (revision 5: 1 in 9) |
+
+Dry spells: 75% of spins pay nothing. A run of 50 spins with no win of 1x or more happens 0.2% of the time;
+500 spins with no 20x win, about 1%.
+
+## Feature buys
+
+Each pays back its price on 25% of buys; a typical buy returns 46-47% of its price.
+
+## Soul's Choice
+
+Card odds are exact (30/30/30/10). A card is worth the same in every tier it appears in:
+
+| Card | Average |
+|---|---|
+| Earth Bound | 2.2x |
+| Soul Link | 92x |
+| Soul Tied | 181x |
+| five Scatters (Pearly Gates / River Styx) | 380x |
+| five Scatters with Judgement | 720x |
+| Six to Heaven (500x tier) | about 1,390x |
+
+| Tier | Pays back | Under 10% of price | Typical buy |
 |---|---|---|---|
-| base | 1x | 96.40% | a win on 30.8% of spins; a feature about 1 in 27; a base Blue Soul round 1 in 10 |
-| soul_collect_3 | 20x | 96.40% | pays back its price on 25.0% of buys; a typical buy returns 47%; lands richer Blue Souls than the base feature; top win 6,354x |
-| soul_collect_4 | 80x | 96.40% | 25.0%; 47%; top win 116,310x |
-| souls_choice | 100x | 96.40% | 21.7%; 51%; cards 40% Earth Bound / 27% Pearly Gates / 27% River Styx / 6% Six to Heaven |
-| eternal_soul_collect | 500x | 96.40% | 25.0%; 46%; plays on the six columns (84 cells) |
-| bonus_enhancer_3 | 2x a spin | 96.40% | every feature exactly 3 times as likely; base-game wins land less often |
-| bonus_enhancer_5 | 3x a spin | 96.40% | every feature exactly 5 times as likely; base-game wins land less often |
+| 125x | 24.0% | 32.5% | 31% of price |
+| 250x | 31.7% | 32.4% | 31% of price |
+| 500x | 28.0% | 30.6% | 44% of price |
 
-The game is feature-led. Soul Collect 4, Pearly Gates and River Styx land many small Blue Souls, so
-they come often and pay steadily. Direct triggers (upgrades inside a feature add to them):
+The richness comes from `CHOICE_PROFILES` in `run.py` (Blue and Green Soul values tilted up), calibrated by
+`calibrate_profiles.py`.
 
-| Feature | Base game | Enhancer 3× | Enhancer 5× | Average win |
-|---|---|---|---|---|
-| Soul Collect 3 | 1 in 30 | 1 in 10 | 1 in 6 | 8.65x |
-| Soul Collect 4 | 1 in 500 | 1 in 167 | 1 in 100 | 43x |
-| Pearly Gates | 1 in 1,500 | 1 in 500 | 1 in 300 | 115x |
-| River Styx | 1 in 1,500 | 1 in 500 | 1 in 300 | 104x |
-| Six to Heaven | 1 in 150,000 | 1 in 50,000 | 1 in 30,000 | 700x |
-| Max win (250,000x) | 1 in 10,000,000 | 1 in 3,333,333 | 1 in 2,000,000 | |
+## Published files (`soul/library/publish_files/`, 748.6 MB in all)
 
-Teases: about 1 losing base spin in 9 shows exactly two Scatters (`ZERO_TEASE_SCATTER` plus natural
-boards); about a third of features land a trigger Scatter late, on a cascade (`LATE_PLAN`). Both are
-real board states in the books.
+| File | Size |
+|---|---|
+| `books_base.jsonl.zst` | 65.3 MB |
+| `books_enhancer_10.jsonl.zst` | 71.1 MB |
+| `books_enhancer_3.jsonl.zst` | 58.5 MB |
+| `books_enhancer_5.jsonl.zst` | 71.0 MB |
+| `books_enhancer_7.jsonl.zst` | 71.0 MB |
+| `books_enhancer_max.jsonl.zst` | 71.1 MB |
+| `books_eternal_soul_collect.jsonl.zst` | 68.8 MB |
+| `books_soul_link.jsonl.zst` | 48.0 MB |
+| `books_soul_tied.jsonl.zst` | 72.4 MB |
+| `books_souls_choice_125.jsonl.zst` | 46.2 MB |
+| `books_souls_choice_250.jsonl.zst` | 52.6 MB |
+| `books_souls_choice_500.jsonl.zst` | 52.6 MB |
 
-Sessions ($200 at a $1 bet, 20,000 simulated sessions per mode): in the base game half the sessions
-reach a feature above Soul Collect 3 and 16% see no 20x+ moment; on the 3× enhancer 8% see none.
+Lookup tables are 1-7 MB each. Simulation counts are in `run.py` (`SIMS`).
 
-Late Scatters add spins up the ladder: 3 → 4 +2; 4 → Pearly Gates +2, 4 → River Styx +1;
-Pearly Gates → Six to Heaven +1, River Styx → Six to Heaven +2 (`UPGRADE_SPINS` in `run.py`).
-
-Max win 250,000x. The 7th column opens only in Six to Heaven. No spin is played on a full board: when a
-feature's board is crowded and spins remain, a Black Soul comes, banks the Blue Souls and reopens their
-cells. Every payout is a whole number of tenths (Stake's RGS takes payouts in steps of 0.1x).
-
-## Max wins
-
-A max-win round is a real feature played "hot", not a board of identical 500x souls: the usual Blue,
-Golden and Hourglass Souls, Greens, Blacks, Prisms, late Scatters and Judgement, with richer odds,
-replayed until it reaches 250,000x without overshooting it more than 4 times (`WINCAP_*` in
-`run.py`). Each round builds up one way, so max wins look different from each other:
-
-| Flavour | Share | How it gets there |
-|---|---|---|
-| Chain of Prisms | 25% | two to four Prisms multiplying (e.g. ×3 ×5 ×12) |
-| One giant Prism | 15% | a ×20 / ×30 / ×50 Prism on a rich board |
-| Storm of Greens | 25% | five or more Greens pushing Blue Souls up |
-| Judgement finish | 15% | Judgement on the last spin (Damnation or Mercy) |
-| Long round | 20% | 16+ spins kept alive by Hourglasses, Black Souls banking |
-
-In the base game a max win starts in Six to Heaven (half), Pearly Gates or River Styx (a quarter
-each), and the zone features can upgrade into Six to Heaven on a late Scatter. Every max win shows at
-least three kinds of soul. Every max-win round still pays exactly 250,000x and the optimizer fences
-are unchanged, so RTP, hit rates and the max-win odds are the same as before (checked below).
-Storybook has one story per flavour (Mode Bonus Book → "max win: ...").
-
-## Checked with
-
-- Nov 28 2026 rebuild: `test_soul.py` (166 tests, including max-win variety), `check_books.py` (all
-  modes: books match the lookup tables, RTP from books 0.96400), `report.py` (base: hit rate 30.8%,
-  features and max win at the odds in the tables above; enhancers exactly 3x / 5x).
-
-- `test_soul.py` (163 tests), `test_optimization.py` (10), `check_buys.py` (all four buys ok),
-  `check_books.py` (all seven modes: books match the lookup tables, RTP from books 0.96400).
-- Stake's upload verifier, `utils/rgs_verification.py` in the math SDK: format, payout increments and
-  book payouts against the lookup tables all pass.
-- Two of Stake's six risk checks are over their line, which lowers the bet template but does not block the
-  game: top win 250,000x (line 100,000x) and base standard deviation 79.6 (line 60). Max base bet: up to $60.
-
-## The generated files
-
-The books and lookup tables (about 1 GB) are too large for GitHub. They go in
-`apps/soul-fall/math/soul/library/publish_files/`.
-
-Book generation is exact: the same `run.py` writes the same books on any machine, so after the Nov 28
-rebuild your books must match these (sha256):
+Checksums (SHA-256, first 16 hex digits):
 
 ```
-2a2a391fad3b9be0d6a7498afd0191e2b70e52ac2cf9cb9216d588a8d0c757dd  books_base.jsonl.zst
-380309a686ce9379fa10199e52a24ab42fe74147f5f19d25f472b4c7c0070280  books_bonus_enhancer_3.jsonl.zst
-994fa664324f21b8a68ae20a1bc6fbbd55ad14569a1f69cd56ee438dc45d8906  books_bonus_enhancer_5.jsonl.zst
-01a63495565d635f471107cdeff45d48954f1f7b94c16fc8d09098a6c3ccf6c2  books_eternal_soul_collect.jsonl.zst
-29b44aa26ae9f833c46f3c4e3e9048d86ea72c964886951b1e53413ede19c8e3  books_soul_collect_3.jsonl.zst      (unchanged)
-5139350e736d8a0902fa36232b68f3763805b820ca7275536bff2956937f3502  books_soul_collect_4.jsonl.zst      (unchanged)
-ef56f31e320f6c46d7c8348763107e658b94bfa93405d25d16b1e4f88c7b1fdd  books_souls_choice.jsonl.zst       (unchanged)
-074f888b5377d94b0b58fa95007f95b1b0855131a57137f6d3982fa87c6df582  index.json                         (unchanged)
+677ab047a84d7588  books_base.jsonl.zst
+ef70f1971acf9ce0  books_enhancer_10.jsonl.zst
+ec973b74ea0ce1d7  books_enhancer_3.jsonl.zst
+9641237795ed4dca  books_enhancer_5.jsonl.zst
+062628b1a30797bb  books_enhancer_7.jsonl.zst
+0897bf04abd6814b  books_enhancer_max.jsonl.zst
+ed79fc496d34f72f  books_eternal_soul_collect.jsonl.zst
+0b7ffc147181f0f5  books_soul_link.jsonl.zst
+aa451dbc0784c9ae  books_soul_tied.jsonl.zst
+573bfb3067fa53a7  books_souls_choice_125.jsonl.zst
+bf559fb291e95ee4  books_souls_choice_250.jsonl.zst
+f229696ef3bdf6be  books_souls_choice_500.jsonl.zst
+0a700067b0e603ac  lookUpTable_base_0.csv
+4cd897c52aaf34a7  lookUpTable_enhancer_10_0.csv
+1ae258ee2685537e  lookUpTable_enhancer_3_0.csv
+a7f46c7a2b1c554a  lookUpTable_enhancer_5_0.csv
+9406632b1f10d2ea  lookUpTable_enhancer_7_0.csv
+a25e9d951e4c5404  lookUpTable_enhancer_max_0.csv
+007dcd3774cdc23d  lookUpTable_eternal_soul_collect_0.csv
+efc56cfffddecf7f  lookUpTable_soul_link_0.csv
+c67747b7a4686521  lookUpTable_soul_tied_0.csv
+3c848b0d3a56a0e6  lookUpTable_souls_choice_125_0.csv
+ba46ab131d6d8a27  lookUpTable_souls_choice_250_0.csv
+aa59d057afae4a2e  lookUpTable_souls_choice_500_0.csv
+2f1030ff0aad4788  index.json
 ```
 
-The optimizer has randomness of its own, so lookup tables differ a little from run to run while
-meeting the same fences. The modes whose books changed (base, eternal_soul_collect, bonus_enhancer_3,
-bonus_enhancer_5) need new lookup tables; the other three keep theirs. Checksums of the Nov 22 files
-(books and lookup tables), kept for the record:
+## Pipeline notes
 
-```
-b1d1274ec3ec43205c9a481ce97cf19187b50ea2978bb754ef6f71a5bf47a0c1  books_base.jsonl.zst
-ccbdb16427e0721485db9a440da3bd19ce6dbd4cdca11489f128db2b6b1af143  books_bonus_enhancer_3.jsonl.zst
-477715878322e2626b7cea7f083ecce5d13863c58167653daedd200c89abd391  books_bonus_enhancer_5.jsonl.zst
-fb280ae98a2a74e18ba83e65203503337815413fa50ec1386b79077bc2dd2344  books_eternal_soul_collect.jsonl.zst
-29b44aa26ae9f833c46f3c4e3e9048d86ea72c964886951b1e53413ede19c8e3  books_soul_collect_3.jsonl.zst
-5139350e736d8a0902fa36232b68f3763805b820ca7275536bff2956937f3502  books_soul_collect_4.jsonl.zst
-ef56f31e320f6c46d7c8348763107e658b94bfa93405d25d16b1e4f88c7b1fdd  books_souls_choice.jsonl.zst
-074f888b5377d94b0b58fa95007f95b1b0855131a57137f6d3982fa87c6df582  index.json
-367b85839524aedd7d35e13eb39465d0462ffe508fa2eb088841d25ea62830f3  lookUpTable_base_0.csv
-3ec6b815b8e0a4b59285f7a535f5ffbfd239c88877c36851deaf1e10feaf0900  lookUpTable_bonus_enhancer_3_0.csv
-ee6a57dd506e68dacda6b6ce72686d5016e846b90c3a90a1684a2421b6fb5f02  lookUpTable_bonus_enhancer_5_0.csv
-1d210699df9122ad5603e7f7c5d1f487886636f140784be164cbd3326a85110c  lookUpTable_eternal_soul_collect_0.csv
-584f3b69131dd79f2a9c7566387134783dc07f89b83945d4c77d733846b2d2f3  lookUpTable_soul_collect_3_0.csv
-950ec2958f6a6cb8476d3bd062b2186414137f56ad332eff3bba89add37b69dd  lookUpTable_soul_collect_4_0.csv
-14996d536501600324b6b28bacc472baa1ed4e7592d5d65201f9d85e3278932a  lookUpTable_souls_choice_0.csv
-```
-
-To regenerate: `run.py`, `make_configs.py`, `run_optimizer.py`, then `check_buys.py`, from the math SDK root.
-A new run gives new files with different checksums; the ones above are the ones that were checked.
+- The 1x-3x tier must average at least twice its smallest win: the Rust optimizer's `create_ancestors` nudge
+  boosts wins between the smallest win and half the target, and an empty range there never converges.
+- The optimizer needs `optimizer/patches/main.rs.patch` (`print_information` panics on fewer than 10 pigs).
+- `run.py --modes base,enhancer_3` regenerates some modes only.

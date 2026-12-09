@@ -4,7 +4,7 @@
         "Source of truth: soul/games/soul-fall.json (inherits base)",
         "To change it, edit the game file and run: node soul/cli.mjs build soul-fall",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: f8358af93d20313c5461489a9bd63880767ea2b64017d550326bc2108f1b597e"
+        "soul-body-sha256: fead31cbbe13785a5cf831bc58fba40b1d708912e2cd27483ff9b8d83145b061"
     ],
     "providerName": "gremory_studios",
     "gameName": "Soul Fall",
@@ -26,49 +26,95 @@
             "feature": false,
             "buyBonus": false,
             "rtp": 0.964,
-            "max_win": 250000
+            "max_win": 100000
         },
-        "soul_collect_3": {
+        "enhancer_3": {
+            "cost": 2,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "Enhancer slider step 1: every feature 3 times as likely"
+        },
+        "enhancer_5": {
+            "cost": 3,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "Enhancer slider step 2: every feature 5 times as likely"
+        },
+        "enhancer_7": {
+            "cost": 4,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "Enhancer slider step 3: every feature 7 times as likely"
+        },
+        "enhancer_10": {
+            "cost": 5.5,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "Enhancer slider step 4: every feature 10 times as likely"
+        },
+        "enhancer_max": {
+            "cost": 8,
+            "feature": true,
+            "buyBonus": false,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "Enhancer slider MAX: every feature 15 times as likely"
+        },
+        "soul_link": {
             "cost": 20,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.964,
-            "max_win": 250000
+            "max_win": 100000,
+            "description": "Soul Link (three Scatters)"
         },
-        "soul_collect_4": {
+        "soul_tied": {
             "cost": 80,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.964,
-            "max_win": 250000
-        },
-        "souls_choice": {
-            "cost": 100,
-            "feature": false,
-            "buyBonus": true,
-            "rtp": 0.964,
-            "max_win": 250000
+            "max_win": 100000,
+            "description": "Soul Tied (four Scatters)"
         },
         "eternal_soul_collect": {
             "cost": 500,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.964,
-            "max_win": 250000
+            "max_win": 100000,
+            "description": "Eternal Soul Collect"
         },
-        "bonus_enhancer_3": {
-            "cost": 2,
-            "feature": true,
-            "buyBonus": false,
+        "souls_choice_125": {
+            "cost": 125,
+            "feature": false,
+            "buyBonus": true,
             "rtp": 0.964,
-            "max_win": 250000
+            "max_win": 100000,
+            "description": "Soul's Choice tier 1: Earth Bound, Soul Link, Soul Tied or five Scatters"
         },
-        "bonus_enhancer_5": {
-            "cost": 3,
-            "feature": true,
-            "buyBonus": false,
+        "souls_choice_250": {
+            "cost": 250,
+            "feature": false,
+            "buyBonus": true,
             "rtp": 0.964,
-            "max_win": 250000
+            "max_win": 100000,
+            "description": "Soul's Choice tier 2: Earth Bound, Soul Tied, five Scatters or five Scatters with Judgement"
+        },
+        "souls_choice_500": {
+            "cost": 500,
+            "feature": false,
+            "buyBonus": true,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "Soul's Choice tier 3: Earth Bound, five Scatters, five Scatters with Judgement or Six to Heaven"
         }
     },
     "symbols": [
@@ -2935,6 +2981,33 @@
                 "paytable": null,
                 "special_properties": [
                     "soul"
+                ]
+            }
+        },
+        {
+            "W2": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "W3": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
+                ]
+            }
+        },
+        {
+            "W5": {
+                "paytable": null,
+                "special_properties": [
+                    "wild",
+                    "multiplier"
                 ]
             }
         }

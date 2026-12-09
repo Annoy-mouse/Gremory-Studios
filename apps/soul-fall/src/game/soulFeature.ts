@@ -1,6 +1,6 @@
 // Soul Fall features, as the math plays them (math/soul/run.py, _soul_feature / _land_soul):
 // a hold-and-win on the open cells. Souls land and stay ("held"); the feature pays
-//   (banked Black Soul totals + the Blue Souls still on the board) x every Prism, capped at 250,000x.
+//   (banked Black Soul totals + the Blue Souls still on the board) x every Prism, capped at 100,000x.
 // No imports on purpose, so this can be checked against real books from Node.
 
 export type FeatureName =

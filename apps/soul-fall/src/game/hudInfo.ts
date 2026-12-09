@@ -9,7 +9,7 @@ import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
 import config from './config';
 
 const RTP = '96.40%';
-const MAX_WIN = '250,000× bet';
+const MAX_WIN = '100,000× bet';
 const MIN_CLUSTER = 6;
 
 /** symbol id -> display name (front-end brief; the ids match math/soul/run.py) */
@@ -25,6 +25,9 @@ const NAMES: Record<string, string> = {
 	Q: 'Q',
 	J: 'J',
 	S: 'Soul Scatter',
+	W2: 'Wild ×2',
+	W3: 'Wild ×3',
+	W5: 'Wild ×5',
 };
 
 /** turn the per-size pays into rows, joining neighbouring sizes that pay the same (e.g. 13-36) */
@@ -76,6 +79,16 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 					type: 'text',
 					text: 'Winning clusters are removed and new symbols fall in to fill the gaps. Cascades continue until there is no new win.',
 				},
+				{ type: 'heading', text: 'Cascade multiplier' },
+				{
+					type: 'text',
+					text: 'Each cascade in a spin raises the multiplier on that cascade\'s wins: ×1, ×2, ×3, ×5, then ×8 for every cascade after that. It resets on the next spin.',
+				},
+				{ type: 'heading', text: 'Wilds' },
+				{
+					type: 'text',
+					text: 'A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5. A cluster with Wilds in it is multiplied by its Wilds\' multipliers added together, and then by the cascade multiplier. One Wild can complete clusters of two different symbols.',
+				},
 				{ type: 'heading', text: 'Blue Souls in the base game' },
 				{
 					type: 'text',
@@ -86,8 +99,8 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'3 Scatters: Soul Collect 3, 5 spins, on the opening 30 cells.',
-						'4 Scatters: Soul Collect 4, 7 spins, on the cells the round opened.',
+						'3 Scatters: Soul Link, 5 spins, on the opening 30 cells.',
+						'4 Scatters: Soul Tied, 7 spins, on the cells the round opened.',
 						'5 Scatters, 3 or more of them in Heaven: Pearly Gates, 8 spins, and all of Heaven opens.',
 						'5 Scatters, 3 or more of them in Hell: River Styx, 7 spins, and all of Hell opens.',
 						'5 Scatters with neither side holding 3: the scales decide between Pearly Gates and River Styx.',
@@ -149,23 +162,40 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'Soul Collect 3: 20× bet. Max win 6,354× bet. A Soul Collect 3 started from the bonus menu lands richer Blue Souls than one triggered in the base game.',
-						'Soul Collect 4: 80× bet. Max win 116,310× bet.',
-						"Soul's Choice: 100× bet. Scatters can upgrade the feature. Max win 250,000× bet.",
-						'Eternal Soul Collect: 500× bet. Max win 250,000× bet.',
+						'Soul Link: 20× bet. Max win 11,396× bet. A Soul Link started from the bonus menu lands richer Blue Souls than one triggered in the base game.',
+						'Soul Tied: 80× bet. Max win 100,000× bet.',
+						'Eternal Soul Collect: 500× bet. Max win 100,000× bet.',
 					],
 				},
-				{ type: 'heading', text: 'Bonus enhancers' },
+				{ type: 'heading', text: "Soul's Choice" },
+				{
+					type: 'text',
+					text: "Soul's Choice turns over one card. The features on its cards are richer than the same features elsewhere. Scatters can upgrade the feature.",
+				},
 				{
 					type: 'list',
 					items: [
-						'Bonus Enhancer 3×: each spin costs 2× bet, and every feature is 3 times as likely. Max win 250,000× bet.',
-						'Bonus Enhancer 5×: each spin costs 3× bet, and every feature is 5 times as likely. Max win 250,000× bet.',
+						"Soul's Choice 125× bet: Earth Bound 30%, Soul Link 30%, Soul Tied 30%, five Scatters 10%. Max win 83,875× bet.",
+						"Soul's Choice 250× bet: Earth Bound 30%, Soul Tied 30%, five Scatters 30%, five Scatters with Judgement 10%. Max win 80,848× bet.",
+						"Soul's Choice 500× bet: Earth Bound 30%, five Scatters 30%, five Scatters with Judgement 30%, Six to Heaven 10%. Max win 100,000× bet.",
+						'Five Scatters open Pearly Gates or River Styx, as their sides decide. With Judgement, the scales always appear on the last spin.',
+					],
+				},
+				{ type: 'heading', text: 'Enhancer' },
+				{
+					type: 'list',
+					items: [
+						'3×: each spin costs 2× bet, and every feature is 3 times as likely.',
+						'5×: each spin costs 3× bet, and every feature is 5 times as likely.',
+						'7×: each spin costs 4× bet, and every feature is 7 times as likely.',
+						'10×: each spin costs 5.5× bet, and every feature is 10 times as likely.',
+						'MAX: each spin costs 8× bet, and every feature is 15 times as likely.',
+						'Max win 100,000× bet at every step.',
 					],
 				},
 				{
 					type: 'text',
-					text: 'The features are the same as in the base game. Base-game wins land less often while an enhancer is on.',
+					text: 'The features are the same as in the base game. Base-game wins land more often while the enhancer is on.',
 				},
 				{ type: 'text', text: `Every mode returns ${RTP}.` },
 			],
@@ -202,9 +232,11 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 // Soul's Choice turns over to (FeatureOverlay.svelte).
 const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.png`, import.meta.url).href;
 export const SOUL_FALL_BONUS_EXTRAS: Record<string, { icon?: string; volatility?: number }> = {
-	soul_collect_3: { icon: buyCard('soul_collect_3') }, // Sacred Tomes (bonus spins)
-	soul_collect_4: { icon: buyCard('soul_collect_4') }, // Sacred Tomes (bonus spins)
-	souls_choice: { icon: buyCard('souls_choice') }, // Wild Soul Merge
+	soul_link: { icon: buyCard('soul_collect_3') }, // Sacred Tomes (bonus spins)
+	soul_tied: { icon: buyCard('soul_collect_4') }, // Sacred Tomes (bonus spins)
+	souls_choice_125: { icon: buyCard('souls_choice') }, // crossroads
+	souls_choice_250: { icon: buyCard('souls_choice') },
+	souls_choice_500: { icon: buyCard('souls_choice') },
 	eternal_soul_collect: { icon: buyCard('eternal_soul_collect') }, // Celestial Ascension (six beams)
 };
 

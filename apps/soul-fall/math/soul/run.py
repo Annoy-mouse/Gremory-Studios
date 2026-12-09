@@ -453,7 +453,8 @@ class GameConfig(Config):
         self.num_rows = [MAX_ROWS] * MAX_COLS
         self.paytable = {(size, symbol): value
                          for (symbol, size), value in PAYTABLE.items()}
-        self.special_symbols = {"scatter": [SCATTER], "soul": [BASE_SOUL], "wild": sorted(WILDS)}
+        self.special_symbols = {"scatter": [SCATTER], "soul": [BASE_SOUL], "wild": sorted(WILDS),
+                                "multiplier": sorted(WILDS)}
         self.include_padding = False
         self.symbol_ids = {s: i for i, s in enumerate(
             ["J", "Q", "K", "A", "L1", "L2", "M1", "M2", "H1", "H2", SCATTER, BASE_SOUL,

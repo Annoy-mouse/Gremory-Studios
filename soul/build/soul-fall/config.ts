@@ -2,7 +2,7 @@
 // Source of truth: soul/games/soul-fall.json (inherits base)
 // To change it, edit the game file and run: node soul/cli.mjs build soul-fall
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: 52eb1ca82c53512936b724ce7e05d95837c6e7cadec849e432fe600da942bb29
+// soul-body-sha256: 988920087370c9c6ea7269995c08a3c0b8e5a31390368451a9d402497a021083
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Soul Fall',
@@ -11,13 +11,95 @@ export default {
 	numReels: 7,
 	numRows: [14, 14, 14, 14, 14, 14, 14],
 	betModes: {
-		base: { cost: 1, feature: false, buyBonus: false, rtp: 0.964, max_win: 250000 },
-		soul_collect_3: { cost: 20, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
-		soul_collect_4: { cost: 80, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
-		souls_choice: { cost: 100, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
-		eternal_soul_collect: { cost: 500, feature: false, buyBonus: true, rtp: 0.964, max_win: 250000 },
-		bonus_enhancer_3: { cost: 2, feature: true, buyBonus: false, rtp: 0.964, max_win: 250000 },
-		bonus_enhancer_5: { cost: 3, feature: true, buyBonus: false, rtp: 0.964, max_win: 250000 },
+		base: { cost: 1, feature: false, buyBonus: false, rtp: 0.964, max_win: 100000 },
+		enhancer_3: {
+			cost: 2,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Enhancer slider step 1: every feature 3 times as likely',
+		},
+		enhancer_5: {
+			cost: 3,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Enhancer slider step 2: every feature 5 times as likely',
+		},
+		enhancer_7: {
+			cost: 4,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Enhancer slider step 3: every feature 7 times as likely',
+		},
+		enhancer_10: {
+			cost: 5.5,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Enhancer slider step 4: every feature 10 times as likely',
+		},
+		enhancer_max: {
+			cost: 8,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Enhancer slider MAX: every feature 15 times as likely',
+		},
+		soul_link: {
+			cost: 20,
+			feature: false,
+			buyBonus: true,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Soul Link (three Scatters)',
+		},
+		soul_tied: {
+			cost: 80,
+			feature: false,
+			buyBonus: true,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Soul Tied (four Scatters)',
+		},
+		eternal_soul_collect: {
+			cost: 500,
+			feature: false,
+			buyBonus: true,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Eternal Soul Collect',
+		},
+		souls_choice_125: {
+			cost: 125,
+			feature: false,
+			buyBonus: true,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Soul\'s Choice tier 1: Earth Bound, Soul Link, Soul Tied or five Scatters',
+		},
+		souls_choice_250: {
+			cost: 250,
+			feature: false,
+			buyBonus: true,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Soul\'s Choice tier 2: Earth Bound, Soul Tied, five Scatters or five Scatters with Judgement',
+		},
+		souls_choice_500: {
+			cost: 500,
+			feature: false,
+			buyBonus: true,
+			rtp: 0.964,
+			max_win: 100000,
+			description: 'Soul\'s Choice tier 3: Earth Bound, five Scatters, five Scatters with Judgement or Six to Heaven',
+		},
 	},
 	symbols: {
 		J: {
@@ -992,6 +1074,9 @@ export default {
 		},
 		S: { paytable: null, special_properties: ['scatter'] },
 		BS: { paytable: null, special_properties: ['soul'] },
+		W2: { paytable: null, special_properties: ['wild', 'multiplier'] },
+		W3: { paytable: null, special_properties: ['wild', 'multiplier'] },
+		W5: { paytable: null, special_properties: ['wild', 'multiplier'] },
 	},
 	paddingReels: { basegame: '', freegame: '' },
 };
