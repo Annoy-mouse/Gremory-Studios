@@ -71,7 +71,15 @@ The "BUY FEATURE" card frame needs a social version without the word "buy".
 - **Soul's Choice tiers keep their prices (Jessica's call).** At today's values their contents are worth about
   40x / 100x / 250x, so the features inside each tier are made richer than the same features elsewhere, enough
   for each tier to return 96.4% of its price. The miss is Earth Bound: never 0x.
-- Every mode at 96.4% RTP (Stake: 96.0-96.7%, every mode within 0.5% of base). Max win stays 250,000x.
+- Every mode at 96.4% RTP (Stake: 96.0-96.7%, every mode within 0.5% of base).
+
+## Max win: 100,000x (was 250,000x)
+Jessica's call, Dec 9: she wants the game to pass and players to actually see the max.
+- At Stake's risk line (100,000x), so the top-win flag goes (revision 5 had two flags: top win and base volatility).
+- Keep the max win's share of the return (about 2.5% in revision 5) so it lands about 2.5 times as often: about
+  1 in 4,000,000 base spins instead of 1 in 10,000,000, and more often on the enhancer steps and the 500x buys.
+- Max-win rounds keep their five flavours (Prism chains, a giant Prism, a storm of Greens, a Judgement finish, a
+  long round), built to stop exactly at the cap.
 
 ## Buy menu (front end, after the math)
 - One entry per buy **type** with a dropdown for its options, instead of one card per mode, so more game types fit.
@@ -81,8 +89,8 @@ The "BUY FEATURE" card frame needs a social version without the word "buy".
 
 ## Volatility and bet size
 The wild and the multipliers add upside, so base volatility rises (revision 5: standard deviation 79.6, Stake's
-line is 60). Over the line lowers the maximum bet Stake offers; it does not block the game. Jessica has accepted a
-lower max bet before, for the 250,000x max win.
+line is 60). Over the line lowers the maximum bet Stake offers; it does not block the game. The lower max win takes
+some of the top off, which helps; report the new figure after the run and decide then whether to calm it further.
 
 ## File size
 Every published file must be under 100 MB (GitHub refuses larger ones); revision 5 had books up to 448 MB.
