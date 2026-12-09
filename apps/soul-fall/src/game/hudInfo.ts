@@ -14,12 +14,12 @@ const MIN_CLUSTER = 6;
 
 /** symbol id -> display name (front-end brief; the ids match math/soul/run.py) */
 const NAMES: Record<string, string> = {
-	H1: 'Devil',
-	H2: 'Angel',
-	L1: 'Wings',
-	L2: 'Pitchfork',
-	M1: 'Red Book',
-	M2: 'Purple Book',
+	H1: 'Angel',
+	H2: 'Demon',
+	L1: 'Heaven Book',
+	L2: 'Hell Book',
+	M1: 'Whip',
+	M2: 'Sword',
 	A: 'A',
 	K: 'K',
 	Q: 'Q',

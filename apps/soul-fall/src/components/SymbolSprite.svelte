@@ -4,7 +4,8 @@
 	//   J Q K A   flip like a coin and come down as their Heaven or Hell letter, by the zone they won in
 	//   books     hop and fall open (closed, half open, flat open): sparkles rise from the heaven book,
 	//             embers from the hell book; they stay open until they burst
-	//   spear, trident   pull back and stab, with a flash at the point
+	//   sword     winds up and slashes, a bright arc trailing the blade and a glint at the tip
+	//   whip      pulls back and snaps: a crack of hellfire at the tip and a ring that shoots out
 	//   Angel, Demon     their light bursts behind them, their wings beat and they grin
 	//   Scatter   its soul swells and swirls inside the ring, and the ring rings
 	// Bursting (every symbol, after its win): a flash, then the picture breaks into shards that fly out,
@@ -13,7 +14,7 @@
 	import { Tween } from 'svelte/motion';
 	import { cubicOut, cubicIn, backOut, quadInOut } from 'svelte/easing';
 	import * as PIXI from 'pixi.js';
-	import { BaseSprite, Container, Sprite, getContextApp } from 'pixi-svelte';
+	import { BaseSprite, Container, Graphics, Sprite, getContextApp } from 'pixi-svelte';
 	import { stateBet } from 'state-shared';
 
 	import { getSymbolInfo } from '../game/utils';
@@ -66,8 +67,9 @@
 	// the Scatter: its soul's swell and turn
 	const soulSwell = new Tween(0, { duration: 0 });
 	const soulTurn = new Tween(0, { duration: 0 });
-	// the stab's light trail: 0 -> 1 as it shoots up and fades
-	const streak = new Tween(0, { duration: 0 });
+	// the sword's slash arc and the whip's crack: 0 -> 1 as each sweeps out and fades
+	const swing = new Tween(0, { duration: 0 });
+	const crack = new Tween(0, { duration: 0 });
 
 	// the burst: the picture cut into a 3 x 3 of shards (sub-textures of the same picture) that fly apart
 	const app = getContextApp();
@@ -116,7 +118,7 @@
 		shards = [];
 	};
 
-	// the stab's flash at the point, and the particles of a win (Jessica's particle sheet, particles.ts):
+	// the flash at the sword's tip and the whip's crack, and the particles of a win (Jessica's particle sheet, particles.ts):
 	// gold sparkles rise from the heaven book, embers rise and cool to ash from the hell book and the
 	// Demon, feathers fall from the Angel's wings
 	const flash = new Tween(0, { duration: 0 });
@@ -175,27 +177,51 @@
 		await motes.set(1, { duration: ms(1000) });
 	};
 
-	const stab = async () => {
-		// pull down and back, drive up point first, flash, shake, settle
+	const slash = async () => {
+		// the sword: wind up to the left, swing hard to the right with the arc trailing it, glint, settle
 		await Promise.all([
-			lift.set(0.14, { duration: ms(200), easing: quadInOut }),
-			scale.set(0.94, { duration: ms(200), easing: quadInOut }),
-			tilt.set(-0.08, { duration: ms(200), easing: quadInOut }),
+			tilt.set(-0.42, { duration: ms(190), easing: quadInOut }),
+			lift.set(0.06, { duration: ms(190), easing: quadInOut }),
+			scale.set(0.95, { duration: ms(190), easing: quadInOut }),
 		]);
+		swing.set(0, { duration: 0 });
+		void swing.set(1, { duration: ms(340), easing: cubicOut });
 		await Promise.all([
-			lift.set(-0.24, { duration: ms(90), easing: cubicIn }),
-			scale.set(1.16, { duration: ms(90), easing: cubicIn }),
-			tilt.set(0.03, { duration: ms(90), easing: cubicIn }),
+			tilt.set(0.46, { duration: ms(110), easing: cubicIn }),
+			lift.set(-0.06, { duration: ms(110), easing: cubicIn }),
+			scale.set(1.12, { duration: ms(110), easing: cubicIn }),
 		]);
 		flash.set(1, { duration: 0 });
-		void flash.set(0, { duration: ms(360), easing: cubicOut });
-		streak.set(0, { duration: 0 });
-		void streak.set(1, { duration: ms(420), easing: cubicOut });
-		for (const t of [0.05, -0.04, 0.02, 0]) await tilt.set(t, { duration: ms(45) });
-		await wait(120);
+		void flash.set(0, { duration: ms(380), easing: cubicOut });
+		for (const t of [0.4, 0.47, 0.43]) await tilt.set(t, { duration: ms(40) });
+		await wait(110);
 		await Promise.all([
-			lift.set(0, { duration: ms(240), easing: backOut }),
-			scale.set(1, { duration: ms(240), easing: backOut }),
+			tilt.set(0, { duration: ms(280), easing: backOut }),
+			lift.set(0, { duration: ms(280), easing: backOut }),
+			scale.set(1, { duration: ms(280), easing: backOut }),
+		]);
+	};
+
+	const lash = async () => {
+		// the whip: draw back, snap forward, the crack at the tip and its ring, a recoil wobble
+		await Promise.all([
+			tilt.set(-0.26, { duration: ms(170), easing: quadInOut }),
+			squashX.set(0.93, { duration: ms(170), easing: quadInOut }),
+			lift.set(0.05, { duration: ms(170), easing: quadInOut }),
+		]);
+		await Promise.all([
+			tilt.set(0.2, { duration: ms(70), easing: cubicIn }),
+			squashX.set(1.06, { duration: ms(70), easing: cubicIn }),
+			lift.set(-0.04, { duration: ms(70), easing: cubicIn }),
+		]);
+		crack.set(0, { duration: 0 });
+		void crack.set(1, { duration: ms(420), easing: cubicOut });
+		flash.set(1, { duration: 0 });
+		void flash.set(0, { duration: ms(300), easing: cubicOut });
+		for (const t of [-0.08, 0.06, -0.03, 0]) await tilt.set(t, { duration: ms(55) });
+		await Promise.all([
+			squashX.set(1, { duration: ms(220), easing: backOut }),
+			lift.set(0, { duration: ms(220), easing: backOut }),
 		]);
 	};
 
@@ -240,7 +266,7 @@
 
 	const reset = () => {
 		for (const t of [squashX, scale]) t.set(1, { duration: 0 });
-		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, streak, shatter])
+		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, swing, crack, shatter])
 			t.set(0, { duration: 0 });
 		face = undefined;
 	};
@@ -256,9 +282,11 @@
 					? royal
 					: kind === 'book'
 						? book
-						: kind === 'stab'
-							? stab
-							: kind === 'smile'
+						: kind === 'slash'
+							? slash
+							: kind === 'lash'
+								? lash
+								: kind === 'smile'
 								? grin
 								: kind === 'scatter'
 									? scatter
@@ -291,7 +319,10 @@
 		}
 	});
 
-	const tipY = $derived(-H * 0.46); // the point of the spear / trident
+	const tipY = $derived(-H * 0.46); // the sword's tip
+	// the whip's tip: out to the upper right, where it cracks
+	const crackX = $derived(W * 0.42);
+	const crackY = $derived(-H * 0.44);
 </script>
 
 <!-- always present (hidden when unused) so it stays behind the picture -->
@@ -305,7 +336,7 @@
 	rotation={isDemon ? -spin.current : spin.current}
 	tint={glowTint}
 	alpha={glow.current}
-	visible={(shards.length > 0 || (kind !== 'stab' && kind !== 'plain')) && glow.current > 0.01}
+	visible={(shards.length > 0 || (kind !== 'slash' && kind !== 'lash' && kind !== 'plain')) && glow.current > 0.01}
 	blendMode="add"
 />
 <Container
@@ -353,33 +384,72 @@
 			/>
 		{/if}
 	</Container>
-	{#if kind === 'stab' && streak.current > 0.001 && streak.current < 0.999}
-		<!-- the light trail: shoots up past the point and fades (painted pointing right: turned to point up) -->
-		<Sprite
-			key={`fx.streak.${symbol}`}
-			anchor={{ x: 0.92, y: 0.5 }}
-			y={tipY - H * 0.5 * streak.current}
-			rotation={-Math.PI / 2}
-			width={H * 1.5}
-			height={H * 0.45}
-			alpha={streak.current < 0.3 ? streak.current / 0.3 : 1 - (streak.current - 0.3) / 0.7}
-			tint={symbol === 'M1' ? 0xffa27a : 0xffffff}
-			blendMode="add"
-		/>
-	{/if}
-	{#if kind === 'stab' && flash.current > 0.01}
+	{#if kind === 'slash' && flash.current > 0.01}
+		<!-- the glint at the sword's tip -->
 		<Sprite
 			key="angel.burst"
 			anchor={0.5}
 			y={tipY}
-			width={SYMBOL_SIZE * (0.5 + 0.9 * (1 - flash.current))}
-			height={SYMBOL_SIZE * (0.5 + 0.9 * (1 - flash.current))}
+			width={SYMBOL_SIZE * (0.35 + 0.6 * (1 - flash.current))}
+			height={SYMBOL_SIZE * (0.35 + 0.6 * (1 - flash.current))}
+			rotation={flash.current * 1.5}
 			tint={fxLight[symbol] ?? 0xffffff}
 			alpha={flash.current}
 			blendMode="add"
 		/>
 	{/if}
 </Container>
+{#if kind === 'slash' && swing.current > 0.001 && swing.current < 0.999}
+	<!-- the slash: a crescent sweeping over the top from left to right, its tail fading behind the head
+	     (drawn in board space, so it stays put while the sword turns) -->
+	<Graphics
+		x={props.x}
+		y={props.y}
+		blendMode="add"
+		draw={(g) => {
+			const r = SYMBOL_SIZE * 0.58;
+			const from = -Math.PI * 0.9;
+			const to = -Math.PI * 0.1;
+			const head = from + (to - from) * Math.min(1, swing.current * 1.4);
+			const tail = Math.max(from, head - Math.PI * 0.55);
+			const fade = swing.current < 0.6 ? 1 : 1 - (swing.current - 0.6) / 0.4;
+			g.arc(0, 0, r, tail, head).stroke({ color: fxLight.M2, alpha: 0.35 * fade, width: SYMBOL_SIZE * 0.16 });
+			g.arc(0, 0, r, tail + (head - tail) * 0.35, head).stroke({ color: 0xffffff, alpha: 0.9 * fade, width: SYMBOL_SIZE * 0.045 });
+		}}
+	/>
+{/if}
+{#if kind === 'lash' && crack.current > 0.001 && crack.current < 0.999}
+	<!-- the crack: the lash's line flicks out to the tip, a flash and a ring burst there -->
+	{@const k = crack.current}
+	<Graphics
+		x={props.x}
+		y={props.y}
+		blendMode="add"
+		draw={(g) => {
+			const line = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65;
+			g.moveTo(0, -H * 0.22)
+				.quadraticCurveTo(W * 0.05, -H * 0.72, crackX, crackY)
+				.stroke({ color: fxLight.M1, alpha: 0.85 * line, width: SYMBOL_SIZE * 0.035 });
+			g.circle(crackX, crackY, SYMBOL_SIZE * (0.08 + 0.5 * k)).stroke({
+				color: 0xffd0a0,
+				alpha: 0.8 * (1 - k),
+				width: SYMBOL_SIZE * 0.04 * (1 - k) + 1,
+			});
+		}}
+	/>
+	<Sprite
+		key="angel.burst"
+		anchor={0.5}
+		x={(props.x ?? 0) + crackX}
+		y={(props.y ?? 0) + crackY}
+		width={SYMBOL_SIZE * (0.3 + 0.7 * k)}
+		height={SYMBOL_SIZE * (0.3 + 0.7 * k)}
+		rotation={k * 2}
+		tint={fxLight.M1}
+		alpha={flash.current}
+		blendMode="add"
+	/>
+{/if}
 {#if (kind === 'book' || kind === 'smile') && motes.current > 0.001 && motes.current < 0.999}
 	<Container x={props.x} y={props.y}>
 		{#each MOTES as p}

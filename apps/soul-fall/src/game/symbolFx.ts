@@ -5,7 +5,6 @@
 //                                    it won in (Earth: Heaven on the even columns, Hell on the odd)
 //   rig/<angel|demon>_*              the Angel (H1) and the Demon (H2) in parts, each on the symbol's 512
 //                                    canvas: wings (they flap), the bust, and the bust grinning
-//   streak_spear / streak_trident    the light trail of a stab
 //   scatter_ring / scatter_soul      the Scatter in two layers: the ring, and the soul that pulses in it
 //   book_<L1|L2>_half / _open        a winning book opens: half open, then flat open (768 x 768,
 //                                    the closed book's 512 canvas centred in it, same scale)
@@ -34,8 +33,6 @@ export const symbolFxArt = {
 	'rig.H2.grin': { type: 'sprite', src: rigUrl('demon_bust_grin') },
 	'rig.H2.wingL': { type: 'sprite', src: rigUrl('demon_wingL') },
 	'rig.H2.wingR': { type: 'sprite', src: rigUrl('demon_wingR') },
-	'fx.streak.M1': { type: 'sprite', src: url('streak_trident') },
-	'fx.streak.M2': { type: 'sprite', src: url('streak_spear') },
 	'fx.scatter.ring': { type: 'sprite', src: url('scatter_ring') },
 	'fx.scatter.soul': { type: 'sprite', src: url('scatter_soul') },
 	'fx.book.L1.half': { type: 'sprite', src: url('book_L1_half') },
@@ -44,7 +41,7 @@ export const symbolFxArt = {
 	'fx.book.L2.open': { type: 'sprite', src: url('book_L2_open') },
 } as const;
 
-export type SymbolFxKind = 'royal' | 'book' | 'stab' | 'smile' | 'scatter' | 'plain';
+export type SymbolFxKind = 'royal' | 'book' | 'slash' | 'lash' | 'smile' | 'scatter' | 'plain';
 
 /** where each wing joins the shoulder, in the 512 canvas (from art/symbols: build_rig) */
 export const WING_ROOTS = {
@@ -56,7 +53,8 @@ export const WING_ROOTS = {
 export const fxKindOf = (symbol: string): SymbolFxKind => {
 	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 'royal';
 	if (symbol === 'L1' || symbol === 'L2') return 'book';
-	if (symbol === 'M1' || symbol === 'M2') return 'stab';
+	if (symbol === 'M2') return 'slash'; // the sword (was the spear)
+	if (symbol === 'M1') return 'lash'; // the whip (was the trident)
 	if (symbol === 'H1' || symbol === 'H2') return 'smile';
 	if (symbol === 'S') return 'scatter';
 	return 'plain';
@@ -76,6 +74,6 @@ export const royalSide = (zone: Zone | undefined, reel: number | undefined): 'he
 export const fxLight: Record<string, number> = {
 	L1: 0xffe9a8, // the heaven book: gold sparkles
 	L2: 0xff5a1a, // the hell book: embers
-	M1: 0xff5a1f, // the trident
-	M2: 0xfff0c0, // the spear
+	M1: 0xff5a1f, // the whip: a hellfire crack
+	M2: 0xfff0c0, // the sword: a white-gold edge
 };

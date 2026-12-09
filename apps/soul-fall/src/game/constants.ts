@@ -436,8 +436,8 @@ export const SYMBOL_INFO_MAP = {
 	A: painted('A'),
 	L1: painted('L1'), // the heaven book (purple and gold)
 	L2: painted('L2'), // the hell book (red and iron)
-	M1: painted('M1'), // pitchfork
-	M2: painted('M2'), // spear
+	M1: painted('M1'), // whip
+	M2: painted('M2'), // sword
 	H1: painted('H1'), // angel
 	H2: painted('H2'), // demon
 	S: painted('S', 1.12),
