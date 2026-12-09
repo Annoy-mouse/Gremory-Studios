@@ -482,7 +482,7 @@ class GameConfig(Config):
             SoulDistribution(criteria="base_low", quota=0.1000,
                              conditions={"tier": "low", "force_tier": "low",
                                          "tier_symbols": sorted(LOW_SYMBOLS),
-                                         "min_cluster": 6, "max_cluster": 12,
+                                         "min_cluster": 6, "max_cluster": 8,
                                          "exclude_features": True}),
             # the 5-6x tier: mid symbols, small clusters
             SoulDistribution(criteria="base_mid", quota=0.0700,
@@ -602,7 +602,7 @@ class GameConfig(Config):
                 criteria="buy_soul_tied", quota=1.0, conditions=dict(sc4))]),
             buy_mode("eternal_soul_collect", [
                 SoulDistribution(
-                    criteria="eternal_soul_collect", quota=0.9998,
+                    criteria="eternal_soul_collect", quota=0.998,
                     conditions={"force_feature": "ETERNAL_SOUL_COLLECT",
                                 "starting_spins": 10, "full_grid": True,   # the six columns
                                 "grid_inherit": False,
@@ -611,7 +611,7 @@ class GameConfig(Config):
                                 "golden_replacement": "BLUE",
                                 "allow_prism": True}),
                 SoulDistribution(
-                    criteria="eternal_soul_collect_wincap", quota=0.0002,
+                    criteria="eternal_soul_collect_wincap", quota=0.002,
                     win_criteria=WINCAP,
                     conditions={"force_feature": "ETERNAL_SOUL_COLLECT",
                                 "force_wincap": True}),
@@ -1942,6 +1942,22 @@ class GameState(BaseGameState):
 
 
 # ---------------------------------------------------------------------------
+# SIMULATION COUNTS (revision 6): as low as the optimizer and the rare outcomes allow, so every
+# published books file stays under GitHub's 100 MB limit. Set from a trial run's bytes per book.
+# ---------------------------------------------------------------------------
+SIMS = {                                   # trial bytes/book -> file size at this count
+    "base": 300000,                         # ~235 B  -> ~70 MB
+    **{name: 150000 for name in ENHANCERS},  # ~490 B  -> ~74 MB
+    "soul_link": 150000,                    # ~335 B  -> ~50 MB
+    "soul_tied": 80000,                     # ~945 B  -> ~76 MB
+    "eternal_soul_collect": 40000,          # ~1.8 kB -> ~72 MB
+    "souls_choice_125": 80000,              # ~605 B  -> ~48 MB
+    "souls_choice_250": 60000,              # ~910 B  -> ~55 MB
+    "souls_choice_500": 50000,              # ~1.1 kB -> ~55 MB
+}
+
+
+# ---------------------------------------------------------------------------
 # ENTRY POINT
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
@@ -1953,8 +1969,10 @@ if __name__ == "__main__":
     OptimizationSetup(config)      # attaches + verifies config.opt_params
     gamestate = GameState(config)
 
-    num_sim_args = {mode.get_name(): 250000 for mode in config.bet_modes}
-    num_sim_args["base"] = 500000
+    import sys
+    num_sim_args = dict(SIMS)
+    if len(sys.argv) > 1:                 # a trial run: python run.py 2000
+        num_sim_args = {m: int(sys.argv[1]) for m in num_sim_args}
 
     create_books(gamestate, config, num_sim_args, batch_size=10000,
                  threads=2, compress=True, profiling=False)
