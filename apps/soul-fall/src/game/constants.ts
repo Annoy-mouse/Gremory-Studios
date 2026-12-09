@@ -441,6 +441,10 @@ export const SYMBOL_INFO_MAP = {
 	H1: painted('H1'), // angel
 	H2: painted('H2'), // demon
 	S: painted('S', 1.12),
+	// the wild (math rev 6): one plaque, its multiplier painted on it
+	W2: painted('W2', 0.98),
+	W3: painted('W3', 0.98),
+	W5: painted('W5', 0.98),
 	// a base Blue Soul (math rev 5) is drawn as a soul orb (SoulLayer); the board cell itself shows filler
 	BS: SAMPLE_SYMBOL_ART.L4,
 } as const satisfies Record<SymbolName, unknown>;

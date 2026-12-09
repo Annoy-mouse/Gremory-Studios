@@ -96,6 +96,7 @@ export const stateGame = $state({
 	winScene: undefined as 'heaven' | 'hell' | undefined, // for the Heaven / Hell Mega and Epic art
 	// features (soulFeature.ts): a hold-and-win on the open cells
 	featureActive: false,
+	introShowing: false, // a feature's intro scene is up (it has its own Angel and Demon)
 	souls: {} as Record<string, HeldSoul>, // key "row,col" (math positions)
 	banked: 0, // x100 bet, Black Soul totals
 	spinsLeft: 0,

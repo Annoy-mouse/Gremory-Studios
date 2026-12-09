@@ -33,6 +33,13 @@ export const symbolFxArt = {
 	'rig.H2.grin': { type: 'sprite', src: rigUrl('demon_bust_grin') },
 	'rig.H2.wingL': { type: 'sprite', src: rigUrl('demon_wingL') },
 	'rig.H2.wingR': { type: 'sprite', src: rigUrl('demon_wingR') },
+	// the whip's poses (Jessica's whip sheet): played through on a win; whip_2 is the symbol's own pose
+	'fx.whip.0': { type: 'sprite', src: url('whip_0') },
+	'fx.whip.1': { type: 'sprite', src: url('whip_1') },
+	'fx.whip.2': { type: 'sprite', src: url('whip_2') },
+	'fx.whip.3': { type: 'sprite', src: url('whip_3') },
+	'fx.whip.4': { type: 'sprite', src: url('whip_4') },
+	'fx.whip.5': { type: 'sprite', src: url('whip_5') },
 	'fx.scatter.ring': { type: 'sprite', src: url('scatter_ring') },
 	'fx.scatter.soul': { type: 'sprite', src: url('scatter_soul') },
 	'fx.book.L1.half': { type: 'sprite', src: url('book_L1_half') },
@@ -41,7 +48,7 @@ export const symbolFxArt = {
 	'fx.book.L2.open': { type: 'sprite', src: url('book_L2_open') },
 } as const;
 
-export type SymbolFxKind = 'royal' | 'book' | 'slash' | 'lash' | 'smile' | 'scatter' | 'plain';
+export type SymbolFxKind = 'royal' | 'book' | 'slash' | 'lash' | 'smile' | 'scatter' | 'wild' | 'plain';
 
 /** where each wing joins the shoulder, in the 512 canvas (from art/symbols: build_rig) */
 export const WING_ROOTS = {
@@ -57,6 +64,7 @@ export const fxKindOf = (symbol: string): SymbolFxKind => {
 	if (symbol === 'M1') return 'lash'; // the whip (was the trident)
 	if (symbol === 'H1' || symbol === 'H2') return 'smile';
 	if (symbol === 'S') return 'scatter';
+	if (symbol === 'W2' || symbol === 'W3' || symbol === 'W5') return 'wild';
 	return 'plain';
 };
 
@@ -76,4 +84,7 @@ export const fxLight: Record<string, number> = {
 	L2: 0xff5a1a, // the hell book: embers
 	M1: 0xff5a1f, // the whip: a hellfire crack
 	M2: 0xfff0c0, // the sword: a white-gold edge
+	W2: 0xffd66e, // the wild: gold
+	W3: 0xffd66e,
+	W5: 0xffd66e,
 };

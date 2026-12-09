@@ -86,6 +86,7 @@ const presentWin = async (amount: number) => {
 		hellWin: stateGame.hellWin,
 	});
 	eventEmitter.broadcast({ type: 'winShow' });
+	eventEmitter.broadcast({ type: 'characterCheer', who: 'both', big: true });
 	winLevelSoundsPlay({ winLevelData });
 	await eventEmitter.broadcastAsync({ type: 'winUpdate', amount, winLevelData });
 	winLevelSoundsStop();
@@ -314,6 +315,21 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'cascadePlaqueUpdate',
 			multiplier: bookEvent.cascadeMultiplier,
 		});
+		// the Angel and the Demon react (BaseCharacters.svelte): a cascade multiplier of x3 or more makes
+		// both shout; a wild's multiplier makes its side's character cheer
+		if (bookEvent.cascadeMultiplier >= 3) eventEmitter.broadcast({ type: 'characterCheer', who: 'both' });
+		else {
+			const wild = bookEvent.wins.find(
+				(w) => ((w.meta as { wildMultiplier?: number } | undefined)?.wildMultiplier ?? 1) > 1,
+			);
+			if (wild) {
+				const side = sideOf(wild.positions);
+				eventEmitter.broadcast({
+					type: 'characterCheer',
+					who: side === 'heaven' ? 'angel' : side === 'hell' ? 'demon' : 'both',
+				});
+			}
+		}
 		// a cascade win only clicks once the round has reached 1x the bet; below that it is quiet
 		if (bookEvent.runningRoundPayout >= 100)
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
@@ -440,6 +456,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// held under the cover until the camera has reframed the board (Camera.svelte eases for 700 ms)
 		await beat(750);
 		await eventEmitter.broadcastAsync({ type: 'soulTransitionReveal' });
+		stateGame.introShowing = true;
 		await eventEmitter.broadcastAsync({
 			type: 'featureIntro',
 			feature: bookEvent.feature,
@@ -450,6 +467,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			columns: bookEvent.columns,
 			earthOnly: bookEvent.earthOnly,
 		});
+		stateGame.introShowing = false;
 		// the rest of the feature's cells open on screen: Six to Heaven all 98 (the only feature that opens
 		// the 7th column), Eternal the six columns (84), the rest keep what the base round opened; Pearly
 		// Gates then opens all of Heaven (light pours down) and River Styx all of Hell (fire rises)
@@ -483,6 +501,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the countdown (change list item 10): every spin slams down; the final one is LAST SPIN
 		const last = bookEvent.remainingSpins === 0;
 		eventEmitter.broadcast({ type: 'spinsTick', last });
+		// River Styx: the Demon cracks her whip on every spin (BaseCharacters.svelte)
+		if (stateGame.feature === 'RIVER_STYX') eventEmitter.broadcast({ type: 'demonCrack' });
 		eventEmitter.broadcast({
 			type: 'soundOnce',
 			name: last ? 'sfx_scatter_reveal' : 'sfx_reel_stop_1',
@@ -666,6 +686,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	judgement: async (bookEvent: BookEventOfType<'judgement'>) => {
 		const e = bookEvent;
 		heartbeat(99);
+		if (e.verdict === 'damnation') eventEmitter.broadcast({ type: 'demonCrack' });
 		await eventEmitter.broadcastAsync({
 			type: 'judgement',
 			verdict: e.verdict,

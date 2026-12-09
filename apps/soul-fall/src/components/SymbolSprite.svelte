@@ -134,7 +134,8 @@
 		rock: 0.4 + Math.random() * 0.5, // a feather's swing
 	}));
 	// a book's open frames are drawn on a canvas 1.5 times the closed book's (symbolFx.ts)
-	const faceSize = $derived(face?.startsWith('fx.book.') ? 1.5 : 1);
+	// the open books and the whip's poses are painted on bigger canvases than the symbol
+	const faceSize = $derived(face?.startsWith('fx.book.') ? 1.5 : face?.startsWith('fx.whip.') ? 1.6 : 1);
 
 	const burst = async (hold: number, to = 0.9) => {
 		spin.set(0, { duration: 0 });
@@ -203,7 +204,11 @@
 	};
 
 	const lash = async () => {
-		// the whip: draw back, snap forward, the crack at the tip and its ring, a recoil wobble
+		// the whip: coil, draw back, snap straight, the crack at the tip and its ring, curl back, rest.
+		// The poses are Jessica's whip sheet (fx.whip.0-5); fx.whip.2 is the symbol's own pose.
+		face = 'fx.whip.0';
+		await wait(90);
+		face = 'fx.whip.3';
 		await Promise.all([
 			tilt.set(-0.26, { duration: ms(170), easing: quadInOut }),
 			squashX.set(0.93, { duration: ms(170), easing: quadInOut }),
@@ -214,11 +219,17 @@
 			squashX.set(1.06, { duration: ms(70), easing: cubicIn }),
 			lift.set(-0.04, { duration: ms(70), easing: cubicIn }),
 		]);
+		face = 'fx.whip.4';
 		crack.set(0, { duration: 0 });
 		void crack.set(1, { duration: ms(420), easing: cubicOut });
 		flash.set(1, { duration: 0 });
 		void flash.set(0, { duration: ms(300), easing: cubicOut });
+		await wait(70);
+		face = 'fx.whip.5';
 		for (const t of [-0.08, 0.06, -0.03, 0]) await tilt.set(t, { duration: ms(55) });
+		face = 'fx.whip.1';
+		await wait(80);
+		face = undefined;
 		await Promise.all([
 			squashX.set(1, { duration: ms(220), easing: backOut }),
 			lift.set(0, { duration: ms(220), easing: backOut }),
@@ -259,6 +270,14 @@
 		await pulse(1);
 	};
 
+	const wildWin = async () => {
+		// the wild: its gold light bursts behind it and it swells twice
+		void burst(420, 0.9);
+		await scale.set(1.14, { duration: ms(150), easing: cubicOut });
+		await scale.set(1, { duration: ms(200), easing: backOut });
+		await pulse(1);
+	};
+
 	const settle = async () => {
 		await scale.set(0.9, { duration: 0 });
 		await scale.set(1, { duration: ms(220), easing: backOut });
@@ -290,6 +309,8 @@
 								? grin
 								: kind === 'scatter'
 									? scatter
+									: kind === 'wild'
+										? wildWin
 									: () => pulse(2);
 			void play().then(() => done?.());
 		} else if (state === 'land') {
@@ -321,8 +342,9 @@
 
 	const tipY = $derived(-H * 0.46); // the sword's tip
 	// the whip's tip: out to the upper right, where it cracks
-	const crackX = $derived(W * 0.42);
-	const crackY = $derived(-H * 0.44);
+	// the lash's tip in the straight pose (fx.whip.4), measured from the art
+	const crackX = $derived(W * 0.62);
+	const crackY = $derived(-H * 0.36);
 </script>
 
 <!-- always present (hidden when unused) so it stays behind the picture -->
@@ -428,7 +450,7 @@
 		draw={(g) => {
 			const line = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65;
 			g.moveTo(0, -H * 0.22)
-				.quadraticCurveTo(W * 0.05, -H * 0.72, crackX, crackY)
+				.quadraticCurveTo(W * 0.3, -H * 0.55, crackX, crackY)
 				.stroke({ color: fxLight.M1, alpha: 0.85 * line, width: SYMBOL_SIZE * 0.035 });
 			g.circle(crackX, crackY, SYMBOL_SIZE * (0.08 + 0.5 * k)).stroke({
 				color: 0xffd0a0,
