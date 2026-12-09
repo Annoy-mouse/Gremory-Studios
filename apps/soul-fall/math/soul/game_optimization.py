@@ -37,43 +37,80 @@ except ImportError:                                   # pragma: no cover
         ConstructConditions, ConstructParameters, ConstructScaling,
         verify_optimization_input)
 
-WINCAP = 250000.0
+WINCAP = 100000.0                # revision 6 (was 250,000x)
 MODE_RTP = Decimal("0.964")      # 0.4% above Stake's 96.0% minimum, as a safety margin
 
 # ----------------------------------------------------------------------------
-# PROPOSED fence table.  name -> (1-in-N hit rate, target average win in x bet)
+# Base game fences (revision 6).  name -> (1-in-N hit rate, target average win in x bet)
 # ----------------------------------------------------------------------------
-# The game is feature-led: Soul Collect 3 comes about 1 spin in 30 and is light (about 8.7x), Pearly
-# Gates and River Styx about 1 in 3,800 each, and the base game's own wins are smaller to pay for it.
+# Revision 6 moves return from the features into the base game: a wild with a multiplier, and the
+# cascade multiplier (seen through cascade chains). Feel fixes (Dec 9 2026): Soul Link rarer and
+# richer (1 in 55, about 12x; was 1 in 30 at 8.65x), Soul Tied more often (1 in 300; was 1 in 500),
+# fewer sub-1x wins (1 in 14; was 1 in 9) and more 1x-3x wins (1 in 16; was 1 in 26).
 BASE_FENCES = {
-    "base_tiny":      (9,       0.68),     # sub-1x partial refunds
-    "base_mid":       (60,      5.5),      # the 5-6x tier
-    "base_large":     (300,     12.5),     # about 12x
-    "base_high":      (700,     24.0),
-    "base_blue":      (10,      0.8),      # base Blue Souls: about 1 spin in 10
-    "soul_collect_3": (30,      8.65),     # the frequent feature (its buy costs 20x and lands richer Blue Souls)
-    "soul_collect_4": (500,     43.0),     # more often, many small souls
-    "pearly_gates":   (1500,    115.0),
-    "river_styx":     (1500,    104.0),
-    "six_to_heaven":  (150000,  700.0),    # the top feature: clearly more than Pearly Gates
+    "base_tiny":      (14,      0.60),     # sub-1x partial refunds
+    "base_mid":       (100,     5.0),      # mid symbols, small clusters
+    "base_large":     (400,     13.0),
+    "base_high":      (1000,    26.0),
+    "base_wild":      (120,     8.0),      # a wild multiplied a winning cluster
+    "base_chain":     (60,      8.0),      # a win cascades into more: the multiplier climbs
+    "base_blue":      (14,      0.8),      # base Blue Souls
+    "soul_link":      (55,      12.0),
+    "soul_tied":      (300,     32.0),
+    "pearly_gates":   (1800,    115.0),
+    "river_styx":     (1800,    104.0),
+    "six_to_heaven":  (120000,  750.0),
 }
-BASE_LOW_HR = 26.0                    # base_low RTP is the residual to MODE_RTP
-BASE_WINCAP_RTP = Decimal("0.025")    # exact 250000x  -> 1 in 10,000,000
+BASE_LOW_HR = 16.0                    # base_low RTP is the residual to MODE_RTP
+BASE_WINCAP_RTP = Decimal("0.025")    # exact 100000x -> 1 in 4,000,000
 
-# Soul's Choice: branch odds are set HERE, by hit rate (exactly 40/27/27/6).
-MYSTERY_ODDS = {"souls_choice_earth_bound": 0.40,
-                "souls_choice_pearly_gates": 0.27,
-                "souls_choice_river_styx": 0.27,
-                "souls_choice_six_to_heaven": 0.06}
-MYSTERY_TARGET_MEAN = {                 # x bet, cost 200
-    "souls_choice_earth_bound": 2.26,      # Earth Bound pays its Blue Souls
-    "souls_choice_pearly_gates": 104.0,
-    "souls_choice_river_styx": 94.1,
-    "souls_choice_six_to_heaven": 700.0,    # the top card: about 6.7x Pearly Gates
+# ----------------------------------------------------------------------------
+# Soul's Choice (revision 6): three tiers at 125x / 250x / 500x, card odds exact (one fence per card,
+# hit rate 1 / odds). A card is worth the same in every tier it appears in, so the tiers form one
+# ladder: Earth Bound 2.2x, Soul Link 92x, Soul Tied 181x, five Scatters 380x, five Scatters with
+# Judgement 720x, Six to Heaven (the 500x tier's top card) the rest of its tier's return.
+# ----------------------------------------------------------------------------
+CHOICE_ODDS = {
+    "souls_choice_125": {"earth_bound": 0.30, "soul_link": 0.30, "soul_tied": 0.30, "five": 0.10},
+    "souls_choice_250": {"earth_bound": 0.30, "soul_tied": 0.30, "five": 0.30, "five_judgement": 0.10},
+    "souls_choice_500": {"earth_bound": 0.30, "five": 0.30, "five_judgement": 0.30, "six_to_heaven": 0.10},
 }
-MYSTERY_COST = 100.0
+CHOICE_COST = {"souls_choice_125": 125.0, "souls_choice_250": 250.0, "souls_choice_500": 500.0}
+CARD_VALUE = {"earth_bound": 2.2, "soul_link": 92.0, "soul_tied": 181.0,
+              "five": 380.0, "five_judgement": 720.0}
+CHOICE_WINCAP_RTP = {"souls_choice_500": Decimal("0.025")}   # exact 100000x -> 1 in 8,000 at 500x
+CHOICE_RESIDUAL = {"souls_choice_125": "five", "souls_choice_250": "five_judgement",
+                   "souls_choice_500": "six_to_heaven"}       # takes the tier's rounding
 
-ETERNAL_WINCAP_RTP = Decimal("0.025")   # exact 250000x -> 1 in 20,000 (cost 500)
+
+def _choice_fence_table(mode):
+    """card criterion -> (probability, average win in x bet); the residual card balances the RTP."""
+    cost = Decimal(str(CHOICE_COST[mode]))
+    wincap_rtp = CHOICE_WINCAP_RTP.get(mode, Decimal(0))
+    wincap_p = float(wincap_rtp) * float(cost) / WINCAP
+    out, used = {}, wincap_rtp
+    for card, p in CHOICE_ODDS[mode].items():
+        if card == CHOICE_RESIDUAL[mode]:
+            continue
+        out[card] = (p, CARD_VALUE[card])
+        used += _r5(Decimal(str(p * CARD_VALUE[card])) / cost)
+    card = CHOICE_RESIDUAL[mode]
+    p = CHOICE_ODDS[mode][card] - wincap_p
+    left = MODE_RTP - used
+    out[card] = (p, float(left * cost) / p)
+    return out
+
+
+def _choice_targets():
+    from run import choice_criterion
+    t = {}
+    for mode in CHOICE_ODDS:
+        for card, (_p, avg) in _choice_fence_table(mode).items():
+            t[choice_criterion(mode, card)] = avg
+    return t
+
+
+ETERNAL_WINCAP_RTP = Decimal("0.025")   # exact 100000x -> 1 in 8,000 (cost 500)
 
 PARAMETERS = dict(                      # PLACEHOLDERS - not tuned, not verified
     num_show=5000, num_per_fence=10000,
@@ -91,7 +128,7 @@ PARAMETERS = dict(                      # PLACEHOLDERS - not tuned, not verified
 #   * pays back its price on 25% of buys (target range 20-30%; was 3-5% for Soul Collect 3 and 4)
 #   * a typical buy returns 40-60% of its price: 45% of buys land under 40% of the price and 60%
 #     under 60%, so the median sits in the 40-60% band
-#   * the max win stays 250,000x; the books themselves are unchanged
+#   * the max win is 100,000x (revision 6); the books themselves are unchanged
 # name -> (from x price, to x price, share of buys, average x price). The band whose average is None
 # takes what is left of the RTP (its average is worked out and must fall inside the band).
 # ----------------------------------------------------------------------------
@@ -102,38 +139,10 @@ _BANDS = {
     "60_to_100": (0.6, 1.0, 0.15, 0.78),
     "pays_back": (1.0, INF, 0.25, 2.70),
 }
-# Soul Collect 4's buy (80x, Nov 22 2026): its rare big Green Soul hits lift its average to about 78x,
-# so at 80x it takes the classic band shape below with little reweighting.
 BUY_TARGETS = {
-    "soul_collect_3": {"criterion": "buy_soul_collect_3", "cost": 20.0, "bands": _BANDS},
-    "soul_collect_4": {"criterion": "buy_soul_collect_4", "cost": 80.0, "bands": _BANDS},
+    "soul_link": {"criterion": "buy_soul_link", "cost": 20.0, "bands": _BANDS},
+    "soul_tied": {"criterion": "buy_soul_tied", "cost": 80.0, "bands": _BANDS},
     "eternal_soul_collect": {"criterion": "eternal_soul_collect", "cost": 500.0, "bands": _BANDS},
-}
-# Soul's Choice keeps its card odds (MYSTERY_ODDS). Each feature card is banded inside its own odds.
-# Steady (Nov 22 2026): a Pearly Gates card pays back 30% of the time and a River Styx card 28%, at
-# 1.9x the price when they do; with the 40% Earth Bound card and Six to Heaven (about 7x the price,
-# always pays back) the whole buy pays back on about 22% of buys and a typical buy returns about
-# half its price. The 60-100% band takes each card's leftover RTP.
-_PEARLY_CARD_BANDS = {
-    "under_60":  (0.0, 0.6, 0.30, 0.45),
-    "60_to_100": (0.6, 1.0, 0.40, None),
-    "pays_back": (1.0, INF, 0.30, 1.90),
-}
-_RIVER_CARD_BANDS = {
-    "under_60":  (0.0, 0.6, 0.30, 0.45),
-    "60_to_100": (0.6, 1.0, 0.42, None),
-    "pays_back": (1.0, INF, 0.28, 1.90),
-}
-_SIX_CARD_BANDS = {
-    "all": (0.0, INF, 1.00, None),
-}
-CARD_TARGETS = {
-    "souls_choice_pearly_gates": {"criterion": "souls_choice_pearly_gates", "cost": MYSTERY_COST,
-                                  "bands": _PEARLY_CARD_BANDS},
-    "souls_choice_river_styx": {"criterion": "souls_choice_river_styx", "cost": MYSTERY_COST,
-                                "bands": _RIVER_CARD_BANDS},
-    "souls_choice_six_to_heaven": {"criterion": "souls_choice_six_to_heaven", "cost": MYSTERY_COST,
-                                   "bands": _SIX_CARD_BANDS},
 }
 
 
@@ -213,18 +222,22 @@ def buy_mode(mode):
     return _mode(banded_fences(BUY_TARGETS[mode], MODE_RTP))
 
 
-def souls_choice_mode():
-    rtps = {k: _r5(MYSTERY_ODDS[k] * MYSTERY_TARGET_MEAN[k] / MYSTERY_COST)
-            for k in MYSTERY_ODDS}
-    # residual goes to the largest fence so the sum is exactly MODE_RTP
-    rtps["souls_choice_pearly_gates"] += MODE_RTP - sum(rtps.values())
+def souls_choice_mode(mode):
+    """One fence per card, at the card's exact odds; the 500x tier also has its exact max win."""
+    from run import choice_criterion
     conds = {}
-    for k in MYSTERY_ODDS:
-        if k in CARD_TARGETS:      # a feature card: banded inside its odds
-            conds.update(banded_fences(CARD_TARGETS[k], rtps[k], odds=MYSTERY_ODDS[k]))
-        else:                      # the Earth Bound card
-            conds[k] = _cond(rtp=float(rtps[k]), hr=1.0 / MYSTERY_ODDS[k],
-                             search_conditions=_by_criterion(k))
+    if mode in CHOICE_WINCAP_RTP:
+        conds[choice_criterion(mode, "wincap")] = _cond(
+            rtp=float(CHOICE_WINCAP_RTP[mode]), av_win=WINCAP, search_conditions=WINCAP)
+    cost = Decimal(str(CHOICE_COST[mode]))
+    for card, (p, avg) in _choice_fence_table(mode).items():
+        crit = choice_criterion(mode, card)
+        conds[crit] = _cond(rtp=float(_r5(Decimal(str(p * avg)) / cost)), hr=1.0 / p,
+                            search_conditions=_by_criterion(crit))
+    # rounding: the residual card absorbs it so the fences sum to exactly MODE_RTP
+    resid = choice_criterion(mode, CHOICE_RESIDUAL[mode])
+    total = sum(Decimal(str(c["rtp"])) for c in conds.values())
+    conds[resid]["rtp"] = float(Decimal(str(conds[resid]["rtp"])) + MODE_RTP - total)
     return _mode(conds)
 
 
@@ -241,7 +254,7 @@ def eternal_mode():
 # BONUS ENHANCERS: the base fences with every feature fence (and the max win) exactly k times as
 # likely. The base game's own wins keep their averages and come base_scale times as often, so the
 # round price (run.ENHANCERS) still returns MODE_RTP. base_low takes the rounding.
-ENHANCED_FENCES = ("soul_collect_3", "soul_collect_4", "pearly_gates", "river_styx", "six_to_heaven")
+ENHANCED_FENCES = ("soul_link", "soul_tied", "pearly_gates", "river_styx", "six_to_heaven")
 
 
 def _base_rtps():
@@ -294,11 +307,11 @@ def enhancer_mode(name, k, cost):
 def build_opt_params():
     return {
         "base": base_mode(),
-        "soul_collect_3": buy_mode("soul_collect_3"),
-        "soul_collect_4": buy_mode("soul_collect_4"),
-        "souls_choice": souls_choice_mode(),
-        "eternal_soul_collect": eternal_mode(),
         **{n: enhancer_mode(n, k, c) for n, (k, c) in _enhancers().items()},
+        "soul_link": buy_mode("soul_link"),
+        "soul_tied": buy_mode("soul_tied"),
+        "eternal_soul_collect": eternal_mode(),
+        **{m: souls_choice_mode(m) for m in CHOICE_ODDS},
     }
 
 

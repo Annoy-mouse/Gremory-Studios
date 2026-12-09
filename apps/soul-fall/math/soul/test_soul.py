@@ -244,11 +244,11 @@ class TestGridInheritance(unittest.TestCase):
                 self.assertFalse(self.gs._opens_full_grid(f))
 
     def test_buy_3_does_not_inherit_grid(self):
-        c = self._mode("soul_collect_3").distributions[0].conditions
+        c = self._mode("soul_link").distributions[0].conditions
         self.assertFalse(c["grid_inherit"])
 
     def test_buy_4_still_inherits_grid(self):
-        c = self._mode("soul_collect_4").distributions[0].conditions
+        c = self._mode("soul_tied").distributions[0].conditions
         self.assertTrue(c["grid_inherit"])
 
     def test_six_to_heaven_starts_with_98_open(self):
@@ -564,7 +564,7 @@ class TestClusters(unittest.TestCase):
 # ===========================================================================
 class TestCaps(unittest.TestCase):
     def test_wincap(self):
-        self.assertEqual(R.WINCAP, 250000.0)
+        self.assertEqual(R.WINCAP, 100000.0)
 
     def test_forced_wincap_candidate_is_a_big_feature(self):
         game = fresh()
@@ -613,7 +613,7 @@ class TestCaps(unittest.TestCase):
 
     def test_hot_odds_only_in_max_win_rounds(self):
         game = fresh()
-        game._play_round(_spec("buy_soul_collect_4", _dist("soul_collect_4", "buy_soul_collect_4").conditions),
+        game._play_round(_spec("buy_soul_tied", _dist("soul_tied", "buy_soul_tied").conditions),
                          rng=random.Random(3))
         self.assertIsNone(game._hot("blue_w"))
         d = _dist("base", "wincap")
@@ -624,10 +624,10 @@ class TestCaps(unittest.TestCase):
         self.assertFalse(hasattr(R, "ROUND_CAP"))
 
     def test_exact_cap_stays(self):
-        self.assertEqual(min(R.WINCAP, R.WINCAP), 250000.0)
+        self.assertEqual(min(R.WINCAP, R.WINCAP), 100000.0)
 
     def test_above_cap_clamps(self):
-        self.assertEqual(min(R.WINCAP, 250000.0), 250000.0)
+        self.assertEqual(min(R.WINCAP, 250000.0), 100000.0)
 
 
 # ===========================================================================
@@ -641,67 +641,60 @@ class TestBuys(unittest.TestCase):
         return [m for m in self.cfg.bet_modes if m.name == name][0]
 
     def test_buy_3_reuses_natural_feature(self):
-        c = self._mode("soul_collect_3").distributions[0].conditions
+        c = self._mode("soul_link").distributions[0].conditions
         self.assertEqual(c["trigger_scatters"], 3)
         self.assertEqual(c["starting_spins"], 5)
 
     def test_buy_4_reuses_natural_feature(self):
-        c = self._mode("soul_collect_4").distributions[0].conditions
+        c = self._mode("soul_tied").distributions[0].conditions
         self.assertEqual(c["trigger_scatters"], 4)
         self.assertEqual(c["starting_spins"], 7)
 
-    def test_mystery_probabilities_total_one(self):
-        self.assertAlmostEqual(sum(R.MYSTERY_BRANCHES.values()), 1.0, places=9)
-        self.assertEqual(R.MYSTERY_BRANCHES,
-                         {"earth_bound": 0.40, "pearly_gates": 0.27,
-                          "river_styx": 0.27, "six_to_heaven": 0.06})
-
+    def test_choice_tier_odds_total_one(self):
+        for tier, odds in R.CHOICE_TIERS.items():
+            with self.subTest(tier=tier):
+                self.assertAlmostEqual(sum(odds.values()), 1.0, places=9)
+        self.assertEqual(R.CHOICE_TIERS, {
+            "souls_choice_125": {"earth_bound": 0.30, "soul_link": 0.30, "soul_tied": 0.30, "five": 0.10},
+            "souls_choice_250": {"earth_bound": 0.30, "soul_tied": 0.30, "five": 0.30, "five_judgement": 0.10},
+            "souls_choice_500": {"earth_bound": 0.30, "five": 0.30, "five_judgement": 0.30,
+                                 "six_to_heaven": 0.10}})
     def test_mystery_branches_cover_all_outcomes(self):
         gs, rng = fresh(), random.Random(42)
-        seen = set()
-        for _ in range(800):
-            board = [[None] * 7 for _ in range(14)]
-            seen.add(gs._mystery_buy(rng, board, gs._initial_mask())[0])
-        self.assertEqual(seen, set(R.MYSTERY_BRANCHES))
-
+        for tier, odds in R.CHOICE_TIERS.items():
+            seen = set()
+            for _ in range(800):
+                board = [[None] * 7 for _ in range(14)]
+                seen.add(gs._mystery_buy(rng, board, gs._initial_mask(), tier=tier)[0])
+            self.assertEqual(seen, set(odds))
     def test_mystery_five_scatter_uses_centreline_router(self):
         gs, rng = fresh(), random.Random(41)
-        hits = 0
+        seen = set()
         for _ in range(600):
             board = [[None] * 7 for _ in range(14)]
-            branch, f = gs._mystery_buy(rng, board, gs._initial_mask())
-            if f and f not in ("SIX_TO_HEAVEN", "EARTH_BOUND"):
-                hits += 1
-                self.assertIn(f, ("PEARLY_GATES", "RIVER_STYX"))
-        self.assertGreater(hits, 0)
-
-    def test_mystery_pearly_layout_routes_correctly(self):
-        gs = fresh()
-        self.assertEqual(gs._trigger_from(gs.MYSTERY_SPOTS["pearly_gates"]),
-                         "PEARLY_GATES")
-
-    def test_mystery_river_layout_routes_correctly(self):
-        gs = fresh()
-        self.assertEqual(gs._trigger_from(gs.MYSTERY_SPOTS["river_styx"]),
-                         "RIVER_STYX")
-
-    def test_mystery_six_layout_routes_correctly(self):
-        gs = fresh()
-        self.assertEqual(gs._trigger_from(gs.MYSTERY_SPOTS["six_to_heaven"]),
-                         "SIX_TO_HEAVEN")
-
+            mask = gs._initial_mask()
+            branch, f = gs._mystery_buy(rng, board, mask, branch="five")
+            self.assertIn(f, ("PEARLY_GATES", "RIVER_STYX"))
+            pos = gs._scatter_cells(board, mask)
+            self.assertEqual(len(pos), 5)
+            above, below, _ = gs._centreline_split(pos)
+            if above >= 3:
+                self.assertEqual(f, "PEARLY_GATES")
+            elif below >= 3:
+                self.assertEqual(f, "RIVER_STYX")
+            seen.add(f)
+        self.assertEqual(seen, {"PEARLY_GATES", "RIVER_STYX"})
     def test_mystery_branch_distribution(self):
         gs = fresh()
         rng = random.Random(123456)
-        counts = {k: 0 for k in R.MYSTERY_BRANCHES}
-        n = 100000
-        for _ in range(n):
-            counts[gs._select_mystery_branch(rng)] += 1
-        self.assertAlmostEqual(counts["earth_bound"] / n, 0.40, delta=0.01)
-        self.assertAlmostEqual(counts["pearly_gates"] / n, 0.27, delta=0.01)
-        self.assertAlmostEqual(counts["river_styx"] / n, 0.27, delta=0.01)
-        self.assertAlmostEqual(counts["six_to_heaven"] / n, 0.06, delta=0.006)
-
+        n = 60000
+        for tier, odds in R.CHOICE_TIERS.items():
+            counts = {k: 0 for k in odds}
+            for _ in range(n):
+                counts[gs._select_mystery_branch(rng, tier)] += 1
+            for card, p in odds.items():
+                with self.subTest(tier=tier, card=card):
+                    self.assertAlmostEqual(counts[card] / n, p, delta=0.01)
     def test_mystery_selected_branch_is_not_inferred_from_feature(self):
         book = stub_book()
         book.mystery_selected_branch = "nothing"
@@ -884,9 +877,9 @@ class TestBuys(unittest.TestCase):
             self.assertLessEqual(total, R.WINCAP)
 
     def test_all_buy_prices_configurable(self):
-        for name, price in (("soul_collect_3", 20.0), ("soul_collect_4", 80.0),
-                            ("souls_choice", 100.0),
-                            ("eternal_soul_collect", 500.0)):
+        for name, price in (("soul_link", 20.0), ("soul_tied", 80.0),
+                            ("souls_choice_125", 125.0), ("souls_choice_250", 250.0),
+                            ("souls_choice_500", 500.0), ("eternal_soul_collect", 500.0)):
             with self.subTest(mode=name):
                 self.assertEqual(self._mode(name).cost, price)
                 self.assertEqual(R.BUY_COSTS[name], price)
@@ -927,13 +920,13 @@ class TestValidation(unittest.TestCase):
         book.trigger_scatters = 4
         book.triggering_spins = 7
         book.payout_multiplier = 500
-        self.assertTrue(self.gs._round_satisfies(book, "soul_collect_4", {}))
-        self.assertFalse(self.gs._round_satisfies(book, "soul_collect_3", {}))
+        self.assertTrue(self.gs._round_satisfies(book, "soul_tied", {}))
+        self.assertFalse(self.gs._round_satisfies(book, "soul_link", {}))
 
     def test_feature_books_never_pay_zero(self):
         for crit, feature, extra in (
-                ("soul_collect_3", "SOUL_COLLECT_3", {"trigger_scatters": 3, "triggering_spins": 5}),
-                ("buy_soul_collect_4", "SOUL_COLLECT_4", {"trigger_scatters": 4, "triggering_spins": 7}),
+                ("soul_link", "SOUL_COLLECT_3", {"trigger_scatters": 3, "triggering_spins": 5}),
+                ("buy_soul_tied", "SOUL_COLLECT_4", {"trigger_scatters": 4, "triggering_spins": 7}),
                 ("pearly_gates", "PEARLY_GATES", {}),
                 ("river_styx", "RIVER_STYX", {}),
                 ("six_to_heaven", "SIX_TO_HEAVEN", {}),
@@ -949,17 +942,21 @@ class TestValidation(unittest.TestCase):
                 self.assertTrue(self.gs._round_satisfies(book, crit, {}))
 
     def test_mystery_branches_other_than_nothing_never_pay_zero(self):
-        for branch, feature in (("pearly_gates", "PEARLY_GATES"),
-                                ("river_styx", "RIVER_STYX"),
-                                ("six_to_heaven", "SIX_TO_HEAVEN")):
+        for tier, branch, feature in (("souls_choice_125", "soul_link", "SOUL_COLLECT_3"),
+                                      ("souls_choice_125", "soul_tied", "SOUL_COLLECT_4"),
+                                      ("souls_choice_250", "five", "PEARLY_GATES"),
+                                      ("souls_choice_250", "five", "RIVER_STYX"),
+                                      ("souls_choice_500", "six_to_heaven", "SIX_TO_HEAVEN")):
+            crit = R.choice_criterion(tier, branch)
             book = stub_book()
             book.mystery_selected_branch = branch
             book.triggered_feature = feature
             book.payout_multiplier = 0
-            self.assertFalse(self.gs._round_satisfies(book, "souls_choice_" + branch, {}))
+            self.assertFalse(self.gs._round_satisfies(book, crit, {}))
             book.payout_multiplier = 50
-            self.assertTrue(self.gs._round_satisfies(book, "souls_choice_" + branch, {}))
-
+            self.assertTrue(self.gs._round_satisfies(book, crit, {}))
+            book.payout_multiplier = int(R.WINCAP * 100)      # a max win belongs to the wincap card
+            self.assertFalse(self.gs._round_satisfies(book, crit, {}))
     def test_zero_criterion(self):
         book = stub_book()
         book.payout_multiplier = 0
@@ -990,20 +987,13 @@ class TestCriticalFixes(unittest.TestCase):
         self.assertEqual(len(R.GameState.SOUL_COLLECT_3_GREEN_STEPS_W),
                          expected_length)
 
-    def test_mystery_spots_are_inside_initial_mask(self):
-        gs = fresh()
-        mask = gs._initial_mask()
-        for name, positions in gs.MYSTERY_SPOTS.items():
-            for row, col in positions:
-                with self.subTest(mystery=name, position=(row, col)):
-                    self.assertTrue(mask[row][col])
-                    self.assertTrue(5 <= row <= 9 and 0 <= col <= 5)
-
     def test_buy_costs_are_direct_multipliers(self):
-        self.assertEqual(R.BUY_COSTS, {"soul_collect_3": 20.0,
-                                       "soul_collect_4": 80.0,
-                                       "souls_choice": 100.0,
-                                       "eternal_soul_collect": 500.0})
+        self.assertEqual(R.BUY_COSTS, {"soul_link": 20.0,
+                                       "soul_tied": 80.0,
+                                       "eternal_soul_collect": 500.0,
+                                       "souls_choice_125": 125.0,
+                                       "souls_choice_250": 250.0,
+                                       "souls_choice_500": 500.0})
 
     def test_no_soul_mult_cap_constant(self):
         """SOUL_MULT_CAP should be removed (was unused)."""
@@ -1127,8 +1117,8 @@ class TestRev2(unittest.TestCase):
     def test_scatter_count_matches_planted_after_full_round(self):
         rng = random.Random(5)
         for feat, n in R.GameState.FEATURE_SCATTERS.items():
-            crit = {"SOUL_COLLECT_3": "buy_soul_collect_3",
-                    "SOUL_COLLECT_4": "buy_soul_collect_4"}.get(feat, feat.lower())
+            crit = {"SOUL_COLLECT_3": "buy_soul_link",
+                    "SOUL_COLLECT_4": "buy_soul_tied"}.get(feat, feat.lower())
             cond = {"force_feature": feat}
             for i in range(60):
                 b = self.gs._play_round(_spec(crit, cond, i), rng=rng)
@@ -1149,38 +1139,44 @@ class TestRev2(unittest.TestCase):
         self.assertGreater(seen_tie, 20)
 
     # -- Mystery -------------------------------------------------------------
-    def test_mystery_is_four_criteria_with_agreed_quotas(self):
+    def test_each_choice_tier_is_its_cards(self):
         cfg = R.GameConfig()
-        sc = [m for m in cfg.bet_modes if m.name == "souls_choice"][0]
-        got = {d.criteria: d._quota for d in sc.distributions}
-        self.assertEqual(got, {"souls_choice_earth_bound": 0.40,
-                               "souls_choice_pearly_gates": 0.27,
-                               "souls_choice_river_styx": 0.27,
-                               "souls_choice_six_to_heaven": 0.06})
-
+        for tier, odds in R.CHOICE_TIERS.items():
+            sc = [m for m in cfg.bet_modes if m.name == tier][0]
+            got = {d.criteria: d._quota for d in sc.distributions}
+            want = {R.choice_criterion(tier, k): v for k, v in odds.items()}
+            if tier == "souls_choice_500":            # the top tier carries its max wins
+                want[R.choice_criterion(tier, "six_to_heaven")] -= 0.002
+                want[R.choice_criterion(tier, "wincap")] = 0.002
+            self.assertEqual(set(got), set(want))
+            for k in want:
+                self.assertAlmostEqual(got[k], want[k], places=6)
     def test_mystery_branch_forces_exact_feature(self):
         rng = random.Random(7)
-        for branch, feat in R.MYSTERY_EXPECTED_FEATURE.items():
-            crit = "souls_choice_" + branch
-            d = _dist("souls_choice", crit)
-            for i in range(120):
-                b = self.gs._play_round(_spec(crit, d.conditions, i), rng=rng)
-                self.assertEqual(b.mystery_selected_branch, branch)
-                self.assertEqual(b.triggered_feature, feat)
-                self.assertTrue(self.gs._round_satisfies(b, crit, d.conditions))
-                want = {"EARTH_BOUND": 0, "PEARLY_GATES": 5, "RIVER_STYX": 5,
-                        "SIX_TO_HEAVEN": 6}[feat]
-                self.assertEqual(b.trigger_scatters, want)
-
-    def test_mystery_miss_is_earth_bound(self):            
+        for tier, odds in R.CHOICE_TIERS.items():
+            for branch in odds:
+                crit = R.choice_criterion(tier, branch)
+                d = _dist(tier, crit)
+                for i in range(60):
+                    b = self.gs._play_round(_spec(crit, d.conditions, i), rng=rng)
+                    self.assertEqual(b.mystery_selected_branch, branch)
+                    self.assertIn(b.triggered_feature, R.MYSTERY_EXPECTED_FEATURE[branch])
+                    want = {"EARTH_BOUND": 0, "SOUL_COLLECT_3": 3, "SOUL_COLLECT_4": 4,
+                            "PEARLY_GATES": 5, "RIVER_STYX": 5,
+                            "SIX_TO_HEAVEN": 6}[b.triggered_feature]
+                    self.assertEqual(b.trigger_scatters, want)
+                    sel = [e for e in b.events if e["type"] == "mystery_selection"][0]
+                    self.assertEqual(sel["tier"], int(R.BUY_COSTS[tier]))
+                    self.assertEqual(sel["judgement"], branch == "five_judgement")
+    def test_mystery_miss_is_earth_bound(self):
         rng = random.Random(8)
-        d = _dist("souls_choice", "souls_choice_earth_bound")
-        for i in range(400):
-            b = self.gs._play_round(_spec("souls_choice_earth_bound", d.conditions, i),
-                                    rng=rng)
-            self.assertEqual(b.triggered_feature, "EARTH_BOUND")
-            self.assertEqual(b.trigger_scatters, 0)
-
+        for tier in R.CHOICE_TIERS:
+            crit = R.choice_criterion(tier, "earth_bound")
+            d = _dist(tier, crit)
+            for i in range(150):
+                b = self.gs._play_round(_spec(crit, d.conditions, i), rng=rng)
+                self.assertEqual(b.triggered_feature, "EARTH_BOUND")
+                self.assertEqual(b.trigger_scatters, 0)
     def test_mystery_planting_clears_natural_scatters(self):
         gs, rng = self.gs, random.Random(9)
         for _ in range(300):
@@ -1188,18 +1184,19 @@ class TestRev2(unittest.TestCase):
             board = gs._deal(mask, rng, R.SCAT_WEIGHTS)
             for r, c in [(9, 0), (9, 1), (9, 2), (8, 5)]:
                 board[r][c] = R.SCATTER
-            branch, feat = gs._mystery_buy(rng, board, mask)
+            branch, feat = gs._mystery_buy(rng, board, mask, tier="souls_choice_500")
             self.assertEqual(len(gs._scatter_cells(board, mask)),
-                             {"EARTH_BOUND": 0, "PEARLY_GATES": 5, "RIVER_STYX": 5,
-                              "SIX_TO_HEAVEN": 6}[feat])
+                             {"EARTH_BOUND": 0, "SOUL_COLLECT_3": 3, "SOUL_COLLECT_4": 4,
+                              "PEARLY_GATES": 5, "RIVER_STYX": 5, "SIX_TO_HEAVEN": 6}[feat])
 
     def test_mystery_without_branch_picks_by_weights(self):
-        rng, seen = random.Random(10), set()
-        for i in range(400):
-            b = self.gs._play_round(_spec("", {"mystery_buy": True}, i), rng=rng)
-            seen.add(b.mystery_selected_branch)
-        self.assertEqual(seen, set(R.MYSTERY_BRANCHES))
-
+        rng = random.Random(10)
+        for tier, odds in R.CHOICE_TIERS.items():
+            seen = set()
+            for i in range(300):
+                b = self.gs._play_round(_spec("", {"mystery_buy": True, "choice_tier": tier}, i), rng=rng)
+                seen.add(b.mystery_selected_branch)
+            self.assertEqual(seen, set(odds))
     # -- no base soul event ----------------------------------------------------
     def test_base_soul_event_is_gone(self):
         src = pathlib.Path(R.__file__).read_text()
@@ -1224,11 +1221,14 @@ class TestRev2(unittest.TestCase):
     def test_mode_names_and_costs(self):
         cfg = R.GameConfig()
         self.assertEqual([(m.name, m.cost) for m in cfg.bet_modes],
-                         [("base", 1.0), ("soul_collect_3", 20.0),
-                          ("soul_collect_4", 80.0), ("souls_choice", 100.0),
-                          ("eternal_soul_collect", 500.0), ("bonus_enhancer_3", 2.0),
-                          ("bonus_enhancer_5", 3.0)])
-
+                         [("base", 1.0), ("enhancer_3", 2.0), ("enhancer_5", 3.0),
+                          ("enhancer_7", 4.0), ("enhancer_10", 5.5), ("enhancer_max", 8.0),
+                          ("soul_link", 20.0), ("soul_tied", 80.0),
+                          ("eternal_soul_collect", 500.0), ("souls_choice_125", 125.0),
+                          ("souls_choice_250", 250.0), ("souls_choice_500", 500.0)])
+        import modes
+        self.assertEqual(modes.MODE_COST, {m.name: m.cost for m in cfg.bet_modes})
+        self.assertEqual(modes.WINCAP, R.WINCAP)
     def test_criteria_names_unique_across_modes(self):
         names = [d.criteria for m in R.GameConfig().bet_modes
                  for d in m.distributions]
@@ -1301,8 +1301,9 @@ class TestRev2(unittest.TestCase):
         rng = random.Random(seed)
         crits = [("", {}), ("pearly_gates", {"force_feature": "PEARLY_GATES"}),
                  ("eternal_soul_collect", {"force_feature": "ETERNAL_SOUL_COLLECT"}),
-                 ("souls_choice_six_to_heaven",
-                  {"mystery_buy": True, "mystery_branch": "six_to_heaven"})]
+                 ("souls_choice_500_six_to_heaven",
+                  {"mystery_buy": True, "mystery_branch": "six_to_heaven",
+                   "choice_tier": "souls_choice_500"})]
         for i in range(n):
             crit, cond = crits[i % len(crits)]
             yield self.gs._play_round(_spec(crit, cond, i), rng=rng)
@@ -1374,12 +1375,12 @@ class TestRev2(unittest.TestCase):
                            ("eternal_soul_collect_wincap", "eternal_soul_collect")):
             d = _dist(mode, crit)
             b = self.gs._play_round(_spec(crit, d.conditions), rng=rng)
-            self.assertEqual(b.payout_multiplier, 25000000)
+            self.assertEqual(b.payout_multiplier, 10000000)
 
     def test_feature_spin_events_count_matches_spins(self):
         rng = random.Random(17)
-        d = _dist("soul_collect_3", "buy_soul_collect_3")
-        b = self.gs._play_round(_spec("buy_soul_collect_3", d.conditions), rng=rng)
+        d = _dist("soul_link", "buy_soul_link")
+        b = self.gs._play_round(_spec("buy_soul_link", d.conditions), rng=rng)
         spins = [e for e in b.events if e["type"] == "featureSpin"]
         self.assertGreaterEqual(len(spins), 3)
         self.assertEqual([e["spin"] for e in spins], list(range(1, len(spins) + 1)))
@@ -1434,8 +1435,9 @@ class TestPacingRev3(unittest.TestCase):
             self.assertEqual(b.payout_multiplier, 0)
             self.assertIsNone(b.triggered_feature)
             counts[2 if b.trigger_scatters == 2 else "other"] += 1
-        # at least the planted 20% (plus natural 2-scatter boards)
-        self.assertTrue(0.08 < counts[2] / 1500 < 0.15)      # about 1 dead spin in 9
+        # revision 6: no planted two-Scatter teases, natural boards only: about 1 dead spin in 14
+        self.assertEqual(R.ZERO_TEASE_SCATTER, 0.0)
+        self.assertTrue(0.045 < counts[2] / 1500 < 0.10, counts[2] / 1500)
 
     def test_tier_validation_by_payout(self):
         b = stub_book(); b.triggered_feature = None; b.tier = "low"
@@ -1513,7 +1515,7 @@ class TestPacingRev3(unittest.TestCase):
 
     def test_buy_books_never_zero(self):
         rng = random.Random(5)
-        for crit, cost in (("buy_soul_collect_3", 3), ("buy_soul_collect_4", 4)):
+        for crit, cost in (("buy_soul_link", 3), ("buy_soul_tied", 4)):
             cond = {"force_feature": "SOUL_COLLECT_%d" % cost,
                     "starting_spins": 3 if cost == 3 else 5,
                     "trigger_scatters": cost, "grid_inherit": cost == 4}
@@ -1559,7 +1561,7 @@ class TestLateScatters(unittest.TestCase):
     def test_scheduled_late_scatters_land_after_the_opening(self):
         rng, late_books = random.Random(13), 0
         for i in range(600):
-            b = self.gs._play_round(_spec("soul_collect_3",
+            b = self.gs._play_round(_spec("soul_link",
                                           {"force_feature": "SOUL_COLLECT_3"}, i),
                                     rng=rng)
             if b.late_unmet:
@@ -1588,11 +1590,11 @@ class TestLateScatters(unittest.TestCase):
     def test_buys_and_mystery_have_no_late_landings(self):
         rng = random.Random(15)
         for i in range(200):
-            b = self.gs._play_round(_spec("buy_soul_collect_3",
+            b = self.gs._play_round(_spec("buy_soul_link",
                 {"force_feature": "SOUL_COLLECT_3"}, i), rng=rng)
             self.assertFalse(any(e["type"] == "scatterLanding"
                                  and e["context"] == "cascade" for e in b.events))
-            b = self.gs._play_round(_spec("souls_choice_earth_bound",
+            b = self.gs._play_round(_spec("souls_choice_125_earth_bound",
                 {"mystery_buy": True, "mystery_branch": "earth_bound"}, i), rng=rng)
             self.assertEqual(b.triggered_feature, "EARTH_BOUND")
 
@@ -1661,7 +1663,7 @@ class TestLateScatters(unittest.TestCase):
             crit, cond = [("zero", {"payout": 0}),
                           ("base_low", {"force_tier": "low", "min_cluster": 6,
                                         "max_cluster": 12}),
-                          ("soul_collect_4", {"force_feature": "SOUL_COLLECT_4"})][i % 3]
+                          ("soul_tied", {"force_feature": "SOUL_COLLECT_4"})][i % 3]
             b = self.gs._play_round(_spec(crit, cond, i), rng=rng)
             counts = [e["scatterCount"] for e in b.events
                       if e["type"] == "scatterLanding"]
@@ -1677,10 +1679,8 @@ class TestFeatureRules(unittest.TestCase):
     def setUp(self):
         self.gs = fresh()
 
-    def test_no_cascade_multiplier(self):
-        for w in range(10):
-            self.assertEqual(self.gs._cascade_mult(w), 1)
-
+    def test_cascade_multiplier_climbs_and_holds(self):
+        self.assertEqual([self.gs._cascade_mult(w) for w in range(8)], [1, 2, 3, 5, 8, 8, 8, 8])
     def test_earth_bound_is_the_earth_row_blue_only_three_spins(self):
         gs, rng = self.gs, random.Random(21)
         for i in range(300):
@@ -1839,15 +1839,242 @@ class TestFeatureLedBalance(unittest.TestCase):
         gs = fresh()
         self.assertEqual(gs.SOULS_PER_SPIN["SOUL_COLLECT_3"], (1, 3))
         self.assertLess(R.FEATURE_SCATTER_RATES["SOUL_COLLECT_3"], R.FEATURE_SCATTER_RATE)
-        self.assertEqual(R.BUY_COSTS["soul_collect_3"], 20.0)
+        self.assertEqual(R.BUY_COSTS["soul_link"], 20.0)
 
     def test_soul_collect_3_pays_about_its_price(self):
         gs, rng = fresh(), random.Random(11)
-        d = gs.config.bet_modes[1].distributions[0]
+        d = [m for m in gs.config.bet_modes if m.name == "soul_link"][0].distributions[0]
         pays = [gs.validated_round(_spec(d.criteria, d.conditions, i), rng=rng).payout_multiplier / 100
                 for i in range(4000)]
         mean = sum(pays) / len(pays)
         self.assertTrue(14.0 < mean < 26.0, mean)     # bought (rich Blue Souls); the optimizer sets 19.28x
+
+
+# ===========================================================================
+# REVISION 6: the wild, the cascade multiplier, the enhancer slider, Soul's Choice tiers
+# ===========================================================================
+class TestRev6(unittest.TestCase):
+    def setUp(self):
+        self.gs = fresh()
+
+    def _board(self, cells, fill="J"):
+        """A 14x7 board on the opening mask: `cells` {(r, c): symbol}, the rest a checkerboard of
+        two symbols that never cluster."""
+        mask = self.gs._initial_mask()
+        board = [[None] * 7 for _ in range(14)]
+        for r in range(14):
+            for c in range(7):
+                if mask[r][c]:
+                    board[r][c] = "Q" if (r + c) % 2 else "K"
+        for (r, c), sym in cells.items():
+            board[r][c] = sym
+        return board, mask
+
+    def test_wild_symbols_and_multipliers(self):
+        self.assertEqual(R.WILDS, {"W2": 2, "W3": 3, "W5": 5})
+        self.assertEqual(R.WILD_MULTS, (2, 3, 5))
+        self.assertTrue(R.is_wild("W3"))
+        self.assertFalse(R.is_wild(R.SCATTER))
+        self.assertFalse(R.is_wild(R.BASE_SOUL))
+        self.assertNotIn("W2", R.PAYTABLE and {s for s, _ in R.PAYTABLE})
+
+    def test_wild_completes_a_cluster(self):
+        cells = {(5, 0): "H1", (5, 1): "H1", (5, 2): "H1", (5, 3): "H1", (5, 4): "W2"}
+        board, mask = self._board(cells)
+        self.assertEqual([cl for cl in self.gs._clusters(board, mask) if cl["symbol"] == "H1"], [])
+        board[5][5] = "H1"
+        cl = [c for c in self.gs._clusters(board, mask) if c["symbol"] == "H1"]
+        self.assertEqual(len(cl), 1)
+        self.assertEqual(cl[0]["cluster_size"], 6)
+        self.assertEqual(cl[0]["wild_multiplier"], 2)
+        self.assertEqual(cl[0]["wilds"], 1)
+
+    def test_wild_multipliers_add(self):
+        cells = {(6, 0): "M1", (6, 1): "W2", (6, 2): "M1", (6, 3): "W5", (6, 4): "M1", (6, 5): "M1"}
+        board, mask = self._board(cells)
+        cl = [c for c in self.gs._clusters(board, mask) if c["symbol"] == "M1"][0]
+        self.assertEqual(cl["wild_multiplier"], 7)          # 2 + 5, not 2 x 5
+
+    def test_a_wild_joins_two_symbols_clusters(self):
+        cells = {(5, 0): "H1", (5, 1): "H1", (5, 2): "H1", (5, 3): "H1", (5, 4): "H1",
+                 (6, 4): "W3",
+                 (7, 0): "M2", (7, 1): "M2", (7, 2): "M2", (7, 3): "M2", (7, 4): "M2"}
+        board, mask = self._board(cells)
+        got = {c["symbol"]: c for c in self.gs._clusters(board, mask)}
+        self.assertIn((6, 4), got["H1"]["positions"])
+        self.assertIn((6, 4), got["M2"]["positions"])
+        self.assertEqual(got["H1"]["wild_multiplier"], 3)
+        self.assertEqual(got["M2"]["wild_multiplier"], 3)
+
+    def test_wilds_alone_never_pay(self):
+        cells = {(5, c): "W2" for c in range(6)}
+        board, mask = self._board(cells)
+        self.assertFalse(any(all(R.is_wild(board[r][c]) for r, c in cl["positions"])
+                             for cl in self.gs._clusters(board, mask)))
+
+    def test_wild_pay_is_size_x_wilds_x_cascade(self):
+        rng = random.Random(61)
+        checked = 0
+        for i in range(3000):
+            b = self.gs._play_round(_spec("", {}, i), rng=rng)
+            for e in b.events:
+                if e["type"] != "winInfo":
+                    continue
+                for w in e["wins"]:
+                    m = w["meta"]
+                    self.assertEqual(m["cascadeMultiplier"], e["cascadeMultiplier"])
+                    self.assertAlmostEqual(w["win"], round(w["rawWin"] * m["wildMultiplier"]
+                                                           * m["cascadeMultiplier"]), delta=1)
+                    checked += m["wildMultiplier"] > 1
+        self.assertGreater(checked, 5)
+
+    def test_cascade_multiplier_shows_in_events(self):
+        rng = random.Random(62)
+        seen = set()
+        for i in range(4000):
+            b = self.gs._play_round(_spec("", {}, i), rng=rng)
+            for e in b.events:
+                if e["type"] == "winInfo":
+                    self.assertEqual(e["cascadeMultiplier"], self.gs._cascade_mult(e["cascadeIndex"]))
+                    self.assertEqual(e["totalWin"], round(e["rawTotalWin"] * e["cascadeMultiplier"]))
+                    seen.add(e["cascadeMultiplier"])
+        self.assertTrue({1, 2} <= seen, seen)
+
+    def test_chain_books_climb_the_multiplier(self):
+        d = _dist("base", "base_chain")
+        rng = random.Random(72)
+        seen = set()
+        for i in range(600):
+            b = self.gs.validated_round(_spec("base_chain", d.conditions, i), rng=rng)
+            self.assertFalse(getattr(b, "criterion_unsatisfied", False))
+            self.assertIsNone(b.triggered_feature)
+            waves = [e for e in b.events if e["type"] == "winInfo"]
+            self.assertGreaterEqual(len(waves), b.chain_planned + 1)
+            seen |= {e["cascadeMultiplier"] for e in waves}
+        self.assertEqual(seen, {1, 2, 3, 5, 8})
+
+    def test_chain_only_rewrites_fresh_cells(self):
+        gs, rng = self.gs, random.Random(73)
+        for _ in range(300):
+            mask = gs._initial_mask()
+            board = gs._deal(mask, rng, R.MAIN_WEIGHTS)
+            fresh = [(5, c) for c in range(4)] + [(6, 0), (6, 1)]
+            before = [row[:] for row in board]
+            gs._plant_chain(board, mask, rng, fresh, sorted(R.LOW_SYMBOLS))
+            for r in range(14):
+                for c in range(7):
+                    if (r, c) not in fresh:
+                        self.assertEqual(board[r][c], before[r][c])
+
+    def test_wilds_land_about_one_deal_in_four(self):
+        rng = random.Random(63)
+        with_wild = 0
+        n = 4000
+        for _ in range(n):
+            mask = self.gs._initial_mask()
+            board = self.gs._deal(mask, rng, R.SCAT_WEIGHTS)
+            with_wild += any(R.is_wild(x) for row in board for x in row)
+        self.assertTrue(0.15 < with_wild / n < 0.30, with_wild / n)
+
+    def test_wilds_never_replace_scatters(self):
+        rng = random.Random(64)
+        for _ in range(20000):
+            self.assertEqual(self.gs._maybe_wild(R.SCATTER, rng), R.SCATTER)
+
+    def test_base_wild_books_have_a_wild_win(self):
+        d = _dist("base", "base_wild")
+        rng = random.Random(65)
+        for i in range(300):
+            b = self.gs.validated_round(_spec("base_wild", d.conditions, i), rng=rng)
+            self.assertFalse(getattr(b, "criterion_unsatisfied", False))
+            self.assertTrue(b.wild_win)
+            self.assertIsNone(b.triggered_feature)
+            self.assertTrue(any(w["meta"]["wildMultiplier"] > 1 for e in b.events
+                                if e["type"] == "winInfo" for w in e["wins"]))
+
+    def test_plain_tiers_have_no_wild_wins(self):
+        rng = random.Random(66)
+        for crit in ("base_tiny", "base_low", "base_mid", "base_large", "base_high"):
+            d = _dist("base", crit)
+            for i in range(120):
+                b = self.gs.validated_round(_spec(crit, d.conditions, i), rng=rng)
+                self.assertFalse(getattr(b, "wild_win", False), crit)
+
+    def test_enhancer_slider_has_five_steps(self):
+        self.assertEqual({n: k for n, (k, _c) in R.ENHANCERS.items()},
+                         {"enhancer_3": 3, "enhancer_5": 5, "enhancer_7": 7,
+                          "enhancer_10": 10, "enhancer_max": 15})
+        cfg = R.GameConfig()
+        for name in R.ENHANCERS:
+            m = [b for b in cfg.bet_modes if b.name == name][0]
+            self.assertTrue(m.is_feature)
+            self.assertFalse(m.is_buybonus)
+            crits = {R.base_criterion(d.criteria) for d in m.distributions}
+            base = {d.criteria for d in cfg.bet_modes[0].distributions}
+            self.assertEqual(crits, base)
+
+    def test_choice_wincap_opens_as_a_top_card(self):
+        d = _dist("souls_choice_500", "souls_choice_500_wincap")
+        rng = random.Random(67)
+        for i in range(6):
+            b = self.gs.validated_round(_spec("souls_choice_500_wincap", d.conditions, i), rng=rng)
+            self.assertFalse(getattr(b, "criterion_unsatisfied", False))
+            self.assertEqual(b.payout_multiplier, int(R.WINCAP * 100))
+            self.assertIn(b.mystery_selected_branch, R.CHOICE_WINCAP_BRANCHES)
+
+    def test_judgement_card_always_judges(self):
+        rng = random.Random(68)
+        for tier in ("souls_choice_250", "souls_choice_500"):
+            crit = R.choice_criterion(tier, "five_judgement")
+            d = _dist(tier, crit)
+            for i in range(80):
+                b = self.gs.validated_round(_spec(crit, d.conditions, i), rng=rng)
+                self.assertFalse(getattr(b, "criterion_unsatisfied", False))
+                self.assertTrue(any(e["type"] == "judgement" for e in b.events))
+
+    def test_profiles_stay_inside_their_round(self):
+        d = _dist("souls_choice_125", "souls_choice_125_soul_link")
+        self.assertTrue(d.conditions["profile"])
+        rng = random.Random(69)
+        self.gs._play_round(_spec("souls_choice_125_soul_link", d.conditions, 1), rng=rng)
+        self.assertEqual(self.gs._hot_profile, {})
+        self.assertIsNone(self.gs._hot("blue_tilt"))
+
+    def test_richer_cards_pay_more(self):
+        """The same feature pays more where its price asks for it (Soul's Choice)."""
+        rng = random.Random(70)
+
+        def mean_of(mode, crit, n=1500):
+            d = _dist(mode, crit)
+            return sum(self.gs.validated_round(_spec(crit, d.conditions, i), rng=rng).payout_multiplier
+                       for i in range(n)) / n / 100
+        plain = mean_of("base", "soul_link")
+        rich = mean_of("souls_choice_125", "souls_choice_125_soul_link")
+        self.assertGreater(rich, 3 * plain)
+
+    def test_tilt(self):
+        self.assertEqual(R._tilt([1, 1, 1], 1.0), [1, 1, 1])
+        self.assertEqual(R._tilt([1, 1, 1], 2.0), [1, 2, 4])
+
+    def test_mode_names_are_social_safe(self):
+        restricted = ("buy", "bet", "pay", "purchase", "wager", "cash", "bonus")
+        for m in R.GameConfig().bet_modes:
+            for word in restricted:
+                self.assertNotIn(word, m.name, m.name)
+
+    def test_board_snapshots_carry_wilds(self):
+        rng = random.Random(71)
+        seen = False
+        for i in range(500):
+            b = self.gs._play_round(_spec("", {}, i), rng=rng)
+            for e in b.events:
+                if e["type"] in ("reveal", "cascade"):
+                    for row in e["board"]:
+                        for x in row:
+                            self.assertTrue(x is None or x in R.ALL_PAYING or x in R.WILDS
+                                            or x in (R.SCATTER, R.BASE_SOUL), x)
+                            seen |= x in R.WILDS
+        self.assertTrue(seen)
 
 
 if __name__ == "__main__":

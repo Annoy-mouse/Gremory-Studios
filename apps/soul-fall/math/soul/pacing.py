@@ -6,6 +6,10 @@ Pacing report from the OPTIMIZED lookup tables (and the base books).
 Shows, per mode, how often each win size is hit, the hit rate, and (base mode)
 how many dead spins are teases (exactly 2 Scatters on the board).
 """
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modes import MODE_COST  # noqa: E402
 import csv, io, json, os
 try:
     import zstandard
@@ -13,9 +17,7 @@ except ImportError:                                    # pragma: no cover
     zstandard = None
 
 BASE = os.path.join("games", "soul", "library", "publish_files")
-COST = {"base": 1, "soul_collect_3": 20, "soul_collect_4": 80,
-        "souls_choice": 100, "eternal_soul_collect": 500,
-        "bonus_enhancer_3": 2, "bonus_enhancer_5": 3}
+COST = MODE_COST
 EDGES = [0.0, 1.0, 2.0, 5.0, 20.0, 100.0, 1000.0, float("inf")]
 NAMES = ["under 1x", "1x - 2x", "2x - 5x", "5x - 20x", "20x - 100x",
          "100x - 1,000x", "1,000x and up"]

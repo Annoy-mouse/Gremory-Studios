@@ -1,10 +1,11 @@
-﻿"""How often do late Scatters really show up (weighted by the optimizer)."""
+"""How often do late Scatters really show up (weighted by the optimizer)."""
 import csv, json, os
 import zstandard
 
 BASE = os.path.join("games", "soul", "library", "publish_files")
-MODES = ["base", "soul_collect_3", "soul_collect_4", "souls_choice", "eternal_soul_collect",
-         "bonus_enhancer_3", "bonus_enhancer_5"]
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modes import MODES  # noqa: E402
 
 
 def weights(mode):

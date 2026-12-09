@@ -1,7 +1,10 @@
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modes import MODE_COST  # noqa: E402
 import csv, json, sys
 base = "games/soul/library"
-COST = {"base": 1, "soul_collect_3": 20, "soul_collect_4": 80, "souls_choice": 100, "eternal_soul_collect": 500,
-        "bonus_enhancer_3": 2, "bonus_enhancer_5": 3}
+COST = MODE_COST
 for mode, cost in COST.items():
     rows = []
     with open(f"{base}/publish_files/lookUpTable_{mode}_0.csv") as f:
