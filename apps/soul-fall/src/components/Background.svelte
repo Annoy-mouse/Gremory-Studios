@@ -1,10 +1,11 @@
 <script lang="ts">
 	// The backgrounds, always covering the screen without stretching (scaled to cover, cropped at the
 	// edges).
-	//   Base game: Jessica's Heaven light pouring down at the top, dark Earth in the middle, Hell's fire
-	//     at the bottom (art/background/soul_base_background.kra). On a phone it stands upright behind
-	//     the upright board. On a wide screen the board lies sideways (Heaven on the left, Hell on the
-	//     right), so the picture turns a quarter turn the same way and Heaven stays behind Heaven.
+	//   Base game: the loading screen's backdrop (cover.backdrop: Heaven's halls on the left, the portal
+	//     in the middle, Hell on the right, softly blurred so it never competes with the symbols), upright
+	//     and scaled to cover (Jessica, 2026-12-10). On a wide screen Heaven sits behind the Angel and
+	//     Heaven's side of the board, Hell behind the Demon. (It replaced the tall Heaven-over-Hell
+	//     painting, art/background/soul_base_background.kra, which had to lie sideways on wide screens.)
 	//   Heaven's features (Pearly Gates, Six to Heaven): Heaven's picture, the gates in the clouds, fills
 	//     the screen upright (the wide version on a wide screen).
 	//   River Styx: Hell's picture, the lava fields, fills the screen upright.
@@ -17,7 +18,7 @@
 	import { getContext } from '../game/context';
 	import { hasArt } from '../game/dropInArt';
 
-	const BASE_RATIO = 1440 / 2935; // the base picture's width / height
+	const BASE_RATIO = 2048 / 1152; // the base picture's width / height (cover_backdrop.jpg)
 	// the feature pictures' own sizes (width / height)
 	const SIZES = {
 		'zone.heaven': 1536 / 1792,
@@ -28,15 +29,11 @@
 	const context = getContext();
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	const inFeature = $derived(context.stateGame.gameType === 'freegame');
-	const sideways = $derived(context.stateGameDerived.portal());
 	const wide = $derived(canvas.width > canvas.height);
 
-	// the base picture's own width and height (before turning), scaled so it covers the screen
+	// the base picture, upright, scaled so it covers the screen
 	const baseSize = $derived.by(() => {
-		// on screen, a turned picture is as wide as it is tall and as tall as it is wide
-		const screenW = sideways ? canvas.height : canvas.width;
-		const screenH = sideways ? canvas.width : canvas.height;
-		const height = Math.max(screenH, screenW / BASE_RATIO);
+		const height = Math.max(canvas.height, canvas.width / BASE_RATIO);
 		return { width: height * BASE_RATIO, height };
 	});
 
@@ -67,13 +64,12 @@
 <Rectangle {...canvas} backgroundColor={0x07050d} zIndex={-3} />
 
 <Sprite
-	key="background"
+	key="cover.backdrop"
 	anchor={0.5}
 	x={canvas.width / 2}
 	y={canvas.height / 2}
 	width={baseSize.width}
 	height={baseSize.height}
-	rotation={sideways ? -Math.PI / 2 : 0}
 	alpha={(inFeature ? 0.6 : 0.9) * (1 - featureShown.current)}
 	zIndex={-2}
 />
