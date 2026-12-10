@@ -15,9 +15,8 @@
 	// flung off (fogGust.svelte.ts, drawn above the symbols by FogGust.svelte). On the ladder climb
 	// (`gustAt`) the blast is harder and the puffs go further.
 	//
-	// How it is built: Jessica's fog tiles (assets/fogtiles), one over every cell of the zone and a little
-	// past the board's sides: a swirl of cloud on each Heaven cell and the same swirls burnt ember-red on each Hell cell,
-	// each a bit bigger than its cell and turned at random so neighbours overlap with no seams, over a flat
+	// How it is built: Jessica's fog sprites (assets/fogtiles), a little past the board's sides: a bank of cloud
+	// puffs over Heaven and smoke plumes over Hell (cloudsOf / smokeOf below), overlapping, over a flat
 	// backing in the tiles' colour. At rest it moves slowly (Jessica, 2026-12-10): Heaven's clouds drift and
 	// billow, Hell's smoke swirls (`drift` below). One small black-and-white
 	// picture of the board, drawn here in code, masks it: white = fog, black = open. Each cell's hole is a
@@ -197,7 +196,7 @@
 	const ZONES = {
 		heaven: { rows: [0, EARTH_ROW] as const, back: 0xc9bfdc, tint: 0xffffff },
 		// Hell: the same swirls, burnt to ember-red smoke, so the two veils read as one set
-		hell: { rows: [EARTH_ROW, ROWS - 1] as const, back: 0x220e0b, tint: 0x7a4036 },
+		hell: { rows: [EARTH_ROW, ROWS - 1] as const, back: 0x5a2014, tint: 0xffffff },
 	};
 	type Tile = {
 		x: number;
@@ -209,26 +208,6 @@
 		phase: number;
 		dir: number;
 		size?: number; // in cells (default TILE)
-	};
-	const tilesOf = (zone: keyof typeof ZONES): Tile[] => {
-		const z = ZONES[zone];
-		const out: Tile[] = [];
-		for (let row = z.rows[0]; row <= z.rows[1]; row++)
-			for (let c = -Math.ceil(SIDE); c < OPEN_COLS + Math.ceil(SIDE); c++) {
-				const r = seed(c + 11, row + (zone === 'hell' ? 31 : 0));
-				out.push({
-					x: x0 + (SIDE + c + 0.5) * S,
-					y: (row + 0.5) * S,
-					key: `fogtile.heaven.${Math.floor(r * 6) % 6}`,
-					tint: z.tint,
-					rotation: Math.floor(seed(row + 5, c + 17) * 4) * (Math.PI / 2) + (r - 0.5) * 0.3,
-					flip: seed(c + 3, row + 9) < 0.5 ? -1 : 1,
-					phase: seed(c + 23, row + 41) * Math.PI * 2,
-					// neighbouring smoke tiles turn opposite ways, so it reads as eddies
-					dir: (row + c) % 2 ? 1 : -1,
-				});
-			}
-		return out;
 	};
 	// Heaven is a bank of Jessica's cloud puffs (fogtile.puff.*, heaven_puff_1..5), not the swirl tiles
 	// (Jessica, 2026-12-10): two layers, two puffs per cell each, upright (only mirrored), the back layer
@@ -256,11 +235,36 @@
 				}
 		return out.sort((a, b) => a.layer - b.layer || a.y - b.y);
 	};
-	const TILES = { heaven: cloudsOf(), hell: tilesOf('hell') };
+	// Hell is Jessica's smoke plumes (fogtile.hell.*, hell_smoke_1..5) the same way (Jessica, 2026-12-10):
+	// two layers of upright plumes, closer together than the clouds (they are narrower), the back layer
+	// darker. The flat dark backing shows between them like the depths of the smoke.
+	const smokeOf = (): Tile[] => {
+		const z = ZONES.hell;
+		const out: (Tile & { layer: number })[] = [];
+		for (let layer = 0; layer < 2; layer++)
+			for (let row = z.rows[0]; row <= z.rows[1]; row++)
+				for (let c = -Math.ceil(SIDE) - 1; c < OPEN_COLS + Math.ceil(SIDE) + 1; c += 1.1) {
+					const r = (i: number) => seed(Math.round(c * 10) * 7 + i + layer * 211, row * 5 + i * 17 + 91);
+					out.push({
+						layer,
+						x: x0 + (SIDE + c + 0.5 + (layer ? 0.55 : 0) + (r(1) - 0.5) * 0.4) * S,
+						y: (row + 0.5 + (r(2) - 0.5) * 0.4) * S,
+						key: `fogtile.hell.${Math.floor(r(3) * 5) % 5}`,
+						tint: layer === 0 ? 0xc8a8a0 : 0xffffff,
+						rotation: (r(4) - 0.5) * 0.12,
+						flip: r(5) < 0.5 ? -1 : 1,
+						phase: r(6) * Math.PI * 2,
+						dir: (row + Math.round(c)) % 2 ? 1 : -1,
+						size: layer === 0 ? 2.8 + r(7) * 0.6 : 2.3 + r(7) * 0.6,
+					});
+				}
+		return out.sort((a, b) => a.layer - b.layer || a.y - b.y);
+	};
+	const TILES = { heaven: cloudsOf(), hell: smokeOf() };
 
 	// --- the slow movement at rest ------------------------------------------------------------------
 	// Heaven: clouds drift sideways and back, rise and sink a little and swell, each on its own timing.
-	// Hell: smoke turns slowly back and forth (neighbours the other way) and wanders in small circles.
+	// Hell: smoke plumes lean slowly back and forth (neighbours the other way) and wander in small circles.
 	// Tiles overlap by 40%, so these small moves never open a gap (the backing fills behind anyway).
 	let now = $state(performance.now());
 	const drift = (t: Tile, which: keyof typeof ZONES) => {
@@ -278,7 +282,7 @@
 		return {
 			x: t.x + Math.cos(a) * S * 0.05,
 			y: t.y + Math.sin(a) * S * 0.05,
-			rotation: t.rotation + t.dir * Math.sin(s * 0.09 + t.phase) * 0.22,
+			rotation: t.rotation + t.dir * Math.sin(s * 0.09 + t.phase) * 0.07,
 			scale: 1 + Math.sin(s * 0.2 + t.phase) * 0.03,
 		};
 	};
@@ -343,7 +347,7 @@
 			y={d.y}
 			width={S * (t.size ?? TILE) * t.flip * d.scale}
 			height={S * (t.size ?? TILE) * d.scale}
-			rotation={d.rotation + (which === 'heaven' ? context.stateGameDerived.uprightTurn() : 0)}
+			rotation={d.rotation + context.stateGameDerived.uprightTurn()}
 			tint={t.tint}
 		/>
 	{/each}
