@@ -4,19 +4,23 @@ It speaks the same API as Stake Engine's RGS (math-sdk/docs/rgs_docs/RGS.md), so
 exactly as it will talk to Stake:
     POST /wallet/authenticate   POST /wallet/balance   POST /wallet/play   POST /wallet/end-round
     POST /bet/event             GET  /bet/replay/{game}/{version}/{mode}/{event}
-Rounds are real books from math/soul/library/publish_files, picked by their published weights, so the
-game plays the same outcomes (and RTP) Stake will serve. This is a development tool only; Stake runs the real RGS.
+Rounds are real books from the published math, picked by their published weights, so the game plays the same
+outcomes (and RTP) Stake will serve. This is a development tool only; Stake runs the real RGS.
 
-Run (from apps/soul-fall, with the math SDK's Python):
-    math-sdk\\env\\Scripts\\python.exe scripts\\local_rgs.py
+The math is read from math/publish_files (the committed copy, through Git LFS: run `git lfs pull` once) or, if
+that is missing, from math/soul/library/publish_files (a fresh run of the math SDK). --math picks another folder.
+
+Run (from apps/soul-fall; any Python 3 with `pip install zstandard`), or double-click start-dev.bat:
+    python scripts\\local_rgs.py
 Then open the game (pnpm.cmd run dev --filter=soul-fall) at:
     http://localhost:3002/?sessionID=local&rgs_url=localhost:7081&lang=en&device=desktop
 The game always calls the RGS over HTTPS (Stake requires it). In development builds only, the game turns
 https://localhost RGS calls into http://localhost (src/game/devLocalRgs.ts), so the plain-HTTP port needs no
-certificate. An HTTPS port with a self-signed localhost certificate also runs, for tools that need HTTPS.
+certificate. An HTTPS port with a self-signed localhost certificate also runs, for tools that need HTTPS; it is
+skipped (with a note) when openssl is not installed.
 
 Options:  --port 7081 (HTTP)  --tls-port 7444 (HTTPS, 0 = off)  --balance 1000  --currency USD
-          --sample 5000 (rounds cached per mode)  --rebuild
+          --sample 5000 (rounds cached per mode)  --rebuild  --math <folder with index.json>
 State is per sessionID and lives in memory. Every page load (authenticate) resets the balance to --balance, unless
 a round is still open: then balance and round are kept, so the game can offer Resume / Skip to result.
 """
@@ -39,7 +43,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import zstandard
 
 APP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PUBLISH = os.path.join(APP, "math", "soul", "library", "publish_files")
+COMMITTED = os.path.join(APP, "math", "publish_files")              # committed copy (Git LFS)
+GENERATED = os.path.join(APP, "math", "soul", "library", "publish_files")  # fresh math SDK run
+PUBLISH = COMMITTED if os.path.exists(os.path.join(COMMITTED, "index.json")) else GENERATED
 CACHE = os.path.join(APP, "math", "soul", "library", "local_rgs")
 UNIT = 1_000_000  # Stake amounts: 6 decimal places
 
@@ -79,8 +85,26 @@ def build_cache(mode, info, sample, rng):
                     break
     os.makedirs(CACHE, exist_ok=True)
     with open(os.path.join(CACHE, f"{mode}.json"), "w", encoding="utf-8") as f:
-        json.dump({"picks": picks, "books": books}, f, separators=(",", ":"))
+        json.dump({"source": source_id(info), "picks": picks, "books": books}, f, separators=(",", ":"))
     return picks, {int(k): v for k, v in books.items()}
+
+
+def source_id(info):
+    """Which published math a cache was drawn from: the folder and its lookup table's size."""
+    weights = os.path.join(PUBLISH, info["weights"])
+    return f"{os.path.abspath(PUBLISH)}|{os.path.getsize(weights)}"
+
+
+def check_math():
+    """Stop with a clear message if the math is missing or is still Git LFS pointer files."""
+    if not os.path.exists(os.path.join(PUBLISH, "index.json")):
+        sys.exit(f"No published math in {PUBLISH}.\nRun `git lfs install` and `git lfs pull` in the repo (math/README.md).")
+    for name in os.listdir(PUBLISH):
+        if name.endswith((".zst", ".csv")):
+            with open(os.path.join(PUBLISH, name), "rb") as f:
+                if f.read(40).startswith(b"version https://git-lfs"):
+                    sys.exit(f"The math in {PUBLISH} is still Git LFS pointer files.\n"
+                             "Install Git LFS (https://git-lfs.com), then run `git lfs install` and `git lfs pull` in the repo.")
 
 
 def load_books(sample, rebuild):
@@ -89,9 +113,13 @@ def load_books(sample, rebuild):
     out = {}
     for mode, info in modes.items():
         path = os.path.join(CACHE, f"{mode}.json")
+        data = None
         if os.path.exists(path) and not rebuild and os.path.getmtime(path) > os.path.getmtime(os.path.join(PUBLISH, info["weights"])):
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
+            if data.get("source") != source_id(info):
+                data = None  # cached from another copy of the math
+        if data:
             picks, books = data["picks"], {int(k): v for k, v in data["books"].items()}
         else:
             t0 = time.time()
@@ -274,16 +302,25 @@ def main():
     ap.add_argument("--currency", default="USD")
     ap.add_argument("--sample", type=int, default=5000, help="rounds drawn by weight and cached per mode")
     ap.add_argument("--rebuild", action="store_true", help="redraw the cached rounds")
+    ap.add_argument("--math", help="folder with the published math (index.json); default math/publish_files")
     args = ap.parse_args()
-    if not os.path.exists(os.path.join(PUBLISH, "index.json")):
-        sys.exit(f"No published math in {PUBLISH}. Run the math first (README-MATH.md).")
-    print("Soul Fall local RGS: loading rounds from the published math ...", flush=True)
+    global PUBLISH
+    if args.math:
+        PUBLISH = os.path.abspath(args.math)
+    check_math()
+    print(f"Soul Fall local RGS: loading rounds from {os.path.relpath(PUBLISH, APP)} ...", flush=True)
     books = load_books(args.sample, args.rebuild)
     handler = make_handler(books, Sessions(args.balance, args.currency))  # one wallet shared by both ports
     if args.tls_port:
+        try:
+            cert = certificate()
+        except (OSError, subprocess.CalledProcessError) as e:
+            print(f"  (no HTTPS port: could not make a localhost certificate with openssl: {e}. The game only needs HTTP.)", flush=True)
+            args.tls_port = 0
+    if args.tls_port:
         tls = ThreadingHTTPServer(("127.0.0.1", args.tls_port), handler)
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        ctx.load_cert_chain(*certificate())
+        ctx.load_cert_chain(*cert)
         tls.socket = ctx.wrap_socket(tls.socket, server_side=True)
         threading.Thread(target=tls.serve_forever, daemon=True).start()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)

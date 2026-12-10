@@ -79,6 +79,10 @@ The final files land in `math/soul/library/publish_files/` (`index.json`, `books
 modes (revision 6): base, enhancer_3, enhancer_5, enhancer_7, enhancer_10, enhancer_max, soul_link, soul_tied,
 eternal_soul_collect, souls_choice_125, souls_choice_250, souls_choice_500. Every file is under 100 MB.
 
+A copy of the released files is committed in `math/publish_files/` (books and lookup tables through Git LFS; see
+[FINAL.md](FINAL.md) for checksums). The local RGS reads that copy first. After a new math run, copy the folder over it
+and update the checksums in FINAL.md.
+
 Check them with `python scripts/verify_rtp.py math/soul/library/publish_files` (from `apps/soul-fall`; exact
 RTP per mode, a 10M-spin simulation, and every book's payout against the lookup table).
 
