@@ -39,6 +39,10 @@
 
 	const symbol = $derived(String(props.symbolInfo.assetKey).replace(/^symbol\./, ''));
 	const kind = $derived(fxKindOf(symbol));
+	// the whip's pose frames (fx.whip.0-5): Jessica's sheet of the ornate whip, each pose pinned at the
+	// handle's ring so the handle holds still while the lash moves
+	const WHIP_POSES = true;
+	const TAIL = { x: 0.305, y: 0.147 };
 	const W = $derived(SYMBOL_SIZE * props.symbolInfo.sizeRatios.width);
 	const H = $derived(SYMBOL_SIZE * props.symbolInfo.sizeRatios.height);
 
@@ -206,9 +210,12 @@
 	const lash = async () => {
 		// the whip: coil, draw back, snap straight, the crack at the tip and its ring, curl back, rest.
 		// The poses are Jessica's whip sheet (fx.whip.0-5); fx.whip.2 is the symbol's own pose.
-		face = 'fx.whip.0';
-		await wait(90);
-		face = 'fx.whip.3';
+		// the pose frames come from the whip sheet (WHIP_POSES)
+		if (WHIP_POSES) {
+			face = 'fx.whip.0';
+			await wait(90);
+			face = 'fx.whip.3';
+		}
 		await Promise.all([
 			tilt.set(-0.26, { duration: ms(170), easing: quadInOut }),
 			squashX.set(0.93, { duration: ms(170), easing: quadInOut }),
@@ -219,17 +226,21 @@
 			squashX.set(1.06, { duration: ms(70), easing: cubicIn }),
 			lift.set(-0.04, { duration: ms(70), easing: cubicIn }),
 		]);
-		face = 'fx.whip.4';
+		if (WHIP_POSES) face = 'fx.whip.4';
 		crack.set(0, { duration: 0 });
 		void crack.set(1, { duration: ms(420), easing: cubicOut });
 		flash.set(1, { duration: 0 });
 		void flash.set(0, { duration: ms(300), easing: cubicOut });
-		await wait(70);
-		face = 'fx.whip.5';
+		if (WHIP_POSES) {
+			await wait(70);
+			face = 'fx.whip.5';
+		}
 		for (const t of [-0.08, 0.06, -0.03, 0]) await tilt.set(t, { duration: ms(55) });
-		face = 'fx.whip.1';
-		await wait(80);
-		face = undefined;
+		if (WHIP_POSES) {
+			face = 'fx.whip.1';
+			await wait(80);
+			face = undefined;
+		}
 		await Promise.all([
 			squashX.set(1, { duration: ms(220), easing: backOut }),
 			lift.set(0, { duration: ms(220), easing: backOut }),
@@ -342,9 +353,10 @@
 
 	const tipY = $derived(-H * 0.46); // the sword's tip
 	// the whip's tip: out to the upper right, where it cracks
-	// the lash's tip in the straight pose (fx.whip.4), measured from the art
-	const crackX = $derived(W * 0.62);
-	const crackY = $derived(-H * 0.36);
+	// where the whip cracks: the lash's tip in the straight pose (fx.whip.4) when the pose frames play,
+	// otherwise the forked tail of the resting whip (measured from the art)
+	const crackX = $derived(WHIP_POSES ? W * 0.48 : W * TAIL.x);
+	const crackY = $derived(WHIP_POSES ? -H * 0.36 : H * TAIL.y);
 </script>
 
 <!-- always present (hidden when unused) so it stays behind the picture -->
@@ -450,7 +462,7 @@
 		draw={(g) => {
 			const line = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65;
 			g.moveTo(0, -H * 0.22)
-				.quadraticCurveTo(W * 0.3, -H * 0.55, crackX, crackY)
+				.quadraticCurveTo(W * 0.2, -H * 0.45, crackX, crackY)
 				.stroke({ color: fxLight.M1, alpha: 0.85 * line, width: SYMBOL_SIZE * 0.035 });
 			g.circle(crackX, crackY, SYMBOL_SIZE * (0.08 + 0.5 * k)).stroke({
 				color: 0xffd0a0,
