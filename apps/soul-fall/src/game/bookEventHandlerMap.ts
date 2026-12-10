@@ -429,6 +429,13 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.anticipation = 0; // the wait is over
 		eventEmitter.broadcast({ type: 'boardOmen' });
 		eventEmitter.broadcast({ type: 'boardFlash', strength: 0.8 });
+		// whose feature it is: Heaven's makes the Angel smile and the Demon sulk, Hell's the other way
+		const f = bookEvent.feature;
+		eventEmitter.broadcast({
+			type: 'characterVerdict',
+			winner:
+				f === 'PEARLY_GATES' || f === 'SIX_TO_HEAVEN' ? 'angel' : f === 'RIVER_STYX' ? 'demon' : 'both',
+		});
 		// the Scatters that won it celebrate together, and the moment is let to land
 		const scatters = scatterCells();
 		if (scatters.length) {

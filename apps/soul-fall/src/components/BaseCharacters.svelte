@@ -6,6 +6,8 @@
 		| { type: 'characterCheer'; who: 'angel' | 'demon' | 'both'; big?: boolean }
 		// the first Scatter of a round has landed: both start up for a moment
 		| { type: 'characterAlert' }
+		// a feature was won: the winning side smiles, the other sulks ('both': both smile)
+		| { type: 'characterVerdict'; winner: 'angel' | 'demon' | 'both' }
 		// River Styx: the Demon cracks her whip (DemonWhip.svelte)
 		| { type: 'demonCrack' };
 </script>
@@ -67,12 +69,18 @@
 	// the first Scatter down is their first anticipation moment: both start up (the 'land' pose: wings
 	// snap up, eyes blaze, a shout from him, a laugh from her), then settle; the second turns them tense
 	let alertUntil = $state(0);
+	let verdict = $state<{ winner: 'angel' | 'demon' | 'both'; until: number }>({ winner: 'both', until: 0 });
+	const moodOf = (who: 'angel' | 'demon') =>
+		now < verdict.until ? (verdict.winner === who || verdict.winner === 'both' ? 'happy' : 'sad') : undefined;
 	context.eventEmitter.subscribeOnMount({
 		winUpdate: (e) => {
 			if (e.winLevelData.type === 'big') bigWinShowing = true;
 		},
 		winHide: () => {
 			bigWinShowing = false;
+		},
+		characterVerdict: (e) => {
+			verdict = { winner: e.winner, until: performance.now() + 4000 };
 		},
 		characterAlert: () => {
 			alertUntil = performance.now() + 1100;
@@ -102,11 +110,11 @@
 
 {#if fade.current > 0.01}
 	<MainContainer>
-		<AngelRig mode={angelMode} alpha={fade.current} {...place('angel')} />
+		<AngelRig mode={angelMode} mood={moodOf('angel')} alpha={fade.current} {...place('angel')} />
 		{#if styx}
 			<DemonWhip alpha={fade.current} {...place('demon')} />
 		{:else}
-			<DemonRig mode={demonMode} alpha={fade.current} {...place('demon')} />
+			<DemonRig mode={demonMode} mood={moodOf('demon')} alpha={fade.current} {...place('demon')} />
 		{/if}
 	</MainContainer>
 {/if}

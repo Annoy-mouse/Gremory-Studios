@@ -20,6 +20,7 @@
 	import { stateBet } from 'state-shared';
 
 	import { ANGEL_CANVAS, ANGEL_PIECES, type AngelPiece } from '../game/angelRig';
+	import { ANGEL_FACES, type RigFace } from '../game/rigFaces';
 
 	type Props = {
 		x?: number;
@@ -28,6 +29,8 @@
 		height: number;
 		mode?: AngelMode;
 		alpha?: number;
+		/** overrides the face: happy when his side wins the moment, sad when it goes to Hell */
+		mood?: 'happy' | 'sad';
 		/** land only: called when the shout has played */
 		oncomplete?: () => void;
 	};
@@ -140,7 +143,30 @@
 						: 0.035 * Math.sin(clock * 0.9),
 	);
 
-	// face patches
+	// his face: one of Jessica's four expression heads (rigFaces.ts), by moment.
+	//   rest: stern. A shout (land, the first Scatter): shouting. Tense (2 Scatters): a shout as they land,
+	//   then a confident half smile while he waits. A near miss: sad. Presenting a soul, a big win: smiling.
+	const expr = $derived<RigFace>(
+		props.mood === 'happy'
+			? 'exprSmile'
+			: props.mood === 'sad'
+				? 'exprSad'
+				: mode === 'land'
+					? t < 800
+						? 'exprShout'
+						: 'exprStern'
+					: mode === 'tense'
+						? t < 700
+							? 'exprShout'
+							: 'exprSmile'
+						: mode === 'miss'
+							? 'exprSad'
+							: mode === 'claim' || mode === 'bigWin'
+								? 'exprSmile'
+								: 'exprStern',
+	);
+
+	// face patches (painted for the old head; unused with the expression heads)
 	// tense: lips parted in awe, held, as the third Scatter is awaited
 	const mouthHalf = $derived(
 		(mode === 'land' && (between(0, 90) || between(750, 860))) ||
@@ -212,19 +238,7 @@
 	<Container y={-6 * breath}>
 		<!-- head sits behind the body: the collar covers the neck when it tilts -->
 		<Container x={NECK.x} y={NECK.y} pivot={NECK} rotation={headTilt}>
-			<Sprite key="angel.head" x={P('head').x} y={P('head').y} />
-			{#if blinking}
-				<Sprite key="angel.faceBlink" x={P('faceBlink').x} y={P('faceBlink').y} />
-			{/if}
-			{#if mouthHalf}
-				<Sprite key="angel.faceMouthHalf" x={P('faceMouthHalf').x} y={P('faceMouthHalf').y} />
-			{/if}
-			{#if shout}
-				<Sprite key="angel.faceShout" x={P('faceShout').x} y={P('faceShout').y} />
-			{/if}
-			{#if blaze > 0}
-				<Sprite key="angel.faceBlaze" x={P('faceBlaze').x} y={P('faceBlaze').y} alpha={blaze} />
-			{/if}
+			<Sprite key="angel.{expr}" x={ANGEL_FACES[expr].x} y={ANGEL_FACES[expr].y} />
 			{#if haloIn > 0}
 				<Sprite
 					key="angel.halo"

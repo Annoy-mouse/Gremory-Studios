@@ -3,6 +3,7 @@ import { symbolArt } from './symbolArt';
 import { dropInArt } from './dropInArt';
 import { angelArt } from './angelRig';
 import { demonArt } from './demonRig';
+import { rigFaceArt } from './rigFaces';
 import { symbolFxArt } from './symbolFx';
 
 // Sharp at any size: every picture gets mipmaps (smaller copies made once on load), so art painted
@@ -203,6 +204,8 @@ export default {
 	...angelArt,
 	// the Demon's full-body rig (DemonRig.svelte), built by art/demon/build_demon.py
 	...demonArt,
+	// Jessica's expression heads for both rigs (art/faces/build_faces.py)
+	...rigFaceArt,
 	// the Demon with her whip (Jessica's full-body art): she takes her rig's place in River Styx
 	'character.demonWhip': {
 		type: 'sprite',

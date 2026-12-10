@@ -19,6 +19,7 @@
 	import { stateBet } from 'state-shared';
 
 	import { DEMON_CANVAS, DEMON_PIECES, type DemonPiece } from '../game/demonRig';
+	import { DEMON_FACES, type RigFace } from '../game/rigFaces';
 
 	type Props = {
 		x?: number;
@@ -29,6 +30,8 @@
 		alpha?: number;
 		/** land only: called when the laugh has played */
 		oncomplete?: () => void;
+		/** overrides the face: happy when her side wins the moment, sad when it goes to Heaven */
+		mood?: 'happy' | 'sad';
 	};
 	const props: Props = $props();
 	const mode = $derived(props.mode ?? 'idle');
@@ -140,6 +143,26 @@
 	);
 
 	// face patches
+	// her face: one of Jessica's four expression heads (rigFaces.ts), by moment.
+	//   rest: cool and unsmiling. A shout (land, the first Scatter): snarling. Tense: a wicked grin that
+	//   breaks into a snarl of a laugh every couple of seconds. A near miss: she gloats (laughs, then grins).
+	//   Presenting hellfire, a big win: grinning and laughing in turns.
+	const expr = $derived<RigFace>(
+		props.mood === 'happy'
+			? 'exprSmile'
+			: props.mood === 'sad'
+				? 'exprSad'
+				: mode === 'land'
+					? t < 800
+						? 'exprShout'
+						: 'exprStern'
+					: laugh
+						? 'exprShout'
+						: halfGrin || mode === 'bigWin' || mode === 'claim'
+							? 'exprSmile'
+							: 'exprStern',
+	);
+
 	// tense: a hungry half grin that breaks into a short laugh every couple of seconds
 	const tenseLaugh = $derived(mode === 'tense' && (t / 1900) % 1 > 0.72);
 	const laugh = $derived(
@@ -216,18 +239,7 @@
 	<Container y={-6 * breath}>
 		<!-- head behind the body: her collar covers the neck when it tilts -->
 		<Container x={NECK.x} y={NECK.y} pivot={NECK} rotation={headTilt}>
-			<Sprite key="demon.head" x={P('head').x} y={P('head').y} />
-			{#if blinking}
-				<Sprite key="demon.faceBlink" x={P('faceBlink').x} y={P('faceBlink').y} />
-			{/if}
-			{#if laugh}
-				<Sprite key="demon.faceLaugh" x={P('faceLaugh').x} y={P('faceLaugh').y} />
-			{:else if halfGrin}
-				<Sprite key="demon.faceHalfGrin" x={P('faceHalfGrin').x} y={P('faceHalfGrin').y} />
-			{/if}
-			{#if blaze > 0}
-				<Sprite key="demon.faceBlaze" x={P('faceBlaze').x} y={P('faceBlaze').y} alpha={blaze} />
-			{/if}
+			<Sprite key="demon.{expr}" x={DEMON_FACES[expr].x} y={DEMON_FACES[expr].y} />
 			{#if crownIn > 0}
 				<Sprite
 					key="demon.crown"
