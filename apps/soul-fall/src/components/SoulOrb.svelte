@@ -203,6 +203,11 @@
 	const tier6 = $derived(
 		props.soul.hidden ? 1 : SOUL_TIERS.filter((edge) => (props.soul.value ?? 0) >= edge).length,
 	);
+	// the Blue Soul flames are painted off-centre (right of and above their picture's middle), so
+	// they're pinned on where the flame really is, to sit centred round the figure (Jessica, 2026-12-10)
+	const glowAnchor = $derived(
+		props.soul.orb !== 'BLUE' ? 0.5 : tier6 === 5 ? { x: 0.605, y: 0.445 } : { x: 0.575, y: 0.47 },
+	);
 	// a man or a woman, chosen when the soul appears
 	const sex = Math.random() < 0.5 ? 'm' : 'f';
 	// souls drawn as a standing figure in front of a flame (the rest are a single picture)
@@ -240,7 +245,7 @@
 		<Graphics draw={drawHole} />
 	{:else if hasArt}
 		<Sprite
-			anchor={0.5}
+			anchor={glowAnchor}
 			key={figure?.glow ?? `soul.${props.soul.orb}.glow`}
 			width={D * 1.45 * (1 + 0.12 * flare.current)}
 			height={D * 1.45 * (1 + 0.12 * flare.current)}
