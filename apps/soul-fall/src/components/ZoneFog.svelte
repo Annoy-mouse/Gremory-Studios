@@ -23,7 +23,7 @@
 	// soft round blot a bit bigger than the cell, so neighbouring holes merge into one opening and the
 	// edges stay feathered instead of following the grid.
 	import * as PIXI from 'pixi.js';
-	import { BaseSprite, Container, Rectangle, Sprite } from 'pixi-svelte';
+	import { BaseSprite, Container, Rectangle, Sprite, getContextApp, getContextParent } from 'pixi-svelte';
 	import { stateBet } from 'state-shared';
 
 	import { getContext } from '../game/context';
@@ -113,6 +113,52 @@
 	const mctx = maskCanvas.getContext('2d')!;
 	const maskTexture = PIXI.Texture.from(maskCanvas);
 
+	// ---- the blur behind the open board (Jessica, 2026-12-10) ------------------------------------------
+	// The base background is the sharp key art (Background.svelte). Behind the open cells it shows the
+	// blurred copy instead (the loading screen's cover.backdrop, the same picture), so the busy portal
+	// never competes with the symbols while the Angel's and Demon's sides stay sharp. It is masked by
+	// the open cells' own soft holes (white on black, drawn with the fog's mask), so it follows the
+	// opening; and it is kept lined up with the screen-space background, whatever the board's turn,
+	// scale or camera push-in, by undoing the board's transform every frame.
+	const blurCanvas = document.createElement('canvas');
+	blurCanvas.width = maskW;
+	blurCanvas.height = maskH;
+	const bctx = blurCanvas.getContext('2d')!;
+	const blurMaskTexture = PIXI.Texture.from(blurCanvas);
+	const BG_RATIO = 2048 / 1152; // the key art's width / height (Background.svelte)
+	const app = getContextApp();
+	const parentContext = getContextParent();
+	const blurLayer = new PIXI.Container();
+	const blurHolder = new PIXI.Container(); // in screen space
+	const blurSprite = new PIXI.Sprite();
+	blurSprite.anchor.set(0.5);
+	blurSprite.alpha = 0.9; // as the sharp one (Background.svelte)
+	const blurMask = new PIXI.Sprite(blurMaskTexture);
+	blurHolder.addChild(blurSprite);
+	blurLayer.addChild(blurHolder, blurMask);
+	blurLayer.mask = blurMask;
+	parentContext.addToParent(blurLayer); // first, so it sits under the fog
+	$effect(() => () => blurLayer.destroy({ children: true }));
+	const placeBlur = () => {
+		const tex = app.stateApp.loadedAssets?.['cover.backdrop'] as PIXI.Texture | undefined;
+		if (!tex || !blurLayer.parent) return;
+		if (blurSprite.texture !== tex) blurSprite.texture = tex;
+		// cover the screen, centred, exactly as the background does
+		const canvas = context.stateLayoutDerived.canvasSizes();
+		const h = Math.max(canvas.height, canvas.width / BG_RATIO);
+		blurSprite.width = h * BG_RATIO;
+		blurSprite.height = h;
+		blurSprite.position.set(canvas.width / 2, canvas.height / 2);
+		// the holder undoes the board's transform, so its children are in screen space
+		const inv = blurLayer.parent.getGlobalTransform(new PIXI.Matrix(), false).invert();
+		blurHolder.setFromMatrix(inv);
+		blurMask.position.set(x0, 0);
+		blurMask.width = areaW;
+		blurMask.height = areaH;
+		// only in the base game: a feature shows its own picture
+		blurLayer.visible = context.stateGame.gameType !== 'freegame';
+	};
+
 	// how open each cell's hole is, 0..1, eased toward the cell's state
 	const openness = Array.from({ length: COLS }, () => new Float32Array(ROWS));
 	// when each cell's blast started (0 = none) and whether it is a gust
@@ -162,7 +208,10 @@
 		fade(maskW, 0, maskW - side, 0);
 		fade(0, 0, 0, end);
 		fade(0, maskH, 0, maskH - end);
-		// a soft hole per open cell
+		// a soft hole per open cell (and the same holes, white on black, for the blur's mask)
+		bctx.globalCompositeOperation = 'source-over';
+		bctx.fillStyle = '#000';
+		bctx.fillRect(0, 0, maskW, maskH);
 		for (let reel = 0; reel < COLS; reel++) {
 			for (let row = 0; row < ROWS; row++) {
 				const o = openness[reel][row];
@@ -177,18 +226,24 @@
 				const r0 = Math.min(r1 * 0.99, HOLE_SOLID * PX * jitter * e * (1 + b * 0.8));
 				// a smooth falloff from the clear middle to the fog, so the opening has no edge
 				const peak = Math.min(1, e * 1.4);
-				const g = mctx.createRadialGradient(cx, cy, Math.max(0, r0), cx, cy, r1);
-				for (let i = 0; i <= 6; i++) {
-					const t = i / 6;
-					g.addColorStop(t, `rgba(0,0,0,${peak * (1 - t * t * (3 - 2 * t))})`);
+				for (const [ctx, rgb] of [
+					[mctx, '0,0,0'],
+					[bctx, '255,255,255'],
+				] as const) {
+					const g = ctx.createRadialGradient(cx, cy, Math.max(0, r0), cx, cy, r1);
+					for (let i = 0; i <= 6; i++) {
+						const t = i / 6;
+						g.addColorStop(t, `rgba(${rgb},${peak * (1 - t * t * (3 - 2 * t))})`);
+					}
+					ctx.fillStyle = g;
+					ctx.beginPath();
+					ctx.arc(cx, cy, r1, 0, Math.PI * 2);
+					ctx.fill();
 				}
-				mctx.fillStyle = g;
-				mctx.beginPath();
-				mctx.arc(cx, cy, r1, 0, Math.PI * 2);
-				mctx.fill();
 			}
 		}
 		maskTexture.source.update();
+		blurMaskTexture.source.update();
 	};
 
 	// --- the tiles ----------------------------------------------------------------------------------
@@ -327,6 +382,7 @@
 				}
 			}
 			if (moved) drawMask();
+			placeBlur();
 			first = false;
 			frame = requestAnimationFrame(tick);
 		});
@@ -356,7 +412,8 @@
 	{/each}
 {/snippet}
 
-<!-- no dark shade behind the open cells: it washed out the symbols (Jessica, 2026-12-10) -->
+<!-- no dark shade behind the open cells: it washed out the symbols (Jessica, 2026-12-10); the blur
+     behind them is drawn in code above (blurLayer) -->
 <!-- see-through, so the background painting shows behind the board and the characters stand in it -->
 <Container alpha={FOG_ALPHA}>
 	<Container>
