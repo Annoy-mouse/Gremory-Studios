@@ -21,7 +21,8 @@
 	//   the spin ends on two (nearMiss): the Angel's wings drop and he sighs, the Demon laughs
 	//   wins: they stay still; wins are the board's moment, not theirs (characterCheer is ignored)
 	//   in a feature they stay out (they step aside only while the feature's intro scene plays, which
-	//   has its own Angel and Demon); in River Styx the Demon is her whip-holding self (DemonWhip)
+	//   has its own Angel and Demon); in River Styx the Angel is gone and the Demon is her whip-holding
+	//   self (DemonWhip), standing in his place over the locked Heaven side
 	// Drawn after the board (Game.svelte), in front of its fog, which otherwise washes over them. They
 	// never cover a symbol: on a wide screen they stand at either side, Heaven's Angel left and Hell's
 	// Demon right; on a phone they stand above the board's top corners. Tune LAYOUT if that changes.
@@ -110,10 +111,12 @@
 
 {#if fade.current > 0.01}
 	<MainContainer>
-		<AngelRig mode={angelMode} mood={moodOf('angel')} alpha={fade.current} {...place('angel')} />
 		{#if styx}
-			<DemonWhip alpha={fade.current} {...place('demon')} />
+			<!-- River Styx opens Hell's side: the Angel steps away and the whip Demon takes his place over
+			     Heaven's locked fog, clear of every cell that can pay -->
+			<DemonWhip alpha={fade.current} {...place('angel')} />
 		{:else}
+			<AngelRig mode={angelMode} mood={moodOf('angel')} alpha={fade.current} {...place('angel')} />
 			<DemonRig mode={demonMode} mood={moodOf('demon')} alpha={fade.current} {...place('demon')} />
 		{/if}
 	</MainContainer>
