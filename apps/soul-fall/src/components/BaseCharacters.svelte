@@ -8,7 +8,7 @@
 		| { type: 'characterAlert' }
 		// a feature was won: the winning side smiles, the other sulks ('both': both smile)
 		| { type: 'characterVerdict'; winner: 'angel' | 'demon' | 'both' }
-		// River Styx: the Demon cracks her whip (DemonWhip.svelte)
+		// River Styx: the Demon cracks her whip (DemonWhip.svelte, not drawn while the characters sit out features)
 		| { type: 'demonCrack' };
 </script>
 
@@ -20,9 +20,8 @@
 	//     a soul / hellfire ready in hand, eyes kindling, leaning in toward the board
 	//   the spin ends on two (nearMiss): the Angel's wings drop and he sighs, the Demon laughs
 	//   wins: they stay still; wins are the board's moment, not theirs (characterCheer is ignored)
-	//   in a feature they stay out (they step aside only while the feature's intro scene plays, which
-	//   has its own Angel and Demon); in River Styx the Angel is gone and the Demon is her whip-holding
-	//   self (DemonWhip), standing in his place over the locked Heaven side
+	//   in a feature they are gone: the board fills the screen and there is no room beside it
+	//   (Jessica, 2026-12-10); they come back when the feature ends
 	// Drawn after the board (Game.svelte), in front of its fog, which otherwise washes over them. They
 	// never cover a symbol: on a wide screen they stand at either side, Heaven's Angel left and Hell's
 	// Demon right; on a phone they stand above the board's top corners. Tune LAYOUT if that changes.
@@ -32,42 +31,23 @@
 	import { getContext } from '../game/context';
 	import AngelRig, { type AngelMode } from './AngelRig.svelte';
 	import DemonRig, { type DemonMode } from './DemonRig.svelte';
-	import DemonWhip from './DemonWhip.svelte';
 
 	const context = getContext();
 	const main = $derived(context.stateLayoutDerived.mainLayout());
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
 	// they step out while a big win counts up: the win has the screen to itself
 	let bigWinShowing = $state(false);
-	const hidden = $derived(context.stateGame.introShowing || bigWinShowing);
-	const styx = $derived(context.stateGame.featureActive && context.stateGame.feature === 'RIVER_STYX');
+	const hidden = $derived(
+		context.stateGame.introShowing || bigWinShowing || context.stateGame.featureActive,
+	);
 
 	// x, feet y and height, as shares of the main frame
 	const LAYOUT = {
 		wide: { angel: { x: 0.1, y: 0.97, h: 0.78 }, demon: { x: 0.9, y: 0.97, h: 0.78 } },
 		phone: { angel: { x: 0.18, y: 0.3, h: 0.24 }, demon: { x: 0.82, y: 0.3, h: 0.24 } },
 	};
-	// River Styx: the whip Demon stands in the Angel's place, smaller and further out, since Hell's side
-	// can open right up to her (Jessica, 2026-12-09: she covered souls)
-	const WHIP = { wide: { x: 0.075, y: 0.97, h: 0.6 }, phone: { x: 0.15, y: 0.27, h: 0.19 } };
-	// Once Heaven's side opens past the opening rows, the board reaches all the way to her: she steps
-	// back (smaller and see-through) so every soul under her can be read
-	// the first open row (Heaven's end of the board): where it was when River Styx began, and now
-	const firstOpenRow = $derived(
-		Math.min(...context.stateGame.unlocked.map((reel) => { const r = reel.indexOf(true); return r < 0 ? 99 : r; })),
-	);
-	let styxStartRow = $state<number | undefined>(undefined);
-	$effect(() => {
-		if (!styx) styxStartRow = undefined;
-		else if (styxStartRow === undefined) styxStartRow = firstOpenRow;
-	});
-	const crowded = $derived(styx && styxStartRow !== undefined && firstOpenRow < styxStartRow);
-	const back = new Tween(0, { duration: 500 });
-	$effect(() => {
-		back.target = crowded ? 1 : 0;
-	});
-	const place = (who: 'angel' | 'demon' | 'whip') => {
-		const p = who === 'whip' ? WHIP[portrait ? 'phone' : 'wide'] : LAYOUT[portrait ? 'phone' : 'wide'][who];
+	const place = (who: 'angel' | 'demon') => {
+		const p = LAYOUT[portrait ? 'phone' : 'wide'][who];
 		return { x: main.width * p.x, y: main.height * p.y, height: main.height * p.h };
 	};
 
@@ -130,19 +110,7 @@
 
 {#if fade.current > 0.01}
 	<MainContainer>
-		{#if styx}
-			<!-- River Styx opens Hell's side: the Angel steps away and the whip Demon takes his place over
-			     Heaven's locked fog, clear of every cell that can pay -->
-			{@const w = place('whip')}
-			<DemonWhip
-				alpha={fade.current * (1 - 0.55 * back.current)}
-				x={w.x}
-				y={w.y}
-				height={w.height * (1 - 0.25 * back.current)}
-			/>
-		{:else}
-			<AngelRig mode={angelMode} mood={moodOf('angel')} alpha={fade.current} {...place('angel')} />
-			<DemonRig mode={demonMode} mood={moodOf('demon')} alpha={fade.current} {...place('demon')} />
-		{/if}
+		<AngelRig mode={angelMode} mood={moodOf('angel')} alpha={fade.current} {...place('angel')} />
+		<DemonRig mode={demonMode} mood={moodOf('demon')} alpha={fade.current} {...place('demon')} />
 	</MainContainer>
 {/if}
