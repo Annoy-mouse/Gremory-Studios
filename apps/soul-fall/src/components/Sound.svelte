@@ -25,7 +25,7 @@
 	import { stateBet, stateSoundDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
-	import { startSoulMusic, setSoulMusicVolume } from '../game/soulMusic';
+	import { pauseSoulMusic, resumeSoulMusic, startSoulMusic, setSoulMusicVolume } from '../game/soulMusic';
 	import { SFX_ENABLED, soulSfx } from '../game/soulSfx';
 
 	const context = getContext();
@@ -55,6 +55,11 @@
 		soundOnce: ({ name, forcePlay }) => SFX_ENABLED && sound.players.once.play({ name, forcePlay }),
 		soundStop: ({ name }) => sound.stop({ name }),
 		soundFade: async ({ name, duration, from, to }) => await sound.fade({ name, duration, from, to }), // prettier-ignore
+		// the music pauses while a big win counts up, and picks up again when its plaque goes (Jessica, 2026-12-10)
+		winUpdate: (e) => {
+			if (e.winLevelData.type === 'big') pauseSoulMusic();
+		},
+		winHide: () => resumeSoulMusic(),
 	});
 
 	// Jessica's music loop (soulMusic.ts) plays under everything, at the music volume

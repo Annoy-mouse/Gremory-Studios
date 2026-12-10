@@ -8,9 +8,11 @@ import { stateSoundDerived } from 'state-shared';
 const SRC = new URL('../assets/music/soul_fall_loop.mp3', import.meta.url).href;
 
 let howl: Howl | undefined;
+// held by a big-win count-up (pauseSoulMusic)
+let held = false;
 
 const fadeIn = () => {
-	if (!howl || howl.playing()) return;
+	if (!howl || howl.playing() || held) return;
 	howl.volume(0);
 	howl.play();
 	howl.fade(0, stateSoundDerived.volumeMusic(), 2500);
@@ -41,6 +43,31 @@ export const startSoulMusic = () => {
 export const setSoulMusicVolume = (volume: number) => {
 	try {
 		if (howl?.playing()) howl.volume(volume);
+	} catch {
+		// see above
+	}
+};
+
+/** a big win is counting up: the music fades out and pauses where it is (Jessica, 2026-12-10) */
+export const pauseSoulMusic = () => {
+	held = true;
+	try {
+		if (!howl?.playing()) return;
+		howl.fade(howl.volume(), 0, 300);
+		howl.once('fade', () => {
+			if (held) howl?.pause();
+		});
+	} catch {
+		// see above
+	}
+};
+
+/** the count-up is over: the music picks up where it paused */
+export const resumeSoulMusic = () => {
+	if (!held) return;
+	held = false;
+	try {
+		fadeIn();
 	} catch {
 		// see above
 	}
