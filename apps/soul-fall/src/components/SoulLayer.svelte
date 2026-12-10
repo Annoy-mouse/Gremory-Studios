@@ -76,8 +76,6 @@
 	context.eventEmitter.subscribeOnMount({
 		// no words over the board ("+3 CELLS", "+2 SPINS"...): Jessica, 2026-12-09
 		soulCallout: () => {},
-			];
-		},
 		soulCollect: (e) => {
 			const t0 = performance.now();
 			pulled = [
