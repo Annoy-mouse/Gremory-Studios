@@ -104,6 +104,12 @@ const soulArt = {
 		src: new URL('../assets/cover/cover_backdrop.jpg', import.meta.url).href,
 		preload: true,
 	},
+	// the base game's background (Background.svelte): the same key art, sharp (art/loading/key_art.png)
+	'background.keyArt': {
+		type: 'sprite',
+		src: new URL('../assets/cover/key_art.jpg', import.meta.url).href,
+		preload: true,
+	},
 	'cover.logo': {
 		type: 'sprite',
 		src: new URL('../assets/cover/logo.png', import.meta.url).href,
