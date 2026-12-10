@@ -1,8 +1,14 @@
+import { TextureSource } from 'pixi.js';
 import { symbolArt } from './symbolArt';
 import { dropInArt } from './dropInArt';
 import { angelArt } from './angelRig';
 import { demonArt } from './demonRig';
 import { symbolFxArt } from './symbolFx';
+
+// Sharp at any size: every picture gets mipmaps (smaller copies made once on load), so art painted
+// at 512 px stays crisp and free of jagged edges when it is drawn much smaller, on a phone or a
+// zoomed-out board. Soul Fall only; set before anything loads.
+TextureSource.defaultOptions.autoGenerateMipmaps = true;
 
 // Jessica's soul art, two layers each (SoulOrb.svelte animates them apart): `soul.<ORB>` is the soul
 // itself (the figure, the hourglass) and `soul.<ORB>.glow` the flame behind it. Not symbols in the
