@@ -226,27 +226,15 @@
 		<Sprite
 			anchor={0.5}
 			key={figure?.glow ?? `soul.${props.soul.orb}.glow`}
-			width={D * 1.45 * (1 + 0.45 * flare.current)}
-			height={D * 1.45 * (1 + 0.45 * flare.current)}
-			alpha={Math.min(1, glowAlpha + 0.5 * flare.current)}
+			width={D * 1.45 * (1 + 0.12 * flare.current)}
+			height={D * 1.45 * (1 + 0.12 * flare.current)}
+			alpha={Math.min(1, glowAlpha + 0.2 * flare.current)}
 			tint={prismTint}
 			blendMode="add"
 		/>
 		{#if figure}
-			<!-- the figure stands in its flame; its heart glows in the tier's colour -->
-			<Container>
-				<Sprite anchor={0.5} key={figure.body} width={D * 0.62} height={D * 1.24} />
-				<Sprite
-					key="angel.burst"
-					anchor={0.5}
-					y={-D * 1.24 * 0.24}
-					width={D * 0.42 * heartBeat * (1 + flare.current)}
-					height={D * 0.42 * heartBeat * (1 + flare.current)}
-					tint={tier6 === 5 && props.soul.orb === 'BLUE' ? prismTint : figure.heart}
-					alpha={0.85}
-					blendMode="add"
-				/>
-			</Container>
+			<!-- the figure stands in its flame (no glowing orb at its heart: Jessica, 2026-12-09) -->
+			<Sprite anchor={0.5} key={figure.body} width={D * 0.62} height={D * 1.24} />
 		{:else if props.soul.orb === 'SCATTER'}
 			<!-- the Scatter: the ring and its soul hold still; the soul swells only when it activates -->
 			<Sprite anchor={0.5} key="fx.scatter.ring" width={D * 1.18} height={D * 1.18} />
