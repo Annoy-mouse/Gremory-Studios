@@ -254,6 +254,7 @@
 			<!-- the sand number, masked so it fills and drains -->
 			<Container y={BODY_MID} scale={pop.current}>
 				<Text
+					resolution={4}
 					anchor={0.5}
 					text={String(shown)}
 					style={{
@@ -308,6 +309,7 @@
 
 			{#if added && plus.current > 0.02}
 				<Text
+					resolution={4}
 					anchor={0.5}
 					y={NECK_TOP - VH * 0.12 - plus.current * VH * 0.06}
 					alpha={plus.current}
