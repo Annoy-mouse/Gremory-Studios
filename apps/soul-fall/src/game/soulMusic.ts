@@ -1,6 +1,7 @@
-// Soul Fall's music: Jessica's loop (assets/music/soul_fall_loop.mp3), playing under the whole game.
-// The sample's music in the audio sprite stays off (sound.ts MUSIC_ENABLED). It follows the music
-// volume slider and Howler's global mute; browsers hold it until the player's first tap or click.
+// Soul Fall's music: Jessica's loop (assets/music/soul_fall_loop.mp3), playing under the whole game,
+// on a seamless loop that never stops. The sample's music in the audio sprite stays off (sound.ts
+// MUSIC_ENABLED). It follows the music volume slider and Howler's global mute; browsers hold it until
+// the player's first tap or click, and it starts then.
 import { Howl } from 'howler';
 import { stateSoundDerived } from 'state-shared';
 
@@ -8,14 +9,29 @@ const SRC = new URL('../assets/music/soul_fall_loop.mp3', import.meta.url).href;
 
 let howl: Howl | undefined;
 
+const fadeIn = () => {
+	if (!howl || howl.playing()) return;
+	howl.volume(0);
+	howl.play();
+	howl.fade(0, stateSoundDerived.volumeMusic(), 2500);
+};
+
 /** start the loop (fades in) */
 export const startSoulMusic = () => {
 	try {
-		howl ??= new Howl({ src: [SRC], loop: true, html5: true, preload: true });
-		if (howl.playing()) return;
-		howl.volume(0);
-		howl.play();
-		howl.fade(0, stateSoundDerived.volumeMusic(), 2500);
+		// Web Audio (not html5), so the loop is gapless and Howler can loop it itself
+		howl ??= new Howl({
+			src: [SRC],
+			loop: true,
+			preload: true,
+			// if the loop ever ends anyway, start it again
+			onend: () => {
+				if (howl && !howl.playing()) howl.play();
+			},
+			// the browser held it back (no tap yet): play once the audio is unlocked
+			onplayerror: () => howl?.once('unlock', fadeIn),
+		});
+		fadeIn();
 	} catch {
 		// music is never worth breaking the game over
 	}
