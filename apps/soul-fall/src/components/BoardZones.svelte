@@ -411,15 +411,9 @@
 						case 'cluster':
 							// no yellow square or crack lines per cell (Jessica, 2026-12-10): the fog opening is the effect
 							break;
-						case 'blue': {
-							// the cell lights blue (no beam from the Blue Soul: Jessica, 2026-12-09)
-							if (t > 0.4)
-								g.roundRect(x0, y0, S, S, S * 0.12).fill({
-									color: 0x5fb0ff,
-									alpha: 0.6 * (1 - (t - 0.4) / 0.6),
-								});
+						case 'blue':
+							// no blue square on the cell either (Jessica, 2026-12-10)
 							break;
-						}
 						case 'golden':
 						case 'heaven':
 						case 'hell':
