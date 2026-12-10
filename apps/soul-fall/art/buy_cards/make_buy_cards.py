@@ -1,8 +1,8 @@
 """
 Buy cards cut from the game's own scenes (Jessica, Dec 9 2026: "clip art from the backgrounds of the
 features"), so every card looks like the game. Each card: a crop of a scene, the Scatters that start
-it (Soul Link 3, Soul Tied 4), its title and one short line. Builds the bonus-buy cards (BUY FEATURE
-frame) and the Soul's Choice faces for Soul Link / Soul Tied (plain frame, title set below the wing).
+it (Soul Link 3, Soul Tied 4), its title and one short line. Builds the bonus-buy cards (plain card
+frame: no "buy" on stake.us) and the Soul's Choice faces for Soul Link / Soul Tied (plain frame, title set below the wing).
 
     python art/buy_cards/make_buy_cards.py        (from apps/soul-fall)
 """
@@ -71,8 +71,10 @@ def framed(frame_path, pic, out, size):
     mask = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
     o = fr.copy(); o.paste(layer, (0, 0), mask); o.thumbnail(size, Image.LANCZOS); o.save(A(out), optimize=True)
 
+# stake.us: no "buy" anywhere a player sees it, so the buy cards use the plain card frame (the BUY
+# FEATURE frame is not used), the same frame as the Soul's Choice faces
 for name, card in CARDS.items():
-    framed('art/buy_cards/frame_buy_feature.png', picture(name, 60, 1080), f'src/assets/buycards/{card[5]}.png', (419, 560))
+    framed('art/buy_cards/frame_empty.png', picture(name, 300, 1080, fit=0.74), f'src/assets/buycards/{card[5]}.png', (419, 654))
 for name in ('soul_link', 'soul_tied'):   # the Soul's Choice faces: the title clear of the frame's wing
     framed('art/buy_cards/frame_empty.png', picture(name, 300, 1080, fit=0.74), f'src/assets/soulchoice/front_{name}.png', (640, 998))
 print('cards built')

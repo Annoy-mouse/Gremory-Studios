@@ -227,7 +227,8 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 };
 
 /** card details for the HUD's Bonus panel (volatility 1–5); fill in once the math team rates each buy */
-// The bonus buy cards: Jessica's BUY FEATURE frame holding the picture of the feature each buy starts
+// The bonus cards: Jessica's plain card frame (no "buy" anywhere: stake.us) holding a scene cut from the game
+// (art/buy_cards/make_buy_cards.py): the Scatters that start the feature, its title and one short line
 // (sources in art/buy_cards). Shown in the Gremory HUD's bonus panel. The same pictures are the faces
 // Soul's Choice turns over to (FeatureOverlay.svelte).
 const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.png`, import.meta.url).href;
