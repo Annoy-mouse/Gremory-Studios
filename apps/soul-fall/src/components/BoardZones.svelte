@@ -439,80 +439,7 @@
 	<!-- the veil: clouds over Heaven, smoke over Hell, a soft hole burnt for every open cell -->
 	<ZoneFog isOpen={shownOpen} gustAt={gustAt} />
 
-	<!-- the locked space: no frames. Lost souls (Jessica's blue soul) wander through it, sinking into the
-	     fog and surfacing again; now and then one flares into a soul's colour as it grazes the open board
-	     (a tease), turning into the gold soul for a Golden tease. -->
-	<Graphics
-		draw={(g) => {
-			const om = omen ? Math.min(1, (now - omen.start) / 1800) : 0;
-			const tell = omen ? OMEN[omen.feature] : undefined;
-			for (let i = 0; i < WANDERERS; i++) {
-				const a1 = seed(i, 31) * 6.28,
-					a2 = seed(i, 32) * 6.28,
-					a3 = seed(i, 33) * 6.28;
-				const sp = 0.6 + 0.8 * seed(i, 34);
-				// a slow, never-repeating drift over the whole board, a little past its edges
-				let x =
-					width *
-					(0.5 + 0.42 * Math.sin((now / 9000) * sp + a1) + 0.14 * Math.sin((now / 3700) * sp + a2));
-				let y =
-					height *
-					(0.5 + 0.44 * Math.sin((now / 11000) * sp + a2) + 0.1 * Math.sin((now / 4300) * sp + a3));
-				// the tell for Pearly Gates / River Styx / Six to Heaven: the souls lean toward that zone
-				if (tell?.pull) y += tell.pull * S * 1.6 * om;
-				const reel = Math.floor(x / S),
-					row = Math.max(0, Math.min(ROWS - 1, Math.floor(y / S)));
-				const inBoard = reel >= 0 && reel < COLS && y >= 0 && y < height;
-				const overOpen = inBoard && !locked(reel, row);
-				let color = GHOST[zoneOf(row)];
-				let alpha = 0.3 + 0.12 * Math.sin(now / 900 + a1 * 2);
-				let size = S * 0.5;
-				// depth: over the fog a soul slowly sinks into it (dim, a little smaller) and surfaces again
-				if (!overOpen) {
-					const depth = 0.5 + 0.5 * Math.sin((now / 6500) * sp + a3 * 2);
-					alpha *= 0.2 + 0.8 * depth;
-					size *= 0.85 + 0.15 * depth;
-				}
-
-				// the tease: every so often a soul flares into a soul colour for a moment
-				const period = 9000 + 7000 * seed(i, 35);
-				const cycle = Math.floor((now + a3 * 3000) / period);
-				const t = ((now + a3 * 3000) % period) / 1900;
-				if (t < 1) {
-					const k = Math.sin(t * Math.PI);
-					color = TEASE[(cycle + i) % TEASE.length];
-					alpha += 0.4 * k;
-					size *= 1 + 0.25 * k;
-				} else if (overOpen) {
-					alpha *= 0.45; // under an open tile it fades back
-				}
-
-				// the tell for a coming feature
-				if (tell) {
-					if (i < tell.count) {
-						// that many souls pulse in turn, one after another
-						const beat = ((now - omen!.start) / 520 - i) % (tell.count + 2);
-						if (beat >= 0 && beat < 1) {
-							const k = Math.sin(beat * Math.PI);
-							color = tell.color;
-							alpha += 0.45 * k;
-							size *= 1 + 0.3 * k;
-						}
-					}
-				}
-				soul(
-					g,
-					x,
-					y,
-					size,
-					color,
-					Math.min(0.95, alpha),
-					now / 260 + a1,
-					color === GHOST[zoneOf(row)],
-				);
-			}
-		}}
-	/>
+	<!-- no lost souls wandering the locked space: nothing floats on a resting board (Jessica, 2026-12-09) -->
 
 	<!-- the Earth portal (drop-in art, dropInArt.ts): a strip along the Earth row, long side up on the
 	     sideways board (where the row runs down the screen), turned on the upright board -->
@@ -631,16 +558,6 @@
 							break;
 						}
 					}
-				}
-				// freed ghosts rise up out of their opened cells and fade
-				for (const f of freed) {
-					if (now < f.start) continue;
-					const t = Math.min(1, (now - f.start) / FREED_MS);
-					const x = cx(f.reel) + Math.sin(t * 6) * S * 0.08;
-					const y = cy(f.row) - S * 0.9 * t;
-					const c = GHOST[zoneOf(f.row)];
-					const a = 0.75 * (1 - t);
-					soul(g, x, y, S * (0.5 + 0.15 * t), c, a, now / 120, true);
 				}
 			}}
 		/>
