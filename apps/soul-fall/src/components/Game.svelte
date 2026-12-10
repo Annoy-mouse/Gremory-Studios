@@ -7,7 +7,7 @@
 	import { App } from 'pixi-svelte';
 	import { stateModal } from 'state-shared';
 
-	import { GameVersion, Modals, EngineHud, createEngineHudAdapter } from 'components-ui-html';
+	import { GameVersion, Modals, EngineHud, HUD_THEMES, createEngineHudAdapter } from 'components-ui-html';
 	import {
 		SOUL_FALL_HUD_INFO,
 		SOUL_FALL_HUD_INFO_SOCIAL,
@@ -22,19 +22,16 @@
 	import ResumeBet from './ResumeBet.svelte';
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
-	import Characters from './Characters.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
-	import BoardFrame from './BoardFrame.svelte';
-	import BoardGlow from './BoardGlow.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
 	import SoulWisps from './SoulWisps.svelte';
 	import Anticipations from './Anticipations.svelte';
+	import BaseCharacters from './BaseCharacters.svelte';
 	import ClusterWinAmounts from './ClusterWinAmounts.svelte';
 	import TumbleBoard from './TumbleBoard.svelte';
-	import TumbleWinAmount from './TumbleWinAmount.svelte';
 	import GlobalMultiplier from './GlobalMultiplier.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
@@ -93,16 +90,6 @@
 			-->
 			<Sound />
 
-			<!-- the Angel and the Demon, behind the board and everything on it -->
-			<Characters />
-
-			<MainContainer>
-				<Camera>
-					<BoardGlow />
-					<BoardFrame />
-				</Camera>
-			</MainContainer>
-
 			<MainContainer>
 				<MultiplierGrid />
 			</MainContainer>
@@ -111,12 +98,13 @@
 				<Camera>
 					<Board />
 					<SpinsOrb />
-					<SoulWisps />
 					<Anticipations />
-					<TumbleWinAmount />
 					<GlobalMultiplier />
 				</Camera>
 			</MainContainer>
+
+			<!-- the Angel and the Demon watching the base game, beside (or above) the board, in front of its fog -->
+			<BaseCharacters />
 
 			<MainContainer>
 				<Camera>
@@ -131,6 +119,8 @@
 					<BoardContainer>
 						<!-- fog blown off opening cells drifts over the symbols as it thins -->
 						<FogGust />
+						<!-- the soul freed by each winning cluster, in board space so it starts on the cluster -->
+						<SoulWisps />
 						<BoardSpotlight />
 					</BoardContainer>
 				</Camera>
@@ -157,6 +147,7 @@
 				? SOUL_FALL_HUD_INFO_SOCIAL
 				: SOUL_FALL_HUD_INFO}
 			bonusExtras={SOUL_FALL_BONUS_EXTRAS}
+			theme={{ ...HUD_THEMES.gremory, bonusArt: { width: '150px', height: '200px' } }}
 			historyKey="soul-fall-history"
 			stopOnFeature
 			onadapter={(a) => (hud = a)}

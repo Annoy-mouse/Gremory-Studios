@@ -14,7 +14,9 @@
 	import { getContext } from '../game/context';
 	import type { HeldSoul } from '../game/soulFeature';
 
-	type Props = { x: number; y: number; soul: HeldSoul; pulse: number };
+	// flat: drawn on the screen, not on the board (the feature intro's legend), so it never takes the
+	// board's upright turn
+	type Props = { x: number; y: number; soul: HeldSoul; pulse: number; flat?: boolean };
 	const props: Props = $props();
 
 	const LOOK: Record<HeldSoul['orb'], { fill: number; edge: number; ink: number }> = {
@@ -31,7 +33,7 @@
 		const s = props.soul;
 		switch (s.orb) {
 			case 'BLUE':
-				return bookEventAmountToCurrencyString(s.value ?? 0);
+				return s.hidden ? '?' : bookEventAmountToCurrencyString(s.value ?? 0);
 			case 'BLACK':
 				return bookEventAmountToCurrencyString(s.stored ?? 0);
 			case 'PURPLE':
@@ -46,8 +48,8 @@
 		}
 	});
 
-	// souls that have a picture (assets.ts `soul.<ORB>`); the rest keep the drawn disc
-	// (the Black Soul too, once its drop-in file exists: dropInArt.ts)
+	// souls that have a picture (assets.ts `soul.<ORB>` and its glow `soul.<ORB>.glow`); every soul has
+	// one now, so the drawn disc and the code-drawn black hole only show if a picture goes missing
 	const ART = new Set<HeldSoul['orb']>([
 		'BLUE',
 		'GREEN',
@@ -55,11 +57,14 @@
 		'GOLDEN',
 		'PRISM',
 		'SCATTER',
-		...(hasDropInArt('soul.BLACK') ? (['BLACK'] as const) : []),
+		'BLACK',
 	]);
+	void hasDropInArt; // a drop-in soul_black (dropInArt.ts) still replaces the Black Soul's picture
 	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;
+	// the figure inside a Blue Soul's flame, against its first size (Jessica, 2026-12-10: too big for the flame)
+	const FIGURE = 0.72;
 	const look = $derived(LOOK[props.soul.orb]);
 	// value-weighted drama: small Blue Souls (under 1x the bet) pop in quietly, big ones (20x and up)
 	// drop slowly from above and land with a flash, so players learn to watch for them.
@@ -67,7 +72,7 @@
 	const BIG = 2000;
 	const SMALL = 100;
 	const tier = $derived(
-		props.soul.orb !== 'BLUE'
+		props.soul.orb !== 'BLUE' || props.soul.hidden
 			? 'mid'
 			: (props.soul.value ?? 0) >= BIG
 				? 'big'
@@ -102,6 +107,12 @@
 	// small effects: a fading trail behind the soul as it glides, and a ripple on its cell as it lands
 	const ripple = new Tween(0, { duration: 0 });
 	const TRAIL = [0.05, 0.1, 0.16, 0.23];
+	// the sparks thrown off as it lands (more and further for bigger souls)
+	const SPARKS = Array.from({ length: 10 }, (_, i) => ({
+		a: (i / 10) * Math.PI * 2 + Math.random() * 0.5,
+		reach: 0.7 + Math.random() * 0.6,
+		size: 0.12 + Math.random() * 0.1,
+	}));
 	onMount(() => {
 		if (props.soul.orb === 'SCATTER') return void scale.set(1);
 		const flight = FLIGHT[tier];
@@ -118,10 +129,9 @@
 	});
 	// The Black Soul is a black hole, drawn in code: a dark core with a bright rim, streaks of light
 	// spiralling into it, and its banked amount glowing gently in the centre.
-	const isHole = $derived(props.soul.orb === 'BLACK');
+	const isHole = $derived(props.soul.orb === 'BLACK' && !hasArt);
 	let now = $state(0);
 	onMount(() => {
-		if (props.soul.orb !== 'BLACK') return;
 		let frame = requestAnimationFrame(function tick(t) {
 			now = t;
 			frame = requestAnimationFrame(tick);
@@ -129,6 +139,19 @@
 		return () => cancelAnimationFrame(frame);
 	});
 	const breath = $derived(0.5 + 0.5 * Math.sin(now / 900)); // the number's slow glow, 0 to 1
+	// a mystery soul charging up to reveal (bookEventHandlerMap revealMysteries): it swells, trembles
+	// harder and harder and its flame brightens, then the value pops (the flare, from `pulse`)
+	const charge = new Tween(0, { duration: 0 });
+	$effect(() => {
+		const ms = props.soul.charging;
+		if (ms) void charge.set(1, { duration: ms, easing: (t) => t * t });
+		else void charge.set(0, { duration: 140 });
+	});
+	const tremble = $derived(
+		charge.current > 0.01
+			? { x: Math.sin(now / 23) * charge.current * D * 0.05, y: Math.cos(now / 29) * charge.current * D * 0.05 }
+			: { x: 0, y: 0 },
+	);
 	const drawHole = (g: any) => {
 		const R = D * 0.78; // outer reach of the light
 		const core = D * 0.4;
@@ -157,66 +180,99 @@
 		g.circle(0, 0, core * 0.8).fill({ color: 0xc9a6ff, alpha: 0.08 + 0.14 * breath });
 	};
 
-	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up)
+	// A resting soul sits still: movement belongs to the moments it lands (glide, ripple, sparks) and
+	// activates (the `pulse` swell and flare below). `phase` keeps the Prism colours out of step.
+	const phase = Math.random() * 10000;
+	const t = $derived(now + phase);
+	const glowAlpha = 0.55;
+	// PRISM: its glow runs through the colours
+	const prismTint = $derived.by(() => {
+		if (props.soul.orb !== 'PRISM' && !(props.soul.orb === 'BLUE' && (props.soul.value ?? 0) >= 2000))
+			return 0xffffff;
+		const h = (t / 2400) % 1;
+		const c = (o: number) => Math.round(200 + 55 * Math.sin(2 * Math.PI * (h + o)));
+		return (c(0) << 16) | (c(1 / 3) << 8) | c(2 / 3);
+	});
+
+	// Blue Souls by value: the higher the value, the hotter the colour of its figure's heart and its
+	// flame (white, green, gold, red, purple, then prism). Values are in hundredths of the bet, so
+	// 100 = 1x: under 1x white ... 20x and up prism. A value_up moves the soul up live.
+	const SOUL_TIERS = [100, 200, 500, 1000, 2000]; // the lower edge of tiers 1 to 5
+	const TIER_HEART = [0xffffff, 0x5dff9a, 0xffc23a, 0xff3355, 0xb25cff, 0xffffff];
+	// a mystery soul wears a plain look until it reveals, so its colour doesn't give its value away
+	const tier6 = $derived(
+		props.soul.hidden ? 1 : SOUL_TIERS.filter((edge) => (props.soul.value ?? 0) >= edge).length,
+	);
+	// the Blue Soul flames are painted off-centre (right of and above their picture's middle), so
+	// they're pinned on where the flame really is, to sit centred round the figure (Jessica, 2026-12-10)
+	const glowAnchor = $derived(
+		props.soul.orb !== 'BLUE' ? 0.5 : tier6 === 5 ? { x: 0.605, y: 0.445 } : { x: 0.575, y: 0.47 },
+	);
+	// a man or a woman, chosen when the soul appears
+	const sex = Math.random() < 0.5 ? 'm' : 'f';
+	// souls drawn as a standing figure in front of a flame (the rest are a single picture)
+	const figure = $derived(
+		props.soul.orb === 'BLUE'
+			? { body: `soul.tier.${tier6}.${sex}`, glow: `soul.tier.${tier6}.glow`, heart: TIER_HEART[tier6] }
+			: props.soul.orb === 'GREEN' || props.soul.orb === 'GOLDEN'
+				? {
+						body: `soul.${props.soul.orb}.${sex}`,
+						glow: `soul.${props.soul.orb}.glow`,
+						heart: props.soul.orb === 'GREEN' ? 0x5dff9a : 0xffc23a,
+					}
+				: undefined,
+	);
+	const heartBeat = 0.8;
+
+	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up), and the glow flares
+	const flare = new Tween(0, { duration: 0 });
 	$effect(() => {
-		if (props.pulse) scale.set(1.25, { duration: 110 }).then(() => scale.set(1, { duration: 180 }));
+		if (!props.pulse) return;
+		scale.set(1.25, { duration: 110 }).then(() => scale.set(1, { duration: 180 }));
+		flare.set(1, { duration: 90 }).then(() => flare.set(0, { duration: 600, easing: cubicOut }));
 	});
 </script>
 
-{#if flash.current > 0.02}
-	<Container x={props.x} y={props.y}>
-		<Circle
-			anchor={0.5}
-			diameter={D * (1 + 1.6 * (1 - flash.current))}
-			backgroundColor={0xffffff}
-			backgroundAlpha={0.55 * flash.current}
-			borderColor={0x9fd8ff}
-			borderWidth={3}
-		/>
-	</Container>
-{/if}
-{#if glide.current > 0.02 && reach}
-	<Graphics
-		x={props.x}
-		y={props.y}
-		draw={(g) => {
-			TRAIL.forEach((lag, i) => {
-				const t = Math.min(1, glide.current + lag);
-				const p = at(t);
-				const fade = (1 - t) * (1 - i / TRAIL.length);
-				g.circle(p.x, p.y, D * (0.16 - i * 0.03)).fill({ color: look.edge, alpha: 0.5 * fade });
-			});
-		}}
-	/>
-{/if}
-{#if ripple.current > 0.02}
-	<Graphics
-		x={props.x}
-		y={props.y}
-		draw={(g) => {
-			const k = 1 - ripple.current;
-			g.circle(0, 0, D * (0.5 + 0.55 * k)).stroke({
-				color: look.edge,
-				alpha: 0.75 * ripple.current,
-				width: 1 + 2.5 * ripple.current,
-			});
-		}}
-	/>
-{/if}
+<!-- souls land without a flash, a trail, a ring or sparks (Jessica, 2026-12-09) -->
 <Container
-	x={props.x + offset.x}
-	y={props.y + offset.y}
-	rotation={getContext().stateGameDerived.uprightTurn()}
-	scale={scale.current}
+	x={props.x + offset.x + tremble.x}
+	y={props.y + offset.y + tremble.y}
+	rotation={props.flat ? 0 : getContext().stateGameDerived.uprightTurn()}
+	scale={scale.current * (1 + 0.3 * charge.current)}
 	alpha={Math.min(1, (1 - glide.current) * 2.5)}
 >
-	{#if tier === 'big'}
-		<Circle anchor={0.5} diameter={D * 1.3} backgroundColor={0x7fc8ff} backgroundAlpha={0.25} />
-	{/if}
 	{#if isHole}
 		<Graphics draw={drawHole} />
 	{:else if hasArt}
-		<Sprite anchor={0.5} key={`soul.${props.soul.orb}`} width={D * 1.18} height={D * 1.18} />
+		<Sprite
+			anchor={glowAnchor}
+			key={figure?.glow ?? `soul.${props.soul.orb}.glow`}
+			width={D * 1.45 * (1 + 0.12 * flare.current)}
+			height={D * 1.45 * (1 + 0.12 * flare.current)}
+			alpha={Math.min(1, glowAlpha + 0.2 * flare.current + 0.45 * charge.current)}
+			tint={prismTint}
+			blendMode="add"
+		/>
+		{#if figure}
+			<!-- the figure stands in its flame (no glowing orb at its heart: Jessica, 2026-12-09) -->
+			<Sprite anchor={0.5} key={figure.body} y={-D * 0.04} width={D * 0.62 * FIGURE} height={D * 1.24 * FIGURE} />
+		{:else if props.soul.orb === 'SCATTER'}
+			<!-- the Scatter: the ring and its soul hold still; the soul swells only when it activates -->
+			<Sprite anchor={0.5} key="fx.scatter.ring" width={D * 1.18} height={D * 1.18} />
+			<Sprite
+				anchor={0.5}
+				key="fx.scatter.soul"
+				width={D * 1.18 * (1 + 0.2 * flare.current)}
+				height={D * 1.18 * (1 + 0.2 * flare.current)}
+			/>
+		{:else}
+			<Sprite
+				anchor={0.5}
+				key={`soul.${props.soul.orb}`}
+				width={D * 1.18}
+				height={D * 1.18}
+			/>
+		{/if}
 	{:else}
 		<Circle
 			anchor={0.5}
@@ -272,9 +328,11 @@
 		anchor={0.5}
 		y={props.soul.orb === 'SCATTER' || isHole
 			? 0
-			: props.soul.orb === 'PURPLE'
-				? D * 0.31
-				: D * 0.2}
+			: figure
+				? D * 0.4
+				: props.soul.orb === 'PURPLE'
+					? D * 0.31
+					: D * 0.2}
 		alpha={isHole ? 0.88 + 0.12 * breath : 1}
 		text={hasArt && props.soul.orb === 'SCATTER' ? '' : label}
 		style={{

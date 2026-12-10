@@ -22,9 +22,11 @@
 
 	import { waitForTimeout } from 'utils-shared/wait';
 	import { SECOND } from 'constants-shared/time';
-	import { stateBet } from 'state-shared';
+	import { stateBet, stateSoundDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
+	import { pauseSoulMusic, resumeSoulMusic, startSoulMusic, setSoulMusicVolume } from '../game/soulMusic';
+	import { SFX_ENABLED, soulSfx } from '../game/soulSfx';
 
 	const context = getContext();
 
@@ -41,18 +43,28 @@
 				sound.players.music.play({ name: 'bgm_main' });
 			}
 		},
-		soundPressGeneral: () => sound.players.once.play({ name: 'sfx_btn_general' }),
-		soundPressBet: () => sound.players.once.play({ name: 'sfx_btn_spin' }),
+		// sound effects are off (soulSfx.ts SFX_ENABLED): only the music loop plays
+		soundPressGeneral: () => soulSfx('btn_spin', 0.45),
+		soundPressBet: () => soulSfx('btn_spin'),
 		// scatterCounter
 		soundScatterCounterIncrease: () => (context.stateGame.scatterCounter = context.stateGame.scatterCounter + 1), // prettier-ignore
 		soundScatterCounterClear: () => (context.stateGame.scatterCounter = 0),
 		// game
 		soundMusic: ({ name }) => MUSIC_ENABLED && sound.players.music.play({ name }),
-		soundLoop: ({ name }) => sound.players.loop.play({ name }),
-		soundOnce: ({ name, forcePlay }) => sound.players.once.play({ name, forcePlay }),
+		soundLoop: ({ name }) => SFX_ENABLED && sound.players.loop.play({ name }),
+		soundOnce: ({ name, forcePlay }) => SFX_ENABLED && sound.players.once.play({ name, forcePlay }),
 		soundStop: ({ name }) => sound.stop({ name }),
 		soundFade: async ({ name, duration, from, to }) => await sound.fade({ name, duration, from, to }), // prettier-ignore
+		// the music pauses while a big win counts up, and picks up again when its plaque goes (Jessica, 2026-12-10)
+		winUpdate: (e) => {
+			if (e.winLevelData.type === 'big') pauseSoulMusic();
+		},
+		winHide: () => resumeSoulMusic(),
 	});
+
+	// Jessica's music loop (soulMusic.ts) plays under everything, at the music volume
+	onMount(() => startSoulMusic());
+	$effect(() => setSoulMusicVolume(stateSoundDerived.volumeMusic()));
 
 	onMount(() => {
 		if (!MUSIC_ENABLED) return;

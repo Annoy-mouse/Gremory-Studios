@@ -10,13 +10,13 @@ its own hit rate, so those shares are hit exactly.
 Reads  library/lookup_tables/lookUpTable_<mode>.csv  (book id -> payout, from the simulation)
 Writes library/forces/force_record_<mode>.json       (same books, split by band; safe to re-run)
 
-    python band_buys.py            # every buy in BUY_TARGETS and every card in CARD_TARGETS
+    python band_buys.py            # every buy in BUY_TARGETS
 """
 import csv
 import json
 import os
 
-from game_optimization import BUY_TARGETS, CARD_TARGETS, band_of
+from game_optimization import BUY_TARGETS, band_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, "library")
@@ -56,8 +56,6 @@ def band_mode(mode, criterion, target):
 def main():
     for mode, target in BUY_TARGETS.items():
         band_mode(mode, target["criterion"], target)
-    for card, target in CARD_TARGETS.items():          # Soul's Choice feature cards
-        band_mode("souls_choice", card, target)
 
 
 if __name__ == "__main__":

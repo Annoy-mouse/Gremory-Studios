@@ -4,14 +4,11 @@
 </script>
 
 <script lang="ts">
-	// Anticipation in the base game (change list item 6): while 2 or more Scatters sit on the board and
-	// no feature has started, the open cells' frame pulses gold, faster and hotter with every Scatter:
-	// 2 = "one more and the feature starts", 3+ = "one more and it upgrades". A Scatter landing flashes
-	// the board. Lives inside the board container, so it lines up with BoardZones.
+	// A Scatter landing flashes the open board. (The gold border that pulsed round the board while 2+
+	// Scatters were down is gone.) Lives inside the board container, so it lines up with BoardZones.
 	// PLACEHOLDER LOOK: drawn in code until the effect art exists.
-	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { Container, Graphics, Rectangle } from 'pixi-svelte';
+	import { Container, Rectangle } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -19,16 +16,6 @@
 	import { getSymbolX } from '../game/utils';
 
 	const context = getContext();
-	const level = $derived(context.stateGame.featureActive ? 0 : context.stateGame.anticipation);
-
-	let t = $state(0);
-	onMount(() => {
-		let frame = requestAnimationFrame(function tick(now) {
-			t = now / 1000;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
 
 	const flash = new Tween(0, { duration: 0 });
 	context.eventEmitter.subscribeOnMount({
@@ -52,25 +39,10 @@
 		return { x, y: r0 * SYMBOL_SIZE, w: getSymbolX(c1) + SYMBOL_SIZE / 2 - x, h: (r1 - r0 + 1) * SYMBOL_SIZE };
 	});
 
-	// 2 Scatters: a slow gold breath; every Scatter after that beats faster and hotter
-	const speed = $derived(1.6 + (level - 2) * 0.9);
-	const pulse = $derived(level >= 2 ? 0.5 + 0.5 * Math.sin(t * Math.PI * speed) : 0);
-	const colour = $derived(level >= 4 ? 0xff5a2a : level >= 3 ? 0xffa531 : 0xffd54a);
 </script>
 
 <Container>
-	{#if level >= 2 && box.w > 0}
-		<Graphics
-			draw={(g) => {
-				const pad = 4;
-				for (let i = 0; i < 4; i++) {
-					const grow = pad + i * 5 + pulse * 6;
-					g.roundRect(box.x - grow, box.y - grow, box.w + grow * 2, box.h + grow * 2, 10 + grow)
-						.stroke({ color: colour, width: 3, alpha: (0.55 - i * 0.12) * (0.45 + 0.55 * pulse) });
-				}
-			}}
-		/>
-	{/if}
+	<!-- no gold border while Scatters are down (Jessica, 2026-12-09); a Scatter landing still flashes -->
 	{#if flash.current > 0.01 && box.w > 0}
 		<Rectangle x={box.x} y={box.y} width={box.w} height={box.h} backgroundColor={0xfff3c4} backgroundAlpha={flash.current} />
 	{/if}

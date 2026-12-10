@@ -2,11 +2,11 @@
 // end decides the tier from the win itself.
 //
 // Front-end brief: Big 15x, Super 30x, Mega 50x, Epic 100x, Eternal Fortune 500x (plus a MAX WIN
-// variant at the 250,000x cap). Below Big, the math SDK's standard levels (Config.get_win_level):
+// variant at the 100,000x cap). Below Big, the math SDK's standard levels (Config.get_win_level):
 // 0.1x, 1x, 2x, 5x.
 import type { WinLevel } from './winLevelMap';
 
-export const MAX_WIN = 250_000; // x bet, the math's WINCAP
+export const MAX_WIN = 100_000; // x bet, the math's WINCAP (revision 6)
 
 // lowest multiplier (x bet) for each level, highest first
 const THRESHOLDS: [level: WinLevel, from: number][] = [

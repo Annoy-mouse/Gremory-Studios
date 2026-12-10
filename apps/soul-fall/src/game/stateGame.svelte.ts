@@ -96,6 +96,7 @@ export const stateGame = $state({
 	winScene: undefined as 'heaven' | 'hell' | undefined, // for the Heaven / Hell Mega and Epic art
 	// features (soulFeature.ts): a hold-and-win on the open cells
 	featureActive: false,
+	introShowing: false, // a feature's intro scene is up (it has its own Angel and Demon)
 	souls: {} as Record<string, HeldSoul>, // key "row,col" (math positions)
 	banked: 0, // x100 bet, Black Soul totals
 	spinsLeft: 0,
@@ -103,9 +104,6 @@ export const stateGame = $state({
 	// base-game anticipation (BoardAnticipation.svelte): the Scatters on the board once 2 or more have
 	// landed and no feature has started yet; 0 = none
 	anticipation: 0,
-	// the Angel and the Demon on stage (Characters.svelte) step back while these show their own copy
-	overlay: false, // a feature panel (FeatureOverlay.svelte)
-	bigWinShowing: false, // a big win (Win.svelte)
 });
 
 const isUnlocked = (reel: number, row: number) => stateGame.unlocked[reel]?.[row] ?? false;

@@ -74,19 +74,8 @@
 	const ease = (t: number) => t * t * (3 - 2 * t);
 
 	context.eventEmitter.subscribeOnMount({
-		soulCallout: (e) => {
-			callouts = [
-				...callouts,
-				{
-					id: nextId++,
-					position: e.position,
-					text: e.text,
-					color: e.color,
-					big: !!e.big,
-					start: performance.now(),
-				},
-			];
-		},
+		// no words over the board ("+3 CELLS", "+2 SPINS"...): Jessica, 2026-12-09
+		soulCallout: () => {},
 		soulCollect: (e) => {
 			const t0 = performance.now();
 			pulled = [
@@ -113,23 +102,9 @@
 	<Container>
 		{#each Object.entries(context.stateGame.souls) as [k, soul] (`${k}:${soul.orb}`)}
 			{@const [row, col] = unkey(k)}
-			<SoulOrb x={cx(col)} y={cy(row)} {soul} pulse={soul.value ?? soul.stored ?? 0} />
+			<SoulOrb x={cx(col)} y={cy(row)} {soul} pulse={soul.hidden ? -1 : (soul.value ?? soul.stored ?? 0)} />
 		{/each}
-		<Graphics
-			draw={(g) => {
-				for (const b of beams) {
-					const [fr, fc] = b.from;
-					for (const [tr, tc] of b.to) {
-						g.moveTo(cx(fc), cy(fr)).lineTo(cx(tc), cy(tr));
-					}
-					g.stroke({
-						color: b.color,
-						width: 4,
-						alpha: Math.max(0, Math.min(1, (b.until - now) / 300)),
-					});
-				}
-			}}
-		/>
+		<!-- no beams between souls (Jessica, 2026-12-09) -->
 		<!-- Blue Souls being pulled into the Black Soul: they spiral in, shrinking -->
 		{#each pulled as p (p.id)}
 			{@const t = Math.max(0, Math.min(1, (now - p.start) / p.flight))}

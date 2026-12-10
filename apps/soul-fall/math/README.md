@@ -11,11 +11,13 @@ math/
 ├── soul/                     the SDK game folder (linked to math-sdk/games/soul)
 │   ├── run.py                game rules, config, modes and the book generator (entry point)
 │   ├── make_configs.py       writes the SDK configs (event_config, config_fe_soul.json, ...)
-│   ├── run_optimizer.py      runs band_buys.py, then the Rust optimizer for all five modes
-│   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode; BUY_TARGETS (how the buys pay)
+│   ├── run_optimizer.py      runs band_buys.py, then the Rust optimizer for all 12 modes
+│   ├── game_optimization.py  OptimizationSetup: optimizer fences per mode; BUY_TARGETS; Soul's Choice cards
+│   ├── modes.py              every mode and its price (the check scripts read this)
+│   ├── calibrate_profiles.py tunes each Soul's Choice card's richness to its value
 │   ├── band_buys.py          sorts each buy's books into payout bands for the BUY_TARGETS fences
-│   ├── check_buys.py         every buy against its targets: RTP 96.4%, pays back 20-30%, typical 40-60%
-│   ├── test_soul.py          rules test suite (161 tests; runs without the SDK)
+│   ├── check_buys.py         every buy against its targets, and each Soul's Choice tier's RTP and card odds
+│   ├── test_soul.py          rules test suite (183 tests; runs without the SDK)
 │   ├── test_optimization.py  optimizer setup tests
 │   ├── check_fences.py       checks every fence's target average win against its smallest win
 │   ├── ancestor_check.py     checks the optimizer's create_ancestors step converges
@@ -43,7 +45,7 @@ The event schema the books follow is [docs/SCATTER_EVENTS.md](../docs/SCATTER_EV
 ## Before generating books
 
 ```
-python math/soul/test_soul.py          # expect "Ran 161 tests ... OK"
+python math/soul/test_soul.py          # expect "Ran 183 tests ... OK"
 python math/soul/test_optimization.py
 python games/soul/check_fences.py       # from the SDK root: needs the SDK on the path
 ```
@@ -66,15 +68,16 @@ The report scripts read `games/soul/library/...`, so run them from the SDK root.
 ## How the buys pay (BUY_TARGETS)
 
 Each feature buy pays back its price on 25% of buys and a typical buy returns 40-60% of its price; the max win
-stays 250,000x. `game_optimization.py` sets this with `BUY_TARGETS` (Soul Collect 3, Soul Collect 4, Eternal) and
-`CARD_TARGETS` (Soul's Choice's three feature cards, inside their 40/27/27/6 card odds). `band_buys.py` tags every
+is 100,000x. `game_optimization.py` sets this with `BUY_TARGETS` (Soul Link, Soul Tied, Eternal). Soul's Choice's
+three tiers draw their cards at exact 30/30/30/10 odds (`CHOICE_ODDS`), each card at a fixed value (`CARD_VALUE`). `band_buys.py` tags every
 buy's books with a payout band (under 40% of the price, 40-60%, 60-100%, pays back) and each band gets its own
 fence, so the shares are exact. The books themselves do not change: only how often each one is picked.
 Re-running `band_buys.py` is safe. The results are in [FINAL.md](FINAL.md).
 
 The final files land in `math/soul/library/publish_files/` (`index.json`, `books_<mode>.jsonl.zst`,
 `lookUpTable_<mode>_0.csv`). That folder is what the local RGS serves and what gets uploaded to Stake. Expected
-modes: base, soul_collect_3, soul_collect_4, souls_choice, eternal_soul_collect, bonus_enhancer_3, bonus_enhancer_5.
+modes (revision 6): base, enhancer_3, enhancer_5, enhancer_7, enhancer_10, enhancer_max, soul_link, soul_tied,
+eternal_soul_collect, souls_choice_125, souls_choice_250, souls_choice_500. Every file is under 100 MB.
 
 Check them with `python scripts/verify_rtp.py math/soul/library/publish_files` (from `apps/soul-fall`; exact
 RTP per mode, a 10M-spin simulation, and every book's payout against the lookup table).

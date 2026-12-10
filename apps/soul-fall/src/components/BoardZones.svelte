@@ -305,7 +305,6 @@
 	});
 
 	const lineX = $derived(((now % LINE_PERIOD_MS) / LINE_PERIOD_MS) * (width + S) - S);
-	const rimAlpha = $derived(0.65 + 0.35 * Math.sin(now / 400));
 	// a soul wisp: a soft flame, round at the bottom, its tip flickering upward
 	// On the portal board (wide screens) the camera turns the board a quarter turn, so "up on screen" is
 	// +x in board space: the wisp is drawn turned to match, so its tip still flickers upward on screen.
@@ -376,143 +375,13 @@
 </script>
 
 <Container>
-	<!-- PLACEHOLDER zone pictures: under the board only during their own feature (Pearly Gates: Heaven,
-	     River Styx: Hell), veiled by ZoneFog until their cells open. Heaven is dimmed: Blue Souls have to
-	     read against the sky. -->
-	<Container>
-		{#if portal}
-			<!-- the portal board turns the board: each picture turns back upright -->
-			<Container
-				x={(heavenPictureCols * S) / 2}
-				y={(EARTH_ROW * S) / 2}
-				rotation={context.stateGameDerived.uprightTurn()}
-			>
-				<Sprite
-					key={hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven'}
-					anchor={0.5}
-					width={EARTH_ROW * S}
-					height={heavenPictureCols * S}
-					alpha={0.55 * heavenShown.current}
-				/>
-			</Container>
-			<Container
-				x={(hellPictureCols * S) / 2}
-				y={cellY(EARTH_ROW + 1) + ((ROWS - EARTH_ROW - 1) * S) / 2}
-				rotation={context.stateGameDerived.uprightTurn()}
-			>
-				<Sprite
-					key="zone.hell"
-					anchor={0.5}
-					width={(ROWS - EARTH_ROW - 1) * S}
-					height={hellPictureCols * S}
-					alpha={0.7 * hellShown.current}
-				/>
-			</Container>
-		{:else}
-			<Sprite
-				key="zone.heaven"
-				x={0}
-				y={0}
-				width={heavenPictureCols * S}
-				height={EARTH_ROW * S}
-				alpha={0.55 * heavenShown.current}
-			/>
-			<Sprite
-				key="zone.hell"
-				x={0}
-				y={cellY(EARTH_ROW + 1)}
-				width={hellPictureCols * S}
-				height={(ROWS - EARTH_ROW - 1) * S}
-				alpha={0.7 * hellShown.current}
-			/>
-		{/if}
-		<BaseSprite
-			texture={pictureFade}
-			x={-S * 2}
-			y={0}
-			width={(COLS + 4) * S}
-			height={ROWS * S}
-			isMask
-		/>
-	</Container>
+	<!-- the feature's picture (Heaven's for Pearly Gates, Hell's for River Styx) is the full-screen
+	     background now (Background.svelte), not a box under the board -->
 
 	<!-- the veil: clouds over Heaven, smoke over Hell, a soft hole burnt for every open cell -->
 	<ZoneFog isOpen={shownOpen} gustAt={gustAt} />
 
-	<!-- the locked space: no frames. Lost souls (Jessica's blue soul) wander through it, sinking into the
-	     fog and surfacing again; now and then one flares into a soul's colour as it grazes the open board
-	     (a tease), turning into the gold soul for a Golden tease. -->
-	<Graphics
-		draw={(g) => {
-			const om = omen ? Math.min(1, (now - omen.start) / 1800) : 0;
-			const tell = omen ? OMEN[omen.feature] : undefined;
-			for (let i = 0; i < WANDERERS; i++) {
-				const a1 = seed(i, 31) * 6.28,
-					a2 = seed(i, 32) * 6.28,
-					a3 = seed(i, 33) * 6.28;
-				const sp = 0.6 + 0.8 * seed(i, 34);
-				// a slow, never-repeating drift over the whole board, a little past its edges
-				let x =
-					width *
-					(0.5 + 0.42 * Math.sin((now / 9000) * sp + a1) + 0.14 * Math.sin((now / 3700) * sp + a2));
-				let y =
-					height *
-					(0.5 + 0.44 * Math.sin((now / 11000) * sp + a2) + 0.1 * Math.sin((now / 4300) * sp + a3));
-				// the tell for Pearly Gates / River Styx / Six to Heaven: the souls lean toward that zone
-				if (tell?.pull) y += tell.pull * S * 1.6 * om;
-				const reel = Math.floor(x / S),
-					row = Math.max(0, Math.min(ROWS - 1, Math.floor(y / S)));
-				const inBoard = reel >= 0 && reel < COLS && y >= 0 && y < height;
-				const overOpen = inBoard && !locked(reel, row);
-				let color = GHOST[zoneOf(row)];
-				let alpha = 0.3 + 0.12 * Math.sin(now / 900 + a1 * 2);
-				let size = S * 0.5;
-				// depth: over the fog a soul slowly sinks into it (dim, a little smaller) and surfaces again
-				if (!overOpen) {
-					const depth = 0.5 + 0.5 * Math.sin((now / 6500) * sp + a3 * 2);
-					alpha *= 0.2 + 0.8 * depth;
-					size *= 0.85 + 0.15 * depth;
-				}
-
-				// the tease: every so often a soul flares into a soul colour for a moment
-				const period = 9000 + 7000 * seed(i, 35);
-				const cycle = Math.floor((now + a3 * 3000) / period);
-				const t = ((now + a3 * 3000) % period) / 1900;
-				if (t < 1) {
-					const k = Math.sin(t * Math.PI);
-					color = TEASE[(cycle + i) % TEASE.length];
-					alpha += 0.4 * k;
-					size *= 1 + 0.25 * k;
-				} else if (overOpen) {
-					alpha *= 0.45; // under an open tile it fades back
-				}
-
-				// the tell for a coming feature
-				if (tell) {
-					if (i < tell.count) {
-						// that many souls pulse in turn, one after another
-						const beat = ((now - omen!.start) / 520 - i) % (tell.count + 2);
-						if (beat >= 0 && beat < 1) {
-							const k = Math.sin(beat * Math.PI);
-							color = tell.color;
-							alpha += 0.45 * k;
-							size *= 1 + 0.3 * k;
-						}
-					}
-				}
-				soul(
-					g,
-					x,
-					y,
-					size,
-					color,
-					Math.min(0.95, alpha),
-					now / 260 + a1,
-					color === GHOST[zoneOf(row)],
-				);
-			}
-		}}
-	/>
+	<!-- no lost souls wandering the locked space: nothing floats on a resting board (Jessica, 2026-12-09) -->
 
 	<!-- the Earth portal (drop-in art, dropInArt.ts): a strip along the Earth row, long side up on the
 	     sideways board (where the row runs down the screen), turned on the upright board -->
@@ -523,27 +392,7 @@
 		</Container>
 	{/if}
 
-	{#each Array.from({ length: COLS }) as _, reel}
-		{#each Array.from({ length: ROWS }) as __, row}
-			{#if context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row)}
-				{@const zone = zoneOf(row)}
-				{@const k = pop(reel, row)}
-				{@const size = (S - GAP) * (1 + POP_SIZE * k)}
-				<Rectangle
-					x={cellX(reel) + S / 2 - size / 2}
-					y={cellY(row) + S / 2 - size / 2}
-					width={size}
-					height={size}
-					borderRadius={S * 0.12}
-					backgroundColor={TILE[zone].fill}
-					backgroundAlpha={zone === 'earth' ? 0.6 : tileAlpha(zone)}
-					borderColor={k > 0 ? 0xffffff : TILE[zone].edge}
-					borderWidth={1.5 + 2 * k}
-					borderAlpha={0.8 + 0.2 * Math.min(1, k)}
-				/>
-			{/if}
-		{/each}
-	{/each}
+	<!-- open cells have no tile or frame: the symbols sit straight on the art (Jessica, 2026-12-09) -->
 
 	<!-- unlock FX, one look per cause -->
 	{#if fx.length || freed.length}
@@ -577,18 +426,7 @@
 							break;
 						}
 						case 'blue': {
-							// soft blue light reaching from the Blue Soul to the cell
-							const sx = f.from ? cx(f.from.reel) : mx,
-								sy = f.from ? cy(f.from.row) : my;
-							const reachT = Math.min(1, t / 0.45);
-							const ex = sx + (mx - sx) * reachT,
-								ey = sy + (my - sy) * reachT;
-							g.moveTo(sx, sy)
-								.lineTo(ex, ey)
-								.stroke({ color: 0x8fd0ff, alpha: 0.35 * fade, width: 10 });
-							g.moveTo(sx, sy)
-								.lineTo(ex, ey)
-								.stroke({ color: 0xd8f0ff, alpha: 0.9 * fade, width: 2.5 });
+							// the cell lights blue (no beam from the Blue Soul: Jessica, 2026-12-09)
 							if (t > 0.4)
 								g.roundRect(x0, y0, S, S, S * 0.12).fill({
 									color: 0x5fb0ff,
@@ -596,87 +434,17 @@
 								});
 							break;
 						}
-						case 'golden': {
-							// a gold burst from the Golden Soul: a ring and rays, the cells flash gold
-							const sx = f.from ? cx(f.from.reel) : mx,
-								sy = f.from ? cy(f.from.row) : my;
-							const r = S * (0.3 + 2.4 * t);
-							g.circle(sx, sy, r).stroke({
-								color: 0xffd54a,
-								alpha: 0.8 * fade,
-								width: 4 * fade + 1,
-							});
-							for (let i = 0; i < 8; i++) {
-								const a = (i / 8) * Math.PI * 2 + t;
-								g.moveTo(sx + Math.cos(a) * r * 0.4, sy + Math.sin(a) * r * 0.4)
-									.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r)
-									.stroke({ color: 0xfff0b0, alpha: 0.6 * fade, width: 2 });
-							}
-							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffd54a, alpha: 0.75 * fade });
+						case 'golden':
+						case 'heaven':
+						case 'hell':
+							// no square flash per cell (it drew a grid over the board as a feature opened:
+							// Jessica, 2026-12-10); the fog blowing open (ZoneFog) is the whole effect
 							break;
-						}
-						case 'heaven': {
-							// light pouring down from above into the cell
-							const top = Math.min(0, y0 - S * 2);
-							g.rect(mx - S * 0.32, top, S * 0.64, y0 + S - top).fill({
-								color: 0xfff3c0,
-								alpha: 0.28 * fade,
-							});
-							g.rect(mx - S * 0.1, top, S * 0.2, y0 + S - top).fill({
-								color: 0xffffff,
-								alpha: 0.4 * fade,
-							});
-							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffe9a0, alpha: 0.6 * fade });
-							break;
-						}
-						case 'hell': {
-							// fire rising up through the cell from below
-							for (let i = 0; i < 3; i++) {
-								const fxX = x0 + S * (0.22 + 0.28 * i);
-								const flick = 0.75 + 0.25 * Math.sin(now / 60 + i * 2 + f.reel);
-								const h = S * (0.7 + 0.6 * t) * flick * fade + S * 0.2;
-								g.moveTo(fxX - S * 0.16, y0 + S)
-									.quadraticCurveTo(fxX - S * 0.05, y0 + S - h * 0.6, fxX, y0 + S - h)
-									.quadraticCurveTo(fxX + S * 0.05, y0 + S - h * 0.6, fxX + S * 0.16, y0 + S)
-									.closePath()
-									.fill({ color: i === 1 ? 0xffa531 : 0xff4a1a, alpha: 0.75 * fade });
-							}
-							for (let i = 0; i < 4; i++) {
-								const ex = x0 + S * seed(f.reel, f.row, i + 20);
-								g.circle(ex, y0 + S - S * 1.4 * t - i * S * 0.12, 1.8).fill({
-									color: 0xffc070,
-									alpha: fade,
-								});
-							}
-							break;
-						}
 					}
-				}
-				// freed ghosts rise up out of their opened cells and fade
-				for (const f of freed) {
-					if (now < f.start) continue;
-					const t = Math.min(1, (now - f.start) / FREED_MS);
-					const x = cx(f.reel) + Math.sin(t * 6) * S * 0.08;
-					const y = cy(f.row) - S * 0.9 * t;
-					const c = GHOST[zoneOf(f.row)];
-					const a = 0.75 * (1 - t);
-					soul(g, x, y, S * (0.5 + 0.15 * t), c, a, now / 120, true);
 				}
 			}}
 		/>
 	{/if}
 
-	{#if context.stateGameDerived.isFullGrid()}
-		<Rectangle
-			x={-4}
-			y={-4}
-			width={width + 8}
-			height={height + 8}
-			borderRadius={10}
-			backgroundAlpha={0}
-			borderColor={0xffd54a}
-			borderWidth={4}
-			borderAlpha={rimAlpha}
-		/>
-	{/if}
+	<!-- no gold rim round the full grid (Jessica, 2026-12-09) -->
 </Container>

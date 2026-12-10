@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getContextApp } from 'pixi-svelte';
 	import { FadeContainer } from 'components-pixi';
-	import { MainContainer, OnPressFullScreen } from 'components-layout';
+	import { OnPressFullScreen } from 'components-layout';
 	import { OnHotkey } from 'components-shared';
 
 	import { getContext } from '../game/context';
@@ -15,11 +15,13 @@
 	const context = getContext();
 	const appContext = getContextApp();
 
+	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
+
 	let loadingType = $state<'start' | 'transition'>('start');
 </script>
 
-<!-- the cover, with the loading bar and then the invitation to start. Pressing to start fades it out
-     over the background, then the game appears (the mining sample's falling-rock transition was removed). -->
+<!-- the cover (Jessica's loading screen, filling the screen), with the loading bar and then the
+     invitation to start. Pressing to start fades it out, then the game appears. -->
 <FadeContainer
 	show={loadingType === 'start'}
 	duration={500}
@@ -27,9 +29,12 @@
 		if (loadingType === 'transition') props.onloaded();
 	}}
 >
-	<MainContainer>
-		<CoverArt progress={appContext.stateApp.loadingProgress} loaded={context.stateApp.loaded} />
-	</MainContainer>
+	<CoverArt
+		progress={appContext.stateApp.loadingProgress}
+		loaded={context.stateApp.loaded}
+		width={canvas.width}
+		height={canvas.height}
+	/>
 </FadeContainer>
 
 <!-- press anywhere (or Space) to continue -->

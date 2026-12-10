@@ -1,11 +1,81 @@
+import { TextureSource } from 'pixi.js';
 import { symbolArt } from './symbolArt';
 import { dropInArt } from './dropInArt';
 import { angelArt } from './angelRig';
 import { demonArt } from './demonRig';
+import { rigFaceArt } from './rigFaces';
+import { symbolFxArt } from './symbolFx';
 
-// PLACEHOLDER soul pictures (Jessica's stand-ins until the real soul art exists). Not symbols in the
-// game file, so they are plain sprites here, not `soul art` output. SoulOrb.svelte draws them.
+// Sharp at any size: every picture gets mipmaps (smaller copies made once on load), so art painted
+// at 512 px stays crisp and free of jagged edges when it is drawn much smaller, on a phone or a
+// zoomed-out board. Soul Fall only; set before anything loads.
+TextureSource.defaultOptions.autoGenerateMipmaps = true;
+
+// Jessica's soul art, two layers each (SoulOrb.svelte animates them apart): `soul.<ORB>` is the soul
+// itself (the figure, the hourglass) and `soul.<ORB>.glow` the flame behind it. Not symbols in the
+// game file, so they are plain sprites here, not `soul art` output.
+const soulGlow = (orb: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/souls/${orb}_glow.png`, import.meta.url).href,
+});
+// Jessica's soul figures (assets/souls/figures, 320 x 640, a man and a woman of each): a Blue Soul's
+// figure and flame change colour with its value (SOUL_TIERS in SoulOrb.svelte); the Green and Golden
+// Souls have their own figures. `.m` / `.f`: each soul picks one when it appears.
+const fig = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/souls/figures/${file}.png`, import.meta.url).href,
+});
+const soulFigures = Object.fromEntries([
+	...[0, 1, 2, 3, 4, 5].flatMap((t) => [
+		[`soul.tier.${t}.m`, fig(`tier${t}_m`)],
+		[`soul.tier.${t}.f`, fig(`tier${t}_f`)],
+		[`soul.tier.${t}.glow`, fig(`tier${t}_glow`)],
+	]),
+	...['GREEN', 'GOLDEN'].flatMap((o) => [
+		[`soul.${o}.m`, fig(`${o}_m`)],
+		[`soul.${o}.f`, fig(`${o}_f`)],
+	]),
+]);
+// The Scales of Judgement (SoulScales.svelte): Jessica's painted parts and the verdict's bursts
+const scaleFile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/scale/${file}.png`, import.meta.url).href,
+});
+const scaleArt = {
+	'scale.pillar': scaleFile('scale_pillar'),
+	'scale.cap': scaleFile('scale_cap'),
+	'scale.beamL': scaleFile('scale_beamL'),
+	'scale.beamR': scaleFile('scale_beamR'),
+	'scale.panGold': scaleFile('scale_pan_gold'),
+	'scale.panIron': scaleFile('scale_pan_iron'),
+	'scale.glowHeaven': scaleFile('pan_glow_heaven'),
+	'scale.glowHell': scaleFile('pan_glow_hell'),
+	'scale.mercy': scaleFile('burst_mercy'),
+	'scale.damnation': scaleFile('burst_damnation'),
+};
+// The win plaques (Win.svelte, SoulWin.svelte)
+const winFile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/wins/${file}.png`, import.meta.url).href,
+});
+const winArt = {
+	'win.plaque.win': winFile('plaque_win'),
+	'win.plaque.big': winFile('plaque_big_win'),
+	'win.plaque.mega': winFile('plaque_mega_win'),
+	'win.plaque.epic': winFile('plaque_epic_win'),
+	'win.plaque.super': winFile('plaque_super_win'),
+	'win.plaque.eternal': winFile('plaque_eternal_fortune'),
+	'win.plaque.max': winFile('plaque_max_win'),
+};
 const soulArt = {
+	'soul.BLUE.glow': soulGlow('BLUE'),
+	'soul.GREEN.glow': soulGlow('GREEN'),
+	'soul.PURPLE.glow': soulGlow('PURPLE'),
+	'soul.GOLDEN.glow': soulGlow('GOLDEN'),
+	'soul.PRISM.glow': soulGlow('PRISM'),
+	'soul.BLACK.glow': soulGlow('BLACK'),
+	'soul.SCATTER.glow': soulGlow('SCATTER'),
+	'soul.BLACK': { type: 'sprite', src: new URL('../assets/souls/BLACK.png', import.meta.url).href },
 	'soul.BLUE': { type: 'sprite', src: new URL('../assets/souls/BLUE.png', import.meta.url).href },
 	'soul.GREEN': { type: 'sprite', src: new URL('../assets/souls/GREEN.png', import.meta.url).href },
 	'soul.PURPLE': {
@@ -26,6 +96,18 @@ const soulArt = {
 	'soul.wanderBlue': {
 		type: 'sprite',
 		src: new URL('../assets/souls/wander_blue.png', import.meta.url).href,
+	},
+	// the cover (CoverArt.svelte): Jessica's key art as the blurred backdrop, and her logo. Loaded first,
+	// with the background, so the cover is there while everything else loads
+	'cover.backdrop': {
+		type: 'sprite',
+		src: new URL('../assets/cover/cover_backdrop.jpg', import.meta.url).href,
+		preload: true,
+	},
+	'cover.logo': {
+		type: 'sprite',
+		src: new URL('../assets/cover/logo.png', import.meta.url).href,
+		preload: true,
 	},
 	// background (Background.svelte): Jessica's Heaven light above, Hell fire below
 	// (source: art/background/soul_base_background.kra)
@@ -49,15 +131,86 @@ const soulArt = {
 	},
 } as const;
 
+// Jessica's particle sheet (assets/particles, 256 x 256 each, cut from black): embers that cool to ash,
+// gold sparkles, feathers, smoke puffs and blue soul wisps. Keys `p.<name>`; see particles.ts.
+const particleArt = Object.fromEntries(
+	[
+		...[0, 1, 2, 3].map((i) => `ember${i}`),
+		'ash0',
+		'ash1',
+		...[0, 1, 2, 3, 4, 5].map((i) => `spark${i}`),
+		...[0, 1, 2, 3, 4, 5].map((i) => `feather${i}`),
+		...[0, 1, 2, 3].map((i) => `smoke${i}`),
+		'wisp0',
+		'wisp1',
+	].map((n) => [
+		`p.${n}`,
+		{ type: 'sprite' as const, src: new URL(`../assets/particles/${n}.png`, import.meta.url).href },
+	]),
+);
+
+// Soul's Choice (FeatureOverlay.svelte): Jessica's yin-yang card back; its fronts (her plain card frame
+// holding the picture of the feature it picks, the same picture as that feature's buy card); the glowing
+// outlines (plain while it waits, gold for Heaven, rainbow for Six to Heaven) and the rings under it
+const choiceFile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/soulchoice/${file}.png`, import.meta.url).href,
+});
+const choiceArt = {
+	'choice.card': choiceFile('card_yinyang'),
+	'choice.front.pearly_gates': choiceFile('front_pearly_gates'), // Angelic Blessing
+	'choice.front.river_styx': choiceFile('front_river_styx'), // Demonic Rage
+	'choice.front.six_to_heaven': choiceFile('front_six_to_heaven'), // Celestial Ascension
+	'choice.front.soul_link': choiceFile('front_soul_link'), // the altar: the book and two linked souls
+	'choice.front.soul_tied': choiceFile('front_soul_tied'), // the altar: four souls on a ring of light
+	'choice.outline.plain': choiceFile('card_outline_plain'),
+	'choice.outline.gold': choiceFile('card_outline_gold'),
+	'choice.outline.rainbow': choiceFile('card_outline_rainbow'),
+	'choice.ring.gold': choiceFile('ring_gold'),
+	'choice.ring.red': choiceFile('ring_red'),
+};
+// the soul freed by a winning cluster (SoulWisps.svelte): Jessica's blue wisp trail, head on the left
+const wispArt = {
+	'soul.wisp': { type: 'sprite' as const, src: new URL('../assets/wisp/soul_wisp_streak.png', import.meta.url).href },
+};
+
+// Jessica's fog tiles (ZoneFog.svelte, FogGust.svelte): a cloud tile over every locked cell (tinted
+// ember-red in Hell); golden puffs blown off Heaven's cells and smoke plumes off Hell's as they open
+const fogTile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/fogtiles/${file}.png`, import.meta.url).href,
+});
+const fogTileArt = Object.fromEntries([
+	...[0, 1, 2, 3, 4, 5].map((i) => [`fogtile.heaven.${i}`, fogTile(`heaven_${i}`)]),
+	...[0, 1, 2, 3, 4].map((i) => [`fogtile.hell.${i}`, fogTile(`hell_${i}`)]),
+	...[0, 1, 2, 3, 4].map((i) => [`fogtile.puff.${i}`, fogTile(`puff_${i}`)]),
+]);
+
 export default {
 	...symbolArt,
+	...fogTileArt,
+	...choiceArt,
+	...wispArt,
+	...particleArt,
 	...soulArt,
+	...soulFigures,
+	...scaleArt,
+	...winArt,
+	// the symbols' win animations (SymbolSprite.svelte): Heaven/Hell royals, smiles, book pages
+	...symbolFxArt,
 	// drop-in art (dropInArt.ts): only the pieces that have a file in src/assets/art
 	...dropInArt,
 	// the Angel's full-body rig (AngelRig.svelte), built by art/angel/build_angel.py
 	...angelArt,
 	// the Demon's full-body rig (DemonRig.svelte), built by art/demon/build_demon.py
 	...demonArt,
+	// Jessica's expression heads for both rigs (art/faces/build_faces.py)
+	...rigFaceArt,
+	// the Demon with her whip (Jessica's full-body art): she takes her rig's place in River Styx
+	'character.demonWhip': {
+		type: 'sprite',
+		src: new URL('../assets/characters/demon_whip.png', import.meta.url).href,
+	},
 	loader: {
 		type: 'spine',
 		src: {
@@ -177,10 +330,6 @@ export default {
 			scale: 2,
 		},
 	},
-	reelsFrame: {
-		type: 'sprites',
-		src: new URL('../../assets/sprites/reelsFrame/reels_frame.json', import.meta.url).href,
-	},
 	payFrame: {
 		type: 'sprite',
 		src: new URL('../../assets/sprites/payFrame/payFrame.png', import.meta.url).href,
@@ -288,14 +437,6 @@ export default {
 		src: {
 			atlas: new URL('../../assets/spines/tumbleWin/tumble_win.atlas', import.meta.url).href,
 			skeleton: new URL('../../assets/spines/tumbleWin/tumble_win.json', import.meta.url).href,
-			scale: 2,
-		},
-	},
-	reelhouse: {
-		type: 'spine',
-		src: {
-			atlas: new URL('../../assets/spines/reelhouse/reelhouse_glow.atlas', import.meta.url).href,
-			skeleton: new URL('../../assets/spines/reelhouse/reelhouse_glow.json', import.meta.url).href,
 			scale: 2,
 		},
 	},

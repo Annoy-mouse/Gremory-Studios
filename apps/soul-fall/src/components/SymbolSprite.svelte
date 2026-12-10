@@ -1,16 +1,28 @@
 <script lang="ts">
-	// A painted symbol (a still picture). A picture has no animation of its own, so the win and the
-	// landing are played here: a winning symbol pulses twice in its frame before it bursts (the beat
-	// that lets the player see what won), a landing symbol settles with a small squash. Turbo and a tap
-	// to finish play them short.
+	// A painted symbol (a still picture). A picture has no animation of its own, so its moments are
+	// played here. Landing: a small squash. Winning, by symbol (symbolFx.ts):
+	//   J Q K A   flip like a coin and come down as their Heaven or Hell letter, by the zone they won in
+	//   books     hop and fall open (closed, half open, flat open): sparkles rise from the heaven book,
+	//             embers from the hell book; they stay open until they burst
+	//   sword     winds up and slashes, a bright arc trailing the blade and a glint at the tip
+	//   whip      pulls back and snaps: a crack of hellfire at the tip and a ring that shoots out
+	//   Angel, Demon     their light bursts behind them, their wings beat and they grin
+	//   Scatter   its soul swells and swirls inside the ring, and the ring rings
+	// Bursting (every symbol, after its win): a flash, then the picture breaks into shards that fly out,
+	// spin and fade (cut from the symbol's own picture, so it shatters as itself).
+	// Turbo and a tap to finish play everything short.
 	import { Tween } from 'svelte/motion';
-	import { cubicOut, backOut } from 'svelte/easing';
-	import { Container, Sprite } from 'pixi-svelte';
+	import { cubicOut, cubicIn, backOut, quadInOut } from 'svelte/easing';
+	import * as PIXI from 'pixi.js';
+	import { BaseSprite, Container, Graphics, Sprite, getContextApp } from 'pixi-svelte';
 	import { stateBet } from 'state-shared';
 
 	import { getSymbolInfo } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { isSkipping } from '../game/skip';
+	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
+	import { SPARKS, FEATHERS, emberAt } from '../game/particles';
+	import { soulSfx } from '../game/soulSfx';
 	import type { SymbolState } from '../game/types';
 
 	type Props = {
@@ -18,39 +30,275 @@
 		y?: number;
 		symbolInfo: ReturnType<typeof getSymbolInfo>;
 		state?: SymbolState;
+		reel?: number;
+		boardY?: number;
 		oncomplete?: () => void;
 	};
 
 	const props: Props = $props();
 
+	const symbol = $derived(String(props.symbolInfo.assetKey).replace(/^symbol\./, ''));
+	const kind = $derived(fxKindOf(symbol));
+	// the whip's pose frames (fx.whip.0-5): Jessica's sheet of the ornate whip, each pose pinned at the
+	// handle's ring so the handle holds still while the lash moves
+	const WHIP_POSES = true;
+	const TAIL = { x: 0.305, y: 0.147 };
+	const W = $derived(SYMBOL_SIZE * props.symbolInfo.sizeRatios.width);
+	const H = $derived(SYMBOL_SIZE * props.symbolInfo.sizeRatios.height);
+
+	const quick = () => stateBet.isTurbo || isSkipping();
+	const ms = (n: number) => (quick() ? Math.round(n * 0.35) : n);
+	const wait = (n: number) => new Promise((r) => setTimeout(r, ms(n)));
+
+	// shared motion: overall size, a horizontal squash (coin flip, book opening), a lift, a tilt
 	const scale = new Tween(1, { duration: 0 });
-	// the Angel (H1) and the Demon (H2): light bursts behind the picture when they land and win;
-	// golden for him, hellfire red for her (it spins the other way)
-	const isAngel = $derived(props.symbolInfo.assetKey === 'symbol.H1');
-	const isDemon = $derived(props.symbolInfo.assetKey === 'symbol.H2');
-	const bursts = $derived(isAngel || isDemon);
+	const squashX = new Tween(1, { duration: 0 });
+	const lift = new Tween(0, { duration: 0 }); // in cells, up is negative
+	const tilt = new Tween(0, { duration: 0 });
+
+	// the light behind the Angel and the Demon (and the books and royals): angel.burst, tinted
 	const glow = new Tween(0, { duration: 0 });
 	const spin = new Tween(0, { duration: 0 });
-	const flash = async (hold: number) => {
-		if (!bursts) return;
-		spin.set(0, { duration: 0 });
-		spin.set(1.2, { duration: hold + 600, easing: cubicOut });
-		await glow.set(0.9, { duration: quick() ? 60 : 140, easing: cubicOut });
-		await new Promise((r) => setTimeout(r, quick() ? 0 : hold));
-		await glow.set(0, { duration: quick() ? 120 : 380 });
-	};
-	const quick = () => stateBet.isTurbo || isSkipping();
+	const isAngel = $derived(symbol === 'H1');
+	const isDemon = $derived(symbol === 'H2');
+	const glowTint = $derived(isDemon ? 0xff3b1a : (fxLight[symbol] ?? 0xffffff));
 
-	const pulse = async () => {
-		const ms = quick() ? 90 : 200;
-		for (let i = 0; i < (quick() ? 1 : 2); i++) {
-			await scale.set(1.14, { duration: ms, easing: cubicOut });
-			await scale.set(1, { duration: ms, easing: cubicOut });
+	// what the symbol has turned into (a royal's Heaven/Hell letter) and the smile on top
+	let face = $state<string | undefined>(undefined);
+	const smile = new Tween(0, { duration: 0 });
+	// the Angel's and the Demon's wings: how far they are raised (radians, + = up, mirrored per side)
+	const flap = new Tween(0, { duration: 0 });
+	// the Scatter: its soul's swell and turn
+	const soulSwell = new Tween(0, { duration: 0 });
+	const soulTurn = new Tween(0, { duration: 0 });
+	// the sword's slash arc and the whip's crack: 0 -> 1 as each sweeps out and fades
+	const swing = new Tween(0, { duration: 0 });
+	const crack = new Tween(0, { duration: 0 });
+
+	// the burst: the picture cut into a 3 x 3 of shards (sub-textures of the same picture) that fly apart
+	const app = getContextApp();
+	const shatter = new Tween(0, { duration: 0 });
+	type Shard = { tex: PIXI.Texture; x: number; y: number; w: number; h: number; dx: number; dy: number; spin: number };
+	let shards = $state<Shard[]>([]);
+	const makeShards = (): Shard[] => {
+		const key = face ?? props.symbolInfo.assetKey;
+		const base = app.stateApp.loadedAssets?.[key] as PIXI.Texture | undefined;
+		if (!base || base === PIXI.Texture.EMPTY || !base.source) return [];
+		const N = 3;
+		const f = base.frame;
+		const SW = W * faceSize * symbolScale(symbol);
+		const SH = H * faceSize * symbolScale(symbol);
+		const out: Shard[] = [];
+		for (let i = 0; i < N; i++)
+			for (let j = 0; j < N; j++) {
+				const tex = new PIXI.Texture({
+					source: base.source,
+					frame: new PIXI.Rectangle(f.x + (f.width * i) / N, f.y + (f.height * j) / N, f.width / N, f.height / N),
+				});
+				const x = ((i + 0.5) / N - 0.5) * SW;
+				const y = ((j + 0.5) / N - 0.5) * SH;
+				const len = Math.hypot(x, y) || 1;
+				const push = 0.55 + Math.random() * 0.5;
+				out.push({
+					tex,
+					x,
+					y,
+					w: SW / N,
+					h: SH / N,
+					dx: (x / len) * push + (Math.random() - 0.5) * 0.35,
+					dy: (y / len) * push + (Math.random() - 0.5) * 0.35 - 0.15,
+					spin: (Math.random() - 0.5) * 4,
+				});
+			}
+		return out;
+	};
+	const burstApart = async () => {
+		shards = makeShards();
+		glow.set(0.85, { duration: 0 });
+		void glow.set(0, { duration: ms(320), easing: cubicOut });
+		shatter.set(0, { duration: 0 });
+		await shatter.set(1, { duration: ms(360), easing: cubicOut });
+		for (const s of shards) s.tex.destroy(false);
+		shards = [];
+	};
+
+	// the flash at the sword's tip and the whip's crack, and the particles of a win (Jessica's particle sheet, particles.ts):
+	// gold sparkles rise from the heaven book, embers rise and cool to ash from the hell book and the
+	// Demon, feathers fall from the Angel's wings
+	const flash = new Tween(0, { duration: 0 });
+	const motes = new Tween(0, { duration: 0 });
+	const MOTES = Array.from({ length: 12 }, (_, i) => ({
+		x: (Math.random() - 0.5) * 1.1, // across the open pages, in cells
+		rise: 0.7 + Math.random() * 0.8,
+		drift: (Math.random() - 0.5) * 0.35,
+		size: 0.1 + Math.random() * 0.12,
+		twinkle: 6 + Math.random() * 10,
+		delay: (i / 12) * 0.45,
+		i,
+		rock: 0.4 + Math.random() * 0.5, // a feather's swing
+	}));
+	// a book's open frames are drawn on a canvas 1.5 times the closed book's (symbolFx.ts)
+	// the open books and the whip's poses are painted on bigger canvases than the symbol
+	const faceSize = $derived(face?.startsWith('fx.book.') ? 1.5 : face?.startsWith('fx.whip.') ? 1.6 : 1);
+
+	const burst = async (hold: number, to = 0.9) => {
+		spin.set(0, { duration: 0 });
+		spin.set(1.2, { duration: ms(hold + 600), easing: cubicOut });
+		await glow.set(to, { duration: ms(140), easing: cubicOut });
+		await wait(hold);
+		await glow.set(0, { duration: ms(380) });
+	};
+
+	const pulse = async (times = 2) => {
+		for (let i = 0; i < (quick() ? 1 : times); i++) {
+			await scale.set(1.14, { duration: ms(200), easing: cubicOut });
+			await scale.set(1, { duration: ms(200), easing: cubicOut });
 		}
 	};
+
+	const royal = async () => {
+		const side = royalSide(zoneAt(props.boardY), props.reel);
+		await scale.set(1.12, { duration: ms(140), easing: cubicOut });
+		await squashX.set(0, { duration: ms(150), easing: cubicIn }); // edge on
+		face = `fx.royal.${symbol}.${side}`;
+		glow.set(0.7, { duration: 0 });
+		void glow.set(0, { duration: ms(500), easing: cubicOut });
+		await squashX.set(1, { duration: ms(190), easing: backOut });
+		await scale.set(1, { duration: ms(160), easing: cubicOut });
+		await pulse(1);
+	};
+
+	const book = async () => {
+		// a hop; the cover swings (half open); it lands flat open with a flash and the motes rise
+		await lift.set(-0.12, { duration: ms(150), easing: cubicOut });
+		face = `fx.book.${symbol}.half`;
+		await wait(110);
+		face = `fx.book.${symbol}.open`;
+		void lift.set(0, { duration: ms(220), easing: backOut });
+		scale.set(0.92, { duration: 0 });
+		void scale.set(1, { duration: ms(260), easing: backOut });
+		void burst(380, 0.75);
+		motes.set(0, { duration: 0 });
+		await motes.set(1, { duration: ms(1000) });
+	};
+
+	const slash = async () => {
+		// the sword: wind up to the left, swing hard to the right with the arc trailing it, glint, settle
+		await Promise.all([
+			tilt.set(-0.42, { duration: ms(190), easing: quadInOut }),
+			lift.set(0.06, { duration: ms(190), easing: quadInOut }),
+			scale.set(0.95, { duration: ms(190), easing: quadInOut }),
+		]);
+		swing.set(0, { duration: 0 });
+		void swing.set(1, { duration: ms(340), easing: cubicOut });
+		await Promise.all([
+			tilt.set(0.46, { duration: ms(110), easing: cubicIn }),
+			lift.set(-0.06, { duration: ms(110), easing: cubicIn }),
+			scale.set(1.12, { duration: ms(110), easing: cubicIn }),
+		]);
+		flash.set(1, { duration: 0 });
+		void flash.set(0, { duration: ms(380), easing: cubicOut });
+		for (const t of [0.4, 0.47, 0.43]) await tilt.set(t, { duration: ms(40) });
+		await wait(110);
+		await Promise.all([
+			tilt.set(0, { duration: ms(280), easing: backOut }),
+			lift.set(0, { duration: ms(280), easing: backOut }),
+			scale.set(1, { duration: ms(280), easing: backOut }),
+		]);
+	};
+
+	const lash = async () => {
+		// the whip: coil, draw back, snap straight, the crack at the tip and its ring, curl back, rest.
+		// The poses are Jessica's whip sheet (fx.whip.0-5); fx.whip.2 is the symbol's own pose.
+		// the pose frames come from the whip sheet (WHIP_POSES)
+		if (WHIP_POSES) {
+			face = 'fx.whip.0';
+			await wait(90);
+			face = 'fx.whip.3';
+		}
+		await Promise.all([
+			tilt.set(-0.26, { duration: ms(170), easing: quadInOut }),
+			squashX.set(0.93, { duration: ms(170), easing: quadInOut }),
+			lift.set(0.05, { duration: ms(170), easing: quadInOut }),
+		]);
+		await Promise.all([
+			tilt.set(0.2, { duration: ms(70), easing: cubicIn }),
+			squashX.set(1.06, { duration: ms(70), easing: cubicIn }),
+			lift.set(-0.04, { duration: ms(70), easing: cubicIn }),
+		]);
+		if (WHIP_POSES) face = 'fx.whip.4';
+		crack.set(0, { duration: 0 });
+		void crack.set(1, { duration: ms(420), easing: cubicOut });
+		flash.set(1, { duration: 0 });
+		void flash.set(0, { duration: ms(300), easing: cubicOut });
+		if (WHIP_POSES) {
+			await wait(70);
+			face = 'fx.whip.5';
+		}
+		for (const t of [-0.08, 0.06, -0.03, 0]) await tilt.set(t, { duration: ms(55) });
+		if (WHIP_POSES) {
+			face = 'fx.whip.1';
+			await wait(80);
+			face = undefined;
+		}
+		await Promise.all([
+			squashX.set(1, { duration: ms(220), easing: backOut }),
+			lift.set(0, { duration: ms(220), easing: backOut }),
+		]);
+	};
+
+	const beat = async () => {
+		// two strong beats and a settle: up fast, down a little past rest, up again, home
+		for (const [to, d] of [
+			[0.42, 150],
+			[-0.12, 130],
+			[0.34, 140],
+			[-0.08, 120],
+			[0, 220],
+		] as const)
+			await flap.set(to, { duration: ms(d), easing: to > 0 ? cubicOut : quadInOut });
+	};
+	const grin = async () => {
+		void burst(450);
+		void beat();
+		motes.set(0, { duration: 0 });
+		void motes.set(1, { duration: ms(1500) });
+		await scale.set(1.1, { duration: ms(160), easing: cubicOut });
+		await smile.set(1, { duration: ms(220), easing: cubicOut });
+		await scale.set(1, { duration: ms(200), easing: cubicOut });
+		await pulse(1);
+	};
+
+	const scatter = async () => {
+		// the soul swells and spins in its ring, the light bursts behind
+		void burst(420, 0.8);
+		soulTurn.set(0, { duration: 0 });
+		void soulTurn.set(Math.PI * 2, { duration: ms(900), easing: cubicOut });
+		await soulSwell.set(1, { duration: ms(200), easing: backOut });
+		await tilt.set(0.05, { duration: ms(60) });
+		for (const t of [-0.04, 0.025, 0]) await tilt.set(t, { duration: ms(60) });
+		await soulSwell.set(0, { duration: ms(360), easing: cubicOut });
+		await pulse(1);
+	};
+
+	const wildWin = async () => {
+		// the wild: its gold light bursts behind it and it swells twice
+		void burst(420, 0.9);
+		await scale.set(1.14, { duration: ms(150), easing: cubicOut });
+		await scale.set(1, { duration: ms(200), easing: backOut });
+		await pulse(1);
+	};
+
 	const settle = async () => {
 		await scale.set(0.9, { duration: 0 });
-		await scale.set(1, { duration: quick() ? 80 : 220, easing: backOut });
+		await scale.set(1, { duration: ms(220), easing: backOut });
+	};
+
+	const reset = () => {
+		for (const t of [squashX, scale]) t.set(1, { duration: 0 });
+		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, swing, crack, shatter])
+			t.set(0, { duration: 0 });
+		face = undefined;
 	};
 
 	// each new state plays its moment, then says it is done
@@ -59,17 +307,61 @@
 		const state = props.state;
 		const done = props.oncomplete;
 		if (state === 'win') {
-			void flash(450);
-			void pulse().then(() => done?.());
+			const play =
+				kind === 'royal'
+					? royal
+					: kind === 'book'
+						? book
+						: kind === 'slash'
+							? slash
+							: kind === 'lash'
+								? lash
+								: kind === 'smile'
+								? grin
+								: kind === 'scatter'
+									? scatter
+									: kind === 'wild'
+										? wildWin
+									: () => pulse(2);
+			void play().then(() => done?.());
 		} else if (state === 'land') {
-			void flash(60);
+			reset();
+			soulSfx('symbol_land', 0.55);
+			if (kind === 'smile') {
+				// the Angel / the Demon land with a move of their own: a hop, two wing beats and a quick
+				// grin (no light behind them: that is only for a win, Jessica 2026-12-10)
+				void beat();
+				lift.set(-0.1, { duration: ms(130), easing: cubicOut }).then(() =>
+					lift.set(0, { duration: ms(260), easing: backOut }),
+				);
+				smile.set(1, { duration: ms(120), easing: cubicOut })
+					.then(() => wait(380))
+					.then(() => smile.set(0, { duration: ms(260) }));
+			}
+			if (kind === 'scatter')
+				soulSwell
+					.set(0.6, { duration: ms(120), easing: cubicOut })
+					.then(() => soulSwell.set(0, { duration: ms(300) }));
 			void settle().then(() => done?.());
+		} else if (state === 'explosion') {
+			// it bursts: a flash, then the shards fly
+			soulSfx('symbol_burst', 0.75);
+			void burstApart().then(() => done?.());
+		} else if (state === 'postWinStatic') {
+			// keep what it turned into until it bursts
+			done?.();
 		} else {
-			scale.set(1, { duration: 0 });
-			glow.set(0, { duration: 0 });
+			reset();
 			done?.();
 		}
 	});
+
+	const tipY = $derived(-H * 0.46); // the sword's tip
+	// the whip's tip: out to the upper right, where it cracks
+	// where the whip cracks: the lash's tip in the straight pose (fx.whip.4) when the pose frames play,
+	// otherwise the forked tail of the resting whip (measured from the art)
+	const crackX = $derived(WHIP_POSES ? W * 0.48 : W * TAIL.x);
+	const crackY = $derived(WHIP_POSES ? -H * 0.36 : H * TAIL.y);
 </script>
 
 <!-- always present (hidden when unused) so it stays behind the picture -->
@@ -81,16 +373,192 @@
 	width={SYMBOL_SIZE * 1.9}
 	height={SYMBOL_SIZE * 1.9}
 	rotation={isDemon ? -spin.current : spin.current}
-	tint={isDemon ? 0xff3b1a : 0xffffff}
+	tint={glowTint}
 	alpha={glow.current}
-	visible={bursts && glow.current > 0.01}
+	visible={(shards.length > 0 || (kind !== 'slash' && kind !== 'lash' && kind !== 'plain')) && glow.current > 0.01}
 	blendMode="add"
 />
-<Container x={props.x} y={props.y} scale={scale.current}>
-	<Sprite
-		anchor={0.5}
-		key={props.symbolInfo.assetKey}
-		width={SYMBOL_SIZE * props.symbolInfo.sizeRatios.width}
-		height={SYMBOL_SIZE * props.symbolInfo.sizeRatios.height}
-	/>
+<Container
+	x={props.x}
+	y={(props.y ?? 0) + lift.current * SYMBOL_SIZE}
+	rotation={tilt.current}
+	visible={shards.length === 0}
+>
+	<Container
+		y={symbolShiftY(symbol) * H}
+		scale={{
+			x: symbolScale(symbol) * scale.current * squashX.current,
+			y: symbolScale(symbol) * scale.current,
+		}}
+	>
+		{#if kind === 'smile'}
+			<!-- the Angel / the Demon in parts: wings behind (they beat from the shoulder), the bust, the grin -->
+			{@const roots = WING_ROOTS[symbol as 'H1' | 'H2']}
+			{#each [['L', 1], ['R', -1]] as const as [side, dir]}
+				{@const r = roots[side]}
+				<Sprite
+					key={`rig.${symbol}.wing${side}`}
+					anchor={{ x: r.x / 512, y: r.y / 512 }}
+					x={(r.x / 512 - 0.5) * W}
+					y={(r.y / 512 - 0.5) * H}
+					rotation={dir * flap.current}
+					width={W}
+					height={H}
+				/>
+			{/each}
+			<Sprite anchor={0.5} key={`rig.${symbol}.bust`} width={W} height={H} />
+			{#if smile.current > 0.01}
+				<Sprite anchor={0.5} key={`rig.${symbol}.grin`} width={W} height={H} alpha={smile.current} />
+			{/if}
+		{:else if kind === 'scatter'}
+			<!-- the Scatter in two layers: the ring, and its soul swelling and turning inside it -->
+			<Sprite anchor={0.5} key="fx.scatter.ring" width={W} height={H} />
+			<Sprite
+				anchor={0.5}
+				key="fx.scatter.soul"
+				rotation={soulTurn.current}
+				width={W * (1 + 0.22 * soulSwell.current)}
+				height={H * (1 + 0.22 * soulSwell.current)}
+			/>
+		{:else}
+			<Sprite
+				anchor={0.5}
+				key={face ?? props.symbolInfo.assetKey}
+				width={W * faceSize}
+				height={H * faceSize}
+			/>
+		{/if}
+	</Container>
+	{#if kind === 'slash' && flash.current > 0.01}
+		<!-- the glint at the sword's tip -->
+		<Sprite
+			key="angel.burst"
+			anchor={0.5}
+			y={tipY}
+			width={SYMBOL_SIZE * (0.35 + 0.6 * (1 - flash.current))}
+			height={SYMBOL_SIZE * (0.35 + 0.6 * (1 - flash.current))}
+			rotation={flash.current * 1.5}
+			tint={fxLight[symbol] ?? 0xffffff}
+			alpha={flash.current}
+			blendMode="add"
+		/>
+	{/if}
 </Container>
+{#if kind === 'slash' && swing.current > 0.001 && swing.current < 0.999}
+	<!-- the slash: a crescent sweeping over the top from left to right, its tail fading behind the head
+	     (drawn in board space, so it stays put while the sword turns) -->
+	<Graphics
+		x={props.x}
+		y={props.y}
+		blendMode="add"
+		draw={(g) => {
+			const r = SYMBOL_SIZE * 0.58;
+			const from = -Math.PI * 0.9;
+			const to = -Math.PI * 0.1;
+			const head = from + (to - from) * Math.min(1, swing.current * 1.4);
+			const tail = Math.max(from, head - Math.PI * 0.55);
+			const fade = swing.current < 0.6 ? 1 : 1 - (swing.current - 0.6) / 0.4;
+			g.arc(0, 0, r, tail, head).stroke({ color: fxLight.M2, alpha: 0.35 * fade, width: SYMBOL_SIZE * 0.16 });
+			g.arc(0, 0, r, tail + (head - tail) * 0.35, head).stroke({ color: 0xffffff, alpha: 0.9 * fade, width: SYMBOL_SIZE * 0.045 });
+		}}
+	/>
+{/if}
+{#if kind === 'lash' && crack.current > 0.001 && crack.current < 0.999}
+	<!-- the crack: the lash's line flicks out to the tip, a flash and a ring burst there -->
+	{@const k = crack.current}
+	<Graphics
+		x={props.x}
+		y={props.y}
+		blendMode="add"
+		draw={(g) => {
+			const line = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65;
+			g.moveTo(0, -H * 0.22)
+				.quadraticCurveTo(W * 0.2, -H * 0.45, crackX, crackY)
+				.stroke({ color: fxLight.M1, alpha: 0.85 * line, width: SYMBOL_SIZE * 0.035 });
+			g.circle(crackX, crackY, SYMBOL_SIZE * (0.08 + 0.5 * k)).stroke({
+				color: 0xffd0a0,
+				alpha: 0.8 * (1 - k),
+				width: SYMBOL_SIZE * 0.04 * (1 - k) + 1,
+			});
+		}}
+	/>
+	<Sprite
+		key="angel.burst"
+		anchor={0.5}
+		x={(props.x ?? 0) + crackX}
+		y={(props.y ?? 0) + crackY}
+		width={SYMBOL_SIZE * (0.3 + 0.7 * k)}
+		height={SYMBOL_SIZE * (0.3 + 0.7 * k)}
+		rotation={k * 2}
+		tint={fxLight.M1}
+		alpha={flash.current}
+		blendMode="add"
+	/>
+{/if}
+{#if (kind === 'book' || kind === 'smile') && motes.current > 0.001 && motes.current < 0.999}
+	<Container x={props.x} y={props.y}>
+		{#each MOTES as p}
+			{@const t = Math.max(0, Math.min(1, (motes.current - p.delay) / (1 - p.delay)))}
+			{@const fade = t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85}
+			{#if t > 0 && t < 1}
+				{#if symbol === 'H1'}
+					<!-- feathers shaken from the wings: thrown out sideways, then falling and rocking -->
+					<Sprite
+						key={FEATHERS[p.i % FEATHERS.length]}
+						anchor={0.5}
+						x={(p.x * 0.5 + Math.sign(p.x || 1) * (0.25 + 0.35 * t)) * SYMBOL_SIZE}
+						y={(-0.15 - 0.25 * Math.sin(t * Math.PI * 0.6) + 0.55 * t * t) * SYMBOL_SIZE}
+						width={SYMBOL_SIZE * (p.size + 0.08)}
+						height={SYMBOL_SIZE * (p.size + 0.08)}
+						rotation={Math.sin(t * 7 + p.i) * p.rock}
+						alpha={fade}
+					/>
+				{:else if symbol === 'L1'}
+					<!-- gold sparkles rising from the pages, twinkling -->
+					<Sprite
+						key={SPARKS[p.i % SPARKS.length]}
+						anchor={0.5}
+						x={(p.x + p.drift * t) * SYMBOL_SIZE}
+						y={(-0.05 - p.rise * t) * SYMBOL_SIZE}
+						width={SYMBOL_SIZE * p.size * 1.6 * (0.75 + 0.25 * Math.sin(t * p.twinkle))}
+						height={SYMBOL_SIZE * p.size * 1.6 * (0.75 + 0.25 * Math.sin(t * p.twinkle))}
+						alpha={fade}
+						blendMode="add"
+					/>
+				{:else}
+					<!-- embers (the hell book, the Demon): rise, turn, cool to ash -->
+					{@const e = emberAt(t)}
+					<Sprite
+						key={e.key}
+						anchor={0.5}
+						x={(p.x + p.drift * t) * SYMBOL_SIZE}
+						y={((kind === 'smile' ? -0.2 : -0.05) - p.rise * t) * SYMBOL_SIZE}
+						width={SYMBOL_SIZE * p.size * 1.2}
+						height={SYMBOL_SIZE * p.size * 1.2}
+						rotation={t * 3}
+						alpha={fade * (e.glowing ? 1 : 0.7)}
+						blendMode={e.glowing ? 'add' : 'normal'}
+					/>
+				{/if}
+			{/if}
+		{/each}
+	</Container>
+{/if}
+{#if shards.length}
+	<!-- the burst: the shards fly out from the centre, spinning, shrinking and fading -->
+	<Container x={props.x} y={props.y}>
+		{#each shards as s}
+			{@const t = shatter.current}
+			<BaseSprite
+				texture={s.tex}
+				anchor={0.5}
+				x={s.x + s.dx * SYMBOL_SIZE * 0.9 * t}
+				y={s.y + s.dy * SYMBOL_SIZE * 0.9 * t + SYMBOL_SIZE * 0.35 * t * t}
+				rotation={s.spin * t}
+				width={s.w * (1 - 0.35 * t)}
+				height={s.h * (1 - 0.35 * t)}
+				alpha={t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55}
+			/>
+		{/each}
+	</Container>
+{/if}

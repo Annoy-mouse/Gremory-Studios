@@ -29,6 +29,9 @@
 	const s = context.stateGame;
 
 	// keep in step with VIAL_W / VIAL_H in stateGame.svelte.ts
+	// the whole vial is drawn this much bigger (Jessica, 2026-12-09: it was much too small)
+	// (a phone has less room above the board)
+	const VIAL_SCALE = $derived(context.stateLayoutDerived.layoutType() === 'portrait' ? 1.3 : 1.8);
 	const VW = SYMBOL_SIZE * 0.85;
 	const VH = SYMBOL_SIZE * 1.45;
 	// the vial's parts, centred on (0, 0): a narrow neck on top of a round-bottomed body
@@ -43,6 +46,22 @@
 	const SAND_DARK = 0x8a5a22;
 
 	let shown = $state(0); // the number in the orb
+	// the vial's liquid (drop-in `spins_liquid`): full at the feature's most spins, draining with each
+	// spin and topping up when an Hourglass Soul adds some; its surface sloshes when it moves
+	let most = $state(1);
+	const liquid = new Tween(1, { duration: 0 });
+	const slosh = new Tween(0, { duration: 0 });
+	// the glass body's inside on the 384 x 656 vial art, as fractions of its height
+	const LIQ_TOP = 0.3537;
+	const LIQ_BOTTOM = 0.8308;
+	$effect(() => {
+		if (!s.featureActive) return void (most = 1);
+		most = Math.max(most, shown, 1);
+		const to = Math.min(1, shown / most);
+		slosh.set(1, { duration: 0 });
+		void slosh.set(0, { duration: 1400 });
+		void liquid.set(to, { duration: 600, easing: cubicOut });
+	});
 	let busy = false; // an animation owns `shown`
 	const level = new Tween(1, { duration: 0 }); // how full the number is, 0 to 1 (fills from the bottom)
 	const pour = new Tween(0, { duration: 0 }); // the sand stream from the top of the orb
@@ -71,7 +90,7 @@
 		return () => cancelAnimationFrame(raf);
 	});
 
-	const fontSize = $derived(shown >= 10 ? VW * 0.5 : VW * 0.7);
+	const fontSize = $derived(shown >= 10 ? VW * 0.3 : VW * 0.4); // (the vial is drawn big: VIAL_SCALE)
 	const crumble = (n: number) => {
 		const w = fontSize * (shown >= 10 ? 1.1 : 0.6);
 		grains = [
@@ -165,9 +184,30 @@
 		y={context.stateGameDerived.plaqueLayout().y}
 		rotation={context.stateGameDerived.uprightTurn()}
 	>
-		<Container scale={1 + 0.06 * thump}>
+		<Container scale={VIAL_SCALE * (1 + 0.06 * thump)}>
 			<!-- the glass (Jessica's drop-in art if its file exists) -->
 			{#if hasArt('spins.vial')}
+				{#if hasArt('spins.liquid')}
+					<!-- the liquid behind the glass, cut at its level; the surface rocks after it moves -->
+					<Container>
+						<Sprite key="spins.liquid" anchor={0.5} width={VW} height={VH} />
+						<Graphics
+							isMask
+							draw={(g) => {
+								const top = -VH / 2 + VH * LIQ_TOP;
+								const bottom = -VH / 2 + VH * LIQ_BOTTOM;
+								const y = bottom - (bottom - top) * liquid.current;
+								const wave = VH * 0.02 * slosh.current * Math.sin(beat * Math.PI * 4);
+								g.moveTo(-VW, y - wave)
+									.lineTo(VW, y + wave)
+									.lineTo(VW, VH)
+									.lineTo(-VW, VH)
+									.closePath()
+									.fill(0xffffff);
+							}}
+						/>
+					</Container>
+				{/if}
 				<Sprite
 					key="spins.vial"
 					anchor={0.5}
@@ -214,6 +254,7 @@
 			<!-- the sand number, masked so it fills and drains -->
 			<Container y={BODY_MID} scale={pop.current}>
 				<Text
+					resolution={4}
 					anchor={0.5}
 					text={String(shown)}
 					style={{
@@ -264,34 +305,18 @@
 				</Container>
 			{/if}
 
-			<!-- last spins: a red glow around the glass -->
-			{#if glow > 0 || thump > 0.02}
-				<Graphics
-					draw={(g) => {
-						g.roundRect(
-							-VW / 2 - 4,
-							BODY_TOP - 4,
-							VW + 8,
-							BODY_BOTTOM - BODY_TOP + 8,
-							VW / 2,
-						).stroke({
-							color: red ? 0xff4a4a : 0xffa531,
-							alpha: 0.35 * glow + 0.6 * thump,
-							width: 6 + 6 * thump,
-						});
-					}}
-				/>
-			{/if}
+			<!-- no glowing box around the glass on the last spins (Jessica, 2026-12-09) -->
 
 			{#if added && plus.current > 0.02}
 				<Text
+					resolution={4}
 					anchor={0.5}
 					y={NECK_TOP - VH * 0.12 - plus.current * VH * 0.06}
 					alpha={plus.current}
 					text={`+${added}`}
 					style={{
 						fill: 0xffe39a,
-						fontSize: VW * 0.42,
+						fontSize: VW * 0.26,
 						fontWeight: '900',
 						fontFamily: TEXT_FONT,
 						stroke: { color: 0x2a1446, width: 3 },

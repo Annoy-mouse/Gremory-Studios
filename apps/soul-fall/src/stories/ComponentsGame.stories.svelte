@@ -14,7 +14,7 @@
 		templateArgs,
 	} from 'components-storybook';
 
-	import { stateGame, stateGameDerived } from '../game/stateGame.svelte';
+	import { stateGameDerived } from '../game/stateGame.svelte';
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
 	import { eventEmitter } from '../game/eventEmitter';
@@ -176,35 +176,6 @@
 		data: {},
 		action: async () => {
 			eventEmitter.broadcast({ type: 'boardUnlockReset' });
-		},
-	})}
-	{template}
-/>
-
-<!-- The Angel and the Demon on stage (Characters.svelte): each of their reactions in turn -->
-<Story
-	name="emitterEvent: characterCue (every reaction)"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: {},
-		action: async () => {
-			const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-			await pause(1500);
-			eventEmitter.broadcast({ type: 'characterCue', who: 'angel', cue: 'notice' });
-			await pause(2200);
-			eventEmitter.broadcast({ type: 'characterCue', who: 'demon', cue: 'notice' });
-			await pause(2200);
-			eventEmitter.broadcast({ type: 'characterCue', who: 'both', cue: 'nod' });
-			await pause(2200);
-			stateGame.anticipation = 2; // 2 Scatters: they lean in
-			await pause(3000);
-			eventEmitter.broadcast({ type: 'characterCue', who: 'both', cue: 'wince' });
-			stateGame.anticipation = 0;
-			await pause(2600);
-			eventEmitter.broadcast({ type: 'characterCue', who: 'angel', cue: 'cheer' });
-			await pause(2600);
-			eventEmitter.broadcast({ type: 'characterCue', who: 'demon', cue: 'cheer' });
-			await pause(2600);
 		},
 	})}
 	{template}

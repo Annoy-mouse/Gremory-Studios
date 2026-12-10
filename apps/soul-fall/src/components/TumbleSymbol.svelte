@@ -27,5 +27,7 @@
 		state={props.tumbleSymbol.symbolState}
 		rawSymbol={props.tumbleSymbol.rawSymbol}
 		oncomplete={props.tumbleSymbol.oncomplete}
+		reel={props.reelIndex}
+		boardY={props.tumbleSymbol.symbolY.current}
 	/>
 </SymbolWrap>

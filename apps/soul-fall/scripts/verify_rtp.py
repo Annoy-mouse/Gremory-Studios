@@ -8,7 +8,7 @@ For every mode:
   2. 10,000,000 simulated spins drawn by the published weights (as Stake's RGS draws them), with the observed RTP,
      its 95% margin, hit rate and biggest win
   3. the books: every book's payoutMultiplier and its finalWin event must equal the lookup table's payout for that id,
-     every id in the table must have a book, and no payout may exceed the 250,000x cap
+     every id in the table must have a book, and no payout may exceed the 100,000x cap (revision 6)
 """
 import csv
 import io
@@ -23,7 +23,7 @@ import zstandard
 
 PUB = sys.argv[1]
 N = 10_000_000
-CAP = 250_000
+CAP = 100_000
 idx = {m['name']: m for m in json.load(open(os.path.join(PUB, 'index.json')))['modes']}
 rng = np.random.default_rng(20261115)
 FINAL = re.compile(r'"type":\s*"finalWin",\s*"amount":\s*(\d+)')

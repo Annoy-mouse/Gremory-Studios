@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	/** how far (in cells) the veil and the pictures under it fade out at the board's far ends (the top of
 	 * Heaven, the bottom of Hell), so neither ends in a hard line against the background */
-	export const VEIL_END_FADE = 1.6;
+	export const VEIL_END_FADE = 3;
 </script>
 
 <script lang="ts">
@@ -15,16 +15,15 @@
 	// flung off (fogGust.svelte.ts, drawn above the symbols by FogGust.svelte). On the ladder climb
 	// (`gustAt`) the blast is harder and the puffs go further.
 	//
-	// How it is built: each zone has a fog picture (an opaque back layer and an optional see-through
-	// "wisps" layer that drifts on its own, for depth), both masked by one small black-and-white picture
-	// of the board drawn here in code: white = fog, black = open. Each cell's hole is a soft round blot a
-	// bit bigger than the cell, so neighbouring holes merge into one opening and the edges stay feathered
-	// instead of following the grid.
-	//
-	// ART: drop-in files (dropInArt.ts) fog_heaven, fog_heaven_wisps, fog_hell, fog_hell_wisps replace the
-	// code-drawn placeholder fog. READMEART.md gives the sizes.
+	// How it is built: Jessica's fog tiles (assets/fogtiles), one over every cell of the zone and a little
+	// past the board's sides: a swirl of cloud on each Heaven cell and the same swirls burnt ember-red on each Hell cell,
+	// each a bit bigger than its cell and turned at random so neighbours overlap with no seams, over a flat
+	// backing in the tiles' colour. It all sits still while the board rests. One small black-and-white
+	// picture of the board, drawn here in code, masks it: white = fog, black = open. Each cell's hole is a
+	// soft round blot a bit bigger than the cell, so neighbouring holes merge into one opening and the
+	// edges stay feathered instead of following the grid.
 	import * as PIXI from 'pixi.js';
-	import { BaseSprite, Container } from 'pixi-svelte';
+	import { BaseSprite, Container, Rectangle, Sprite } from 'pixi-svelte';
 	import { stateBet } from 'state-shared';
 
 	import { getContext } from '../game/context';
@@ -49,15 +48,15 @@
 	const OPEN_MS = 480; // a hole burns open
 	const OPEN_TURBO_MS = 200;
 	const CLOSE_MS = 1400; // the veil rolls back in (slower: it should feel like weather, not a reset)
-	const HOLE_SOLID = 0.6; // fully clear out to this far from the cell's middle (in cells)
-	const HOLE_SOFT = 0.9; // ...fading back to fog by here: open neighbours merge, corners stay round
-	const SIDE = 1.2; // the veil reaches this far past the board's sides (in cells), fading out
+	const HOLE_SOLID = 0.5; // fully clear out to this far from the cell's middle (in cells)
+	const HOLE_SOFT = 1.3; // ...fading back to fog by here: open neighbours merge, corners stay round
+	const SIDE = 2.4; // the veil reaches this far past the board's sides (in cells), fading out
 	const PX = 24; // mask pixels per cell: the mask is stretched smooth, so it needs few
-	const OVERSCAN = 0.12; // fog pictures are this much bigger than their zone, so the drift never shows an edge
-	const BLAST_MS = 520; // a hole punches out past its size, then the fog drifts back to its edge
+	const BLAST_MS = 520; // a hole punches out past its size, then settles back to its edge
 	const BLAST_GUST_MS = 800;
 	const BLAST = 0.28; // how far past its size a hole punches (a share of its radius)
 	const BLAST_GUST = 0.5;
+	const FOG_ALPHA = 0.8; // how solid the veil is: the background painting shows through the rest
 
 	// --- the area the veil covers, in board space (cells left to right = reels, top to bottom = rows) ---
 	const x0 = getSymbolX(0) - S / 2 - SIDE * S;
@@ -82,6 +81,24 @@
 		grad.addColorStop(ramp * 0.5, '#808080');
 		grad.addColorStop(ramp, '#fff');
 		grad.addColorStop(1, '#fff');
+		g.fillStyle = grad;
+		g.fillRect(0, 0, 2, 64);
+		return PIXI.Texture.from(c);
+	})();
+
+	// ...and Heaven's clouds fade out across the same rows, so with the veil see-through the two never
+	// meet in a line (Heaven's box would otherwise end abruptly inside Hell's smoke)
+	const heavenFade = (() => {
+		const c = document.createElement('canvas');
+		c.width = 2;
+		c.height = 64;
+		const g = c.getContext('2d')!;
+		const start = 1 - (BLEND * 2 * S) / heavenBox.h;
+		const grad = g.createLinearGradient(0, 0, 0, 64);
+		grad.addColorStop(0, '#fff');
+		grad.addColorStop(start, '#fff');
+		grad.addColorStop(start + (1 - start) * 0.5, '#808080');
+		grad.addColorStop(1, '#000');
 		g.fillStyle = grad;
 		g.fillRect(0, 0, 2, 64);
 		return PIXI.Texture.from(c);
@@ -126,10 +143,11 @@
 		// (an eased fade: a straight one still reads as an edge)
 		const fade = (x0: number, y0: number, x1: number, y1: number) => {
 			const g = mctx.createLinearGradient(x0, y0, x1, y1);
-			g.addColorStop(0, 'rgba(0,0,0,1)');
-			g.addColorStop(0.4, 'rgba(0,0,0,0.55)');
-			g.addColorStop(0.75, 'rgba(0,0,0,0.15)');
-			g.addColorStop(1, 'rgba(0,0,0,0)');
+			// a smoothstep: no visible start or end to the fade
+			for (let i = 0; i <= 8; i++) {
+				const t = i / 8;
+				g.addColorStop(t, `rgba(0,0,0,${1 - t * t * (3 - 2 * t)})`);
+			}
 			mctx.fillStyle = g;
 			mctx.fillRect(
 				Math.min(x0, x1),
@@ -158,8 +176,12 @@
 				const r1 = HOLE_SOFT * PX * jitter * (0.35 + 0.65 * e) * (1 + b);
 				const r0 = Math.min(r1 * 0.99, HOLE_SOLID * PX * jitter * e * (1 + b * 0.8));
 				const g = mctx.createRadialGradient(cx, cy, Math.max(0, r0), cx, cy, r1);
-				g.addColorStop(0, `rgba(0,0,0,${Math.min(1, e * 1.4)})`);
-				g.addColorStop(1, 'rgba(0,0,0,0)');
+				// a smooth falloff from the clear middle to the fog, so the opening has no edge
+				const peak = Math.min(1, e * 1.4);
+				for (let i = 0; i <= 6; i++) {
+					const t = i / 6;
+					g.addColorStop(t, `rgba(0,0,0,${peak * (1 - t * t * (3 - 2 * t))})`);
+				}
 				mctx.fillStyle = g;
 				mctx.beginPath();
 				mctx.arc(cx, cy, r1, 0, Math.PI * 2);
@@ -169,122 +191,40 @@
 		maskTexture.source.update();
 	};
 
-	// --- placeholder fog, drawn once in code (replaced by the drop-in files) ------------------------
-	type Puff = {
-		color: string;
-		alpha: number;
-		count: number;
-		r: [number, number];
-		y: [number, number];
-		flat?: number;
+	// --- the tiles ----------------------------------------------------------------------------------
+	const TILE = 1.4; // a tile's size, in cells: overlapping its neighbours on every side
+	const ZONES = {
+		heaven: { rows: [0, EARTH_ROW] as const, back: 0xb8b3cf, tint: 0xffffff },
+		// Hell: the same swirls, burnt to ember-red smoke, so the two veils read as one set
+		hell: { rows: [EARTH_ROW, ROWS - 1] as const, back: 0x220e0b, tint: 0x7a4036 },
 	};
-	const fogPicture = (base: [string, string] | undefined, puffs: Puff[], k: number) => {
-		const c = document.createElement('canvas');
-		c.width = 512;
-		c.height = 512;
-		const ctx = c.getContext('2d')!;
-		if (base) {
-			const g = ctx.createLinearGradient(0, 0, 0, 512);
-			g.addColorStop(0, base[0]);
-			g.addColorStop(1, base[1]);
-			ctx.fillStyle = g;
-			ctx.fillRect(0, 0, 512, 512);
-		}
-		let n = 1 + k * 1000;
-		const rnd = () => {
-			n = (n * 16807) % 2147483647;
-			return n / 2147483647;
-		};
-		for (const p of puffs) {
-			for (let i = 0; i < p.count; i++) {
-				const x = rnd() * 512;
-				const y = (p.y[0] + rnd() * (p.y[1] - p.y[0])) * 512;
-				const rad = p.r[0] + rnd() * (p.r[1] - p.r[0]);
-				ctx.save();
-				ctx.translate(x, y);
-				ctx.scale(1, p.flat ?? 1);
-				const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
-				g.addColorStop(0, p.color.replace('A', String(p.alpha)));
-				g.addColorStop(0.55, p.color.replace('A', String(p.alpha * 0.6)));
-				g.addColorStop(1, p.color.replace('A', '0'));
-				ctx.fillStyle = g;
-				ctx.beginPath();
-				ctx.arc(0, 0, rad, 0, Math.PI * 2);
-				ctx.fill();
-				ctx.restore();
+	type Tile = { x: number; y: number; key: string; rotation: number; flip: number; tint: number };
+	const tilesOf = (zone: keyof typeof ZONES): Tile[] => {
+		const z = ZONES[zone];
+		const out: Tile[] = [];
+		for (let row = z.rows[0]; row <= z.rows[1]; row++)
+			for (let c = -Math.ceil(SIDE); c < OPEN_COLS + Math.ceil(SIDE); c++) {
+				const r = seed(c + 11, row + (zone === 'hell' ? 31 : 0));
+				out.push({
+					x: x0 + (SIDE + c + 0.5) * S,
+					y: (row + 0.5) * S,
+					key: `fogtile.heaven.${Math.floor(r * 6) % 6}`,
+					tint: z.tint,
+					rotation: Math.floor(seed(row + 5, c + 17) * 4) * (Math.PI / 2) + (r - 0.5) * 0.3,
+					flip: seed(c + 3, row + 9) < 0.5 ? -1 : 1,
+				});
 			}
-		}
-		return PIXI.Texture.from(c);
+		return out;
 	};
-	const placeholder = {
-		// Heaven: deep violet sky packed with soft lilac clouds, brighter toward the top (the light)
-		heaven: fogPicture(
-			['#2b2766', '#463d8c'],
-			[
-				{ color: 'rgba(120,110,200,A)', alpha: 0.5, count: 60, r: [60, 120], y: [0, 1] },
-				{
-					color: 'rgba(225,215,255,A)',
-					alpha: 0.35,
-					count: 50,
-					r: [40, 90],
-					y: [0, 0.7],
-					flat: 0.7,
-				},
-				{ color: 'rgba(255,240,200,A)', alpha: 0.25, count: 14, r: [30, 70], y: [0, 0.35] },
-			],
-			1,
-		),
-		heavenWisps: fogPicture(
-			undefined,
-			[
-				{
-					color: 'rgba(240,235,255,A)',
-					alpha: 0.3,
-					count: 26,
-					r: [50, 110],
-					y: [0.05, 0.95],
-					flat: 0.45,
-				},
-			],
-			2,
-		),
-		// Hell: near-black smoke, a red glow from below
-		hell: fogPicture(
-			['#140607', '#2c0b08'],
-			[
-				{ color: 'rgba(55,40,40,A)', alpha: 0.55, count: 60, r: [60, 120], y: [0, 1] },
-				{ color: 'rgba(255,70,20,A)', alpha: 0.22, count: 22, r: [50, 110], y: [0.55, 1.05] },
-				{ color: 'rgba(95,75,70,A)', alpha: 0.3, count: 30, r: [30, 80], y: [0, 0.8], flat: 0.7 },
-			],
-			3,
-		),
-		hellWisps: fogPicture(
-			undefined,
-			[
-				{ color: 'rgba(110,85,80,A)', alpha: 0.32, count: 24, r: [50, 110], y: [0, 1], flat: 0.5 },
-				{ color: 'rgba(255,110,40,A)', alpha: 0.12, count: 10, r: [30, 70], y: [0.6, 1] },
-			],
-			4,
-		),
-	};
-	const art = (key: string, fallback: PIXI.Texture) =>
-		(context.stateApp.loadedAssets?.[key] as PIXI.Texture | undefined) ?? fallback;
-	const tex = $derived({
-		heaven: art('fog.heaven', placeholder.heaven),
-		heavenWisps: art('fog.heavenWisps', placeholder.heavenWisps),
-		hell: art('fog.hell', placeholder.hell),
-		hellWisps: art('fog.hellWisps', placeholder.hellWisps),
-	});
+	const TILES = { heaven: tilesOf('heaven'), hell: tilesOf('hell') };
 
 	// --- the loop: ease each hole toward its cell's state, redraw the mask only when something moved ---
-	let now = $state(performance.now());
 	$effect(() => {
 		let first = true;
 		let last = performance.now();
 		let frame = requestAnimationFrame(function tick(t) {
 			const dt = Math.min(100, t - last);
 			last = t;
-			now = t;
 			clock = t;
 			const snap = first || isSkipping();
 			const openMs = stateBet.isTurbo ? OPEN_TURBO_MS : OPEN_MS;
@@ -323,48 +263,33 @@
 		return () => cancelAnimationFrame(frame);
 	});
 
-	// --- drawing -------------------------------------------------------------------------------------
-	const portal = $derived(context.stateGameDerived.portal());
-	const turn = $derived(context.stateGameDerived.uprightTurn());
-	// slow, opposite drifts for the two layers: the wisps move past the back layer, which reads as depth
-	const drift = (period: number, phase: number, amount: number) =>
-		Math.sin(now / period + phase) * amount;
 </script>
 
-{#snippet zone(
-	box: { y: number; h: number },
-	back: PIXI.Texture,
-	wisps: PIXI.Texture,
-	phase: number,
-)}
-	<!-- turned upright on the portal board, so clouds drift across the screen, not up it -->
-	{@const w = portal ? box.h : areaW}
-	{@const h = portal ? areaW : box.h}
-	<Container x={x0 + areaW / 2} y={box.y + box.h / 2} rotation={turn}>
-		<BaseSprite
-			texture={back}
+{#snippet zone(box: { y: number; h: number }, which: keyof typeof ZONES)}
+	<!-- a flat backing in the tiles' colour, so no gap between tiles ever shows through, then the tiles -->
+	<Rectangle x={x0} y={box.y} width={areaW} height={box.h} backgroundColor={ZONES[which].back} />
+	{#each TILES[which] as t}
+		<Sprite
+			key={t.key}
 			anchor={0.5}
-			x={drift(9000, phase, w * OVERSCAN * 0.35)}
-			y={drift(13000, phase + 1, h * OVERSCAN * 0.2)}
-			width={w * (1 + OVERSCAN)}
-			height={h * (1 + OVERSCAN)}
+			x={t.x}
+			y={t.y}
+			width={S * TILE * t.flip}
+			height={S * TILE}
+			rotation={t.rotation}
+			tint={t.tint}
 		/>
-		<BaseSprite
-			texture={wisps}
-			anchor={0.5}
-			x={drift(6000, phase + 2, -w * OVERSCAN * 0.45)}
-			y={drift(8000, phase + 3, h * OVERSCAN * 0.25)}
-			width={w * (1 + OVERSCAN)}
-			height={h * (1 + OVERSCAN)}
-			alpha={0.65 + 0.35 * Math.sin(now / 5000 + phase)}
-		/>
-	</Container>
+	{/each}
 {/snippet}
 
-<Container>
-	{@render zone(heavenBox, tex.heaven, tex.heavenWisps, 0)}
+<!-- see-through, so the background painting shows behind the board and the characters stand in it -->
+<Container alpha={FOG_ALPHA}>
 	<Container>
-		{@render zone(hellBox, tex.hell, tex.hellWisps, 2.4)}
+		{@render zone(heavenBox, 'heaven')}
+		<BaseSprite texture={heavenFade} x={x0} y={heavenBox.y} width={areaW} height={heavenBox.h} isMask />
+	</Container>
+	<Container>
+		{@render zone(hellBox, 'hell')}
 		<!-- Hell's smoke fades in across the Earth row; below that it is solid -->
 		<BaseSprite texture={hellFade} x={x0} y={hellBox.y} width={areaW} height={hellBox.h} isMask />
 	</Container>

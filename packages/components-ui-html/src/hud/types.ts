@@ -163,4 +163,7 @@ export type HudTheme = {
 	glyphActive?: string;
 	/** CSS background for the spin button face; defaults to an accent gradient */
 	spinFace?: string;
+	/** size of the picture box on each bonus card (CSS lengths), for titles with full card art;
+	 *  defaults to an 84px square icon */
+	bonusArt?: { width: string; height: string };
 };

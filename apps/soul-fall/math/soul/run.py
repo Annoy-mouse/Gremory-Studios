@@ -117,12 +117,37 @@ FEATURE_SCATTER_RATES = {"SOUL_COLLECT_3": 0.004}
 LATE_LAND_CHANCE = 0.75        # scheduled (planted) late Scatter: chance per cascade wave
 LATE_PLAN = ((0, 0.42), (1, 0.40), (2, 0.18))   # how many trigger Scatters arrive late (about 30% of features land one late)
 TIE_BREAK_PEARLY = 0.40        # 5-scatter tie: 40% Pearly Gates (Heaven), 60% River Styx (Hell)
-WINCAP = 250000.0
-PAYTABLE_SCALE = 5.50          # cluster pays carry the whole base game (no cascade multiplier)
-CASCADE_MULT_CAP = 1           # no cascade multiplier (kept at 1 in the events)
+WINCAP = 100000.0              # revision 6: at Stake's risk line (was 250,000x)
+PAYTABLE_SCALE = 5.50
+# Revision 6: each cascade in a spin raises the multiplier on that cascade's cluster wins
+# (x1, x2, x3, x5, then x8 for every later cascade). It resets every spin.
+CASCADE_MULTS = (1, 2, 3, 5, 8)
+CASCADE_MULT_CAP = CASCADE_MULTS[-1]
+
+# --- the wild (revision 6) -------------------------------------------------------------------------
+# A wild lands like a symbol on open cells (deal and cascade refills), falls like one, and stands in
+# for every paying symbol in a cluster (never a Scatter or a soul). Each wild carries a multiplier;
+# a cluster's pay is multiplied by the SUM of its wilds' multipliers. On the board a wild is "W2",
+# "W3" or "W5" (the number is its multiplier). A wild can join clusters of two symbols at once.
+WILD_MULTS = (2, 3, 5)
+WILD_MULT_W = (70, 22, 8)
+WILDS = {"W%d" % m: m for m in WILD_MULTS}
+WILD_CHANCE = 0.008            # chance a dealt or refilled cell is a wild (about 1 deal in 4 has one)
+
+# --- cascade chains (revision 6) ---------------------------------------------------------------------
+# Left alone, only about 1 win in 45 cascades into a second win (the refills are small), so the
+# cascade multiplier would hardly ever show. The base_chain tier plants follow-up clusters in the
+# freshly dropped cells (never in cells already on the board), so x2, x3, x5 and x8 really appear.
+# extra waves -> weight
+CHAIN_WAVES = ((1, 0.55), (2, 0.27), (3, 0.12), (4, 0.06))
+CHAIN_SIZES = (6, 7)
 
 BASE_SOUL = "BS"               # a base-game Blue Soul on the board (fixed, never clusters)
 FIXED = {"S", BASE_SOUL}       # cells that never fall in a cascade
+
+
+def is_wild(sym):
+    return sym in WILDS
 BASE_BLUE_STEPS = [0.2, 0.5, 1, 2, 5, 10, 20, 50]
 BASE_BLUE_STEPS_W = [420, 300, 170, 80, 22, 6, 1.5, 0.3]
 BASE_BLUE_DEAL = ((1, 0.78), (2, 0.18), (3, 0.04))   # souls on the opening deal
@@ -267,6 +292,10 @@ def _paytable():
 
 PAYTABLE = _paytable()
 TINY_MENU = _tiny_menu()
+# the 1x-3x tier plants only clusters that pay 1x-3x (any 6-8 low cluster averaged about 3.8x,
+# too far above the tier's 1.84x for the optimizer to find enough books below it)
+LOW_MENU = [(sym, n) for sym in sorted(LOW_SYMBOLS) for n in range(6, 13)
+            if 1.0 <= PAYTABLE[(sym, n)] <= 3.0]
 
 BASE_5 = {sym: vals[0] for sym, vals in V84.items()}     # strip ordering only
 
@@ -281,26 +310,34 @@ SCAT_WEIGHTS = dict(MAIN_WEIGHTS, **{SCATTER: 1})
 NEIGHBOURS = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
 # share of DEAD spins (the "zero" criterion) that are planted teases
-ZERO_TEASE_SCATTER = 0.045    # exactly 2 Scatters: with natural boards about 1 dead spin in 9
+ZERO_TEASE_SCATTER = 0.0      # revision 6: no planted two-Scatter teases; natural boards give
+                              # about 1 dead spin in 14 with two Scatters (was 1 in 9)
 ZERO_TEASE_CLUSTER = 0.20     # a 5-cluster, one short of a win
 
 TARGET_RTP = 0.964          # 0.4% above Stake's 96.0% minimum, as a safety margin
 BUY_COSTS = {
-    "soul_collect_3": 20.0,     # the bought feature lands richer Blue Souls (rich_blues)
-    "soul_collect_4": 80.0,
-    "souls_choice": 100.0,
+    "soul_link": 20.0,          # Soul Link (3 Scatters); the bought one lands richer Blue Souls
+    "soul_tied": 80.0,          # Soul Tied (4 Scatters)
     "eternal_soul_collect": 500.0,
+    "souls_choice_125": 125.0,
+    "souls_choice_250": 250.0,
+    "souls_choice_500": 500.0,
 }
 
 # BONUS ENHANCERS: the base game with every feature (and the max win) exactly k times as likely,
 # at a round price, as Pragmatic's Ante Bets and Hacksaw's Bonushunt do. The base game's own wins
 # keep their sizes and land more or less often, so the mode still returns TARGET_RTP
 # (game_optimization.enhancer_base_scale). name -> (k, cost in x bet).
+# Revision 6: five slider steps (like Fun-Guy's), shown 3x / 5x / 7x / 10x / MAX. name -> (k, price).
+# Prices keep the base game's own wins coming about as often as in the base game (1.0-1.1 times).
 ENHANCERS = {
-    "bonus_enhancer_3": (3, 2.0),
-    "bonus_enhancer_5": (5, 3.0),
+    "enhancer_3": (3, 2.0),
+    "enhancer_5": (5, 3.0),
+    "enhancer_7": (7, 4.0),
+    "enhancer_10": (10, 5.5),
+    "enhancer_max": (15, 8.0),   # MAX: a feature about every 3 spins
 }
-ENHANCED_CRITERIA = ("soul_collect_3", "soul_collect_4", "pearly_gates",
+ENHANCED_CRITERIA = ("soul_link", "soul_tied", "pearly_gates",
                      "river_styx", "six_to_heaven", "wincap")
 
 
@@ -321,19 +358,76 @@ def base_criterion(crit):
     return crit.split("__", 1)[1] if "__" in crit else crit
 
 
-MYSTERY_BRANCHES = {"earth_bound": 0.40, "pearly_gates": 0.27,
-                    "river_styx": 0.27, "six_to_heaven": 0.06}
-MYSTERY_EXPECTED_FEATURE = {"earth_bound": "EARTH_BOUND",
-                            "pearly_gates": "PEARLY_GATES",
-                            "river_styx": "RIVER_STYX",
-                            "six_to_heaven": "SIX_TO_HEAVEN"}
+# SOUL'S CHOICE (revision 6): three tiers, each a card draw. The odds are exact (optimizer fences).
+#   "five" = five Scatters: Pearly Gates or River Styx, as the Scatters' sides decide
+#   "five_judgement" = the same, and Judgement is certain on its last spin
+CHOICE_TIERS = {
+    "souls_choice_125": {"earth_bound": 0.30, "soul_link": 0.30, "soul_tied": 0.30, "five": 0.10},
+    "souls_choice_250": {"earth_bound": 0.30, "soul_tied": 0.30, "five": 0.30, "five_judgement": 0.10},
+    "souls_choice_500": {"earth_bound": 0.30, "five": 0.30, "five_judgement": 0.30, "six_to_heaven": 0.10},
+}
+MYSTERY_BRANCHES = {b for t in CHOICE_TIERS.values() for b in t}
+MYSTERY_EXPECTED_FEATURE = {"earth_bound": ("EARTH_BOUND",),
+                            "soul_link": ("SOUL_COLLECT_3",),
+                            "soul_tied": ("SOUL_COLLECT_4",),
+                            "five": ("PEARLY_GATES", "RIVER_STYX"),
+                            "five_judgement": ("PEARLY_GATES", "RIVER_STYX"),
+                            "six_to_heaven": ("SIX_TO_HEAVEN",)}
+MYSTERY_TRIGGER = {"soul_link": "SOUL_COLLECT_3", "soul_tied": "SOUL_COLLECT_4",
+                   "six_to_heaven": "SIX_TO_HEAVEN"}
+CHOICE_WINCAP_BRANCHES = ("five_judgement", "six_to_heaven")   # how the 500x tier's max wins open
+
+
+def choice_criterion(mode, branch):
+    return "%s_%s" % (mode, branch)
+
+
+def parse_choice(crit):
+    """'souls_choice_250_five' -> ('souls_choice_250', 'five'); None for anything else."""
+    for mode in CHOICE_TIERS:
+        if crit.startswith(mode + "_"):
+            return mode, crit[len(mode) + 1:]
+    return None
+
+
+def _tilt(weights, t):
+    """Shift a value ladder's weights toward its top end (t > 1) or bottom (t < 1)."""
+    return [w * t ** i for i, w in enumerate(weights)]
+
+
+# Richness profiles: the same feature played richer where its price asks for it (Soul's Choice
+# keeps its 125x / 250x / 500x prices, Jessica's call, so the features inside are worth more there).
+# blue_tilt / green_tilt shift the value ladders up; souls adds souls a spin; extra_spins adds spins.
+# Values are calibrated so each card's average lands near its target (calibrate_profiles.py).
+CHOICE_PROFILES = {
+    "souls_choice_125": {
+        "earth_bound": {},
+        "soul_link": {"extra_spins": 1, "blue_tilt": 2.312, "green_tilt": 1.52},
+        "soul_tied": {"blue_tilt": 1.412, "green_tilt": 1.188},
+        "five": {"blue_tilt": 1.23, "green_tilt": 1.109},
+    },
+    "souls_choice_250": {
+        "earth_bound": {},
+        "soul_tied": {"blue_tilt": 1.412, "green_tilt": 1.188},
+        "five": {"blue_tilt": 1.23, "green_tilt": 1.109},
+        "five_judgement": {"judgement_rate": 1.0, "blue_tilt": 1.316, "green_tilt": 1.147},
+    },
+    "souls_choice_500": {
+        "earth_bound": {},
+        "five": {"blue_tilt": 1.23, "green_tilt": 1.109},
+        "five_judgement": {"judgement_rate": 1.0, "blue_tilt": 1.316, "green_tilt": 1.147},
+        "six_to_heaven": {"blue_tilt": 1.349, "green_tilt": 1.161},
+    },
+}
 
 
 class SoulDistribution(Distribution):
     def __init__(self, *args, **kwargs):
         # the SDK keeps the quota private; keep our own copy for the quota maths
         self.soul_quota = kwargs.get("quota")
+        self._sf_criteria = kwargs.get("criteria")
         conditions = dict(kwargs.get("conditions", {}))
+        self._sf_conditions = dict(conditions)
         conditions.setdefault("reel_weights", {})
         kwargs["conditions"] = conditions
         super().__init__(*args, **kwargs)
@@ -348,7 +442,7 @@ class GameConfig(Config):
         self.game_id = "soul"
         self.provider_name = "gremory_studios"   # matches soul's game file (providerName)
         self.provider_number = 0
-        self.version = "2.0.0"
+        self.version = "3.0.0"
         self.wincap = WINCAP
         self.rtp = TARGET_RTP
         self.working_name = "Soul Fall"
@@ -359,10 +453,12 @@ class GameConfig(Config):
         self.num_rows = [MAX_ROWS] * MAX_COLS
         self.paytable = {(size, symbol): value
                          for (symbol, size), value in PAYTABLE.items()}
-        self.special_symbols = {"scatter": [SCATTER], "soul": [BASE_SOUL]}
+        self.special_symbols = {"scatter": [SCATTER], "soul": [BASE_SOUL], "wild": sorted(WILDS),
+                                "multiplier": sorted(WILDS)}
         self.include_padding = False
         self.symbol_ids = {s: i for i, s in enumerate(
-            ["J", "Q", "K", "A", "L1", "L2", "M1", "M2", "H1", "H2", SCATTER, BASE_SOUL])}
+            ["J", "Q", "K", "A", "L1", "L2", "M1", "M2", "H1", "H2", SCATTER, BASE_SOUL,
+             *sorted(WILDS, key=WILDS.get)])}
 
         def feat(name, spins, scatters=None, **extra):
             cond = {"force_feature": name, "starting_spins": spins}
@@ -391,7 +487,8 @@ class GameConfig(Config):
             SoulDistribution(criteria="base_low", quota=0.1000,
                              conditions={"tier": "low", "force_tier": "low",
                                          "tier_symbols": sorted(LOW_SYMBOLS),
-                                         "min_cluster": 6, "max_cluster": 12,
+                                         "min_cluster": 6, "max_cluster": 8,
+                                         "plant_menu": LOW_MENU,
                                          "exclude_features": True}),
             # the 5-6x tier: mid symbols, small clusters
             SoulDistribution(criteria="base_mid", quota=0.0700,
@@ -413,9 +510,24 @@ class GameConfig(Config):
             # base Blue Souls: a soul pays at once and opens the board
             SoulDistribution(criteria="base_blue", quota=0.1250,
                              conditions={"base_blue": True}),
-            SoulDistribution(criteria="soul_collect_3", quota=0.0500,
+            # a wild in a winning cluster: the base game's visible upside (wild x cascade multipliers)
+            SoulDistribution(criteria="base_wild", quota=0.0500,
+                             conditions={"tier": "mid", "force_tier": "mid",
+                                         "tier_symbols": sorted(ALL_PAYING),
+                                         "min_cluster": 6, "max_cluster": 9,
+                                         "plant_wilds": (1, 2),
+                                         "exclude_features": True}),
+            # a win that cascades into more wins: the cascade multiplier climbs (x2, x3, x5, x8)
+            SoulDistribution(criteria="base_chain", quota=0.0600,
+                             conditions={"tier": "low", "force_tier": "low",
+                                         "tier_symbols": sorted(LOW_SYMBOLS | MID_SYMBOLS),
+                                         "min_cluster": 6, "max_cluster": 7,
+                                         "chain": CHAIN_WAVES,
+                                         "chain_symbols": sorted(LOW_SYMBOLS | MID_SYMBOLS),
+                                         "exclude_features": True}),
+            SoulDistribution(criteria="soul_link", quota=0.0500,
                              conditions=dict(sc3)),
-            SoulDistribution(criteria="soul_collect_4", quota=0.0200,
+            SoulDistribution(criteria="soul_tied", quota=0.0250,
                              conditions=dict(sc4)),
             SoulDistribution(criteria="pearly_gates", quota=0.0120,
                              conditions=feat("PEARLY_GATES", 8, 5,
@@ -451,7 +563,9 @@ class GameConfig(Config):
             dists = []
             for d in base_dists[1:]:
                 crit = _dist_criteria(d)
-                q = d.soul_quota * (k if crit in ENHANCED_CRITERIA else 1)
+                # quotas are simulation coverage only: features get more books, capped so the
+                # base game's own books keep their share (the fences set the real odds)
+                q = d.soul_quota * (min(k, 4) if crit in ENHANCED_CRITERIA else 1)
                 kw = {"criteria": enhancer_criterion(name, crit),
                       "quota": round(q, 6), "conditions": _dist_conditions(d)}
                 if crit == "wincap":
@@ -465,24 +579,36 @@ class GameConfig(Config):
                            auto_close_disabled=False, is_feature=True,
                            is_buybonus=False, distributions=dists)
 
-        mystery_dists = [
-            SoulDistribution(
-                criteria="souls_choice_%s" % branch, quota=q,
-                conditions={"mystery_buy": True, "mystery_branch": branch})
-            for branch, q in MYSTERY_BRANCHES.items()]
+        def choice_mode(name):
+            dists = [SoulDistribution(
+                criteria=choice_criterion(name, branch), quota=q,
+                conditions={"mystery_buy": True, "mystery_branch": branch,
+                            "choice_tier": name,
+                            "profile": dict(CHOICE_PROFILES[name][branch])})
+                for branch, q in CHOICE_TIERS[name].items()]
+            if name == "souls_choice_500":       # the top tier also shows max wins
+                dists[-1] = SoulDistribution(
+                    criteria=dists[-1]._sf_criteria, quota=round(CHOICE_TIERS[name]["six_to_heaven"] - 0.002, 6),
+                    conditions=dists[-1]._sf_conditions)
+                dists.append(SoulDistribution(
+                    criteria=choice_criterion(name, "wincap"), quota=0.002, win_criteria=WINCAP,
+                    conditions={"mystery_buy": True, "mystery_branch": None,
+                                "choice_tier": name, "force_wincap": True,
+                                "wincap_branches": CHOICE_WINCAP_BRANCHES}))
+            return buy_mode(name, dists)
 
         self.bet_modes = [
             BetMode(name="base", cost=1.0, rtp=self.rtp, max_win=WINCAP,
                     auto_close_disabled=False, is_feature=False,
                     is_buybonus=False, distributions=base_dists),
-            buy_mode("soul_collect_3", [SoulDistribution(
-                criteria="buy_soul_collect_3", quota=1.0, conditions=dict(sc3, rich_blues=True))]),
-            buy_mode("soul_collect_4", [SoulDistribution(
-                criteria="buy_soul_collect_4", quota=1.0, conditions=dict(sc4))]),
-            buy_mode("souls_choice", mystery_dists),
+            *[enhancer_mode(n, k, c) for n, (k, c) in ENHANCERS.items()],
+            buy_mode("soul_link", [SoulDistribution(
+                criteria="buy_soul_link", quota=1.0, conditions=dict(sc3, rich_blues=True))]),
+            buy_mode("soul_tied", [SoulDistribution(
+                criteria="buy_soul_tied", quota=1.0, conditions=dict(sc4))]),
             buy_mode("eternal_soul_collect", [
                 SoulDistribution(
-                    criteria="eternal_soul_collect", quota=0.9998,
+                    criteria="eternal_soul_collect", quota=0.998,
                     conditions={"force_feature": "ETERNAL_SOUL_COLLECT",
                                 "starting_spins": 10, "full_grid": True,   # the six columns
                                 "grid_inherit": False,
@@ -491,12 +617,12 @@ class GameConfig(Config):
                                 "golden_replacement": "BLUE",
                                 "allow_prism": True}),
                 SoulDistribution(
-                    criteria="eternal_soul_collect_wincap", quota=0.0002,
+                    criteria="eternal_soul_collect_wincap", quota=0.002,
                     win_criteria=WINCAP,
                     conditions={"force_feature": "ETERNAL_SOUL_COLLECT",
                                 "force_wincap": True}),
             ]),
-            *[enhancer_mode(n, k, c) for n, (k, c) in ENHANCERS.items()],
+            *[choice_mode(n) for n in CHOICE_TIERS],
         ]
 
     def tier_spec(self):
@@ -555,13 +681,6 @@ class GameState(BaseGameState):
                       "ETERNAL_SOUL_COLLECT"}
     FULL_GRID_FEATURES = {"SIX_TO_HEAVEN", "ETERNAL_SOUL_COLLECT"}
 
-    # Fixed Scatter spots used by Mystery (all inside the 30-position start grid)
-    MYSTERY_SPOTS = {
-        "pearly_gates": [(5, 0), (5, 1), (6, 2), (7, 3), (8, 4)],
-        "river_styx":   [(5, 0), (7, 1), (8, 2), (9, 3), (9, 4)],
-        "six_to_heaven": [(5, 0), (5, 1), (6, 2), (7, 3), (8, 4), (9, 5)],
-    }
-
     # Fallback fixed spots for forced Scatter plants
     FEATURE_SPOTS = {
         "SOUL_COLLECT_3": [(5, 1), (6, 2), (8, 3)],
@@ -588,7 +707,7 @@ class GameState(BaseGameState):
         "SIX_TO_HEAVEN": (6, 10), "ETERNAL_SOUL_COLLECT": (6, 10),
     }
 
-    MAX_CRITERION_ATTEMPTS = 12
+    MAX_CRITERION_ATTEMPTS = 40     # the cascade multiplier and wilds push more rounds out of a tier
 
     def __init__(self, config):
         super().__init__(config)
@@ -654,13 +773,23 @@ class GameState(BaseGameState):
                          key=lambda kv: -BASE_5.get(kv[0], 0.0))
                 for _ in range(n)]
 
+    @staticmethod
+    def _wild(rng):
+        return "W%d" % rng.choices(WILD_MULTS, weights=WILD_MULT_W, k=1)[0]
+
+    def _maybe_wild(self, sym, rng):
+        """A dealt or refilled cell becomes a wild WILD_CHANCE of the time (never over a Scatter)."""
+        if sym != SCATTER and rng.random() < WILD_CHANCE:
+            return self._wild(rng)
+        return sym
+
     def _deal(self, mask, rng, weights):
         strip = self._strip(weights)
         board = [[None] * MAX_COLS for _ in range(MAX_ROWS)]
         for r in range(MAX_ROWS):
             for c in range(MAX_COLS):
                 if mask[r][c]:
-                    board[r][c] = rng.choice(strip)
+                    board[r][c] = self._maybe_wild(rng.choice(strip), rng)
         return board
 
     @staticmethod
@@ -686,35 +815,41 @@ class GameState(BaseGameState):
         return min(max(n, MIN_CLUSTER), MAX_CLUSTER)
 
     def _cascade_mult(self, wave_index):
-        return min(CASCADE_MULT_CAP, 1 + wave_index)
+        return CASCADE_MULTS[min(wave_index, len(CASCADE_MULTS) - 1)]
 
     # -- clusters -------------------------------------------------------
     def _clusters(self, board, mask):
-        visited = [[False] * MAX_COLS for _ in range(MAX_ROWS)]
+        """Orthogonal clusters of one paying symbol, wilds standing in for it. A cluster needs at
+        least one real symbol; a wild can belong to clusters of different symbols. Each cluster
+        carries its wilds' multiplier (their sum, 1 without wilds)."""
         out = []
-        for r in range(MAX_ROWS):
-            for c in range(MAX_COLS):
-                if not mask[r][c] or visited[r][c]:
-                    continue
-                sym = board[r][c]
-                if not sym or sym in FIXED:
-                    continue
-                visited[r][c] = True
-                q, cells = [(r, c)], [(r, c)]
-                while q:
-                    cr, cc = q.pop(0)
-                    for dr, dc in NEIGHBOURS:
-                        nr, nc = cr + dr, cc + dc
-                        if (0 <= nr < MAX_ROWS and 0 <= nc < MAX_COLS
-                                and mask[nr][nc] and not visited[nr][nc]
-                                and board[nr][nc] == sym):
-                            visited[nr][nc] = True
-                            q.append((nr, nc))
-                            cells.append((nr, nc))
-                if len(cells) >= MIN_CLUSTER:
-                    out.append({"symbol": sym,
-                                "cluster_size": len(cells),
-                                "positions": cells})
+        for sym in sorted({board[r][c] for r in range(MAX_ROWS) for c in range(MAX_COLS)
+                           if mask[r][c] and board[r][c] in ALL_PAYING}):
+            visited = set()
+            for r in range(MAX_ROWS):
+                for c in range(MAX_COLS):
+                    if not mask[r][c] or board[r][c] != sym or (r, c) in visited:
+                        continue
+                    visited.add((r, c))
+                    q, cells = [(r, c)], [(r, c)]
+                    while q:
+                        cr, cc = q.pop()
+                        for dr, dc in NEIGHBOURS:
+                            nr, nc = cr + dr, cc + dc
+                            if (0 <= nr < MAX_ROWS and 0 <= nc < MAX_COLS and mask[nr][nc]
+                                    and (nr, nc) not in visited
+                                    and (board[nr][nc] == sym or is_wild(board[nr][nc]))):
+                                visited.add((nr, nc))
+                                q.append((nr, nc))
+                                cells.append((nr, nc))
+                    if len(cells) >= MIN_CLUSTER:
+                        cells.sort()
+                        wilds = [WILDS[board[a][b]] for a, b in cells if is_wild(board[a][b])]
+                        out.append({"symbol": sym,
+                                    "cluster_size": len(cells),
+                                    "positions": cells,
+                                    "wild_multiplier": sum(wilds) if wilds else 1,
+                                    "wilds": len(wilds)})
         return out
 
     def _classify(self, clusters):
@@ -764,7 +899,7 @@ class GameState(BaseGameState):
                         x = rng.choice(plain)
                     else:
                         count += 1
-                fresh.append(x)
+                fresh.append(self._maybe_wild(x, rng))
             column = fresh + survivors
             for i, r in enumerate(rows):
                 board[r][c] = column[i]
@@ -828,7 +963,8 @@ class GameState(BaseGameState):
 
         if orb == "BLUE":
             v = rng.choices(self.BLUE_STEPS,
-                            weights=self._hot("blue_w") or self._blue_weights_for(feature),
+                            weights=_tilt(self._hot("blue_w") or self._blue_weights_for(feature),
+                                          self._hot("blue_tilt") or 1.0),
                             k=1)[0]
             held[pos] = {"orb": "BLUE", "value": round(float(v), 2)}
             book.add_event({"index": seq, "type": "soul", "orb": "BLUE",
@@ -1005,6 +1141,7 @@ class GameState(BaseGameState):
             # --- land 1-3 souls on open, unoccupied positions ---------------
             if free:
                 lo, hi = self.SOULS_PER_SPIN.get(feature, (1, 3))
+                lo, hi = lo + (self._hot("souls") or 0), hi + (self._hot("souls") or 0)
                 for pos in rng.sample(free, min(len(free), rng.randint(lo, hi))):
                     roll_o = rng.random()
                     purple = self._hot("purple_share") or self.PURPLE_SHARE
@@ -1050,7 +1187,8 @@ class GameState(BaseGameState):
                 eligible = [p for p, o in held.items() if o["orb"] == "BLUE"]
                 if eligible:
                     m = rng.choices(self.GREEN_STEPS,
-                                    weights=self._hot("green_w") or self._green_weights_for(feature),
+                                    weights=_tilt(self._hot("green_w") or self._green_weights_for(feature),
+                                                  self._hot("green_tilt") or 1.0),
                                     k=1)[0]
                     targets = rng.sample(eligible, min(self._hot("green_targets")
                                                        or self.GREEN_TARGETS_MAX, len(eligible)))
@@ -1188,38 +1326,45 @@ class GameState(BaseGameState):
     def _opens_full_grid(self, feature):
         return feature in self.FULL_GRID_FEATURES
 
-    # -- Mystery Buy (Soul's Choice) ---------------------------------------
-    def _select_mystery_branch(self, rng):
-        """Select the branch once, by MYSTERY_BRANCHES weights."""
+    # -- Soul's Choice (three tiers) -----------------------------------------
+    @staticmethod
+    def _select_mystery_branch(rng, tier="souls_choice_125"):
+        """Draw a card by the tier's odds (the optimizer fences make the odds exact)."""
+        odds = CHOICE_TIERS[tier]
         roll, acc = rng.random(), 0.0
-        for branch, p in MYSTERY_BRANCHES.items():
+        for branch, p in odds.items():
             acc += p
             if roll < acc:
                 return branch
-        return "six_to_heaven"
+        return list(odds)[-1]
 
-    def _mystery_buy(self, rng, board, mask, branch=None):
+    def _mystery_buy(self, rng, board, mask, branch=None, tier="souls_choice_125"):
         """
-        Returns (selected_branch, forced_feature).
+        Returns (selected_branch, feature).
 
-        Every natural Scatter is removed first, so the selected branch is the
-        ONLY thing that decides the feature: 'earth_bound' always gives Earth
-        Bound, and a planted branch can never be pushed to another route by
-        stray Scatters.
+        Every natural Scatter is removed first, so the drawn card alone decides the feature:
+        Earth Bound has no Scatters; Soul Link 3, Soul Tied 4 and Six to Heaven 6; the "five"
+        cards plant five Scatters anywhere on the opening board, and their sides decide Pearly
+        Gates or River Styx (with the 40/60 draw on a tie).
         """
-        branch = branch or self._select_mystery_branch(rng)
+        branch = branch or self._select_mystery_branch(rng, tier)
         if branch not in MYSTERY_BRANCHES:
-            raise RuntimeError("Unknown Mystery branch: %r" % (branch,))
+            raise RuntimeError("Unknown Soul's Choice card: %r" % (branch,))
         self._clear_scatters(board, mask, rng)
         if branch == "earth_bound":            # the miss: Earth Bound, no Scatters
             return branch, "EARTH_BOUND"
-        positions = self.MYSTERY_SPOTS[branch]
-        for r, c in positions:
-            board[r][c] = SCATTER
-        feature = self._trigger_from(positions)
-        if feature != MYSTERY_EXPECTED_FEATURE[branch]:
-            raise RuntimeError("Mystery branch %r routed to %r, expected %r"
-                               % (branch, feature, MYSTERY_EXPECTED_FEATURE[branch]))
+        if branch in ("five", "five_judgement"):
+            cells = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS) if mask[r][c]]
+            positions = rng.sample(cells, 5)
+            for r, c in positions:
+                board[r][c] = SCATTER
+            feature = self._trigger_from(positions, rng)
+        else:
+            feature = MYSTERY_TRIGGER[branch]
+            self._plant_feature(board, mask, rng, feature, clear=False)
+            feature = self._trigger_from(self._scatter_cells(board, mask), rng)
+        if feature not in MYSTERY_EXPECTED_FEATURE[branch]:
+            raise RuntimeError("Soul's Choice card %r routed to %r" % (branch, feature))
         return branch, feature
 
     # -- forced Scatter plants -------------------------------------------
@@ -1294,8 +1439,11 @@ class GameState(BaseGameState):
         rng = rng or random.Random()
         cond = getattr(sim, "conditions", {}) or {}
         if not cond.get("force_wincap"):
-            self._hot_profile = {}
-            return self._play_round_once(sim, rng)
+            self._hot_profile = dict(cond.get("profile") or {})
+            try:
+                return self._play_round_once(sim, rng)
+            finally:
+                self._hot_profile = {}
         names = list(WINCAP_FLAVOURS)
         flavour = rng.choices(names, weights=[WINCAP_FLAVOURS[n][0] for n in names], k=1)[0]
         book = None
@@ -1303,6 +1451,8 @@ class GameState(BaseGameState):
             self._hot_profile = WINCAP_FLAVOURS[flavour][1]
             for attempt in range(WINCAP_ATTEMPTS):
                 c = dict(cond)
+                if c.get("wincap_branches"):                    # a Soul's Choice max win
+                    c["mystery_branch"] = rng.choice(c["wincap_branches"])
                 if c.get("force_feature") == "SIX_TO_HEAVEN":   # the base game's max win
                     c["force_feature"] = rng.choices([f for f, _ in WINCAP_FEATURES],
                                                      weights=[w for _, w in WINCAP_FEATURES], k=1)[0]
@@ -1373,7 +1523,8 @@ class GameState(BaseGameState):
         late_natural = not (forced_feature or cond.get("mystery_buy") or base_blue)
         if cond.get("mystery_buy"):
             mystery_selected, feature = self._mystery_buy(
-                rng, board, mask, cond.get("mystery_branch"))
+                rng, board, mask, cond.get("mystery_branch"),
+                cond.get("choice_tier") or "souls_choice_125")
         elif forced_feature:
             feature = forced_feature
             n_trig = self.FEATURE_SCATTERS.get(feature)
@@ -1400,10 +1551,20 @@ class GameState(BaseGameState):
 
         total, tier, seq = 0.0, 0, 0
         book.base_souls = 0
+        chain_left = 0
+        if cond.get("chain"):
+            chain_left = rng.choices([k for k, _ in cond["chain"]],
+                                     weights=[w for _, w in cond["chain"]], k=1)[0]
+        book.chain_planned = chain_left
 
         if mystery_selected is not None:
             book.add_event({"index": seq, "type": "mystery_selection",
-                            "selectedBranch": mystery_selected})
+                            "tier": int(BUY_COSTS[cond.get("choice_tier") or "souls_choice_125"]),
+                            "selectedBranch": mystery_selected,
+                            # the card face shown: the feature the card opens
+                            "card": ("five" if mystery_selected in ("five", "five_judgement")
+                                     else mystery_selected),
+                            "judgement": mystery_selected == "five_judgement"})
             seq += 1
 
         scatter_pos = self._scatter_cells(board, mask)
@@ -1425,13 +1586,18 @@ class GameState(BaseGameState):
             for cl in clusters:
                 size = cl["cluster_size"]
                 raw = self.paytable[(cl["symbol"], self._paid_size(size))]
-                paid = round(raw * cm, 2)
-                raw_wave += raw
+                wm = cl.get("wild_multiplier", 1)
+                paid = round(raw * wm * cm, 2)
+                raw_wave += raw * wm
                 win_cells.extend(cl["positions"])
                 wins.append({"symbol": cl["symbol"], "kind": size,
                              "win": _c(paid), "rawWin": _c(raw),
                              "positions": [[r, c] for r, c in cl["positions"]],
-                             "meta": {}})
+                             "meta": {"wildMultiplier": wm, "cascadeMultiplier": cm,
+                                      "wilds": cl.get("wilds", 0)}})
+                book.wild_win = getattr(book, "wild_win", False) or wm > 1
+            # a wild shared by two clusters is removed (and unlocks) once
+            win_cells = sorted(set(win_cells))
             raw_wave = round(raw_wave, 2)
             tier = max(tier, self._classify(clusters))
             total = round(total + raw_wave * cm, 2)
@@ -1455,6 +1621,12 @@ class GameState(BaseGameState):
                 board[r][c] = None
             fresh_cells, landed = self._cascade(
                 board, mask, rng, MAIN_WEIGHTS, natural_scatter=late_natural)
+            if chain_left > 0:
+                if self._plant_chain(board, mask, rng, fresh_cells,
+                                     cond.get("chain_symbols") or sorted(LOW_SYMBOLS)):
+                    chain_left -= 1
+                else:
+                    chain_left = 0
             if pending_late and fresh_cells and rng.random() < LATE_LAND_CHANCE:
                 for _ in range(rng.randint(1, pending_late)):
                     cur = self._scatter_cells(board, mask)
@@ -1512,7 +1684,7 @@ class GameState(BaseGameState):
         # A naturally valid trigger is NEVER suppressed. If this round was
         # assigned a base criterion, the validator rejects it afterwards.
         if feature and total < WINCAP:
-            spins = self._starting_spins(feature)
+            spins = self._starting_spins(feature) + (self._hot("extra_spins") or 0)
             above, below, neutral = self._centreline_split(pos)
             start_mask, zone_opened = self._feature_mask(feature, mask)
             trigger_event = {"index": seq, "type": "freegame_trigger",
@@ -1607,6 +1779,49 @@ class GameState(BaseGameState):
 
         self.imprint_wins()
 
+    # -- cascade chains -----------------------------------------------------
+    def _component(self, board, mask, start, sym):
+        seen, stack = {start}, [start]
+        while stack:
+            r, c = stack.pop()
+            for dr, dc in NEIGHBOURS:
+                nr, nc = r + dr, c + dc
+                if (0 <= nr < MAX_ROWS and 0 <= nc < MAX_COLS and mask[nr][nc]
+                        and (nr, nc) not in seen
+                        and (board[nr][nc] == sym or is_wild(board[nr][nc]))):
+                    seen.add((nr, nc))
+                    stack.append((nr, nc))
+        return seen
+
+    def _plant_chain(self, board, mask, rng, fresh, symbols):
+        """Make the cells that just dropped in complete a new cluster (CHAIN_SIZES), so the next
+        cascade wins again. Only fresh cells change; cells already on the board keep their symbols.
+        Returns False if the fresh cells cannot hold one."""
+        fresh = [p for p in fresh if board[p[0]][p[1]] in ALL_PAYING]
+        if len(fresh) < 2:
+            return False
+        fresh_set = set(fresh)
+        target = rng.choice(CHAIN_SIZES)
+        for _ in range(12):
+            sym = rng.choice(symbols)
+            start = rng.choice(fresh)
+            saved = {p: board[p[0]][p[1]] for p in fresh}
+            board[start[0]][start[1]] = sym
+            while True:
+                comp = self._component(board, mask, start, sym)
+                if len(comp) >= target:
+                    return True
+                grow = sorted({(r + dr, c + dc) for r, c in comp for dr, dc in NEIGHBOURS
+                               if (r + dr, c + dc) in fresh_set
+                               and board[r + dr][c + dc] != sym})
+                if not grow:
+                    break
+                p = rng.choice(grow)
+                board[p[0]][p[1]] = sym
+            for p, v in saved.items():                 # undo and try another symbol / start
+                board[p[0]][p[1]] = v
+        return False
+
     # -- tier plants ---------------------------------------------------------
     def _plant_tier(self, board, mask, rng, tier, cond=None):
         """Overwrite ONE connected shape on the natural deal with a cluster of
@@ -1638,14 +1853,20 @@ class GameState(BaseGameState):
             taken.add(nxt)
         for r, c in shape:
             board[r][c] = sym
+        # base_wild: one or two of the cluster's cells are wilds (never all of it)
+        if cond.get("plant_wilds"):
+            lo_w, hi_w = cond["plant_wilds"]
+            for r, c in rng.sample(shape, min(len(shape) - 1, rng.randint(lo_w, hi_w))):
+                board[r][c] = self._wild(rng)
         # keep the planted cluster at its exact size: neighbours that happen to
-        # match the symbol are re-rolled to something else
+        # match the symbol (or are wilds) are re-rolled to something else
         others = [x for x in self._strip(MAIN_WEIGHTS) if x != sym]
         for r, c in shape:
             for dr, dc in NEIGHBOURS:
                 rr, cc = r + dr, c + dc
                 if (0 <= rr < MAX_ROWS and 0 <= cc < MAX_COLS and mask[rr][cc]
-                        and (rr, cc) not in taken and board[rr][cc] == sym):
+                        and (rr, cc) not in taken
+                        and (board[rr][cc] == sym or is_wild(board[rr][cc]))):
                     board[rr][cc] = rng.choice(others)
 
     # -- criterion validation --------------------------------------------
@@ -1663,9 +1884,8 @@ class GameState(BaseGameState):
             return self._wincap_ok(book)
         if crit == "six_to_heaven":
             return feature == "SIX_TO_HEAVEN" and book.payout_multiplier > 0
-        if crit in ("soul_collect_3", "soul_collect_4",
-                    "buy_soul_collect_3", "buy_soul_collect_4"):
-            want = int(crit.rsplit("_", 1)[1])
+        if crit in ("soul_link", "soul_tied", "buy_soul_link", "buy_soul_tied"):
+            want = 3 if crit.endswith("soul_link") else 4
             # a feature must never pay 0x (a purchase least of all)
             return (feature == "SOUL_COLLECT_%d" % want
                     and book.payout_multiplier > 0
@@ -1674,11 +1894,17 @@ class GameState(BaseGameState):
                         == self._starting_spins(feature))
         if crit in ("pearly_gates", "river_styx"):
             return feature == crit.upper() and book.payout_multiplier > 0
-        if crit.startswith("souls_choice_"):
-            branch = crit[len("souls_choice_"):]
+        choice = parse_choice(crit)
+        if choice:
+            _mode, branch = choice
+            if branch == "wincap":
+                return (self._wincap_ok(book)
+                        and getattr(book, "mystery_selected_branch", None) in CHOICE_WINCAP_BRANCHES)
             ok = (getattr(book, "mystery_selected_branch", None) == branch
-                  and feature == MYSTERY_EXPECTED_FEATURE.get(branch, "?"))
-            return ok and book.payout_multiplier > 0        # a feature never pays 0x
+                  and feature in MYSTERY_EXPECTED_FEATURE.get(branch, ()))
+            if branch == "five_judgement":
+                ok = ok and bool(_events(book, "judgement"))
+            return ok and 0 < book.payout_multiplier < int(round(WINCAP * 100))
         if crit == "eternal_soul_collect":
             return feature == "ETERNAL_SOUL_COLLECT" and book.payout_multiplier > 0
         if crit == "eternal_soul_collect_wincap":
@@ -1687,10 +1913,17 @@ class GameState(BaseGameState):
         if crit == "base_blue":
             return (feature is None and getattr(book, "base_souls", 0) > 0
                     and book.payout_multiplier > 0)
+        if crit == "base_chain":                   # the planted chain really cascaded
+            waves = sum(1 for e in book.events if e["type"] == "winInfo")
+            return (feature is None and book.payout_multiplier > 0
+                    and waves >= getattr(book, "chain_planned", 0) + 1 >= 2)
+        if crit == "base_wild":                    # a wild multiplied a winning cluster
+            return (feature is None and getattr(book, "wild_win", False)
+                    and book.payout_multiplier > 0)
 
         # base criteria are MUTUALLY EXCLUSIVE with any feature round
         if crit in ("base_tiny", "base_low", "base_mid", "base_large", "base_high"):
-            if feature is not None:
+            if feature is not None or getattr(book, "wild_win", False):
                 return False
             tier = getattr(book, "tier", None)
             pay = book.payout_multiplier
@@ -1715,6 +1948,22 @@ class GameState(BaseGameState):
 
 
 # ---------------------------------------------------------------------------
+# SIMULATION COUNTS (revision 6): as low as the optimizer and the rare outcomes allow, so every
+# published books file stays under GitHub's 100 MB limit. Set from a trial run's bytes per book.
+# ---------------------------------------------------------------------------
+SIMS = {                                   # trial bytes/book -> file size at this count
+    "base": 300000,                         # ~235 B  -> ~70 MB
+    **{name: 150000 for name in ENHANCERS},  # ~490 B  -> ~74 MB
+    "soul_link": 150000,                    # ~335 B  -> ~50 MB
+    "soul_tied": 80000,                     # ~945 B  -> ~76 MB
+    "eternal_soul_collect": 40000,          # ~1.8 kB -> ~72 MB
+    "souls_choice_125": 80000,              # ~605 B  -> ~48 MB
+    "souls_choice_250": 60000,              # ~910 B  -> ~55 MB
+    "souls_choice_500": 50000,              # ~1.1 kB -> ~55 MB
+}
+
+
+# ---------------------------------------------------------------------------
 # ENTRY POINT
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
@@ -1726,8 +1975,16 @@ if __name__ == "__main__":
     OptimizationSetup(config)      # attaches + verifies config.opt_params
     gamestate = GameState(config)
 
-    num_sim_args = {mode.get_name(): 250000 for mode in config.bet_modes}
-    num_sim_args["base"] = 500000
+    import sys
+    num_sim_args = dict(SIMS)
+    args = sys.argv[1:]
+    if "--modes" in args:                 # regenerate some modes only: --modes base,enhancer_3
+        i = args.index("--modes")
+        keep = args[i + 1].split(",")
+        num_sim_args = {m: n for m, n in num_sim_args.items() if m in keep}
+        del args[i:i + 2]
+    if args:                              # a trial run: python run.py 2000
+        num_sim_args = {m: int(args[0]) for m in num_sim_args}
 
     create_books(gamestate, config, num_sim_args, batch_size=10000,
                  threads=2, compress=True, profiling=False)

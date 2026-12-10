@@ -1,6 +1,6 @@
 // Soul Fall bet modes for the bet / buy-bonus menu (replaces the engine's demo entries in state-shared).
-// Keys are the published math mode names (index.json): base, soul_collect_3, soul_collect_4, souls_choice,
-// eternal_soul_collect, bonus_enhancer_3, bonus_enhancer_5. Costs, RTP and max wins must match docs/rules-text.md and docs/math-status.md.
+// Keys are the published math mode names (index.json, revision 6): base, enhancer_3/5/7/10/max, soul_link,
+// soul_tied, eternal_soul_collect, souls_choice_125/250/500. Costs, RTP and max wins follow math/FINAL.md.
 // No external assets: Stake allows no outside requests.
 //
 // The dialog and description texts are drafts; finish them with the rules text (docs/TODO.md).
@@ -38,60 +38,60 @@ const mode = (
 	},
 });
 
+const MAX = 100_000;
+const choice = (key: string, price: number, top: number, cards: string, tier: string) =>
+	mode(
+		key,
+		price,
+		top,
+		'buy',
+		`SOUL'S CHOICE ${price}`,
+		`Soul's Choice at ${price}x turns over one card: ${cards}. Scatter upgrades inside the feature stay in it. RTP ${RTP}.`,
+		tier,
+	);
+
 export const SOUL_FALL_BET_MODE_META: BetModeMeta = {
-	base: mode('base', 1, 250_000, 'default', '', '', ''),
-	soul_collect_3: mode(
-		'soul_collect_3',
+	base: mode('base', 1, MAX, 'default', '', '', ''),
+	// the enhancer slider: five steps
+	enhancer_3: mode('enhancer_3', 2, MAX, 'activate', 'ENHANCER 3×', `Every spin costs 2x and every feature is 3 times as likely to land. RTP ${RTP}.`, 'Features 3 times as likely.'),
+	enhancer_5: mode('enhancer_5', 3, MAX, 'activate', 'ENHANCER 5×', `Every spin costs 3x and every feature is 5 times as likely to land. RTP ${RTP}.`, 'Features 5 times as likely.'),
+	enhancer_7: mode('enhancer_7', 4, MAX, 'activate', 'ENHANCER 7×', `Every spin costs 4x and every feature is 7 times as likely to land. RTP ${RTP}.`, 'Features 7 times as likely.'),
+	enhancer_10: mode('enhancer_10', 5.5, MAX, 'activate', 'ENHANCER 10×', `Every spin costs 5.5x and every feature is 10 times as likely to land. RTP ${RTP}.`, 'Features 10 times as likely.'),
+	enhancer_max: mode('enhancer_max', 8, MAX, 'activate', 'ENHANCER MAX', `Every spin costs 8x and every feature is 15 times as likely to land. RTP ${RTP}.`, 'Features 15 times as likely.'),
+	soul_link: mode(
+		'soul_link',
 		20,
-		6_354,
+		11_396,
 		'buy',
-		'SOUL COLLECT 3',
-		`Starts Soul Collect 3 (5 spins) at 20x, with richer Blue Souls. It is the light, frequent feature. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
-		'Soul Collect with 3 Scatters.',
+		'SOUL LINK',
+		`Starts Soul Link (3 Scatters, 5 spins) at 20x, with richer Blue Souls. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
+		'Soul Link: the 3-Scatter feature.',
 	),
-	soul_collect_4: mode(
-		'soul_collect_4',
+	soul_tied: mode(
+		'soul_tied',
 		80,
-		116_310,
+		MAX,
 		'buy',
-		'SOUL COLLECT 4',
-		`Starts Soul Collect 4 (7 spins) at 80x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
-		'Soul Collect with 4 Scatters.',
-	),
-	souls_choice: mode(
-		'souls_choice',
-		100,
-		250_000,
-		'buy',
-		"SOUL'S CHOICE",
-		`A mystery card at 100x: Earth Bound 40%, Pearly Gates 27%, River Styx 27%, Six to Heaven 6%. Scatter upgrades inside the feature stay in it. RTP ${RTP}.`,
-		'A chance at Pearly Gates, River Styx or Six to Heaven.',
+		'SOUL TIED',
+		`Starts Soul Tied (4 Scatters, 7 spins) at 80x. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
+		'Soul Tied: the 4-Scatter feature.',
 	),
 	eternal_soul_collect: mode(
 		'eternal_soul_collect',
 		500,
-		250_000,
+		MAX,
 		'buy',
 		'ETERNAL SOUL COLLECT',
 		`Starts Eternal Soul Collect at 500x: 10 spins with all 84 cells of the six columns open. RTP ${RTP}.`,
 		'The top Soul Collect feature.',
 	),
-	bonus_enhancer_3: mode(
-		'bonus_enhancer_3',
-		2,
-		250_000,
-		'activate',
-		'BONUS ENHANCER 3×',
-		`Every spin costs 2x and every feature is 3 times as likely to land. RTP ${RTP}.`,
-		'Features 3 times as likely.',
-	),
-	bonus_enhancer_5: mode(
-		'bonus_enhancer_5',
-		3,
-		250_000,
-		'activate',
-		'BONUS ENHANCER 5×',
-		`Every spin costs 3x and every feature is 5 times as likely to land. RTP ${RTP}.`,
-		'Features 5 times as likely.',
-	),
+	souls_choice_125: choice('souls_choice_125', 125, 83_875,
+		'Earth Bound 30%, Soul Link 30%, Soul Tied 30%, five Scatters (Pearly Gates or River Styx) 10%',
+		'Tier 1: up to five Scatters.'),
+	souls_choice_250: choice('souls_choice_250', 250, 80_848,
+		'Earth Bound 30%, Soul Tied 30%, five Scatters 30%, five Scatters with Judgement 10%',
+		'Tier 2: up to five Scatters with Judgement.'),
+	souls_choice_500: choice('souls_choice_500', 500, MAX,
+		'Earth Bound 30%, five Scatters 30%, five Scatters with Judgement 30%, Six to Heaven 10%',
+		'Tier 3: up to Six to Heaven.'),
 };

@@ -86,18 +86,11 @@ const presentWin = async (amount: number) => {
 		hellWin: stateGame.hellWin,
 	});
 	eventEmitter.broadcast({ type: 'winShow' });
+	eventEmitter.broadcast({ type: 'characterCheer', who: 'both', big: true });
 	winLevelSoundsPlay({ winLevelData });
 	await eventEmitter.broadcastAsync({ type: 'winUpdate', amount, winLevelData });
 	winLevelSoundsStop();
 	eventEmitter.broadcast({ type: 'winHide' });
-};
-
-// --- the Angel and the Demon (Characters.svelte): small reactions to what happens on the board ---
-
-const whoOf = (side: 'heaven' | 'hell' | undefined) =>
-	side === 'heaven' ? 'angel' : side === 'hell' ? 'demon' : 'both';
-const cue = (who: 'angel' | 'demon' | 'both', c: 'notice' | 'nod' | 'wince' | 'cheer') => {
-	if (!isSkipping()) eventEmitter.broadcast({ type: 'characterCue', who, cue: c });
 };
 
 // --- board helpers ------------------------------------------------------------------------------
@@ -112,7 +105,12 @@ const slotSymbol = (p: MathPosition) => {
 const slow = () => (stateGame.anticipation >= 2 && !stateGame.featureActive ? 1.7 : 1);
 
 /** set the anticipation level from the Scatters on the board; play it up when it rises */
+let scattersShown = 0;
 const anticipate = (count: number) => {
+	// the first Scatter of a round: the Angel and the Demon start up (BaseCharacters.svelte)
+	if (count >= 1 && scattersShown === 0 && !stateGame.featureActive)
+		eventEmitter.broadcast({ type: 'characterAlert' });
+	scattersShown = count;
 	const before = stateGame.anticipation;
 	stateGame.anticipation = count >= 2 ? count : 0;
 	if (stateGame.anticipation > before && stateGame.anticipation >= 2) {
@@ -175,6 +173,35 @@ const split = (e: { heavenScatterCount: number; hellScatterCount: number }) => (
 	hell: e.hellScatterCount,
 });
 const hold = (p: MathPosition, soul: HeldSoul) => (stateGame.souls[key(p[0], p[1])] = soul);
+
+// Mystery souls (Jessica, 2026-12-10): a Blue Soul worth MYSTERY or more lands as "?", and its value is
+// revealed once the spin is done (or before anything uses it: a Black Soul's collect, a Prism, the
+// feature's end). They reveal one by one, smallest first, each charging up before its value pops.
+const MYSTERY = 500; // 5x the bet
+let mysteries: MathPosition[] = [];
+const revealMysteries = async () => {
+	if (!mysteries.length) return;
+	const list = mysteries
+		.map((p) => ({ p, s: stateGame.souls[key(p[0], p[1])] }))
+		.filter((x) => x.s?.orb === 'BLUE' && x.s.hidden)
+		.sort((a, b) => (a.s.value ?? 0) - (b.s.value ?? 0));
+	mysteries = [];
+	for (const { p } of list) {
+		const k = key(p[0], p[1]);
+		const s = stateGame.souls[k];
+		if (!s) continue;
+		const v = s.value ?? 0;
+		// bigger souls hold the moment longer
+		const ms = turbo() ? 350 : v >= 2000 ? 1600 : v >= 1000 ? 1200 : 850;
+		stateGame.souls[k] = { ...s, charging: ms };
+		shakeBoard(v >= 2000 ? 3 : 2, ms);
+		await wait(ms);
+		stateGame.souls[k] = { ...s, hidden: false, charging: undefined };
+		shakeBoard(v >= 2000 ? 8 : v >= 1000 ? 6 : 4, 360);
+		soulSfx('symbol_burst', v >= 1000 ? 0.9 : 0.6);
+		await beat(v >= 2000 ? 800 : 450);
+	}
+};
 const BEAM = { GREEN: 0x4dff9a, BLACK: 0xc0283a };
 // what each soul says at the moment it acts (SoulLayer draws it at the cell)
 const SAY = { GREEN: 0x7dffb4, GOLDEN: 0xffe08a, PURPLE: 0xe2b8ff, BLACK: 0xffd9a0 };
@@ -190,13 +217,6 @@ const scatterCells = (): MathPosition[] =>
 			symbol === 'S' && stateGameDerived.isUnlocked(c, r) ? [[r, c] as MathPosition] : [],
 		),
 	);
-/** the light a feature's transition blooms in */
-const toneOf = (feature: string) =>
-	feature === 'RIVER_STYX'
-		? 'hell'
-		: feature === 'PEARLY_GATES' || feature === 'SIX_TO_HEAVEN'
-			? 'heaven'
-			: 'soul';
 
 /**
  * A showpiece (the late Scatter drop, the ladder climb): the camera leans in on the cell, the board
@@ -297,7 +317,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.gameType = 'basegame';
 		stateGame.unlocked = maskFromBoard(bookEvent.board);
 		stateGame.mathBoard = bookEvent.board;
-		eventEmitter.broadcast({ type: 'tumbleWinAmountReset' });
 		eventEmitter.broadcast({ type: 'cascadePlaqueReset' });
 		await stateGameDerived.enhancedBoard.spin({
 			revealEvent: {
@@ -314,39 +333,41 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
 		stateGame.roundPayout = bookEvent.runningRoundPayout;
-		const sides = new Set<'heaven' | 'hell'>();
 		for (const win of bookEvent.wins) {
 			const side = sideOf(win.positions);
 			if (side === 'heaven') stateGame.heavenWin += win.win;
 			if (side === 'hell') stateGame.hellWin += win.win;
-			if (side) sides.add(side);
 		}
-		// whoever's side won gives a small nod
-		if (sides.size === 2) cue('both', 'nod');
-		else for (const side of sides) cue(whoOf(side), 'nod');
 		eventEmitter.broadcast({
 			type: 'cascadePlaqueUpdate',
 			multiplier: bookEvent.cascadeMultiplier,
 		});
+		// the Angel and the Demon react (BaseCharacters.svelte): a cascade multiplier of x3 or more makes
+		// both shout; a wild's multiplier makes its side's character cheer
+		if (bookEvent.cascadeMultiplier >= 3) eventEmitter.broadcast({ type: 'characterCheer', who: 'both' });
+		else {
+			const wild = bookEvent.wins.find(
+				(w) => ((w.meta as { wildMultiplier?: number } | undefined)?.wildMultiplier ?? 1) > 1,
+			);
+			if (wild) {
+				const side = sideOf(wild.positions);
+				eventEmitter.broadcast({
+					type: 'characterCheer',
+					who: side === 'heaven' ? 'angel' : side === 'hell' ? 'demon' : 'both',
+				});
+			}
+		}
 		// a cascade win only clicks once the round has reached 1x the bet; below that it is quiet
 		if (bookEvent.runningRoundPayout >= 100)
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
 		// a soul rises from each winning cluster and drifts away (change list item 7)
 		eventEmitter.broadcast({ type: 'soulWisps', clusters: bookEvent.wins.map((w) => w.positions) });
-		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-		await Promise.all([
-			eventEmitter.broadcastAsync({
-				type: 'boardWithAnimateSymbols',
-				symbolPositions: _.flatten(bookEvent.wins.map((w) => w.positions)).map(toSlot),
-			}),
-			// animate: false, as the sample does. TumbleWinAmountText only reports "done" for an animated
-			// update when its Spine animation changes, so a second animated win in a round would never finish.
-			eventEmitter.broadcastAsync({
-				type: 'tumbleWinAmountUpdate',
-				amount: bookEvent.runningRoundPayout,
-				animate: false,
-			}),
-		]);
+		// the round's win so far counts up in the HUD's Win field (there is no win bar on the board)
+		stateBet.winBookEventAmount = bookEvent.runningRoundPayout;
+		await eventEmitter.broadcastAsync({
+			type: 'boardWithAnimateSymbols',
+			symbolPositions: _.flatten(bookEvent.wins.map((w) => w.positions)).map(toSlot),
+		});
 	},
 
 	unlock: async (bookEvent: BookEventOfType<'unlock'>) => {
@@ -366,7 +387,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.context === 'feature') {
 			// a late Scatter: it stays put, like a held soul, and may upgrade the feature
 			for (const p of bookEvent.positions) hold(p, { orb: 'SCATTER' });
-			cue(whoOf(sideOf(bookEvent.positions)), 'notice');
 			stateGame.scatterCount = bookEvent.scatterCount;
 			eventEmitter.broadcast({ type: 'soundOnce', name: SCATTER_LAND_SOUND_MAP[5] });
 			await beat(450);
@@ -409,7 +429,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		soulSfx('scatter_ping'); // replaces the sample's rising Scatter stops
 		// the Scatter is a still picture now, so its landing gets a gold burst and a small jolt
 		eventEmitter.broadcast({ type: 'scatterBurst', positions: bookEvent.positions });
-		cue(whoOf(sideOf(bookEvent.positions)), 'notice');
 		shakeBoard(2.5, 220);
 		const reached = bookEvent.scatterCount >= 3 && stateGame.anticipation < 3;
 		anticipate(bookEvent.scatterCount);
@@ -420,32 +439,35 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
+		await revealMysteries();
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
 
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
+		await revealMysteries();
 		flushUnlock();
-		// a near miss: 2+ Scatters and no feature. Both sigh (she smirks)
-		if (stateGame.anticipation >= 2 && !stateGame.featureActive) cue('both', 'wince');
+		// two Scatters and no third: the Angel and the Demon react to the near miss (BaseCharacters)
+		if (stateGame.anticipation === 2 && !stateGame.featureActive) eventEmitter.broadcast({ type: 'nearMiss' });
 		await presentWin(bookEvent.amount);
-		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
 	},
 
 	// --- features (step 2) ---
 
 	freegame_trigger: async (bookEvent: BookEventOfType<'freegame_trigger'>) => {
+		mysteries = [];
 		// progress for the RGS: a round cut off from here on resumes at the feature's start
 		recordBookEvent({ bookEvent });
 		flushUnlock();
 		stateGame.anticipation = 0; // the wait is over
-		// the side whose feature it is cheers; Soul Collect and Earth Bound belong to neither
-		const f = bookEvent.feature;
-		cue(
-			f === 'RIVER_STYX' ? 'demon' : f === 'PEARLY_GATES' || f === 'SIX_TO_HEAVEN' ? 'angel' : 'both',
-			f === 'RIVER_STYX' || f === 'PEARLY_GATES' || f === 'SIX_TO_HEAVEN' ? 'cheer' : 'notice',
-		);
 		eventEmitter.broadcast({ type: 'boardOmen' });
 		eventEmitter.broadcast({ type: 'boardFlash', strength: 0.8 });
+		// whose feature it is: Heaven's makes the Angel smile and the Demon sulk, Hell's the other way
+		const f = bookEvent.feature;
+		eventEmitter.broadcast({
+			type: 'characterVerdict',
+			winner:
+				f === 'PEARLY_GATES' || f === 'SIX_TO_HEAVEN' ? 'angel' : f === 'RIVER_STYX' ? 'demon' : 'both',
+		});
 		// the Scatters that won it celebrate together, and the moment is let to land
 		const scatters = scatterCells();
 		if (scatters.length) {
@@ -456,9 +478,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			});
 			await beat(450);
 		}
-		// into the feature: the screen sinks into its light, the scene changes unseen, then clears
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionCover', tone: toneOf(bookEvent.feature) });
-		eventEmitter.broadcast({ type: 'tumbleWinAmountHide' });
+		// into the feature: no transition screen (Jessica, 2026-12-09); the board changes in view
 		stateGame.feature = bookEvent.feature;
 		stateGame.gameType = 'freegame'; // the background dims for the feature scene
 		stateGame.featureActive = true; // the camera frames the feature
@@ -469,9 +489,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.feature === 'SOUL_COLLECT_3')
 			eventEmitter.broadcast({ type: 'boardUnlockReset' });
 		if (bookEvent.earthOnly) eventEmitter.broadcast({ type: 'boardEarthOnly' });
-		// held under the cover until the camera has reframed the board (Camera.svelte eases for 700 ms)
+		// the camera reframes the board (Camera.svelte eases for 700 ms) before the intro
 		await beat(750);
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionReveal' });
+		stateGame.introShowing = true;
 		await eventEmitter.broadcastAsync({
 			type: 'featureIntro',
 			feature: bookEvent.feature,
@@ -482,6 +502,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			columns: bookEvent.columns,
 			earthOnly: bookEvent.earthOnly,
 		});
+		stateGame.introShowing = false;
 		// the rest of the feature's cells open on screen: Six to Heaven all 98 (the only feature that opens
 		// the 7th column), Eternal the six columns (84), the rest keep what the base round opened; Pearly
 		// Gates then opens all of Heaven (light pours down) and River Styx all of Hell (fire rises)
@@ -508,6 +529,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	featureSpin: async (bookEvent: BookEventOfType<'featureSpin'>) => {
+		// the last spin is done: its mystery souls reveal before the next one
+		await revealMysteries();
 		// progress for the RGS: a round cut off during this spin resumes at its start
 		recordBookEvent({ bookEvent });
 		stateGame.spinsLeft = bookEvent.remainingSpins;
@@ -515,6 +538,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the countdown (change list item 10): every spin slams down; the final one is LAST SPIN
 		const last = bookEvent.remainingSpins === 0;
 		eventEmitter.broadcast({ type: 'spinsTick', last });
+		// River Styx: the Demon cracks her whip on every spin (BaseCharacters.svelte)
+		if (stateGame.feature === 'RIVER_STYX') eventEmitter.broadcast({ type: 'demonCrack' });
 		eventEmitter.broadcast({
 			type: 'soundOnce',
 			name: last ? 'sfx_scatter_reveal' : 'sfx_reel_stop_1',
@@ -526,14 +551,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	soul: async (bookEvent: BookEventOfType<'soul'>) => {
 		const e = bookEvent;
+		// these use the Blue Souls' values: reveal any mysteries first
+		if (e.orb === 'BLACK' || e.orb === 'PRISM') await revealMysteries();
 		switch (e.orb) {
 			case 'BLUE':
-				hold(e.position, { orb: 'BLUE', value: e.value });
-				// a big soul (20x+) drops slowly and lands with a flash (SoulOrb); give it the time
-				if (e.value >= 2000) {
-					await beat(750);
-					shakeBoard(6); // a big soul lands heavy
-				}
+				if (e.value >= MYSTERY) {
+					// a mystery: it lands as "?" and reveals when the spin is done
+					hold(e.position, { orb: 'BLUE', value: e.value, hidden: true });
+					mysteries.push(e.position);
+					await beat(350);
+				} else hold(e.position, { orb: 'BLUE', value: e.value });
 				break;
 			case 'PURPLE':
 				// the Hourglass Soul buys time: its spins pour into the counter
@@ -649,6 +676,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	prism_resolution: async (bookEvent: BookEventOfType<'prism_resolution'>) => {
+		await revealMysteries();
 		await beat(300);
 		await eventEmitter.broadcastAsync({
 			type: 'featureEnd',
@@ -657,15 +685,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			after: bookEvent.featureWinAfterPrism,
 			capped: bookEvent.cappedFeatureWin,
 		});
-		// back to the base board for the round's final win; cells opened in the feature close again,
-		// unseen under the transition
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionCover', tone: 'soul' });
+		// back to the base board for the round's final win; cells opened in the feature close again
+		// (no transition screen)
 		endFeature();
 		if (stateGame.mathBoard) stateGame.unlocked = maskFromBoard(stateGame.mathBoard);
 		stateGame.gameType = 'basegame';
-		await beat(250);
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionReveal' });
-		await beat(300);
+		await beat(550);
 	},
 
 	// Soul's Choice: the mystery card, before the spin (a miss is just smoke, then a normal spin)
@@ -679,12 +704,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const small = e.value < 100;
 		soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);
 		await beat(big ? 900 : 350);
-		eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-		eventEmitter.broadcast({
-			type: 'tumbleWinAmountUpdate',
-			amount: e.runningRoundPayout,
-			animate: true,
-		});
+		stateBet.winBookEventAmount = e.runningRoundPayout;
 		if (e.unlocked.length) {
 			eventEmitter.broadcast({
 				type: 'boardUnlock',
@@ -701,8 +721,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	// Judgement (math rev 5): on a feature's last spin the scales weigh Heaven's Blue Souls against Hell's
 	judgement: async (bookEvent: BookEventOfType<'judgement'>) => {
+		await revealMysteries();
 		const e = bookEvent;
 		heartbeat(99);
+		if (e.verdict === 'damnation') eventEmitter.broadcast({ type: 'demonCrack' });
 		await eventEmitter.broadcastAsync({
 			type: 'judgement',
 			verdict: e.verdict,
@@ -732,8 +754,25 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 	},
 
-	mystery_selection: async (bookEvent: BookEventOfType<'mystery_selection'>) => {
-		await eventEmitter.broadcastAsync({ type: 'soulsChoice', branch: bookEvent.selectedBranch });
+	mystery_selection: async (
+		bookEvent: BookEventOfType<'mystery_selection'>,
+		{ bookEvents }: BookEventContext,
+	) => {
+		// the card's face: a "five" card shows the feature its Scatters open
+		const b = bookEvent.selectedBranch;
+		const trigger = bookEvents.find((e) => e.type === 'freegame_trigger');
+		const opens = trigger?.type === 'freegame_trigger' ? trigger.feature : undefined;
+		const face =
+			b === 'five' || b === 'five_judgement'
+				? opens === 'RIVER_STYX'
+					? 'river_styx'
+					: 'pearly_gates'
+				: b;
+		await eventEmitter.broadcastAsync({
+			type: 'soulsChoice',
+			branch: face,
+			judgement: b === 'five_judgement',
+		});
 	},
 
 	// Resuming a round: rebuild the board as it stood (no animation), then carry on.
@@ -762,12 +801,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (round.featureActive) featureBed(true);
 		if (!round.featureActive && round.running > 0) {
 			eventEmitter.broadcast({ type: 'cascadePlaqueUpdate', multiplier: round.cascadeMultiplier });
-			eventEmitter.broadcast({ type: 'tumbleWinAmountShow' });
-			eventEmitter.broadcast({
-				type: 'tumbleWinAmountUpdate',
-				amount: round.running,
-				animate: false,
-			});
+			stateBet.winBookEventAmount = round.running;
 		}
 		const total = _.findLast(bookEvent.bookEvents, (e) => e.type === 'setTotalWin');
 		if (total) await playBookEvent(total, { bookEvents: bookEvent.bookEvents });

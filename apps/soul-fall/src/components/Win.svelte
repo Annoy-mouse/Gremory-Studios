@@ -9,7 +9,10 @@
 
 <script lang="ts">
 	import { TEXT_FONT, GOLD_TEXT } from '../game/fonts';
-	import { Container, Text } from 'pixi-svelte';
+	import { Container, Sprite, Text } from 'pixi-svelte';
+	import { Tween } from 'svelte/motion';
+	import { backOut } from 'svelte/easing';
+	import { soulSfx } from '../game/soulSfx';
 	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
@@ -17,16 +20,12 @@
 	import { OnMount } from 'components-shared';
 
 	import SoulWin from './SoulWin.svelte';
-	import AngelRig from './AngelRig.svelte';
-	import DemonRig from './DemonRig.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
 	import { isSkipping } from '../game/skip';
 
 	const context = getContext();
-	const main = $derived(context.stateLayoutDerived.mainLayout());
-	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
 
 	let show = $state(false);
 	let amount = $state(0);
@@ -34,23 +33,22 @@
 	let oncomplete = $state(() => {});
 	let onCountUpComplete = $state(() => {});
 
-	// a big win: one of them celebrates. A feature's own side, otherwise the side that won more
-	const champion = $derived.by(() => {
-		const g = context.stateGame;
-		if (g.feature === 'RIVER_STYX') return 'demon';
-		if (g.feature === 'PEARLY_GATES' || g.feature === 'SIX_TO_HEAVEN') return 'angel';
-		return g.hellWin > g.heavenWin ? 'demon' : 'angel';
-	});
-	$effect(() => {
-		context.stateGame.bigWinShowing = show && winLevelData?.type === 'big' && !!winLevelData.animation;
-	});
+	// the WIN plaque over a medium win (Jessica's plaque, assets/wins): pops in with each new win
+	const winPop = new Tween(0, { duration: 0 });
+	const showWinPlaque = $derived(winLevelData?.type === 'medium');
 
 	context.eventEmitter.subscribeOnMount({
 		winShow: () => (show = true),
 		winHide: () => (show = false),
 		winUpdate: async (emitterEvent) => {
 			amount = emitterEvent.amount;
+			const fresh = winLevelData?.level !== emitterEvent.winLevelData.level;
 			winLevelData = emitterEvent.winLevelData;
+			if (fresh && emitterEvent.winLevelData.type !== 'big') soulSfx('win_small', 0.8);
+			if (fresh && emitterEvent.winLevelData.type === 'medium') {
+				winPop.set(0, { duration: 0 });
+				void winPop.set(1, { duration: 420, easing: backOut });
+			}
 			await waitForResolve((resolve) => (oncomplete = resolve));
 		},
 	});
@@ -77,27 +75,6 @@
 					}}
 				/>
 
-				{#if isBigWin && winLevelData?.animation}
-					<!-- the Angel or the Demon celebrates behind the title, on their own side (above it on a phone) -->
-					<MainContainer>
-						{#if champion === 'angel'}
-							<AngelRig
-								mode="bigWin"
-								x={portrait ? main.width / 2 : main.width * 0.2}
-								y={portrait ? main.height * 0.66 : main.height * 0.86}
-								height={portrait ? main.height * 0.6 : main.height * 0.85}
-							/>
-						{:else}
-							<DemonRig
-								mode="bigWin"
-								x={portrait ? main.width / 2 : main.width * 0.8}
-								y={portrait ? main.height * 0.66 : main.height * 0.86}
-								height={portrait ? main.height * 0.6 : main.height * 0.85}
-							/>
-						{/if}
-					</MainContainer>
-				{/if}
-
 				<MainContainer>
 					<Container
 						x={context.stateGameDerived.boardLayout().x}
@@ -119,6 +96,15 @@
 								/>
 							</SoulWin>
 						{:else}
+							{#if showWinPlaque}
+								<Sprite
+									key="win.plaque.win"
+									anchor={0.5}
+									y={-SYMBOL_SIZE * 1.3}
+									width={SYMBOL_SIZE * 3.6 * winPop.current}
+									height={((SYMBOL_SIZE * 3.6) / 2.087) * winPop.current}
+								/>
+							{/if}
 							<ResponsiveBitmapText
 								anchor={0.5}
 								maxWidth={context.stateLayoutDerived.canvasSizes().width /

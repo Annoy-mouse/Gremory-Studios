@@ -1,4 +1,12 @@
 <script lang="ts" module>
+	/** the face a Soul's Choice card turns over to (a "five" card shows the feature its Scatters open) */
+	export type SoulsChoiceFace =
+		| 'earth_bound'
+		| 'soul_link'
+		| 'soul_tied'
+		| 'pearly_gates'
+		| 'river_styx'
+		| 'six_to_heaven';
 	import type { FeatureName } from '../game/soulFeature';
 
 	type Split = { heaven: number; hell: number };
@@ -29,7 +37,9 @@
 		// Soul's Choice: the mystery card, before the spin
 		| {
 				type: 'soulsChoice';
-				branch: 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
+				branch: SoulsChoiceFace;
+				/** a "five Scatters with Judgement" card: the scales badge shows on its face */
+				judgement?: boolean;
 		  }
 		// Judgement (math rev 5): the scales weigh Heaven against Hell on a feature's last spin
 		| {
@@ -47,14 +57,17 @@
 	//
 	// Soul's Choice (the reveal, no wording): a mystery card appears, then
 	//   earth_bound                -> the card sinks to Earth (Earth Bound: the Earth row only);
-	//   pearly_gates / river_styx  -> the scales appear, souls land on the pans, the heavier side wins;
+	//   soul_link / soul_tied      -> the card turns over to its altar picture and bursts into the feature;
+	//   pearly_gates / river_styx  -> (a "five Scatters" card, by the side its Scatters open) the scales
+	//                                 appear, souls land on the pans, the heavier side wins; a Judgement card
+	//                                 carries the scales badge on its face;
 	//   six_to_heaven              -> the pans fill evenly, the scales hold level, then split in half.
 	// A 5-Scatter tie-break in a feature plays the same scales before its title.
 	// PLACEHOLDER LOOK: dark veil, gold text and code-drawn shapes until the art exists.
 	import { TITLE_FONT, TEXT_FONT } from '../game/fonts';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import { Container, Rectangle, Text } from 'pixi-svelte';
+	import { Container, Graphics, Rectangle, Sprite, Text } from 'pixi-svelte';
 	import { OnHotkey } from 'components-shared';
 	import { MainContainer, OnPressFullScreen } from 'components-layout';
 	import { isSkipping, requestSkip } from '../game/skip';
@@ -68,6 +81,7 @@
 	import AngelRig from './AngelRig.svelte';
 	import DemonRig from './DemonRig.svelte';
 	import type { OrbKind } from '../game/soulFeature';
+	import { soulSfx } from '../game/soulSfx';
 
 	// Teach as you go (change list item 9): the intro lists the souls the feature can produce
 	const SOUL_LINES: Partial<Record<OrbKind, string>> = {
@@ -113,13 +127,9 @@
 				demon?: boolean; // Hell's feature: the Demon holds up hellfire on the other side
 		  }
 		| { kind: 'end'; prisms: number[]; capped: boolean }
-		| { kind: 'card'; fading?: boolean }
+		| { kind: 'card'; fading?: boolean; branch: SoulsChoiceBranch; judgement?: boolean }
 		| { kind: 'scales'; outcome: 'heaven' | 'hell' | 'split' };
 	let panel = $state<Panel | undefined>();
-	// the Angel and the Demon on stage step back while a panel is up (it shows its own copy)
-	$effect(() => {
-		context.stateGame.overlay = !!panel;
-	});
 	const alpha = new Tween(0, { duration: 220 });
 	const veil = new Tween(1, { duration: 220 }); // the dark backdrop alone (a miss fades it under the smoke)
 	const amount = new Tween(0, { duration: 0, easing: cubicOut });
@@ -163,47 +173,43 @@
 			skip = finish;
 			panel = p;
 		});
-	// the Angel and the Demon watch the weighing from either side; when the verdict is in the winner
-	// celebrates (his shout, her laugh) and then holds up the prize; the loser falls back into shadow
-	let verdict = $state<'heaven' | 'hell' | 'split' | undefined>();
-	let celebrated = $state(false);
-	const angelLight = new Tween(1, { duration: 400 });
-	const demonLight = new Tween(1, { duration: 400 });
-	const rigMode = (side: 'heaven' | 'hell') =>
-		!verdict ? 'idle' : verdict !== side && verdict !== 'split' ? 'idle' : celebrated ? 'claim' : 'land';
-	const onTip = (outcome: 'heaven' | 'hell' | 'split') => {
-		verdict = outcome;
-		angelLight.set(outcome === 'hell' ? 0.4 : 1);
-		demonLight.set(outcome === 'heaven' ? 0.4 : 1);
-	};
 	const weigh = async (outcome: 'heaven' | 'hell' | 'split') => {
-		verdict = undefined;
-		celebrated = false;
-		angelLight.set(1, { duration: 0 });
-		demonLight.set(1, { duration: 0 });
 		await play({ kind: 'scales', outcome });
-		// long enough for the winner's shout or laugh to land before the next panel
-		await hold(turbo() ? 300 : 1000);
+		await hold(turbo() ? 150 : 450);
 	};
 
-	// the mystery card: grows in and pulses
+	// the mystery card (Jessica's yin-yang card back in a plain glowing outline): grows in and pulses,
+	// then flips over to the picture of the feature it picked (the same picture as that feature's buy
+	// card) and shows its side: a gold outline and a gold ring under it for Heaven, a red ring for Hell, a
+	// rainbow outline over both rings for Six to Heaven. Earth Bound never turns over: it sinks away.
 	const cardScale = new Tween(0.6, { duration: 300, easing: cubicOut });
 	const cardAlpha = new Tween(1, { duration: 250 });
-	const showCard = async () => {
+	const reveal = new Tween(0, { duration: 260, easing: cubicOut });
+	const flip = new Tween(0, { duration: 0 }); // 0 = back up, 1 = turned over
+	type SoulsChoiceBranch = SoulsChoiceFace;
+	const showCard = async (branch: SoulsChoiceBranch, judgement = false) => {
 		cardScale.set(0.6, { duration: 0 });
 		cardAlpha.set(1, { duration: 0 });
-		panel = { kind: 'card' };
+		reveal.set(0, { duration: 0 });
+		flip.set(0, { duration: 0 });
+		panel = { kind: 'card', branch, judgement };
+		soulSfx('card_flip');
 		alpha.set(1);
 		await cardScale.set(1);
 		for (let i = 0; i < 2; i++) {
 			await cardScale.set(1.08, { duration: turbo() ? 90 : 200 });
 			await cardScale.set(1, { duration: turbo() ? 90 : 200 });
 		}
+		if (branch === 'earth_bound') return;
+		soulSfx('card_flip');
+		await flip.set(1, { duration: turbo() ? 220 : 480, easing: cubicOut });
+		await reveal.set(1, { duration: turbo() ? 120 : 260 });
+		await hold(turbo() ? 250 : 700); // a look at the picture before it bursts into the feature
 	};
 
 	context.eventEmitter.subscribeOnMount({
 		soulsChoice: async (e) => {
-			await showCard();
+			await showCard(e.branch, e.judgement);
 			if (e.branch === 'earth_bound') {
 				// the miss: the card sinks down to Earth and is gone; Earth Bound's intro follows
 				cardAlpha.set(0, { duration: turbo() ? 250 : 600 });
@@ -211,9 +217,13 @@
 				await hide();
 				return;
 			}
-			// the card bursts into light, then the souls are weighed
+			// the card bursts into light, then the souls are weighed (Soul Link and Soul Tied go straight in)
 			cardAlpha.set(0, { duration: 200 });
 			await cardScale.set(1.6, { duration: 200 });
+			if (e.branch === 'soul_link' || e.branch === 'soul_tied') {
+				await hide();
+				return;
+			}
 			await weigh(
 				e.branch === 'pearly_gates' ? 'heaven' : e.branch === 'river_styx' ? 'hell' : 'split',
 			);
@@ -339,25 +349,6 @@
 				height={wide ? layout.height * 0.76 : layout.height * 0.36}
 			/>
 		{/if}
-		{#if panel.kind === 'scales'}
-			<!-- the weighing: the Angel on Heaven's side, the Demon on Hell's; above the scales on a phone -->
-			<AngelRig
-				mode={rigMode('heaven')}
-				alpha={alpha.current * angelLight.current}
-				x={wide ? layout.width * 0.14 : layout.width * 0.27}
-				y={wide ? layout.height * 0.86 : layout.height * 0.44}
-				height={wide ? layout.height * 0.76 : layout.height * 0.3}
-				oncomplete={() => (celebrated = true)}
-			/>
-			<DemonRig
-				mode={rigMode('hell')}
-				alpha={alpha.current * demonLight.current}
-				x={wide ? layout.width * 0.86 : layout.width * 0.73}
-				y={wide ? layout.height * 0.86 : layout.height * 0.44}
-				height={wide ? layout.height * 0.76 : layout.height * 0.3}
-				oncomplete={() => (celebrated = true)}
-			/>
-		{/if}
 		<!-- on a wide screen the panel sits in the space above the control bar, a little smaller -->
 		<Container
 			alpha={alpha.current}
@@ -366,44 +357,90 @@
 			scale={wide ? 0.88 : 1}
 		>
 			{#if panel.kind === 'card'}
+				{@const CW = W * 0.34}
+				{@const CH = CW * (998 / 640)}
+				{@const b = panel.branch}
+				{@const r = reveal.current}
 				<Container scale={cardScale.current} alpha={cardAlpha.current}>
-					<Rectangle
+					<!-- the rings light under the card: Heaven gold, Hell red, both for Six to Heaven -->
+					{#if r > 0.01 && (b === 'pearly_gates' || b === 'six_to_heaven')}
+						<Sprite
+							key="choice.ring.gold"
+							anchor={0.5}
+							x={b === 'six_to_heaven' ? -CW * 0.32 : 0}
+							y={CH * 0.5}
+							width={CW * 1.5 * (0.8 + 0.2 * r)}
+							height={CW * 1.5 * (297 / 492) * (0.8 + 0.2 * r)}
+							alpha={r}
+							blendMode="add"
+						/>
+					{/if}
+					{#if r > 0.01 && (b === 'river_styx' || b === 'six_to_heaven')}
+						<Sprite
+							key="choice.ring.red"
+							anchor={0.5}
+							x={b === 'six_to_heaven' ? CW * 0.32 : 0}
+							y={CH * 0.5}
+							width={CW * 1.5 * (0.8 + 0.2 * r)}
+							height={CW * 1.5 * (284 / 492) * (0.8 + 0.2 * r)}
+							alpha={r}
+							blendMode="add"
+						/>
+					{/if}
+					<!-- the plain outline while it waits, then its side's (Hell keeps the plain one, burning red) -->
+					<Sprite
+						key="choice.outline.plain"
 						anchor={0.5}
-						width={W * 0.36}
-						height={W * 0.52}
-						borderRadius={W * 0.03}
-						backgroundColor={0x2a1446}
-						borderColor={0xd9b54a}
-						borderWidth={4}
+						width={CW * 1.24}
+						height={CH * 1.14}
+						alpha={b === 'river_styx' ? 1 : 1 - r}
+						tint={b === 'river_styx' && r > 0 ? 0xff6a3a : 0xffffff}
+						blendMode="add"
 					/>
-					<Rectangle
+					{#if r > 0.01 && b !== 'river_styx' && b !== 'earth_bound'}
+						<Sprite
+							key={b === 'six_to_heaven' ? 'choice.outline.rainbow' : 'choice.outline.gold'}
+							anchor={0.5}
+							width={CW * 1.42}
+							height={CH * 1.22}
+							alpha={r}
+							blendMode="add"
+						/>
+					{/if}
+					<!-- the card turns over about its upright middle: narrows to an edge, then widens on its face -->
+					{@const f = flip.current}
+					<Sprite
+						key={f > 0.5 && b !== 'earth_bound' ? `choice.front.${b}` : 'choice.card'}
 						anchor={0.5}
-						width={W * 0.29}
-						height={W * 0.45}
-						borderRadius={W * 0.02}
-						backgroundAlpha={0}
-						borderColor={0x8a5ad1}
-						borderWidth={2}
+						width={CW * Math.max(0.02, Math.abs(Math.cos(Math.PI * f)))}
+						height={CH * (1 + 0.06 * Math.sin(Math.PI * f))}
 					/>
-					<Text
-						anchor={0.5}
-						text="?"
-						style={{
-							fill: 0xf5e3a3,
-							fontSize: W * 0.22,
-							fontWeight: '900',
-							fontFamily: TITLE_FONT,
-						}}
-					/>
+					{#if panel.judgement && r > 0.01}
+						<!-- the Judgement badge: a gold balance on a dark seal, on the card's nameplate -->
+						<Graphics
+							y={CH * 0.395}
+							alpha={r}
+							draw={(g) => {
+								const s = CW * 0.13;
+								g.circle(0, 0, s).fill({ color: 0x1a1020, alpha: 0.92 }).stroke({ color: 0xe9c46a, width: s * 0.12 });
+								g.moveTo(0, -s * 0.62).lineTo(0, s * 0.5).stroke({ color: 0xf5e3a3, width: s * 0.1 });
+								g.moveTo(-s * 0.6, -s * 0.38).lineTo(s * 0.6, -s * 0.38).stroke({ color: 0xf5e3a3, width: s * 0.1 });
+								g.moveTo(-s * 0.32, s * 0.5).lineTo(s * 0.32, s * 0.5).stroke({ color: 0xf5e3a3, width: s * 0.1 });
+								for (const x of [-s * 0.6, s * 0.6]) {
+									g.moveTo(x, -s * 0.38).lineTo(x - s * 0.22, s * 0.12).lineTo(x + s * 0.22, s * 0.12).closePath()
+										.stroke({ color: 0xf5e3a3, width: s * 0.06 });
+									g.arc(x, s * 0.12, s * 0.24, 0, Math.PI).fill({ color: 0xe9c46a });
+								}
+							}}
+						/>
+					{/if}
 				</Container>
 			{:else if panel.kind === 'scales'}
 				{#key panel}
-					{@const outcome = panel.outcome}
 					<SoulScales
-						{outcome}
+						outcome={panel.outcome}
 						size={W * 0.75}
 						turbo={turbo()}
-						ontip={() => onTip(outcome)}
 						done={() => animationDone?.()}
 					/>
 				{/key}
@@ -486,7 +523,7 @@
 						{@const col = i % 2}
 						{@const row = Math.floor(i / 2)}
 						<Container x={col ? W * 0.03 : -W * 0.47} y={W * 0.24 + row * W * 0.12} scale={W / 430}>
-							<SoulOrb x={0} y={0} soul={{ orb, ...SAMPLE[orb] }} pulse={0} />
+							<SoulOrb x={0} y={0} soul={{ orb, ...SAMPLE[orb] }} pulse={0} flat />
 							<Text
 								anchor={{ x: 0, y: 0.5 }}
 								x={30}

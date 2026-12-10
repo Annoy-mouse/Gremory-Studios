@@ -411,7 +411,8 @@ const SAMPLE_SYMBOL_ART = {
 // sample's Wild art is unused (Soul Fall has no Wild). Replace each line when its art exists.
 // `satisfies` makes a symbol missing here a type error instead of a crash at runtime.
 // A symbol with a painted picture (art/symbols/<SYMBOL>, installed by `soul art`): the one picture in
-// every state, no Spine. `size` is how much of the cell it fills.
+// every state, no Spine. `size` is how much of the cell it fills. Its burst ('explosion') is the same
+// picture too: SymbolSprite shatters it into shards (the sample's Spine explosion is no longer used).
 const painted = (symbol: string, size = 0.94) => {
 	const picture = {
 		type: 'sprite',
@@ -419,7 +420,7 @@ const painted = (symbol: string, size = 0.94) => {
 		sizeRatios: { width: size, height: size },
 	} as const;
 	return {
-		explosion,
+		explosion: picture,
 		win: picture,
 		postWinStatic: picture,
 		static: picture,
@@ -433,13 +434,17 @@ export const SYMBOL_INFO_MAP = {
 	Q: painted('Q'), // drawn by Claude to sit beside Jessica's J, K and A
 	K: painted('K'),
 	A: painted('A'),
-	L1: painted('L1'), // purple book
-	L2: painted('L2'), // red book
-	M1: painted('M1'), // pitchfork
-	M2: painted('M2'), // wings
+	L1: painted('L1'), // the heaven book (purple and gold)
+	L2: painted('L2'), // the hell book (red and iron)
+	M1: painted('M1'), // whip
+	M2: painted('M2'), // sword
 	H1: painted('H1'), // angel
 	H2: painted('H2'), // demon
 	S: painted('S', 1.12),
+	// the wild (math rev 6): one plaque, its multiplier painted on it
+	W2: painted('W2', 0.98),
+	W3: painted('W3', 0.98),
+	W5: painted('W5', 0.98),
 	// a base Blue Soul (math rev 5) is drawn as a soul orb (SoulLayer); the board cell itself shows filler
 	BS: SAMPLE_SYMBOL_ART.L4,
 } as const satisfies Record<SymbolName, unknown>;
