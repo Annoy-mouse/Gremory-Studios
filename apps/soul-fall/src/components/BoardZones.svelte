@@ -523,27 +523,7 @@
 		</Container>
 	{/if}
 
-	{#each Array.from({ length: COLS }) as _, reel}
-		{#each Array.from({ length: ROWS }) as __, row}
-			{#if context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row)}
-				{@const zone = zoneOf(row)}
-				{@const k = pop(reel, row)}
-				{@const size = (S - GAP) * (1 + POP_SIZE * k)}
-				<Rectangle
-					x={cellX(reel) + S / 2 - size / 2}
-					y={cellY(row) + S / 2 - size / 2}
-					width={size}
-					height={size}
-					borderRadius={S * 0.12}
-					backgroundColor={TILE[zone].fill}
-					backgroundAlpha={zone === 'earth' ? 0.6 : tileAlpha(zone)}
-					borderColor={k > 0 ? 0xffffff : TILE[zone].edge}
-					borderWidth={1.5 + 2 * k}
-					borderAlpha={0.8 + 0.2 * Math.min(1, k)}
-				/>
-			{/if}
-		{/each}
-	{/each}
+	<!-- open cells have no tile or frame: the symbols sit straight on the art (Jessica, 2026-12-09) -->
 
 	<!-- unlock FX, one look per cause -->
 	{#if fx.length || freed.length}
