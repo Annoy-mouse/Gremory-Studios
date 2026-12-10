@@ -9,10 +9,10 @@ export const ANGEL_FACES = {
 } as const;
 
 export const DEMON_FACES = {
-	exprStern: { x: 332, y: 104, w: 206, h: 290 },
-	exprShout: { x: 333, y: 104, w: 205, h: 290 },
-	exprSmile: { x: 333, y: 104, w: 205, h: 289 },
-	exprSad: { x: 333, y: 104, w: 206, h: 290 },
+	exprStern: { x: 332, y: 69, w: 206, h: 325 },
+	exprShout: { x: 333, y: 69, w: 205, h: 325 },
+	exprSmile: { x: 333, y: 69, w: 205, h: 324 },
+	exprSad: { x: 333, y: 69, w: 206, h: 325 },
 } as const;
 
 export type RigFace = 'exprStern' | 'exprShout' | 'exprSmile' | 'exprSad';

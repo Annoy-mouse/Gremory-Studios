@@ -21,11 +21,14 @@ APP = Path(__file__).resolve().parents[2]
 NAMES = ['Stern', 'Shout', 'Smile', 'Sad']
 QUALITY = 90
 
-# per rig: the rig head piece, the canvas row (on the rig canvas) where the body's collar covers the
-# neck, and where on each sheet head (a share of its height) to start fading the armour out
+# per rig: the rig head piece, where on each sheet head (a share of its height) to fade the armour out,
+# and an optional longer neck: the strip `band` (shares of the head's height, chin to collar) is
+# stretched by `extra` (a share of the head's height) and the head lifted by as much, so the face sits
+# higher above the body's collar. The Demon's sheet has her high collar right under the chin, which sat
+# her face too low on the rig; the stretch shows more neck through the collar's V.
 RIGS = {
     'angel': {'head': 'head', 'fade': (0.70, 0.80)},
-    'demon': {'head': 'head', 'fade': (0.72, 0.82)},
+    'demon': {'head': 'head', 'fade': (0.72, 0.82), 'neck': {'band': (0.665, 0.80), 'extra': 0.12}},
 }
 
 
@@ -79,6 +82,21 @@ def fade_bottom(im: Image.Image, start: float, end: float) -> Image.Image:
     return Image.fromarray(a.astype(np.uint8))
 
 
+def longer_neck(im: Image.Image, neck: dict, fade: tuple[float, float]):
+    """stretch the neck strip; returns the new head, how many source pixels it grew, and the fade
+    shares moved to match"""
+    h = im.height
+    y0, y1 = (round(neck['band'][0] * h), round(neck['band'][1] * h))
+    extra = round(neck['extra'] * h)
+    strip = im.crop((0, y0, im.width, y1)).resize((im.width, y1 - y0 + extra), Image.LANCZOS)
+    out = Image.new('RGBA', (im.width, h + extra), (0, 0, 0, 0))
+    out.paste(im.crop((0, 0, im.width, y0)), (0, 0))
+    out.paste(strip, (0, y0))
+    out.paste(im.crop((0, y1, im.width, h)), (0, y1 + extra))
+    moved = tuple(((f * h) + (extra if f * h >= y1 else (f * h - y0) / (y1 - y0) * extra if f * h > y0 else 0)) / (h + extra) for f in fade)
+    return out, extra, moved
+
+
 def outline(a: np.ndarray, top_share: float):
     """(left, right, top) of the opaque part, using only the top `top_share` of its height for width"""
     ys, xs = np.where(a > 60)
@@ -112,13 +130,17 @@ def main():
         heads = split(key_out(Image.open(APP / f'art/faces/{who}_faces.jpg')))
         entries = []
         for name, head in zip(NAMES, heads):
-            head = fade_bottom(head, *cfg['fade'])
+            lift = 0
+            fade = cfg['fade']
+            if 'neck' in cfg:
+                head, lift, fade = longer_neck(head, cfg['neck'], fade)
+            head = fade_bottom(head, *fade)
             ha = np.array(head)[:, :, 3]
             l, r, t = outline(ha, 0.55)
             s = rig_w / (r - l)
             scaled = head.resize((round(head.width * s), round(head.height * s)), Image.LANCZOS)
             x = round(rig_cx - ((l + r) / 2) * s)
-            y = round(rig_top - t * s)
+            y = round(rig_top - t * s - lift * s)
             key = f'expr{name}'
             scaled.save(APP / f'src/assets/{who}/{key}.webp', quality=QUALITY, alpha_quality=100, method=6)
             entries.append(f'\t{key}: {{ x: {x}, y: {y}, w: {scaled.width}, h: {scaled.height} }},')
