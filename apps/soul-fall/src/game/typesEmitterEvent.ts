@@ -18,9 +18,11 @@ import type { EmitterEventSound } from '../components/Sound.svelte';
 import type { EmitterEventMultiplierGrid } from '../components/MultiplierGrid.svelte';
 import type { EmitterEventSoulTransition } from '../components/SoulTransition.svelte';
 import type { EmitterEventBaseCharacters } from '../components/BaseCharacters.svelte';
+import type { EmitterEventStyxCrack } from '../components/StyxCrack.svelte';
 
 export type EmitterEventGame =
 	| EmitterEventBaseCharacters
+	| EmitterEventStyxCrack
 	| EmitterEventBoard
 	| EmitterEventBoardZones
 	| EmitterEventCascadePlaque

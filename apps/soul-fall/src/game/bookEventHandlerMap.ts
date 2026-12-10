@@ -20,6 +20,7 @@ import { SYMBOL_SIZE, SCATTER_LAND_SOUND_MAP } from './constants';
 import { cascadeMoves } from './soulCascade';
 import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
+import { WHIP_CRACK_AT, WHIP_CRACK_FPS, WHIP_CRACK_FRAMES } from './whipCrack';
 import { featureBed, soulSfx } from './soulSfx';
 import { isSkipping, skippableWait } from './skip';
 import { pushIn, release, shakeBoard } from './juice.svelte';
@@ -508,12 +509,22 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// Gates then opens all of Heaven (light pours down) and River Styx all of Hell (fire rises)
 		if (bookEvent.fullGrid)
 			eventEmitter.broadcast({ type: 'boardUnlockAll', columns: bookEvent.columns });
+		// River Styx: the Demon cracks her whip (StyxCrack.svelte) and Hell opens on the crack
+		const styxCrack = bookEvent.feature === 'RIVER_STYX' && !isSkipping();
+		if (styxCrack) {
+			eventEmitter.broadcast({ type: 'styxCrack' });
+			await wait((WHIP_CRACK_AT / WHIP_CRACK_FPS) * 1000);
+			shakeBoard(9, 420);
+			soulSfx('damnation');
+		}
 		if (bookEvent.openedPositions?.length)
 			eventEmitter.broadcast({
 				type: 'boardUnlock',
 				positions: bookEvent.openedPositions,
 				kind: bookEvent.feature === 'RIVER_STYX' ? 'hell' : 'heaven',
 			});
+		// ...and she settles while Hell's fog blows away
+		if (styxCrack) await wait(((WHIP_CRACK_FRAMES - WHIP_CRACK_AT) / WHIP_CRACK_FPS) * 1000 + 200);
 		// the board clears to the Scatters, which stay where they landed
 		stateGame.souls = {};
 		const board = stateGame.mathBoard ?? [];
