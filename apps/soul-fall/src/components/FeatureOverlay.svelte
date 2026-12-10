@@ -523,7 +523,7 @@
 						{@const col = i % 2}
 						{@const row = Math.floor(i / 2)}
 						<Container x={col ? W * 0.03 : -W * 0.47} y={W * 0.24 + row * W * 0.12} scale={W / 430}>
-							<SoulOrb x={0} y={0} soul={{ orb, ...SAMPLE[orb] }} pulse={0} />
+							<SoulOrb x={0} y={0} soul={{ orb, ...SAMPLE[orb] }} pulse={0} flat />
 							<Text
 								anchor={{ x: 0, y: 0.5 }}
 								x={30}

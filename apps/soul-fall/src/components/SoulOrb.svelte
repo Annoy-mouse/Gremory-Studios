@@ -14,7 +14,9 @@
 	import { getContext } from '../game/context';
 	import type { HeldSoul } from '../game/soulFeature';
 
-	type Props = { x: number; y: number; soul: HeldSoul; pulse: number };
+	// flat: drawn on the screen, not on the board (the feature intro's legend), so it never takes the
+	// board's upright turn
+	type Props = { x: number; y: number; soul: HeldSoul; pulse: number; flat?: boolean };
 	const props: Props = $props();
 
 	const LOOK: Record<HeldSoul['orb'], { fill: number; edge: number; ink: number }> = {
@@ -269,7 +271,7 @@
 <Container
 	x={props.x + offset.x}
 	y={props.y + offset.y}
-	rotation={getContext().stateGameDerived.uprightTurn()}
+	rotation={props.flat ? 0 : getContext().stateGameDerived.uprightTurn()}
 	scale={scale.current}
 	alpha={Math.min(1, (1 - glide.current) * 2.5)}
 >
