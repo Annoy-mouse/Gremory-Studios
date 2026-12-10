@@ -54,18 +54,7 @@
 <!-- no rays behind the plaque (Jessica, 2026-12-09) -->
 <Container scale={pop.current * (portrait ? 0.68 : 1)}>
 	{#if plaque}
-		<!-- a pulse of light behind the plaque, then the plaque itself, breathing -->
-		<Sprite
-			key="angel.burst"
-			anchor={0.5}
-			y={-SYMBOL_SIZE * 1.9}
-			width={PW * 1.5 * (1 + 0.06 * Math.sin(now / 300))}
-			height={PW * 1.5 * (1 + 0.06 * Math.sin(now / 300))}
-			rotation={now / 4000}
-			tint={0xffd27a}
-			alpha={0.55}
-			blendMode="add"
-		/>
+		<!-- the plaque, breathing (no light burst behind it: Jessica, 2026-12-09) -->
 		<Sprite
 			key={plaque.key}
 			anchor={0.5}
