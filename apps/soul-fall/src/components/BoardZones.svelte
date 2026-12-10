@@ -434,21 +434,12 @@
 								});
 							break;
 						}
-						case 'golden': {
-							// the cells flash gold (no ring or rays: Jessica, 2026-12-09)
-							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffd54a, alpha: 0.75 * fade });
+						case 'golden':
+						case 'heaven':
+						case 'hell':
+							// no square flash per cell (it drew a grid over the board as a feature opened:
+							// Jessica, 2026-12-10); the fog blowing open (ZoneFog) is the whole effect
 							break;
-						}
-						case 'heaven': {
-							// the cell flashes pale gold (no light columns)
-							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffe9a0, alpha: 0.6 * fade });
-							break;
-						}
-						case 'hell': {
-							// the cell flashes ember red (no flames or embers)
-							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xff5a2a, alpha: 0.5 * fade });
-							break;
-						}
 					}
 				}
 			}}
