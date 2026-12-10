@@ -166,4 +166,7 @@ export type HudTheme = {
 	/** size of the picture box on each bonus card (CSS lengths), for titles with full card art;
 	 *  defaults to an 84px square icon */
 	bonusArt?: { width: string; height: string };
+	/** how the bonus menu lays out its cards: 'grid' (default, all at once) or 'wheel' (one big card in
+	 *  the middle, the others tilted away on a curved track; swipe, drag, arrows or keys to slide) */
+	bonusLayout?: 'grid' | 'wheel';
 };
