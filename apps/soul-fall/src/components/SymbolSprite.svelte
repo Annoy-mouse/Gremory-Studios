@@ -328,9 +328,8 @@
 			reset();
 			soulSfx('symbol_land', 0.55);
 			if (kind === 'smile') {
-				// the Angel / the Demon land with a move of their own: a hop, the light flares behind
-				// them, two wing beats and a quick grin
-				void burst(160, 0.6);
+				// the Angel / the Demon land with a move of their own: a hop, two wing beats and a quick
+				// grin (no light behind them: that is only for a win, Jessica 2026-12-10)
 				void beat();
 				lift.set(-0.1, { duration: ms(130), easing: cubicOut }).then(() =>
 					lift.set(0, { duration: ms(260), easing: backOut }),
