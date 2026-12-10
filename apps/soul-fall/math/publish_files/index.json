@@ -1,0 +1,76 @@
+{
+    "modes": [
+        {
+            "name": "base",
+            "cost": 1.0,
+            "events": "books_base.jsonl.zst",
+            "weights": "lookUpTable_base_0.csv"
+        },
+        {
+            "name": "enhancer_3",
+            "cost": 2.0,
+            "events": "books_enhancer_3.jsonl.zst",
+            "weights": "lookUpTable_enhancer_3_0.csv"
+        },
+        {
+            "name": "enhancer_5",
+            "cost": 3.0,
+            "events": "books_enhancer_5.jsonl.zst",
+            "weights": "lookUpTable_enhancer_5_0.csv"
+        },
+        {
+            "name": "enhancer_7",
+            "cost": 4.0,
+            "events": "books_enhancer_7.jsonl.zst",
+            "weights": "lookUpTable_enhancer_7_0.csv"
+        },
+        {
+            "name": "enhancer_10",
+            "cost": 5.5,
+            "events": "books_enhancer_10.jsonl.zst",
+            "weights": "lookUpTable_enhancer_10_0.csv"
+        },
+        {
+            "name": "enhancer_max",
+            "cost": 8.0,
+            "events": "books_enhancer_max.jsonl.zst",
+            "weights": "lookUpTable_enhancer_max_0.csv"
+        },
+        {
+            "name": "soul_link",
+            "cost": 20.0,
+            "events": "books_soul_link.jsonl.zst",
+            "weights": "lookUpTable_soul_link_0.csv"
+        },
+        {
+            "name": "soul_tied",
+            "cost": 80.0,
+            "events": "books_soul_tied.jsonl.zst",
+            "weights": "lookUpTable_soul_tied_0.csv"
+        },
+        {
+            "name": "eternal_soul_collect",
+            "cost": 500.0,
+            "events": "books_eternal_soul_collect.jsonl.zst",
+            "weights": "lookUpTable_eternal_soul_collect_0.csv"
+        },
+        {
+            "name": "souls_choice_125",
+            "cost": 125.0,
+            "events": "books_souls_choice_125.jsonl.zst",
+            "weights": "lookUpTable_souls_choice_125_0.csv"
+        },
+        {
+            "name": "souls_choice_250",
+            "cost": 250.0,
+            "events": "books_souls_choice_250.jsonl.zst",
+            "weights": "lookUpTable_souls_choice_250_0.csv"
+        },
+        {
+            "name": "souls_choice_500",
+            "cost": 500.0,
+            "events": "books_souls_choice_500.jsonl.zst",
+            "weights": "lookUpTable_souls_choice_500_0.csv"
+        }
+    ]
+}

@@ -116,6 +116,11 @@ The richness comes from `CHOICE_PROFILES` in `run.py` (Blue and Green Soul value
 
 Lookup tables are 1-7 MB each. Simulation counts are in `run.py` (`SIMS`).
 
+A copy of these files is committed at `math/publish_files/` (books and lookup tables through Git LFS), so the
+game can be run without regenerating them. Books are deterministic; the lookup tables and `index.json` come from
+the optimizer, which draws at random, so a rerun gives different tables at the same RTP. The checksums below are
+for the committed copy.
+
 Checksums (SHA-256, first 16 hex digits):
 
 ```
@@ -131,19 +136,19 @@ aa451dbc0784c9ae  books_soul_tied.jsonl.zst
 573bfb3067fa53a7  books_souls_choice_125.jsonl.zst
 bf559fb291e95ee4  books_souls_choice_250.jsonl.zst
 f229696ef3bdf6be  books_souls_choice_500.jsonl.zst
-0a700067b0e603ac  lookUpTable_base_0.csv
-4cd897c52aaf34a7  lookUpTable_enhancer_10_0.csv
-1ae258ee2685537e  lookUpTable_enhancer_3_0.csv
-a7f46c7a2b1c554a  lookUpTable_enhancer_5_0.csv
-9406632b1f10d2ea  lookUpTable_enhancer_7_0.csv
-a25e9d951e4c5404  lookUpTable_enhancer_max_0.csv
-007dcd3774cdc23d  lookUpTable_eternal_soul_collect_0.csv
-efc56cfffddecf7f  lookUpTable_soul_link_0.csv
-c67747b7a4686521  lookUpTable_soul_tied_0.csv
-3c848b0d3a56a0e6  lookUpTable_souls_choice_125_0.csv
-ba46ab131d6d8a27  lookUpTable_souls_choice_250_0.csv
-aa59d057afae4a2e  lookUpTable_souls_choice_500_0.csv
-2f1030ff0aad4788  index.json
+be30094d1cf2c7d1  lookUpTable_base_0.csv
+02bf89092e1ad3aa  lookUpTable_enhancer_10_0.csv
+52067b3a5ea46f10  lookUpTable_enhancer_3_0.csv
+9e0c0507ad96bb6f  lookUpTable_enhancer_5_0.csv
+a6ecda3e923e1a47  lookUpTable_enhancer_7_0.csv
+60562287926de274  lookUpTable_enhancer_max_0.csv
+41af6231c273d227  lookUpTable_eternal_soul_collect_0.csv
+9fbd0ac9c76b05fe  lookUpTable_soul_link_0.csv
+0079859c95f65e62  lookUpTable_soul_tied_0.csv
+9b13eec45478cf8e  lookUpTable_souls_choice_125_0.csv
+8279c5b91456f8b2  lookUpTable_souls_choice_250_0.csv
+4426ba4b39fb3627  lookUpTable_souls_choice_500_0.csv
+1699ef5cd909745b  index.json
 ```
 
 ## Pipeline notes
