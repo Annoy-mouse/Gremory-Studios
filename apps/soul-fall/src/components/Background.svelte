@@ -10,14 +10,9 @@
 	//   River Styx: Hell's picture, the lava fields, fills the screen upright.
 	// The feature's picture fades in over the base picture as the feature starts and out as it ends.
 	// (These used to be boxes under the board, cut to the board's zones.)
-	// Base game scenery (Jessica, 2026-12-09: without it the characters float): Heaven's picture behind
-	// the Angel and Hell's behind the Demon, each covering its own side of the screen, blending into each
-	// other behind the board (left / right on a wide screen, top / bottom on a phone). The base painting
-	// stays underneath, showing through where the pictures fade.
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import * as PIXI from 'pixi.js';
-	import { BaseSprite, Container, Rectangle, Sprite } from 'pixi-svelte';
+	import { Rectangle, Sprite } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import { hasArt } from '../game/dropInArt';
@@ -67,65 +62,6 @@
 		return { width, height: width / ratio };
 	};
 	const featureSize = $derived(cover(SIZES[shownKey]));
-
-	// --- base game scenery -------------------------------------------------------------------------
-	const SPLIT = 0.6; // each side's picture covers this share of the screen (they overlap in the middle)
-	const BLEND_FROM = 0.38; // Heaven fades into Hell between these shares of the screen
-	const BLEND_TO = 0.62;
-	const ramp = (vertical: boolean) => {
-		const c = document.createElement('canvas');
-		c.width = vertical ? 2 : 256;
-		c.height = vertical ? 256 : 2;
-		const g = c.getContext('2d')!;
-		const grad = vertical ? g.createLinearGradient(0, 0, 0, 256) : g.createLinearGradient(0, 0, 256, 0);
-		for (let i = 0; i <= 10; i++) {
-			const t = i / 10;
-			const at = BLEND_FROM + (BLEND_TO - BLEND_FROM) * t;
-			const v = Math.round(255 * (1 - t * t * (3 - 2 * t)));
-			grad.addColorStop(at, `rgb(${v},${v},${v})`);
-		}
-		grad.addColorStop(0, '#fff');
-		grad.addColorStop(1, '#000');
-		g.fillStyle = grad;
-		g.fillRect(0, 0, c.width, c.height);
-		return PIXI.Texture.from(c);
-	};
-	const RAMP = { wide: ramp(false), tall: ramp(true) };
-	// a soft dark shade behind the middle of the screen, where the board is, so the symbols read clearly
-	// against the scenery
-	const SHADE = (() => {
-		const c = document.createElement('canvas');
-		c.width = c.height = 256;
-		const g = c.getContext('2d')!;
-		const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-		for (let i = 0; i <= 10; i++) {
-			const t = i / 10;
-			const k = t < 0.45 ? 1 : 1 - ((t - 0.45) / 0.55) ** 2 * (3 - 2 * ((t - 0.45) / 0.55));
-			grad.addColorStop(t, `rgba(10,6,18,${(0.6 * k).toFixed(3)})`);
-		}
-		g.fillStyle = grad;
-		g.fillRect(0, 0, 256, 256);
-		return PIXI.Texture.from(c);
-	})();
-	// a picture covering a region of the screen, centred in it
-	const fill = (ratio: number, x: number, y: number, w: number, h: number) => {
-		const width = Math.max(w, h * ratio);
-		return { x: x + w / 2, y: y + h / 2, width, height: width / ratio };
-	};
-	const heavenKey = $derived(wide && hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven');
-	const scenery = $derived.by(() => {
-		const W = canvas.width,
-			H = canvas.height;
-		return wide
-			? {
-					heaven: fill(SIZES[heavenKey], 0, 0, W * SPLIT, H),
-					hell: fill(SIZES['zone.hell'], W * (1 - SPLIT), 0, W * SPLIT, H),
-				}
-			: {
-					heaven: fill(SIZES[heavenKey], 0, 0, W, H * SPLIT),
-					hell: fill(SIZES['zone.hell'], 0, H * (1 - SPLIT), W, H * SPLIT),
-				};
-	});
 </script>
 
 <Rectangle {...canvas} backgroundColor={0x07050d} zIndex={-3} />
@@ -141,24 +77,6 @@
 	alpha={(inFeature ? 0.6 : 0.9) * (1 - featureShown.current)}
 	zIndex={-2}
 />
-
-<!-- base game scenery: Hell under, Heaven over it, fading into Hell across the middle -->
-<Container alpha={0.85 * (1 - featureShown.current)} zIndex={-2}>
-	<Sprite key="zone.hell" anchor={0.5} {...scenery.hell} />
-	<Container>
-		<Sprite key={heavenKey} anchor={0.5} {...scenery.heaven} />
-		<!-- white = Heaven, black = Hell -->
-		<BaseSprite texture={wide ? RAMP.wide : RAMP.tall} width={canvas.width} height={canvas.height} isMask />
-	</Container>
-	<BaseSprite
-		texture={SHADE}
-		anchor={0.5}
-		x={canvas.width / 2}
-		y={wide ? canvas.height / 2 : canvas.height * 0.52}
-		width={wide ? canvas.width * 0.62 : canvas.width * 1.5}
-		height={wide ? canvas.height * 1.6 : canvas.height * 0.75}
-	/>
-</Container>
 
 {#if featureShown.current > 0.01}
 	<Sprite
