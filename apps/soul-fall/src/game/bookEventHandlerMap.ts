@@ -183,13 +183,6 @@ const scatterCells = (): MathPosition[] =>
 			symbol === 'S' && stateGameDerived.isUnlocked(c, r) ? [[r, c] as MathPosition] : [],
 		),
 	);
-/** the light a feature's transition blooms in */
-const toneOf = (feature: string) =>
-	feature === 'RIVER_STYX'
-		? 'hell'
-		: feature === 'PEARLY_GATES' || feature === 'SIX_TO_HEAVEN'
-			? 'heaven'
-			: 'soul';
 
 /**
  * A showpiece (the late Scatter drop, the ladder climb): the camera leans in on the cell, the board
@@ -441,8 +434,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			});
 			await beat(450);
 		}
-		// into the feature: the screen sinks into its light, the scene changes unseen, then clears
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionCover', tone: toneOf(bookEvent.feature) });
+		// into the feature: no transition screen (Jessica, 2026-12-09); the board changes in view
 		stateGame.feature = bookEvent.feature;
 		stateGame.gameType = 'freegame'; // the background dims for the feature scene
 		stateGame.featureActive = true; // the camera frames the feature
@@ -453,9 +445,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		if (bookEvent.feature === 'SOUL_COLLECT_3')
 			eventEmitter.broadcast({ type: 'boardUnlockReset' });
 		if (bookEvent.earthOnly) eventEmitter.broadcast({ type: 'boardEarthOnly' });
-		// held under the cover until the camera has reframed the board (Camera.svelte eases for 700 ms)
+		// the camera reframes the board (Camera.svelte eases for 700 ms) before the intro
 		await beat(750);
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionReveal' });
 		stateGame.introShowing = true;
 		await eventEmitter.broadcastAsync({
 			type: 'featureIntro',
@@ -645,15 +636,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			after: bookEvent.featureWinAfterPrism,
 			capped: bookEvent.cappedFeatureWin,
 		});
-		// back to the base board for the round's final win; cells opened in the feature close again,
-		// unseen under the transition
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionCover', tone: 'soul' });
+		// back to the base board for the round's final win; cells opened in the feature close again
+		// (no transition screen)
 		endFeature();
 		if (stateGame.mathBoard) stateGame.unlocked = maskFromBoard(stateGame.mathBoard);
 		stateGame.gameType = 'basegame';
-		await beat(250);
-		await eventEmitter.broadcastAsync({ type: 'soulTransitionReveal' });
-		await beat(300);
+		await beat(550);
 	},
 
 	// Soul's Choice: the mystery card, before the spin (a miss is just smoke, then a normal spin)
