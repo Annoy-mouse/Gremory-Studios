@@ -73,7 +73,7 @@
 	const ROOT_L = { x: 400, y: 305 };
 	const ROOT_R = { x: 476, y: 305 };
 	const CHEST = { x: 438, y: 450 };
-	const PALM = { x: 646, y: 352 }; // just above her open hand
+	const PALM = { x: 653, y: 334 }; // cupped in her claws (art/demon/build_palm_hand.py)
 	const FEET = 0.945; // her soles, as a share of the canvas height
 
 	// ---- pose ---------------------------------------------------------------------------------------
