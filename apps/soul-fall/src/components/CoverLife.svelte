@@ -40,9 +40,8 @@
 	const SOUL_KEYS = [
 		...[0, 1, 2, 3, 4, 5].flatMap((t) => [`soul.tier.${t}.m`, `soul.tier.${t}.f`]),
 		'soul.GREEN.m',
+		'soul.GOLDEN.m',
 		'soul.GOLDEN.f',
-		'soul.wanderGold',
-		'soul.wanderBlue',
 	];
 </script>
 
