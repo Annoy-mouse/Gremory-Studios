@@ -26,7 +26,6 @@
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
-	import StyxCrack from './StyxCrack.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
 	import SoulWisps from './SoulWisps.svelte';
 	import Anticipations from './Anticipations.svelte';
@@ -130,8 +129,6 @@
 			<!-- tap to finish: a tap anywhere on the game while a round plays ends it quickly (game/skip.ts) -->
 			<OnPressFullScreen onpress={() => requestSkip()} />
 			<FeatureOverlay />
-			<!-- River Styx opens with the Demon's whip crack -->
-			<StyxCrack />
 			<Win />
 			<FreeSpinIntro />
 			{#if ['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType())}
