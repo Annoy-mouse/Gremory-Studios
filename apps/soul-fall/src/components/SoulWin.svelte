@@ -1,5 +1,5 @@
 <script lang="ts">
-	// The big-win title (BIG WIN and above): slow rays of light, the tier's plaque (Jessica's plaques,
+	// The big-win title (BIG WIN and above): the tier's plaque (Jessica's plaques,
 	// assets/wins) popping in over a pulse of light, and the amount counting up under it. A tier with no
 	// plaque falls back to its name in gold text.
 	import { TITLE_FONT } from '../game/fonts';
@@ -7,7 +7,7 @@
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
-	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import { Container, Sprite, Text } from 'pixi-svelte';
 	import { soulSfx } from '../game/soulSfx';
 	import { shakeBoard } from '../game/juice.svelte';
 
@@ -29,8 +29,6 @@
 	});
 	// a phone screen is narrow: the title is drawn smaller there so it never runs off the sides
 	const portrait = $derived(getContext().stateLayoutDerived.layoutType() === 'portrait');
-	const R = SYMBOL_SIZE * 9;
-	const RAYS = 14;
 
 	// the tier's plaque, its width / height, and its size against the others (the ETERNAL FORTUNE and
 	// MAX WIN plaques carry wings out to the sides, so they are drawn wider to keep the sign itself as big)
@@ -53,23 +51,7 @@
 	const PW = SYMBOL_SIZE * 5.6;
 </script>
 
-<Graphics
-	alpha={0.9 * Math.min(1, pop.current)}
-	draw={(g) => {
-		const turn = now / 9000;
-		for (let i = 0; i < RAYS; i++) {
-			const a = turn + (i * Math.PI * 2) / RAYS;
-			const half = 0.075 + 0.02 * Math.sin(now / 700 + i);
-			g.moveTo(0, 0)
-				.lineTo(Math.cos(a - half) * R, Math.sin(a - half) * R)
-				.lineTo(Math.cos(a + half) * R, Math.sin(a + half) * R)
-				.closePath()
-				.fill({ color: i % 2 ? 0xffd98a : 0xb48cff, alpha: 0.1 });
-		}
-		for (let i = 0; i < 6; i++)
-			g.circle(0, 0, SYMBOL_SIZE * (4.2 - i * 0.6)).fill({ color: 0xffe6b0, alpha: 0.05 });
-	}}
-/>
+<!-- no rays behind the plaque (Jessica, 2026-12-09) -->
 <Container scale={pop.current * (portrait ? 0.68 : 1)}>
 	{#if plaque}
 		<!-- a pulse of light behind the plaque, then the plaque itself, breathing -->
