@@ -376,65 +376,8 @@
 </script>
 
 <Container>
-	<!-- PLACEHOLDER zone pictures: under the board only during their own feature (Pearly Gates: Heaven,
-	     River Styx: Hell), veiled by ZoneFog until their cells open. Heaven is dimmed: Blue Souls have to
-	     read against the sky. -->
-	<Container>
-		{#if portal}
-			<!-- the portal board turns the board: each picture turns back upright -->
-			<Container
-				x={(heavenPictureCols * S) / 2}
-				y={(EARTH_ROW * S) / 2}
-				rotation={context.stateGameDerived.uprightTurn()}
-			>
-				<Sprite
-					key={hasArt('zone.heavenWide') ? 'zone.heavenWide' : 'zone.heaven'}
-					anchor={0.5}
-					width={EARTH_ROW * S}
-					height={heavenPictureCols * S}
-					alpha={0.55 * heavenShown.current}
-				/>
-			</Container>
-			<Container
-				x={(hellPictureCols * S) / 2}
-				y={cellY(EARTH_ROW + 1) + ((ROWS - EARTH_ROW - 1) * S) / 2}
-				rotation={context.stateGameDerived.uprightTurn()}
-			>
-				<Sprite
-					key="zone.hell"
-					anchor={0.5}
-					width={(ROWS - EARTH_ROW - 1) * S}
-					height={hellPictureCols * S}
-					alpha={0.7 * hellShown.current}
-				/>
-			</Container>
-		{:else}
-			<Sprite
-				key="zone.heaven"
-				x={0}
-				y={0}
-				width={heavenPictureCols * S}
-				height={EARTH_ROW * S}
-				alpha={0.55 * heavenShown.current}
-			/>
-			<Sprite
-				key="zone.hell"
-				x={0}
-				y={cellY(EARTH_ROW + 1)}
-				width={hellPictureCols * S}
-				height={(ROWS - EARTH_ROW - 1) * S}
-				alpha={0.7 * hellShown.current}
-			/>
-		{/if}
-		<BaseSprite
-			texture={pictureFade}
-			x={-S * 2}
-			y={0}
-			width={(COLS + 4) * S}
-			height={ROWS * S}
-			isMask
-		/>
-	</Container>
+	<!-- the feature's picture (Heaven's for Pearly Gates, Hell's for River Styx) is the full-screen
+	     background now (Background.svelte), not a box under the board -->
 
 	<!-- the veil: clouds over Heaven, smoke over Hell, a soft hole burnt for every open cell -->
 	<ZoneFog isOpen={shownOpen} gustAt={gustAt} />
