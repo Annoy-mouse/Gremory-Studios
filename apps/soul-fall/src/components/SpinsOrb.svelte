@@ -304,24 +304,7 @@
 				</Container>
 			{/if}
 
-			<!-- last spins: a red glow around the glass -->
-			{#if glow > 0 || thump > 0.02}
-				<Graphics
-					draw={(g) => {
-						g.roundRect(
-							-VW / 2 - 4,
-							BODY_TOP - 4,
-							VW + 8,
-							BODY_BOTTOM - BODY_TOP + 8,
-							VW / 2,
-						).stroke({
-							color: red ? 0xff4a4a : 0xffa531,
-							alpha: 0.35 * glow + 0.6 * thump,
-							width: 6 + 6 * thump,
-						});
-					}}
-				/>
-			{/if}
+			<!-- no glowing box around the glass on the last spins (Jessica, 2026-12-09) -->
 
 			{#if added && plus.current > 0.02}
 				<Text
@@ -331,7 +314,7 @@
 					text={`+${added}`}
 					style={{
 						fill: 0xffe39a,
-						fontSize: VW * 0.42,
+						fontSize: VW * 0.26,
 						fontWeight: '900',
 						fontFamily: TEXT_FONT,
 						stroke: { color: 0x2a1446, width: 3 },
