@@ -105,7 +105,12 @@ const slotSymbol = (p: MathPosition) => {
 const slow = () => (stateGame.anticipation >= 2 && !stateGame.featureActive ? 1.7 : 1);
 
 /** set the anticipation level from the Scatters on the board; play it up when it rises */
+let scattersShown = 0;
 const anticipate = (count: number) => {
+	// the first Scatter of a round: the Angel and the Demon start up (BaseCharacters.svelte)
+	if (count >= 1 && scattersShown === 0 && !stateGame.featureActive)
+		eventEmitter.broadcast({ type: 'characterAlert' });
+	scattersShown = count;
 	const before = stateGame.anticipation;
 	stateGame.anticipation = count >= 2 ? count : 0;
 	if (stateGame.anticipation > before && stateGame.anticipation >= 2) {

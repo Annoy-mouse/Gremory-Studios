@@ -4,6 +4,8 @@
 		| { type: 'nearMiss' }
 		// a cheer from one side or both (x3+ cascade multiplier, a wild's multiplier, a big win)
 		| { type: 'characterCheer'; who: 'angel' | 'demon' | 'both'; big?: boolean }
+		// the first Scatter of a round has landed: both start up for a moment
+		| { type: 'characterAlert' }
 		// River Styx: the Demon cracks her whip (DemonWhip.svelte)
 		| { type: 'demonCrack' };
 </script>
@@ -11,6 +13,7 @@
 <script lang="ts">
 	// The Angel and the Demon watch the base game from beside the board, the way the gods watch in
 	// Odin-style games: at rest they stand still (a small breath and blinks) and react to the Scatters.
+	//   1st Scatter down: both start up for a moment (the 'land' pose), then settle
 	//   2 Scatters down (stateGame.anticipation >= 2): both go tense - rise on raised, quivering wings,
 	//     a soul / hellfire ready in hand, eyes kindling, leaning in toward the board
 	//   the spin ends on two (nearMiss): the Angel's wings drop and he sighs, the Demon laughs
@@ -31,7 +34,9 @@
 	const context = getContext();
 	const main = $derived(context.stateLayoutDerived.mainLayout());
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
-	const hidden = $derived(context.stateGame.introShowing);
+	// they step out while a big win counts up: the win has the screen to itself
+	let bigWinShowing = $state(false);
+	const hidden = $derived(context.stateGame.introShowing || bigWinShowing);
 	const styx = $derived(context.stateGame.featureActive && context.stateGame.feature === 'RIVER_STYX');
 
 	// x, feet y and height, as shares of the main frame
@@ -59,14 +64,32 @@
 	$effect(() => {
 		if (level < 2) settled = false; // a new deal
 	});
+	// the first Scatter down is their first anticipation moment: both start up (the 'land' pose: wings
+	// snap up, eyes blaze, a shout from him, a laugh from her), then settle; the second turns them tense
+	let alertUntil = $state(0);
 	context.eventEmitter.subscribeOnMount({
+		winUpdate: (e) => {
+			if (e.winLevelData.type === 'big') bigWinShowing = true;
+		},
+		winHide: () => {
+			bigWinShowing = false;
+		},
+		characterAlert: () => {
+			alertUntil = performance.now() + 1100;
+		},
 		nearMiss: () => {
 			settled = true;
 			missUntil = performance.now() + 1500;
 		},
 	});
 	const base = $derived<AngelMode & DemonMode>(
-		now < missUntil ? 'miss' : level >= 2 && !settled ? 'tense' : 'idle',
+		now < missUntil
+			? 'miss'
+			: level >= 2 && !settled
+				? 'tense'
+				: now < alertUntil
+					? 'land'
+					: 'idle',
 	);
 	const angelMode = $derived<AngelMode>(base);
 	const demonMode = $derived<DemonMode>(base);

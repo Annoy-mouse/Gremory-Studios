@@ -141,7 +141,12 @@
 	);
 
 	// face patches
-	const mouthHalf = $derived((mode === 'land' && (between(0, 90) || between(750, 860))) || (mode === 'miss' && between(150, 700)));
+	// tense: lips parted in awe, held, as the third Scatter is awaited
+	const mouthHalf = $derived(
+		(mode === 'land' && (between(0, 90) || between(750, 860))) ||
+			(mode === 'miss' && between(150, 700)) ||
+			(mode === 'tense' && t > 250),
+	);
 	const shout = $derived(mode === 'land' && between(90, 750));
 	const blaze = $derived(
 		mode === 'land'

@@ -140,11 +140,19 @@
 	);
 
 	// face patches
+	// tense: a hungry half grin that breaks into a short laugh every couple of seconds
+	const tenseLaugh = $derived(mode === 'tense' && (t / 1900) % 1 > 0.72);
 	const laugh = $derived(
-		(mode === 'land' && t < 820) || (mode === 'bigWin' && (t / 2400) % 1 < 0.35) || (mode === 'miss' && t < 1100),
+		(mode === 'land' && t < 820) ||
+			(mode === 'bigWin' && (t / 2400) % 1 < 0.35) ||
+			(mode === 'miss' && t < 1100) ||
+			tenseLaugh,
 	);
 	const halfGrin = $derived(
-		mode === 'claim' || mode === 'tense' || (mode === 'land' && t >= 820 && t < 980) || (mode === 'miss' && t >= 1100),
+		mode === 'claim' ||
+			(mode === 'tense' && !tenseLaugh) ||
+			(mode === 'land' && t >= 820 && t < 980) ||
+			(mode === 'miss' && t >= 1100),
 	);
 	const blaze = $derived(
 		mode === 'land'
