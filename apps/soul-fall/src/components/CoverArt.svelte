@@ -3,7 +3,7 @@
 	// LoadingScreen.svelte):
 	//   1. the backdrop: Jessica's key art (Heaven, the split portal, Hell), blurred and darkened so
 	//      it sits back (art/loading/key_art.png -> assets/cover/cover_backdrop.jpg)
-	//   2. once loaded, CoverLife.svelte: a few souls drifting slowly out of the portal
+	//   2. (nothing moves over the backdrop: no motes, no drifting souls)
 	//   3. the Angel (Heaven's side) and the Demon (Hell's side), her full-body rigs, sharp and alive,
 	//      each with a soul in hand; they step in once the game has loaded
 	//   4. her SOUL FALL logo, breathing, and the loading bar, then TAP TO ENTER
@@ -13,7 +13,6 @@
 	import { Tween } from 'svelte/motion';
 	import AngelRig from './AngelRig.svelte';
 	import DemonRig from './DemonRig.svelte';
-	import CoverLife from './CoverLife.svelte';
 
 	type Props = { progress: number; loaded: boolean; width: number; height: number };
 	const props: Props = $props();
@@ -64,7 +63,6 @@
 <!-- no light motes over the cover: the white orbs were removed (Jessica, 2026-12-09) -->
 
 {#if props.loaded}
-	<CoverLife width={W} height={H} portalY={H / 2 + (0.47 - 0.5) * BG.h * k} alpha={stepIn.current} />
 	<AngelRig mode="idle" alpha={stepIn.current} {...angel} />
 	<DemonRig mode="idle" alpha={stepIn.current} {...demon} />
 {/if}
