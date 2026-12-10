@@ -173,6 +173,35 @@ const split = (e: { heavenScatterCount: number; hellScatterCount: number }) => (
 	hell: e.hellScatterCount,
 });
 const hold = (p: MathPosition, soul: HeldSoul) => (stateGame.souls[key(p[0], p[1])] = soul);
+
+// Mystery souls (Jessica, 2026-12-10): a Blue Soul worth MYSTERY or more lands as "?", and its value is
+// revealed once the spin is done (or before anything uses it: a Black Soul's collect, a Prism, the
+// feature's end). They reveal one by one, smallest first, each charging up before its value pops.
+const MYSTERY = 500; // 5x the bet
+let mysteries: MathPosition[] = [];
+const revealMysteries = async () => {
+	if (!mysteries.length) return;
+	const list = mysteries
+		.map((p) => ({ p, s: stateGame.souls[key(p[0], p[1])] }))
+		.filter((x) => x.s?.orb === 'BLUE' && x.s.hidden)
+		.sort((a, b) => (a.s.value ?? 0) - (b.s.value ?? 0));
+	mysteries = [];
+	for (const { p } of list) {
+		const k = key(p[0], p[1]);
+		const s = stateGame.souls[k];
+		if (!s) continue;
+		const v = s.value ?? 0;
+		// bigger souls hold the moment longer
+		const ms = turbo() ? 350 : v >= 2000 ? 1600 : v >= 1000 ? 1200 : 850;
+		stateGame.souls[k] = { ...s, charging: ms };
+		shakeBoard(v >= 2000 ? 3 : 2, ms);
+		await wait(ms);
+		stateGame.souls[k] = { ...s, hidden: false, charging: undefined };
+		shakeBoard(v >= 2000 ? 8 : v >= 1000 ? 6 : 4, 360);
+		soulSfx('symbol_burst', v >= 1000 ? 0.9 : 0.6);
+		await beat(v >= 2000 ? 800 : 450);
+	}
+};
 const BEAM = { GREEN: 0x4dff9a, BLACK: 0xc0283a };
 // what each soul says at the moment it acts (SoulLayer draws it at the cell)
 const SAY = { GREEN: 0x7dffb4, GOLDEN: 0xffe08a, PURPLE: 0xe2b8ff, BLACK: 0xffd9a0 };
@@ -410,10 +439,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	setTotalWin: async (bookEvent: BookEventOfType<'setTotalWin'>) => {
+		await revealMysteries();
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
 
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
+		await revealMysteries();
 		flushUnlock();
 		// two Scatters and no third: the Angel and the Demon react to the near miss (BaseCharacters)
 		if (stateGame.anticipation === 2 && !stateGame.featureActive) eventEmitter.broadcast({ type: 'nearMiss' });
@@ -423,6 +454,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	// --- features (step 2) ---
 
 	freegame_trigger: async (bookEvent: BookEventOfType<'freegame_trigger'>) => {
+		mysteries = [];
 		// progress for the RGS: a round cut off from here on resumes at the feature's start
 		recordBookEvent({ bookEvent });
 		flushUnlock();
@@ -497,6 +529,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	featureSpin: async (bookEvent: BookEventOfType<'featureSpin'>) => {
+		// the last spin is done: its mystery souls reveal before the next one
+		await revealMysteries();
 		// progress for the RGS: a round cut off during this spin resumes at its start
 		recordBookEvent({ bookEvent });
 		stateGame.spinsLeft = bookEvent.remainingSpins;
@@ -517,14 +551,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	soul: async (bookEvent: BookEventOfType<'soul'>) => {
 		const e = bookEvent;
+		// these use the Blue Souls' values: reveal any mysteries first
+		if (e.orb === 'BLACK' || e.orb === 'PRISM') await revealMysteries();
 		switch (e.orb) {
 			case 'BLUE':
-				hold(e.position, { orb: 'BLUE', value: e.value });
-				// a big soul (20x+) drops slowly and lands with a flash (SoulOrb); give it the time
-				if (e.value >= 2000) {
-					await beat(750);
-					shakeBoard(6); // a big soul lands heavy
-				}
+				if (e.value >= MYSTERY) {
+					// a mystery: it lands as "?" and reveals when the spin is done
+					hold(e.position, { orb: 'BLUE', value: e.value, hidden: true });
+					mysteries.push(e.position);
+					await beat(350);
+				} else hold(e.position, { orb: 'BLUE', value: e.value });
 				break;
 			case 'PURPLE':
 				// the Hourglass Soul buys time: its spins pour into the counter
@@ -640,6 +676,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 
 	prism_resolution: async (bookEvent: BookEventOfType<'prism_resolution'>) => {
+		await revealMysteries();
 		await beat(300);
 		await eventEmitter.broadcastAsync({
 			type: 'featureEnd',
@@ -684,6 +721,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 
 	// Judgement (math rev 5): on a feature's last spin the scales weigh Heaven's Blue Souls against Hell's
 	judgement: async (bookEvent: BookEventOfType<'judgement'>) => {
+		await revealMysteries();
 		const e = bookEvent;
 		heartbeat(99);
 		if (e.verdict === 'damnation') eventEmitter.broadcast({ type: 'demonCrack' });

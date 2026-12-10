@@ -33,7 +33,7 @@
 		const s = props.soul;
 		switch (s.orb) {
 			case 'BLUE':
-				return bookEventAmountToCurrencyString(s.value ?? 0);
+				return s.hidden ? '?' : bookEventAmountToCurrencyString(s.value ?? 0);
 			case 'BLACK':
 				return bookEventAmountToCurrencyString(s.stored ?? 0);
 			case 'PURPLE':
@@ -70,7 +70,7 @@
 	const BIG = 2000;
 	const SMALL = 100;
 	const tier = $derived(
-		props.soul.orb !== 'BLUE'
+		props.soul.orb !== 'BLUE' || props.soul.hidden
 			? 'mid'
 			: (props.soul.value ?? 0) >= BIG
 				? 'big'
@@ -137,6 +137,19 @@
 		return () => cancelAnimationFrame(frame);
 	});
 	const breath = $derived(0.5 + 0.5 * Math.sin(now / 900)); // the number's slow glow, 0 to 1
+	// a mystery soul charging up to reveal (bookEventHandlerMap revealMysteries): it swells, trembles
+	// harder and harder and its flame brightens, then the value pops (the flare, from `pulse`)
+	const charge = new Tween(0, { duration: 0 });
+	$effect(() => {
+		const ms = props.soul.charging;
+		if (ms) void charge.set(1, { duration: ms, easing: (t) => t * t });
+		else void charge.set(0, { duration: 140 });
+	});
+	const tremble = $derived(
+		charge.current > 0.01
+			? { x: Math.sin(now / 23) * charge.current * D * 0.05, y: Math.cos(now / 29) * charge.current * D * 0.05 }
+			: { x: 0, y: 0 },
+	);
 	const drawHole = (g: any) => {
 		const R = D * 0.78; // outer reach of the light
 		const core = D * 0.4;
@@ -184,8 +197,9 @@
 	// 100 = 1x: under 1x white ... 20x and up prism. A value_up moves the soul up live.
 	const SOUL_TIERS = [100, 200, 500, 1000, 2000]; // the lower edge of tiers 1 to 5
 	const TIER_HEART = [0xffffff, 0x5dff9a, 0xffc23a, 0xff3355, 0xb25cff, 0xffffff];
+	// a mystery soul wears a plain look until it reveals, so its colour doesn't give its value away
 	const tier6 = $derived(
-		SOUL_TIERS.filter((edge) => (props.soul.value ?? 0) >= edge).length,
+		props.soul.hidden ? 1 : SOUL_TIERS.filter((edge) => (props.soul.value ?? 0) >= edge).length,
 	);
 	// a man or a woman, chosen when the soul appears
 	const sex = Math.random() < 0.5 ? 'm' : 'f';
@@ -214,10 +228,10 @@
 
 <!-- souls land without a flash, a trail, a ring or sparks (Jessica, 2026-12-09) -->
 <Container
-	x={props.x + offset.x}
-	y={props.y + offset.y}
+	x={props.x + offset.x + tremble.x}
+	y={props.y + offset.y + tremble.y}
 	rotation={props.flat ? 0 : getContext().stateGameDerived.uprightTurn()}
-	scale={scale.current}
+	scale={scale.current * (1 + 0.3 * charge.current)}
 	alpha={Math.min(1, (1 - glide.current) * 2.5)}
 >
 	{#if isHole}
@@ -228,7 +242,7 @@
 			key={figure?.glow ?? `soul.${props.soul.orb}.glow`}
 			width={D * 1.45 * (1 + 0.12 * flare.current)}
 			height={D * 1.45 * (1 + 0.12 * flare.current)}
-			alpha={Math.min(1, glowAlpha + 0.2 * flare.current)}
+			alpha={Math.min(1, glowAlpha + 0.2 * flare.current + 0.45 * charge.current)}
 			tint={prismTint}
 			blendMode="add"
 		/>

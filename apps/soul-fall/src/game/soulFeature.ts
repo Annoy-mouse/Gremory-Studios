@@ -50,6 +50,10 @@ export type HeldSoul = {
 	mult?: number;
 	spins?: number;
 	opened?: number;
+	/** a big Blue Soul's value stays a mystery ("?") until the spin is done */
+	hidden?: boolean;
+	/** it is charging up to reveal its value, over this many ms */
+	charging?: number;
 };
 
 export const key = (row: number, col: number) => `${row},${col}`;
@@ -58,7 +62,7 @@ export const unkey = (k: string) => k.split(',').map(Number) as [number, number]
 /** the feature's win so far, before Prisms: banked Black totals + Blue Souls on the board (x100 bet) */
 export const featureRunningTotal = (souls: Record<string, HeldSoul>, banked: number) =>
 	banked +
-	Object.values(souls).reduce((sum, s) => sum + (s.orb === 'BLUE' ? (s.value ?? 0) : 0), 0);
+	Object.values(souls).reduce((sum, s) => sum + (s.orb === 'BLUE' && !s.hidden ? (s.value ?? 0) : 0), 0);
 
 export const prismProduct = (souls: Record<string, HeldSoul>) =>
 	Object.values(souls).reduce((p, s) => (s.orb === 'PRISM' ? p * (s.mult ?? 1) : p), 1);

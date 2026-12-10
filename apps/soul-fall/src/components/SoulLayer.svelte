@@ -102,7 +102,7 @@
 	<Container>
 		{#each Object.entries(context.stateGame.souls) as [k, soul] (`${k}:${soul.orb}`)}
 			{@const [row, col] = unkey(k)}
-			<SoulOrb x={cx(col)} y={cy(row)} {soul} pulse={soul.value ?? soul.stored ?? 0} />
+			<SoulOrb x={cx(col)} y={cy(row)} {soul} pulse={soul.hidden ? -1 : (soul.value ?? soul.stored ?? 0)} />
 		{/each}
 		<!-- no beams between souls (Jessica, 2026-12-09) -->
 		<!-- Blue Souls being pulled into the Black Soul: they spiral in, shrinking -->
