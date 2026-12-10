@@ -10,11 +10,14 @@
   - matching verification / event_config files in `configs`
 
 ## Rules text (`docs/rules-text.md`)
-- [ ] Per-mode max wins from final books
-- [ ] Pay fractions for cluster sizes 6–7
-- [ ] "Shown before purchase" wording for buys
-- [ ] Symbol Wins opener
-- [ ] Scatter upgrade wording (especially Soul's Choice)
+- [x] Revision 6 rules (Dec 10 2026): wild, cascade multiplier, the locked board, Soul Link / Soul Tied,
+  Soul's Choice tiers, enhancer steps, 100,000x cap; the Info panel (`hudInfo.ts`) matches
+- [x] Per-mode max wins from the committed lookup tables
+- [x] Pay fractions for cluster sizes 6–7
+- [x] "Shown before purchase" wording for buys
+- [x] Symbol Wins opener
+- [x] Scatter upgrade wording (especially Soul's Choice)
+- [x] Social mode: the Info panel's stake.us text has none of soul's restricted words
 
 ## Front end
 - [x] Engine app (`apps/soul-fall`) from the cluster cascade sample, set up like Santa Paws

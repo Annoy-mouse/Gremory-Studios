@@ -3,7 +3,7 @@
 // soul_tied, eternal_soul_collect, souls_choice_125/250/500. Costs, RTP and max wins follow math/FINAL.md.
 // No external assets: Stake allows no outside requests.
 //
-// The dialog and description texts are drafts; finish them with the rules text (docs/TODO.md).
+// The dialog and description texts follow docs/rules-text.md.
 import type { BetModeMeta } from 'state-shared';
 
 const noAssets = { icon: '', volatility: '', button: '', dialogImage: '', dialogVolatility: '' };
@@ -46,7 +46,7 @@ const choice = (key: string, price: number, top: number, cards: string, tier: st
 		top,
 		'buy',
 		`SOUL'S CHOICE ${price}`,
-		`Soul's Choice at ${price}x turns over one card: ${cards}. Scatter upgrades inside the feature stay in it. RTP ${RTP}.`,
+		`Soul's Choice at ${price}x turns over one card: ${cards}. Scatters landing in the feature can upgrade it. RTP ${RTP}.`,
 		tier,
 	);
 

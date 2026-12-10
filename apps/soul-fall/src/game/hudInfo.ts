@@ -73,7 +73,15 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 			label: 'Features',
 			blocks: [
 				{ type: 'heading', text: 'Symbol wins' },
-				{ type: 'text', text: `Wins pay for clusters of ${MIN_CLUSTER} or more matching symbols.` },
+				{
+					type: 'text',
+					text: `Symbols that touch horizontally or vertically form a cluster, and a cluster of ${MIN_CLUSTER} or more matching symbols wins. Bigger clusters pay more; the paytable shows each symbol's pay at your current bet. Clusters of 6 and 7 pay about a quarter and about half of a cluster of 8.`,
+				},
+				{ type: 'heading', text: 'The board' },
+				{
+					type: 'text',
+					text: 'Each spin opens with 30 cells in the middle of the board (five rows around Earth, six columns). The other cells are locked behind fog. Every winning cluster unlocks the locked cells next to it, so the board can grow during a spin. The board is six columns wide; the 7th column opens only in Six to Heaven.',
+				},
 				{ type: 'heading', text: 'Cascades' },
 				{
 					type: 'text',
@@ -82,7 +90,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{ type: 'heading', text: 'Cascade multiplier' },
 				{
 					type: 'text',
-					text: 'Each cascade in a spin raises the multiplier on that cascade\'s wins: ×1, ×2, ×3, ×5, then ×8 for every cascade after that. It resets on the next spin.',
+					text: "The first win of a spin is multiplied ×1. Each cascade after it raises the multiplier on that cascade's wins: ×2, ×3, ×5, then ×8 for every cascade after that. It resets on the next spin.",
 				},
 				{ type: 'heading', text: 'Wilds' },
 				{
@@ -92,10 +100,13 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{ type: 'heading', text: 'Blue Souls in the base game' },
 				{
 					type: 'text',
-					text: 'A Blue Soul can land on any open cell. It awards its value at once (0.2×, 0.5×, 1×, 2×, 5×, 10×, 20× or 50× bet), opens the 2 or 3 nearest locked cells, and stays until the spin ends.',
+					text: 'A Blue Soul can land on any open cell. It awards its value at once (0.2×, 0.5×, 1×, 2×, 5×, 10×, 20× or 50× bet), opens the 2 or 3 nearest locked cells, and stays until the spin ends. It is never part of a cluster.',
 				},
-				{ type: 'heading', text: 'The feature ladder' },
-				{ type: 'text', text: 'The number of Scatters decides the feature:' },
+				{ type: 'heading', text: 'Scatters and the feature ladder' },
+				{
+					type: 'text',
+					text: 'Scatters land on the opening board and on cascade refills, and stay where they land. Up to 6 can be on the board. The feature is decided when the cascades end:',
+				},
 				{
 					type: 'list',
 					items: [
@@ -103,10 +114,26 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 						'4 Scatters: Soul Tied, 7 spins, on the cells the round opened.',
 						'5 Scatters, 3 or more of them in Heaven: Pearly Gates, 8 spins, and all of Heaven opens.',
 						'5 Scatters, 3 or more of them in Hell: River Styx, 7 spins, and all of Hell opens.',
-						'5 Scatters with neither side holding 3: the scales decide between Pearly Gates and River Styx.',
-						'6 Scatters: Six to Heaven, 9 spins, the whole grid open, and the 7th column with it.',
-						'The 7th column opens only in Six to Heaven.',
+						'5 Scatters with neither side holding 3: the scales tip at random, 40% to Pearly Gates and 60% to River Styx.',
+						'6 Scatters: Six to Heaven, 9 spins, the whole board open, the 7th column with it.',
 					],
+				},
+				{ type: 'heading', text: 'Scatter upgrades' },
+				{
+					type: 'text',
+					text: 'A Scatter can land during Soul Link, Soul Tied, Pearly Gates and River Styx. It moves the feature one step up the ladder:',
+				},
+				{
+					type: 'list',
+					items: [
+						'Soul Link → Soul Tied: +2 spins, same board.',
+						"Soul Tied → Pearly Gates (+2 spins, all of Heaven opens) or River Styx (+1 spin, all of Hell opens), as the Scatters' sides decide.",
+						'Pearly Gates → Six to Heaven (+1 spin) / River Styx → Six to Heaven (+2 spins): the whole board, 7th column included.',
+					],
+				},
+				{
+					type: 'text',
+					text: 'Souls already on the board stay when the feature upgrades. Six to Heaven is the top of the ladder. No Scatters land in Eternal Soul Collect or Earth Bound.',
 				},
 				{ type: 'heading', text: 'Souls' },
 				{
@@ -117,42 +144,22 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 					type: 'list',
 					items: [
 						'Blue Soul: holds a value, paid at the end of the feature: 0.2×, 0.5×, 1×, 2×, 5×, 10×, 25×, 50×, 100×, 250× or 500× bet.',
-						'Hourglass Soul (purple): rare. It buys time, +1 or +2 spins.',
-						'Golden Soul: opens 3 to 10 locked cells.',
+						'Hourglass Soul (purple): rare. Adds 1 or 2 spins.',
+						'Golden Soul: opens 3 to 10 locked cells. In Eternal Soul Collect, where every cell is already open, it becomes a Blue Soul instead.',
 						'Green Soul: multiplies up to 5 Blue Souls on the board by ×2, ×3, ×5, ×8, ×12, ×20, ×30 or ×50.',
-						'Black Soul: pulls in every Blue Soul, banks their total and frees their cells. It comes when the board is crowded.',
+						'Black Soul: pulls in every Blue Soul on the board, banks their total and frees their cells. It comes more often when the board is crowded.',
 						'Prism Soul: multiplies the whole feature win at the end by ×2, ×3, ×5, ×8, ×12, ×20, ×30 or ×50; Prisms multiply each other (Pearly Gates, River Styx, Six to Heaven and Eternal Soul Collect only).',
 					],
 				},
 				{
 					type: 'text',
-					text: 'When the spins run out, the feature pays the banked totals plus every Blue Soul on the board, times every Prism.',
+					text: 'When the spins run out, the feature pays everything the Black Souls banked plus every Blue Soul on the board, times every Prism.',
 				},
 				{ type: 'heading', text: 'Judgement' },
 				{
 					type: 'text',
-					text: "On a feature's last spin the scales may appear and weigh the Blue Souls in Heaven against those in Hell. Heaven wins: Mercy, +2 or +3 spins. Hell wins: Damnation, every Blue Soul is multiplied ×2 or ×3.",
+					text: "On a feature's last spin, the scales may appear and weigh the Blue Souls in Heaven against those in Hell, with Heaven given a slight edge. Heaven wins: Mercy, +2 or +3 spins. Hell wins: Damnation, every Blue Soul on the board is multiplied ×2 or ×3. After Mercy, the scales can appear again on the new last spin. There is no Judgement in Earth Bound.",
 				},
-				{ type: 'heading', text: 'Earth Bound' },
-				{
-					type: 'text',
-					text: "A Soul's Choice miss gives Earth Bound: 3 spins on the Earth row only, where Blue Souls land and stay. Their total is awarded at the end.",
-				},
-				{ type: 'heading', text: 'Scatters' },
-				{
-					type: 'text',
-					text: 'Up to 6 Scatters can land in a round. Scatters can also land on cascade refills (in the base game and inside features, except Eternal Soul Collect). Landed Scatters stay fixed. The feature is decided when the cascade chain ends.',
-				},
-				{ type: 'text', text: 'Scatters landing inside a feature upgrade it up the ladder:' },
-				{
-					type: 'list',
-					items: [
-						'3 → 4: +2 spins, same grid.',
-						'4 → 5: Pearly Gates +2 spins and all of Heaven opens / River Styx +1 spin and all of Hell opens.',
-						'5 → 6: Six to Heaven (+1 from Pearly Gates / +2 from River Styx), full grid.',
-					],
-				},
-				{ type: 'text', text: 'Held souls stay when upgrading.' },
 			],
 		},
 		{
@@ -160,25 +167,30 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 			label: 'Bonus buys',
 			blocks: [
 				{
+					type: 'text',
+					text: 'The price of each feature is shown in the bonus menu before you confirm it. Each feature plays exactly as described under Features.',
+				},
+				{
 					type: 'list',
 					items: [
-						'Soul Link: 20× bet. Max win 11,396× bet. A Soul Link started from the bonus menu lands richer Blue Souls than one triggered in the base game.',
+						'Soul Link: 20× bet. Max win 11,396× bet. A Soul Link from the bonus menu lands richer Blue Souls than one triggered in the base game.',
 						'Soul Tied: 80× bet. Max win 100,000× bet.',
-						'Eternal Soul Collect: 500× bet. Max win 100,000× bet.',
+						'Eternal Soul Collect: 500× bet. 10 spins with all 84 cells of the six columns open. Prism Souls can land; Scatters do not. Max win 100,000× bet.',
 					],
 				},
 				{ type: 'heading', text: "Soul's Choice" },
 				{
 					type: 'text',
-					text: "Soul's Choice turns over one card. The features on its cards are richer than the same features elsewhere. Scatters can upgrade the feature.",
+					text: "Soul's Choice turns over one card, and the card decides the feature. The features on its cards land richer Blue and Green Souls than the same features elsewhere, and a Soul Link card starts with 6 spins instead of 5. Scatters landing in the feature can upgrade it (not in Earth Bound).",
 				},
 				{
 					type: 'list',
 					items: [
-						"Soul's Choice 125× bet: Earth Bound 30%, Soul Link 30%, Soul Tied 30%, five Scatters 10%. Max win 83,875× bet.",
-						"Soul's Choice 250× bet: Earth Bound 30%, Soul Tied 30%, five Scatters 30%, five Scatters with Judgement 10%. Max win 80,848× bet.",
+						"Soul's Choice 125× bet: Earth Bound 30%, Soul Link 30%, Soul Tied 30%, five Scatters 10%. Max win 83,875.2× bet.",
+						"Soul's Choice 250× bet: Earth Bound 30%, Soul Tied 30%, five Scatters 30%, five Scatters with Judgement 10%. Max win 80,848.8× bet.",
 						"Soul's Choice 500× bet: Earth Bound 30%, five Scatters 30%, five Scatters with Judgement 30%, Six to Heaven 10%. Max win 100,000× bet.",
-						'Five Scatters open Pearly Gates or River Styx, as their sides decide. With Judgement, the scales always appear on the last spin.',
+						"Five Scatters opens Pearly Gates or River Styx, as the Scatters' sides decide. With Judgement, the scales always appear on the last spin.",
+						'Earth Bound: 3 spins on the Earth row only (6 cells). Only Blue Souls land there, and they stay. Their total is awarded at the end.',
 					],
 				},
 				{ type: 'heading', text: 'Enhancer' },
@@ -195,7 +207,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				},
 				{
 					type: 'text',
-					text: 'The features are the same as in the base game. Base-game wins land more often while the enhancer is on.',
+					text: "The enhancer also makes the max win more likely. The features are the same as in the base game, and the base game's own wins keep their sizes and land about as often as without the enhancer.",
 				},
 				{ type: 'text', text: `Every mode returns ${RTP}.` },
 			],
@@ -206,7 +218,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 			blocks: [
 				{
 					type: 'text',
-					text: `The maximum win is ${MAX_WIN} per round in the base game. When it is reached, the round ends.`,
+					text: `The max win is ${MAX_WIN} per round, in every mode: a round's total win is capped at ${MAX_WIN}. Some bonus features cannot reach it; their top wins are listed with them.`,
 				},
 				{
 					type: 'text',
