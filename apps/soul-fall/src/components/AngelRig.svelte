@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	/**
-	 * idle   - stands still: a very small breath and a blink every few seconds
+	 * idle   - at rest: breathes, floats a little, rocks its wings, sways and tilts its head, slowly
 	 * land   - a battle shout: wings snap up, both fists, eyes blaze; then settles back to idle (~1.1 s)
 	 * claim  - presents the Golden Soul on his open hand, wings raised, eyes glowing (Pearly Gates intro)
 	 * bigWin - wings beat, halo appears, soul in hand, light bursts behind him, feathers drift off
@@ -78,15 +78,18 @@
 	const CHEST = { x: 416, y: 470 };
 
 	// ---- pose ---------------------------------------------------------------------------------------
-	// -1..1, about every 3 s. Resting, he only breathes, and barely: movement belongs to hits and near
-	// misses, so idle has no wing beat, hover or sway
-	const breath = $derived(Math.sin(clock * (mode === 'tense' ? 4.2 : 2.1)) * (mode === 'idle' ? 0.3 : 1));
+	// -1..1, about every 3 s. Resting (Jessica, 2026-12-10: a little more life): a fuller breath, a slow
+	// float on his wings, a gentle wing rock, arm sway and head tilt, each on its own slow timing.
+	// Still no wing beat at rest: that belongs to hits.
+	const breath = $derived(Math.sin(clock * (mode === 'tense' ? 4.2 : 2.1)) * (mode === 'idle' ? 0.7 : 1));
 	const hover = $derived(
 		mode === 'tense'
 				? -16 * ease(t / 300) + 3 * Math.sin(clock * 7)
 				: mode === 'miss'
 					? 18 * Math.sin(Math.min(1, t / 1400) * Math.PI)
-					: 0,
+					: mode === 'idle'
+						? -7 * (0.5 + 0.5 * Math.sin(clock * 1.05))
+						: 0,
 	);
 	const blinking = $derived(mode === 'idle' && clock % 3.7 < 0.13);
 
@@ -117,7 +120,7 @@
 			: mode === 'miss'
 				? -0.05 * Math.max(0, 1 - t / 1000)
 				: mode === 'idle'
-			? 0
+			? 0.022 * Math.sin(clock * 1.05 + 0.6)
 			: mode === 'bigWin'
 				? 0.05 * Math.sin(flap * Math.PI * 2)
 				: mode === 'land'
@@ -129,7 +132,7 @@
 		mode === 'claim' || mode === 'bigWin' || mode === 'tense' ? 'armBackPalm' : mode === 'land' && t < 900 ? 'armBackFist' : 'armBack',
 	);
 	const armFront = $derived<AngelPiece>(mode === 'land' && t < 900 ? 'armFrontFist' : 'armFront');
-	const armSway = $derived(mode === 'idle' ? 0 : 0.012 * Math.sin(clock * 1.3));
+	const armSway = $derived(mode === 'idle' ? 0.008 * Math.sin(clock * 0.8 + 1.2) : 0.012 * Math.sin(clock * 1.3));
 
 	const headTilt = $derived(
 		mode === 'land'
@@ -139,7 +142,7 @@
 				: mode === 'miss'
 					? -0.035 * Math.sin(Math.min(1, t / 1400) * Math.PI)
 					: mode === 'idle'
-						? 0
+						? 0.022 * Math.sin(clock * 0.55)
 						: 0.035 * Math.sin(clock * 0.9),
 	);
 

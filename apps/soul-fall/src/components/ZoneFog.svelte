@@ -18,7 +18,8 @@
 	// How it is built: Jessica's fog tiles (assets/fogtiles), one over every cell of the zone and a little
 	// past the board's sides: a swirl of cloud on each Heaven cell and the same swirls burnt ember-red on each Hell cell,
 	// each a bit bigger than its cell and turned at random so neighbours overlap with no seams, over a flat
-	// backing in the tiles' colour. It all sits still while the board rests. One small black-and-white
+	// backing in the tiles' colour. At rest it moves slowly (Jessica, 2026-12-10): Heaven's clouds drift and
+	// billow, Hell's smoke swirls (`drift` below). One small black-and-white
 	// picture of the board, drawn here in code, masks it: white = fog, black = open. Each cell's hole is a
 	// soft round blot a bit bigger than the cell, so neighbouring holes merge into one opening and the
 	// edges stay feathered instead of following the grid.
@@ -198,7 +199,7 @@
 		// Hell: the same swirls, burnt to ember-red smoke, so the two veils read as one set
 		hell: { rows: [EARTH_ROW, ROWS - 1] as const, back: 0x220e0b, tint: 0x7a4036 },
 	};
-	type Tile = { x: number; y: number; key: string; rotation: number; flip: number; tint: number };
+	type Tile = { x: number; y: number; key: string; rotation: number; flip: number; tint: number; phase: number; dir: number };
 	const tilesOf = (zone: keyof typeof ZONES): Tile[] => {
 		const z = ZONES[zone];
 		const out: Tile[] = [];
@@ -212,11 +213,39 @@
 					tint: z.tint,
 					rotation: Math.floor(seed(row + 5, c + 17) * 4) * (Math.PI / 2) + (r - 0.5) * 0.3,
 					flip: seed(c + 3, row + 9) < 0.5 ? -1 : 1,
+					phase: seed(c + 23, row + 41) * Math.PI * 2,
+					// neighbouring smoke tiles turn opposite ways, so it reads as eddies
+					dir: (row + c) % 2 ? 1 : -1,
 				});
 			}
 		return out;
 	};
 	const TILES = { heaven: tilesOf('heaven'), hell: tilesOf('hell') };
+
+	// --- the slow movement at rest ------------------------------------------------------------------
+	// Heaven: clouds drift sideways and back, rise and sink a little and swell, each on its own timing.
+	// Hell: smoke turns slowly back and forth (neighbours the other way) and wanders in small circles.
+	// Tiles overlap by 40%, so these small moves never open a gap (the backing fills behind anyway).
+	let now = $state(performance.now());
+	const drift = (t: Tile, which: keyof typeof ZONES) => {
+		const s = now / 1000;
+		if (which === 'heaven') {
+			const a = s * 0.11 + t.phase;
+			return {
+				x: t.x + Math.sin(a) * S * 0.09,
+				y: t.y + Math.sin(a * 0.7 + 1.3) * S * 0.035,
+				rotation: t.rotation + Math.sin(a * 0.5) * 0.05,
+				scale: 1 + Math.sin(s * 0.16 + t.phase * 1.7) * 0.05,
+			};
+		}
+		const a = s * 0.14 + t.phase;
+		return {
+			x: t.x + Math.cos(a) * S * 0.05,
+			y: t.y + Math.sin(a) * S * 0.05,
+			rotation: t.rotation + t.dir * Math.sin(s * 0.09 + t.phase) * 0.22,
+			scale: 1 + Math.sin(s * 0.2 + t.phase) * 0.03,
+		};
+	};
 
 	// --- the loop: ease each hole toward its cell's state, redraw the mask only when something moved ---
 	$effect(() => {
@@ -226,6 +255,7 @@
 			const dt = Math.min(100, t - last);
 			last = t;
 			clock = t;
+			now = t;
 			const snap = first || isSkipping();
 			const openMs = stateBet.isTurbo ? OPEN_TURBO_MS : OPEN_MS;
 			let moved = first;
@@ -269,14 +299,15 @@
 	<!-- a flat backing in the tiles' colour, so no gap between tiles ever shows through, then the tiles -->
 	<Rectangle x={x0} y={box.y} width={areaW} height={box.h} backgroundColor={ZONES[which].back} />
 	{#each TILES[which] as t}
+		{@const d = drift(t, which)}
 		<Sprite
 			key={t.key}
 			anchor={0.5}
-			x={t.x}
-			y={t.y}
-			width={S * TILE * t.flip}
-			height={S * TILE}
-			rotation={t.rotation}
+			x={d.x}
+			y={d.y}
+			width={S * TILE * t.flip * d.scale}
+			height={S * TILE * d.scale}
+			rotation={d.rotation}
 			tint={t.tint}
 		/>
 	{/each}
