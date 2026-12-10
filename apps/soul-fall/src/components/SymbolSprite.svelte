@@ -20,7 +20,7 @@
 	import { getSymbolInfo } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { isSkipping } from '../game/skip';
-	import { fxKindOf, fxLight, symbolScale, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
+	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
 	import { SPARKS, FEATHERS, emberAt } from '../game/particles';
 	import { soulSfx } from '../game/soulSfx';
 	import type { SymbolState } from '../game/types';
@@ -328,10 +328,16 @@
 			reset();
 			soulSfx('symbol_land', 0.55);
 			if (kind === 'smile') {
-				void burst(60);
-				flap.set(0.18, { duration: ms(110), easing: cubicOut }).then(() =>
-					flap.set(0, { duration: ms(240), easing: backOut }),
+				// the Angel / the Demon land with a move of their own: a hop, the light flares behind
+				// them, two wing beats and a quick grin
+				void burst(160, 0.6);
+				void beat();
+				lift.set(-0.1, { duration: ms(130), easing: cubicOut }).then(() =>
+					lift.set(0, { duration: ms(260), easing: backOut }),
 				);
+				smile.set(1, { duration: ms(120), easing: cubicOut })
+					.then(() => wait(380))
+					.then(() => smile.set(0, { duration: ms(260) }));
 			}
 			if (kind === 'scatter')
 				soulSwell
@@ -380,6 +386,7 @@
 	visible={shards.length === 0}
 >
 	<Container
+		y={symbolShiftY(symbol) * H}
 		scale={{
 			x: symbolScale(symbol) * scale.current * squashX.current,
 			y: symbolScale(symbol) * scale.current,

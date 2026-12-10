@@ -75,8 +75,20 @@ export const fxKindOf = (symbol: string): SymbolFxKind => {
  */
 export const symbolScale = (symbol: string): number => {
 	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 0.76;
-	if (symbol === 'H1' || symbol === 'H2') return 1.1;
+	if (symbol === 'H1') return 1.3;
+	if (symbol === 'H2') return 1.15;
 	return 1;
+};
+
+/**
+ * How far to shift a symbol up (negative) or down, in cells, so its painting sits in the middle of the
+ * cell. The Angel's and the Demon's busts are painted low on their canvas (measured from the art: the
+ * Angel's middle is at 68% of the way down, the Demon's at 62%), so they are lifted.
+ */
+export const symbolShiftY = (symbol: string): number => {
+	if (symbol === 'H1') return -(0.682 - 0.5) * symbolScale(symbol);
+	if (symbol === 'H2') return -(0.624 - 0.5) * symbolScale(symbol);
+	return 0;
 };
 
 /** the zone a symbol sits in, from its position on the board (board units, before any turn) */
