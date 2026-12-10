@@ -64,3 +64,4 @@ soul/hooks/post-checkout
 soul/hooks/post-commit
 soul/hooks/post-merge
 soul/hooks/pre-push
+apps/soul-fall/scripts/rtp_results.json
