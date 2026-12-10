@@ -275,9 +275,6 @@
 	scale={scale.current}
 	alpha={Math.min(1, (1 - glide.current) * 2.5)}
 >
-	{#if tier === 'big'}
-		<Circle anchor={0.5} diameter={D * 1.3} backgroundColor={0x7fc8ff} backgroundAlpha={0.25} />
-	{/if}
 	{#if isHole}
 		<Graphics draw={drawHole} />
 	{:else if hasArt}
