@@ -112,14 +112,6 @@
 	maskCanvas.height = maskH;
 	const mctx = maskCanvas.getContext('2d')!;
 	const maskTexture = PIXI.Texture.from(maskCanvas);
-	// the open area's shade: the same soft holes, white on black, so a dark veil sits only behind the
-	// open cells and the bright backdrop never competes with the symbols (Jessica, 2026-12-10)
-	const shadeCanvas = document.createElement('canvas');
-	shadeCanvas.width = maskW;
-	shadeCanvas.height = maskH;
-	const sctx = shadeCanvas.getContext('2d')!;
-	const shadeTexture = PIXI.Texture.from(shadeCanvas);
-	const SHADE_ALPHA = 0.5;
 
 	// how open each cell's hole is, 0..1, eased toward the cell's state
 	const openness = Array.from({ length: COLS }, () => new Float32Array(ROWS));
@@ -170,10 +162,7 @@
 		fade(maskW, 0, maskW - side, 0);
 		fade(0, 0, 0, end);
 		fade(0, maskH, 0, maskH - end);
-		// a soft hole per open cell (in the shade: the same holes, white on black)
-		sctx.globalCompositeOperation = 'source-over';
-		sctx.fillStyle = '#000';
-		sctx.fillRect(0, 0, maskW, maskH);
+		// a soft hole per open cell
 		for (let reel = 0; reel < COLS; reel++) {
 			for (let row = 0; row < ROWS; row++) {
 				const o = openness[reel][row];
@@ -188,24 +177,18 @@
 				const r0 = Math.min(r1 * 0.99, HOLE_SOLID * PX * jitter * e * (1 + b * 0.8));
 				// a smooth falloff from the clear middle to the fog, so the opening has no edge
 				const peak = Math.min(1, e * 1.4);
-				for (const [ctx, rgb] of [
-					[mctx, '0,0,0'],
-					[sctx, '255,255,255'],
-				] as const) {
-					const g = ctx.createRadialGradient(cx, cy, Math.max(0, r0), cx, cy, r1);
-					for (let i = 0; i <= 6; i++) {
-						const t = i / 6;
-						g.addColorStop(t, `rgba(${rgb},${peak * (1 - t * t * (3 - 2 * t))})`);
-					}
-					ctx.fillStyle = g;
-					ctx.beginPath();
-					ctx.arc(cx, cy, r1, 0, Math.PI * 2);
-					ctx.fill();
+				const g = mctx.createRadialGradient(cx, cy, Math.max(0, r0), cx, cy, r1);
+				for (let i = 0; i <= 6; i++) {
+					const t = i / 6;
+					g.addColorStop(t, `rgba(0,0,0,${peak * (1 - t * t * (3 - 2 * t))})`);
 				}
+				mctx.fillStyle = g;
+				mctx.beginPath();
+				mctx.arc(cx, cy, r1, 0, Math.PI * 2);
+				mctx.fill();
 			}
 		}
 		maskTexture.source.update();
-		shadeTexture.source.update();
 	};
 
 	// --- the tiles ----------------------------------------------------------------------------------
@@ -373,12 +356,7 @@
 	{/each}
 {/snippet}
 
-<!-- the dark shade behind the open cells, under the fog's soft edges -->
-<Container>
-	<Rectangle x={x0} y={0} width={areaW} height={areaH} backgroundColor={0x06040b} backgroundAlpha={SHADE_ALPHA} />
-	<BaseSprite texture={shadeTexture} x={x0} y={0} width={areaW} height={areaH} isMask />
-</Container>
-
+<!-- no dark shade behind the open cells: it washed out the symbols (Jessica, 2026-12-10) -->
 <!-- see-through, so the background painting shows behind the board and the characters stand in it -->
 <Container alpha={FOG_ALPHA}>
 	<Container>
