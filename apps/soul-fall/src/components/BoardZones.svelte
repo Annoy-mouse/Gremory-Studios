@@ -305,7 +305,6 @@
 	});
 
 	const lineX = $derived(((now % LINE_PERIOD_MS) / LINE_PERIOD_MS) * (width + S) - S);
-	const rimAlpha = $derived(0.65 + 0.35 * Math.sin(now / 400));
 	// a soul wisp: a soft flame, round at the bottom, its tip flickering upward
 	// On the portal board (wide screens) the camera turns the board a quarter turn, so "up on screen" is
 	// +x in board space: the wisp is drawn turned to match, so its tip still flickers upward on screen.
@@ -506,17 +505,5 @@
 		/>
 	{/if}
 
-	{#if context.stateGameDerived.isFullGrid()}
-		<Rectangle
-			x={-4}
-			y={-4}
-			width={width + 8}
-			height={height + 8}
-			borderRadius={10}
-			backgroundAlpha={0}
-			borderColor={0xffd54a}
-			borderWidth={4}
-			borderAlpha={rimAlpha}
-		/>
-	{/if}
+	<!-- no gold rim round the full grid (Jessica, 2026-12-09) -->
 </Container>
