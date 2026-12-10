@@ -1,13 +1,14 @@
-"""Reshape the Demon's body piece: a little fuller at the chest, a little narrower at the waist.
+"""Reshape the Demon: a little fuller at the chest, a little narrower at the waist.
 
-Input:  art/demon/body_painted.webp, the body as painted (a copy of build_demon.py's output).
-Output: src/assets/demon/body.webp, the same size and place on the rig, smoothly warped.
+Inputs (the paintings as they were) -> outputs (the same size, smoothly warped):
+  art/demon/body_painted.webp        -> src/assets/demon/body.webp            (the rig's body piece)
+  art/demon/demon_whip_painted.png   -> src/assets/characters/demon_whip.png  (River Styx, with the whip)
 
 Two soft warps, each fading to nothing away from its centre, so the armour's lines bend rather than
 break and the edges of the piece never move:
-  CHEST  each side swells outward from its centre by up to CHEST_GROW (0.12 = 12% bigger at the middle)
-  WAIST  the torso narrows toward the middle line by up to WAIST_PINCH (0.10 = 10% narrower at WAIST_Y)
-Positions are in pixels on the body piece (372 x 807). Set both amounts to 0 to get the painting back.
+  chest  each side swells outward from its centre by up to chest_grow (0.12 = 12% bigger at the middle)
+  waist  the torso narrows toward the middle line by up to waist_pinch (0.10 = 10% narrower at waist_y)
+Set both amounts to 0 (in TARGETS below) to get a painting back.
 
 Run from apps/soul-fall:  python art/demon/shape_body.py
 (If build_demon.py is run again, copy its new body.webp to art/demon/body_painted.webp, then run this.)
@@ -18,13 +19,22 @@ import numpy as np
 from PIL import Image
 
 APP = Path(__file__).resolve().parents[2]
-CHEST = [(152, 110), (220, 110)]  # the middle of each side of her chest
-CHEST_R = 50                      # how far the swell reaches (pixels)
-CHEST_GROW = 0.12
-MID_X = 186                       # her middle line
-WAIST_Y = 215                     # the narrowest point of her waist
-WAIST_SPREAD = 48                 # how far up and down the pinch reaches (pixels)
-WAIST_PINCH = 0.10
+
+# Positions are in pixels on each picture. `waist_reach`: how far either side of the middle line the
+# pinch reaches (pixels), so a whole-figure picture's wings and hair stay put.
+TARGETS = [
+    {   # the rig's body piece (372 x 807): beside the board, the big win, the cover
+        'src': 'art/demon/body_painted.webp', 'out': 'src/assets/demon/body.webp',
+        'chest': [(152, 110), (220, 110)], 'chest_r': 50, 'chest_grow': 0.12,
+        'mid_x': 186, 'waist_y': 215, 'waist_spread': 48, 'waist_pinch': 0.10, 'waist_reach': 1e9,
+    },
+    {   # the Demon with her whip (918 x 1200), River Styx (DemonWhip.svelte); her hand on her hip
+        # follows her waist in
+        'src': 'art/demon/demon_whip_painted.png', 'out': 'src/assets/characters/demon_whip.png',
+        'chest': [(418, 418), (502, 418)], 'chest_r': 52, 'chest_grow': 0.12,
+        'mid_x': 460, 'waist_y': 540, 'waist_spread': 50, 'waist_pinch': 0.10, 'waist_reach': 170,
+    },
+]
 
 
 def bilinear(img: np.ndarray, sx: np.ndarray, sy: np.ndarray) -> np.ndarray:
@@ -38,8 +48,8 @@ def bilinear(img: np.ndarray, sx: np.ndarray, sy: np.ndarray) -> np.ndarray:
     return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
 
 
-def main():
-    src = Image.open(APP / 'art/demon/body_painted.webp').convert('RGBA')
+def shape(t: dict):
+    src = Image.open(APP / t['src']).convert('RGBA')
     # premultiply so the warped edges don't pick up dark fringes from transparent pixels
     img = np.array(src).astype(np.float32)
     img[..., :3] *= img[..., 3:4] / 255
@@ -48,23 +58,33 @@ def main():
     sx, sy = x.copy(), y.copy()
 
     # waist: each output pixel reads from further out, so the torso draws in toward the middle line
-    k = WAIST_PINCH * np.exp(-((y - WAIST_Y) / WAIST_SPREAD) ** 2)
-    sx = MID_X + (sx - MID_X) / (1 - k)
+    k = t['waist_pinch'] * np.exp(-((y - t['waist_y']) / t['waist_spread']) ** 2)
+    k *= np.exp(-((x - t['mid_x']) / t['waist_reach']) ** 4)
+    sx = t['mid_x'] + (sx - t['mid_x']) / (1 - k)
 
     # chest: each output pixel near a centre reads from closer in, so that side swells
-    for cx, cy in CHEST:
+    R2 = t['chest_r'] ** 2
+    for cx, cy in t['chest']:
         dx, dy = sx - cx, sy - cy
-        g = CHEST_GROW * np.exp(-(dx * dx + dy * dy) / (CHEST_R * CHEST_R))
+        g = t['chest_grow'] * np.exp(-(dx * dx + dy * dy) / R2)
         sx = cx + dx / (1 + g)
         sy = cy + dy / (1 + g)
 
     out = bilinear(img, sx, sy)
     a = out[..., 3:4]
     out[..., :3] = np.where(a > 0, out[..., :3] * 255 / np.maximum(a, 1e-3), 0)
-    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(
-        APP / 'src/assets/demon/body.webp', quality=88, alpha_quality=100, method=6
-    )
-    print('src/assets/demon/body.webp', (w, h))
+    res = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    dst = APP / t['out']
+    if dst.suffix == '.webp':
+        res.save(dst, quality=88, alpha_quality=100, method=6)
+    else:
+        res.save(dst, optimize=True)
+    print(t['out'], (w, h))
+
+
+def main():
+    for t in TARGETS:
+        shape(t)
 
 
 if __name__ == '__main__':
