@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	/** how far (in cells) the veil and the pictures under it fade out at the board's far ends (the top of
 	 * Heaven, the bottom of Hell), so neither ends in a hard line against the background */
-	export const VEIL_END_FADE = 1.6;
+	export const VEIL_END_FADE = 3;
 </script>
 
 <script lang="ts">
@@ -48,14 +48,15 @@
 	const OPEN_MS = 480; // a hole burns open
 	const OPEN_TURBO_MS = 200;
 	const CLOSE_MS = 1400; // the veil rolls back in (slower: it should feel like weather, not a reset)
-	const HOLE_SOLID = 0.6; // fully clear out to this far from the cell's middle (in cells)
-	const HOLE_SOFT = 0.9; // ...fading back to fog by here: open neighbours merge, corners stay round
-	const SIDE = 1.2; // the veil reaches this far past the board's sides (in cells), fading out
+	const HOLE_SOLID = 0.5; // fully clear out to this far from the cell's middle (in cells)
+	const HOLE_SOFT = 1.3; // ...fading back to fog by here: open neighbours merge, corners stay round
+	const SIDE = 2.4; // the veil reaches this far past the board's sides (in cells), fading out
 	const PX = 24; // mask pixels per cell: the mask is stretched smooth, so it needs few
 	const BLAST_MS = 520; // a hole punches out past its size, then settles back to its edge
 	const BLAST_GUST_MS = 800;
 	const BLAST = 0.28; // how far past its size a hole punches (a share of its radius)
 	const BLAST_GUST = 0.5;
+	const FOG_ALPHA = 0.8; // how solid the veil is: the background painting shows through the rest
 
 	// --- the area the veil covers, in board space (cells left to right = reels, top to bottom = rows) ---
 	const x0 = getSymbolX(0) - S / 2 - SIDE * S;
@@ -80,6 +81,24 @@
 		grad.addColorStop(ramp * 0.5, '#808080');
 		grad.addColorStop(ramp, '#fff');
 		grad.addColorStop(1, '#fff');
+		g.fillStyle = grad;
+		g.fillRect(0, 0, 2, 64);
+		return PIXI.Texture.from(c);
+	})();
+
+	// ...and Heaven's clouds fade out across the same rows, so with the veil see-through the two never
+	// meet in a line (Heaven's box would otherwise end abruptly inside Hell's smoke)
+	const heavenFade = (() => {
+		const c = document.createElement('canvas');
+		c.width = 2;
+		c.height = 64;
+		const g = c.getContext('2d')!;
+		const start = 1 - (BLEND * 2 * S) / heavenBox.h;
+		const grad = g.createLinearGradient(0, 0, 0, 64);
+		grad.addColorStop(0, '#fff');
+		grad.addColorStop(start, '#fff');
+		grad.addColorStop(start + (1 - start) * 0.5, '#808080');
+		grad.addColorStop(1, '#000');
 		g.fillStyle = grad;
 		g.fillRect(0, 0, 2, 64);
 		return PIXI.Texture.from(c);
@@ -124,10 +143,11 @@
 		// (an eased fade: a straight one still reads as an edge)
 		const fade = (x0: number, y0: number, x1: number, y1: number) => {
 			const g = mctx.createLinearGradient(x0, y0, x1, y1);
-			g.addColorStop(0, 'rgba(0,0,0,1)');
-			g.addColorStop(0.4, 'rgba(0,0,0,0.55)');
-			g.addColorStop(0.75, 'rgba(0,0,0,0.15)');
-			g.addColorStop(1, 'rgba(0,0,0,0)');
+			// a smoothstep: no visible start or end to the fade
+			for (let i = 0; i <= 8; i++) {
+				const t = i / 8;
+				g.addColorStop(t, `rgba(0,0,0,${1 - t * t * (3 - 2 * t)})`);
+			}
 			mctx.fillStyle = g;
 			mctx.fillRect(
 				Math.min(x0, x1),
@@ -156,8 +176,12 @@
 				const r1 = HOLE_SOFT * PX * jitter * (0.35 + 0.65 * e) * (1 + b);
 				const r0 = Math.min(r1 * 0.99, HOLE_SOLID * PX * jitter * e * (1 + b * 0.8));
 				const g = mctx.createRadialGradient(cx, cy, Math.max(0, r0), cx, cy, r1);
-				g.addColorStop(0, `rgba(0,0,0,${Math.min(1, e * 1.4)})`);
-				g.addColorStop(1, 'rgba(0,0,0,0)');
+				// a smooth falloff from the clear middle to the fog, so the opening has no edge
+				const peak = Math.min(1, e * 1.4);
+				for (let i = 0; i <= 6; i++) {
+					const t = i / 6;
+					g.addColorStop(t, `rgba(0,0,0,${peak * (1 - t * t * (3 - 2 * t))})`);
+				}
 				mctx.fillStyle = g;
 				mctx.beginPath();
 				mctx.arc(cx, cy, r1, 0, Math.PI * 2);
@@ -179,7 +203,7 @@
 		const z = ZONES[zone];
 		const out: Tile[] = [];
 		for (let row = z.rows[0]; row <= z.rows[1]; row++)
-			for (let c = -1; c <= OPEN_COLS; c++) {
+			for (let c = -Math.ceil(SIDE); c < OPEN_COLS + Math.ceil(SIDE); c++) {
 				const r = seed(c + 11, row + (zone === 'hell' ? 31 : 0));
 				out.push({
 					x: x0 + (SIDE + c + 0.5) * S,
@@ -258,8 +282,12 @@
 	{/each}
 {/snippet}
 
-<Container>
-	{@render zone(heavenBox, 'heaven')}
+<!-- see-through, so the background painting shows behind the board and the characters stand in it -->
+<Container alpha={FOG_ALPHA}>
+	<Container>
+		{@render zone(heavenBox, 'heaven')}
+		<BaseSprite texture={heavenFade} x={x0} y={heavenBox.y} width={areaW} height={heavenBox.h} isMask />
+	</Container>
 	<Container>
 		{@render zone(hellBox, 'hell')}
 		<!-- Hell's smoke fades in across the Earth row; below that it is solid -->
