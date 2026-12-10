@@ -14,8 +14,7 @@
 	//   2 Scatters down (stateGame.anticipation >= 2): both go tense - rise on raised, quivering wings,
 	//     a soul / hellfire ready in hand, eyes kindling, leaning in toward the board
 	//   the spin ends on two (nearMiss): the Angel's wings drop and he sighs, the Demon laughs
-	//   a cascade multiplier of x3+: both shout; a wild's multiplier: its side's character cheers;
-	//     a big win: both strike their big-win pose
+	//   wins: they stay still; wins are the board's moment, not theirs (characterCheer is ignored)
 	//   in a feature they stay out (they step aside only while the feature's intro scene plays, which
 	//   has its own Angel and Demon); in River Styx the Demon is her whip-holding self (DemonWhip)
 	// Drawn after the board (Game.svelte), in front of its fog, which otherwise washes over them. They
@@ -60,27 +59,17 @@
 	$effect(() => {
 		if (level < 2) settled = false; // a new deal
 	});
-	// cheers: each side's own until-time, so one can cheer while the other stays put
-	let cheer = $state({ angel: 0, demon: 0, big: false });
 	context.eventEmitter.subscribeOnMount({
 		nearMiss: () => {
 			settled = true;
 			missUntil = performance.now() + 1500;
 		},
-		characterCheer: (e) => {
-			const until = performance.now() + (e.big ? 2600 : 1150);
-			cheer = {
-				angel: e.who === 'demon' ? cheer.angel : until,
-				demon: e.who === 'angel' ? cheer.demon : until,
-				big: !!e.big,
-			};
-		},
 	});
 	const base = $derived<AngelMode & DemonMode>(
 		now < missUntil ? 'miss' : level >= 2 && !settled ? 'tense' : 'idle',
 	);
-	const angelMode = $derived<AngelMode>(now < cheer.angel ? (cheer.big ? 'bigWin' : 'land') : base);
-	const demonMode = $derived<DemonMode>(now < cheer.demon ? (cheer.big ? 'bigWin' : 'land') : base);
+	const angelMode = $derived<AngelMode>(base);
+	const demonMode = $derived<DemonMode>(base);
 
 	const fade = new Tween(1, { duration: 400 });
 	$effect(() => {
