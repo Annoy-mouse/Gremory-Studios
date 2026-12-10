@@ -77,6 +77,9 @@ export const symbolScale = (symbol: string): number => {
 	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 0.76;
 	if (symbol === 'H1') return 1.3;
 	if (symbol === 'H2') return 1.15;
+	// the books and the Scatter fill their whole canvas; drawn smaller to match the rest
+	if (symbol === 'L1' || symbol === 'L2') return 0.76;
+	if (symbol === 'S') return 0.84;
 	return 1;
 };
 
