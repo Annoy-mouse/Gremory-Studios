@@ -90,7 +90,7 @@
 		return () => cancelAnimationFrame(raf);
 	});
 
-	const fontSize = $derived(shown >= 10 ? VW * 0.5 : VW * 0.7);
+	const fontSize = $derived(shown >= 10 ? VW * 0.3 : VW * 0.4); // (the vial is drawn big: VIAL_SCALE)
 	const crumble = (n: number) => {
 		const w = fontSize * (shown >= 10 ? 1.1 : 0.6);
 		grains = [
