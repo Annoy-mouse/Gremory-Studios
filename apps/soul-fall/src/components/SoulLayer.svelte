@@ -74,17 +74,8 @@
 	const ease = (t: number) => t * t * (3 - 2 * t);
 
 	context.eventEmitter.subscribeOnMount({
-		soulCallout: (e) => {
-			callouts = [
-				...callouts,
-				{
-					id: nextId++,
-					position: e.position,
-					text: e.text,
-					color: e.color,
-					big: !!e.big,
-					start: performance.now(),
-				},
+		// no words over the board ("+3 CELLS", "+2 SPINS"...): Jessica, 2026-12-09
+		soulCallout: () => {},
 			];
 		},
 		soulCollect: (e) => {
