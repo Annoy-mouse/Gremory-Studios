@@ -195,11 +195,21 @@
 	// --- the tiles ----------------------------------------------------------------------------------
 	const TILE = 1.4; // a tile's size, in cells: overlapping its neighbours on every side
 	const ZONES = {
-		heaven: { rows: [0, EARTH_ROW] as const, back: 0xb8b3cf, tint: 0xffffff },
+		heaven: { rows: [0, EARTH_ROW] as const, back: 0xc9bfdc, tint: 0xffffff },
 		// Hell: the same swirls, burnt to ember-red smoke, so the two veils read as one set
 		hell: { rows: [EARTH_ROW, ROWS - 1] as const, back: 0x220e0b, tint: 0x7a4036 },
 	};
-	type Tile = { x: number; y: number; key: string; rotation: number; flip: number; tint: number; phase: number; dir: number };
+	type Tile = {
+		x: number;
+		y: number;
+		key: string;
+		rotation: number;
+		flip: number;
+		tint: number;
+		phase: number;
+		dir: number;
+		size?: number; // in cells (default TILE)
+	};
 	const tilesOf = (zone: keyof typeof ZONES): Tile[] => {
 		const z = ZONES[zone];
 		const out: Tile[] = [];
@@ -220,7 +230,33 @@
 			}
 		return out;
 	};
-	const TILES = { heaven: tilesOf('heaven'), hell: tilesOf('hell') };
+	// Heaven is a bank of Jessica's cloud puffs (fogtile.puff.*, heaven_puff_1..5), not the swirl tiles
+	// (Jessica, 2026-12-10): two layers, two puffs per cell each, upright (only mirrored), the back layer
+	// bigger and cooler so the bank has depth. Lower puffs are drawn in front of higher ones. On a wide
+	// screen the board is turned a quarter, so each puff is turned back to stay upright on screen.
+	const cloudsOf = (): Tile[] => {
+		const z = ZONES.heaven;
+		const out: (Tile & { layer: number })[] = [];
+		for (let layer = 0; layer < 2; layer++)
+			for (let row = z.rows[0]; row <= z.rows[1]; row++)
+				for (let c = -Math.ceil(SIDE) - 1; c < OPEN_COLS + Math.ceil(SIDE) + 1; c += 1.5) {
+					const r = (i: number) => seed(Math.round(c * 2) * 7 + i + layer * 101, row * 5 + i * 13 + 57);
+					out.push({
+						layer,
+						x: x0 + (SIDE + c + 0.5 + (layer ? 0.75 : 0) + (r(1) - 0.5) * 0.5) * S,
+						y: (row + 0.5 + (r(2) - 0.5) * 0.4) * S,
+						key: `fogtile.puff.${Math.floor(r(3) * 5) % 5}`,
+						tint: layer === 0 ? 0xd9d2f2 : 0xfff8f0,
+						rotation: (r(4) - 0.5) * 0.08,
+						flip: r(5) < 0.5 ? -1 : 1,
+						phase: r(6) * Math.PI * 2,
+						dir: 1,
+						size: layer === 0 ? 3.6 + r(7) * 0.8 : 3.0 + r(7) * 0.8,
+					});
+				}
+		return out.sort((a, b) => a.layer - b.layer || a.y - b.y);
+	};
+	const TILES = { heaven: cloudsOf(), hell: tilesOf('hell') };
 
 	// --- the slow movement at rest ------------------------------------------------------------------
 	// Heaven: clouds drift sideways and back, rise and sink a little and swell, each on its own timing.
@@ -305,9 +341,9 @@
 			anchor={0.5}
 			x={d.x}
 			y={d.y}
-			width={S * TILE * t.flip * d.scale}
-			height={S * TILE * d.scale}
-			rotation={d.rotation}
+			width={S * (t.size ?? TILE) * t.flip * d.scale}
+			height={S * (t.size ?? TILE) * d.scale}
+			rotation={d.rotation + (which === 'heaven' ? context.stateGameDerived.uprightTurn() : 0)}
 			tint={t.tint}
 		/>
 	{/each}
