@@ -68,6 +68,17 @@ export const fxKindOf = (symbol: string): SymbolFxKind => {
 	return 'plain';
 };
 
+/**
+ * How big each symbol is drawn in its cell (1 = the full cell). The royals are painted solid to the
+ * edges of their canvas, so at full size they look much bigger than the rest; the Angel and the Demon
+ * are busts with empty space above them, so they are drawn a little bigger.
+ */
+export const symbolScale = (symbol: string): number => {
+	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 0.76;
+	if (symbol === 'H1' || symbol === 'H2') return 1.1;
+	return 1;
+};
+
 /** the zone a symbol sits in, from its position on the board (board units, before any turn) */
 export const zoneAt = (y: number | undefined): Zone | undefined =>
 	y === undefined ? undefined : zoneOf(Math.max(0, Math.floor(y / SYMBOL_SIZE)));

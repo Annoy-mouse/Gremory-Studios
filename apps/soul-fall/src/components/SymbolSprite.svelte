@@ -20,7 +20,7 @@
 	import { getSymbolInfo } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { isSkipping } from '../game/skip';
-	import { fxKindOf, fxLight, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
+	import { fxKindOf, fxLight, symbolScale, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
 	import { SPARKS, FEATHERS, emberAt } from '../game/particles';
 	import { soulSfx } from '../game/soulSfx';
 	import type { SymbolState } from '../game/types';
@@ -86,8 +86,8 @@
 		if (!base || base === PIXI.Texture.EMPTY || !base.source) return [];
 		const N = 3;
 		const f = base.frame;
-		const SW = W * faceSize;
-		const SH = H * faceSize;
+		const SW = W * faceSize * symbolScale(symbol);
+		const SH = H * faceSize * symbolScale(symbol);
 		const out: Shard[] = [];
 		for (let i = 0; i < N; i++)
 			for (let j = 0; j < N; j++) {
@@ -379,7 +379,12 @@
 	rotation={tilt.current}
 	visible={shards.length === 0}
 >
-	<Container scale={{ x: scale.current * squashX.current, y: scale.current }}>
+	<Container
+		scale={{
+			x: symbolScale(symbol) * scale.current * squashX.current,
+			y: symbolScale(symbol) * scale.current,
+		}}
+	>
 		{#if kind === 'smile'}
 			<!-- the Angel / the Demon in parts: wings behind (they beat from the shoulder), the bust, the grin -->
 			{@const roots = WING_ROOTS[symbol as 'H1' | 'H2']}
