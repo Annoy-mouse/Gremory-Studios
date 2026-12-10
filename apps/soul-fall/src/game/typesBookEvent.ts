@@ -29,7 +29,12 @@ type ScatterSplit = {
 type BookEventMysterySelection = {
 	index: number;
 	type: 'mystery_selection';
-	selectedBranch: 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
+	// math rev 6: the card drawn. "five" / "five_judgement" open Pearly Gates or River Styx, as the
+	// Scatters' sides decide (the round's freegame_trigger says which); Judgement is certain on the latter
+	selectedBranch: 'earth_bound' | 'soul_link' | 'soul_tied' | 'five' | 'five_judgement' | 'six_to_heaven';
+	tier?: number; // the price paid: 125, 250 or 500
+	card?: string;
+	judgement?: boolean;
 };
 
 type BookEventReveal = {

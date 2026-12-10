@@ -154,6 +154,8 @@ const choiceArt = {
 	'choice.front.pearly_gates': choiceFile('front_pearly_gates'), // Angelic Blessing
 	'choice.front.river_styx': choiceFile('front_river_styx'), // Demonic Rage
 	'choice.front.six_to_heaven': choiceFile('front_six_to_heaven'), // Celestial Ascension
+	'choice.front.soul_link': choiceFile('front_soul_link'), // the altar: the book and two linked souls
+	'choice.front.soul_tied': choiceFile('front_soul_tied'), // the altar: four souls on a ring of light
 	'choice.outline.plain': choiceFile('card_outline_plain'),
 	'choice.outline.gold': choiceFile('card_outline_gold'),
 	'choice.outline.rainbow': choiceFile('card_outline_rainbow'),

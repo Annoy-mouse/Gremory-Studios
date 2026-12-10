@@ -1,4 +1,12 @@
 <script lang="ts" module>
+	/** the face a Soul's Choice card turns over to (a "five" card shows the feature its Scatters open) */
+	export type SoulsChoiceFace =
+		| 'earth_bound'
+		| 'soul_link'
+		| 'soul_tied'
+		| 'pearly_gates'
+		| 'river_styx'
+		| 'six_to_heaven';
 	import type { FeatureName } from '../game/soulFeature';
 
 	type Split = { heaven: number; hell: number };
@@ -29,7 +37,9 @@
 		// Soul's Choice: the mystery card, before the spin
 		| {
 				type: 'soulsChoice';
-				branch: 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
+				branch: SoulsChoiceFace;
+				/** a "five Scatters with Judgement" card: the scales badge shows on its face */
+				judgement?: boolean;
 		  }
 		// Judgement (math rev 5): the scales weigh Heaven against Hell on a feature's last spin
 		| {
@@ -47,14 +57,17 @@
 	//
 	// Soul's Choice (the reveal, no wording): a mystery card appears, then
 	//   earth_bound                -> the card sinks to Earth (Earth Bound: the Earth row only);
-	//   pearly_gates / river_styx  -> the scales appear, souls land on the pans, the heavier side wins;
+	//   soul_link / soul_tied      -> the card turns over to its altar picture and bursts into the feature;
+	//   pearly_gates / river_styx  -> (a "five Scatters" card, by the side its Scatters open) the scales
+	//                                 appear, souls land on the pans, the heavier side wins; a Judgement card
+	//                                 carries the scales badge on its face;
 	//   six_to_heaven              -> the pans fill evenly, the scales hold level, then split in half.
 	// A 5-Scatter tie-break in a feature plays the same scales before its title.
 	// PLACEHOLDER LOOK: dark veil, gold text and code-drawn shapes until the art exists.
 	import { TITLE_FONT, TEXT_FONT } from '../game/fonts';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import { Container, Rectangle, Sprite, Text } from 'pixi-svelte';
+	import { Container, Graphics, Rectangle, Sprite, Text } from 'pixi-svelte';
 	import { OnHotkey } from 'components-shared';
 	import { MainContainer, OnPressFullScreen } from 'components-layout';
 	import { isSkipping, requestSkip } from '../game/skip';
@@ -114,7 +127,7 @@
 				demon?: boolean; // Hell's feature: the Demon holds up hellfire on the other side
 		  }
 		| { kind: 'end'; prisms: number[]; capped: boolean }
-		| { kind: 'card'; fading?: boolean; branch: SoulsChoiceBranch }
+		| { kind: 'card'; fading?: boolean; branch: SoulsChoiceBranch; judgement?: boolean }
 		| { kind: 'scales'; outcome: 'heaven' | 'hell' | 'split' };
 	let panel = $state<Panel | undefined>();
 	const alpha = new Tween(0, { duration: 220 });
@@ -173,13 +186,13 @@
 	const cardAlpha = new Tween(1, { duration: 250 });
 	const reveal = new Tween(0, { duration: 260, easing: cubicOut });
 	const flip = new Tween(0, { duration: 0 }); // 0 = back up, 1 = turned over
-	type SoulsChoiceBranch = 'earth_bound' | 'pearly_gates' | 'river_styx' | 'six_to_heaven';
-	const showCard = async (branch: SoulsChoiceBranch) => {
+	type SoulsChoiceBranch = SoulsChoiceFace;
+	const showCard = async (branch: SoulsChoiceBranch, judgement = false) => {
 		cardScale.set(0.6, { duration: 0 });
 		cardAlpha.set(1, { duration: 0 });
 		reveal.set(0, { duration: 0 });
 		flip.set(0, { duration: 0 });
-		panel = { kind: 'card', branch };
+		panel = { kind: 'card', branch, judgement };
 		soulSfx('card_flip');
 		alpha.set(1);
 		await cardScale.set(1);
@@ -196,7 +209,7 @@
 
 	context.eventEmitter.subscribeOnMount({
 		soulsChoice: async (e) => {
-			await showCard(e.branch);
+			await showCard(e.branch, e.judgement);
 			if (e.branch === 'earth_bound') {
 				// the miss: the card sinks down to Earth and is gone; Earth Bound's intro follows
 				cardAlpha.set(0, { duration: turbo() ? 250 : 600 });
@@ -204,9 +217,13 @@
 				await hide();
 				return;
 			}
-			// the card bursts into light, then the souls are weighed
+			// the card bursts into light, then the souls are weighed (Soul Link and Soul Tied go straight in)
 			cardAlpha.set(0, { duration: 200 });
 			await cardScale.set(1.6, { duration: 200 });
+			if (e.branch === 'soul_link' || e.branch === 'soul_tied') {
+				await hide();
+				return;
+			}
 			await weigh(
 				e.branch === 'pearly_gates' ? 'heaven' : e.branch === 'river_styx' ? 'hell' : 'split',
 			);
@@ -380,7 +397,7 @@
 						tint={b === 'river_styx' && r > 0 ? 0xff6a3a : 0xffffff}
 						blendMode="add"
 					/>
-					{#if r > 0.01 && (b === 'pearly_gates' || b === 'six_to_heaven')}
+					{#if r > 0.01 && b !== 'river_styx' && b !== 'earth_bound'}
 						<Sprite
 							key={b === 'six_to_heaven' ? 'choice.outline.rainbow' : 'choice.outline.gold'}
 							anchor={0.5}
@@ -398,6 +415,25 @@
 						width={CW * Math.max(0.02, Math.abs(Math.cos(Math.PI * f)))}
 						height={CH * (1 + 0.06 * Math.sin(Math.PI * f))}
 					/>
+					{#if panel.judgement && r > 0.01}
+						<!-- the Judgement badge: a gold balance on a dark seal, on the card's nameplate -->
+						<Graphics
+							y={CH * 0.395}
+							alpha={r}
+							draw={(g) => {
+								const s = CW * 0.13;
+								g.circle(0, 0, s).fill({ color: 0x1a1020, alpha: 0.92 }).stroke({ color: 0xe9c46a, width: s * 0.12 });
+								g.moveTo(0, -s * 0.62).lineTo(0, s * 0.5).stroke({ color: 0xf5e3a3, width: s * 0.1 });
+								g.moveTo(-s * 0.6, -s * 0.38).lineTo(s * 0.6, -s * 0.38).stroke({ color: 0xf5e3a3, width: s * 0.1 });
+								g.moveTo(-s * 0.32, s * 0.5).lineTo(s * 0.32, s * 0.5).stroke({ color: 0xf5e3a3, width: s * 0.1 });
+								for (const x of [-s * 0.6, s * 0.6]) {
+									g.moveTo(x, -s * 0.38).lineTo(x - s * 0.22, s * 0.12).lineTo(x + s * 0.22, s * 0.12).closePath()
+										.stroke({ color: 0xf5e3a3, width: s * 0.06 });
+									g.arc(x, s * 0.12, s * 0.24, 0, Math.PI).fill({ color: 0xe9c46a });
+								}
+							}}
+						/>
+					{/if}
 				</Container>
 			{:else if panel.kind === 'scales'}
 				{#key panel}

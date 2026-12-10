@@ -716,8 +716,25 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 	},
 
-	mystery_selection: async (bookEvent: BookEventOfType<'mystery_selection'>) => {
-		await eventEmitter.broadcastAsync({ type: 'soulsChoice', branch: bookEvent.selectedBranch });
+	mystery_selection: async (
+		bookEvent: BookEventOfType<'mystery_selection'>,
+		{ bookEvents }: BookEventContext,
+	) => {
+		// the card's face: a "five" card shows the feature its Scatters open
+		const b = bookEvent.selectedBranch;
+		const trigger = bookEvents.find((e) => e.type === 'freegame_trigger');
+		const opens = trigger?.type === 'freegame_trigger' ? trigger.feature : undefined;
+		const face =
+			b === 'five' || b === 'five_judgement'
+				? opens === 'RIVER_STYX'
+					? 'river_styx'
+					: 'pearly_gates'
+				: b;
+		await eventEmitter.broadcastAsync({
+			type: 'soulsChoice',
+			branch: face,
+			judgement: b === 'five_judgement',
+		});
 	},
 
 	// Resuming a round: rebuild the board as it stood (no animation), then carry on.
