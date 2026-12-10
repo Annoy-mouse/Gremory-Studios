@@ -408,23 +408,9 @@
 						my = cy(f.row);
 					const zone = zoneOf(f.row);
 					switch (f.kind) {
-						case 'cluster': {
-							// the board cracks open: jagged lines out from the middle, then a flash
-							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: CRACK[zone], alpha: 0.7 * fade });
-							const reach = S * 0.55 * Math.min(1, t * 3);
-							for (let i = 0; i < 4; i++) {
-								const a = seed(f.reel, f.row, i + 2) * Math.PI * 2;
-								const kink = (seed(f.reel, f.row, i + 9) - 0.5) * 0.9;
-								g.moveTo(mx, my)
-									.lineTo(
-										mx + Math.cos(a + kink) * reach * 0.5,
-										my + Math.sin(a + kink) * reach * 0.5,
-									)
-									.lineTo(mx + Math.cos(a) * reach, my + Math.sin(a) * reach)
-									.stroke({ color: 0xffffff, alpha: fade, width: 2 });
-							}
+						case 'cluster':
+							// no yellow square or crack lines per cell (Jessica, 2026-12-10): the fog opening is the effect
 							break;
-						}
 						case 'blue': {
 							// the cell lights blue (no beam from the Blue Soul: Jessica, 2026-12-09)
 							if (t > 0.4)
