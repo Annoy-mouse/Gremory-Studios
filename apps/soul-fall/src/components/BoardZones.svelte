@@ -426,18 +426,7 @@
 							break;
 						}
 						case 'blue': {
-							// soft blue light reaching from the Blue Soul to the cell
-							const sx = f.from ? cx(f.from.reel) : mx,
-								sy = f.from ? cy(f.from.row) : my;
-							const reachT = Math.min(1, t / 0.45);
-							const ex = sx + (mx - sx) * reachT,
-								ey = sy + (my - sy) * reachT;
-							g.moveTo(sx, sy)
-								.lineTo(ex, ey)
-								.stroke({ color: 0x8fd0ff, alpha: 0.35 * fade, width: 10 });
-							g.moveTo(sx, sy)
-								.lineTo(ex, ey)
-								.stroke({ color: 0xd8f0ff, alpha: 0.9 * fade, width: 2.5 });
+							// the cell lights blue (no beam from the Blue Soul: Jessica, 2026-12-09)
 							if (t > 0.4)
 								g.roundRect(x0, y0, S, S, S * 0.12).fill({
 									color: 0x5fb0ff,
@@ -446,57 +435,18 @@
 							break;
 						}
 						case 'golden': {
-							// a gold burst from the Golden Soul: a ring and rays, the cells flash gold
-							const sx = f.from ? cx(f.from.reel) : mx,
-								sy = f.from ? cy(f.from.row) : my;
-							const r = S * (0.3 + 2.4 * t);
-							g.circle(sx, sy, r).stroke({
-								color: 0xffd54a,
-								alpha: 0.8 * fade,
-								width: 4 * fade + 1,
-							});
-							for (let i = 0; i < 8; i++) {
-								const a = (i / 8) * Math.PI * 2 + t;
-								g.moveTo(sx + Math.cos(a) * r * 0.4, sy + Math.sin(a) * r * 0.4)
-									.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r)
-									.stroke({ color: 0xfff0b0, alpha: 0.6 * fade, width: 2 });
-							}
+							// the cells flash gold (no ring or rays: Jessica, 2026-12-09)
 							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffd54a, alpha: 0.75 * fade });
 							break;
 						}
 						case 'heaven': {
-							// light pouring down from above into the cell
-							const top = Math.min(0, y0 - S * 2);
-							g.rect(mx - S * 0.32, top, S * 0.64, y0 + S - top).fill({
-								color: 0xfff3c0,
-								alpha: 0.28 * fade,
-							});
-							g.rect(mx - S * 0.1, top, S * 0.2, y0 + S - top).fill({
-								color: 0xffffff,
-								alpha: 0.4 * fade,
-							});
+							// the cell flashes pale gold (no light columns)
 							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xffe9a0, alpha: 0.6 * fade });
 							break;
 						}
 						case 'hell': {
-							// fire rising up through the cell from below
-							for (let i = 0; i < 3; i++) {
-								const fxX = x0 + S * (0.22 + 0.28 * i);
-								const flick = 0.75 + 0.25 * Math.sin(now / 60 + i * 2 + f.reel);
-								const h = S * (0.7 + 0.6 * t) * flick * fade + S * 0.2;
-								g.moveTo(fxX - S * 0.16, y0 + S)
-									.quadraticCurveTo(fxX - S * 0.05, y0 + S - h * 0.6, fxX, y0 + S - h)
-									.quadraticCurveTo(fxX + S * 0.05, y0 + S - h * 0.6, fxX + S * 0.16, y0 + S)
-									.closePath()
-									.fill({ color: i === 1 ? 0xffa531 : 0xff4a1a, alpha: 0.75 * fade });
-							}
-							for (let i = 0; i < 4; i++) {
-								const ex = x0 + S * seed(f.reel, f.row, i + 20);
-								g.circle(ex, y0 + S - S * 1.4 * t - i * S * 0.12, 1.8).fill({
-									color: 0xffc070,
-									alpha: fade,
-								});
-							}
+							// the cell flashes ember red (no flames or embers)
+							g.roundRect(x0, y0, S, S, S * 0.12).fill({ color: 0xff5a2a, alpha: 0.5 * fade });
 							break;
 						}
 					}

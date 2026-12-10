@@ -212,62 +212,7 @@
 	});
 </script>
 
-{#if flash.current > 0.02}
-	<Container x={props.x} y={props.y}>
-		<Circle
-			anchor={0.5}
-			diameter={D * (1 + 1.6 * (1 - flash.current))}
-			backgroundColor={0xffffff}
-			backgroundAlpha={0.55 * flash.current}
-			borderColor={0x9fd8ff}
-			borderWidth={3}
-		/>
-	</Container>
-{/if}
-{#if glide.current > 0.02 && reach}
-	<Graphics
-		x={props.x}
-		y={props.y}
-		draw={(g) => {
-			TRAIL.forEach((lag, i) => {
-				const t = Math.min(1, glide.current + lag);
-				const p = at(t);
-				const fade = (1 - t) * (1 - i / TRAIL.length);
-				g.circle(p.x, p.y, D * (0.16 - i * 0.03)).fill({ color: look.edge, alpha: 0.5 * fade });
-			});
-		}}
-	/>
-{/if}
-{#if ripple.current > 0.02}
-	{@const k = 1 - ripple.current}
-	{@const far = tier === 'big' ? 1.6 : tier === 'small' ? 0.8 : 1.1}
-	{#each tier === 'small' ? SPARKS.slice(0, 5) : SPARKS as sp}
-		<Sprite
-			key="angel.burst"
-			anchor={0.5}
-			x={props.x + Math.cos(sp.a) * D * (0.4 + sp.reach * far * k)}
-			y={props.y + Math.sin(sp.a) * D * (0.4 + sp.reach * far * k)}
-			width={D * sp.size * (1 - 0.5 * k)}
-			height={D * sp.size * (1 - 0.5 * k)}
-			rotation={k * 3}
-			tint={figure?.heart ?? look.edge}
-			alpha={ripple.current}
-			blendMode="add"
-		/>
-	{/each}
-	<Graphics
-		x={props.x}
-		y={props.y}
-		draw={(g) => {
-			const k = 1 - ripple.current;
-			g.circle(0, 0, D * (0.5 + 0.55 * k)).stroke({
-				color: look.edge,
-				alpha: 0.75 * ripple.current,
-				width: 1 + 2.5 * ripple.current,
-			});
-		}}
-	/>
-{/if}
+<!-- souls land without a flash, a trail, a ring or sparks (Jessica, 2026-12-09) -->
 <Container
 	x={props.x + offset.x}
 	y={props.y + offset.y}
