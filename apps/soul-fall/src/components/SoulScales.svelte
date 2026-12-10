@@ -153,8 +153,10 @@
 		{ d: -1, side: 'heaven' as const },
 		{ d: 1, side: 'hell' as const },
 	];
-	// the soul sprites: Heaven's souls gold, Hell's souls red flame
-	const SOUL_KEY = { heaven: 'soul.wanderGold', hell: 'soul.tier.3.glow' } as const;
+	// the soul sprites: Heaven's souls are the Golden Soul (Jessica's figures, a man and a woman in
+	// turn, the same as on the board); Hell's souls are red flame
+	const soulKey = (side: 'heaven' | 'hell', i: number) =>
+		side === 'heaven' ? (i % 2 ? 'soul.GOLDEN.f' : 'soul.GOLDEN.m') : 'soul.tier.3.glow';
 	const winSide = props.outcome === 'hell' ? 'hell' : 'heaven';
 	const winD = props.outcome === 'hell' ? 1 : -1;
 </script>
@@ -198,13 +200,18 @@
 				{@const f = clamp((t - (landAt[i] - T_FALL)) / T_FALL)}
 				{#if s === side && f > 0}
 					{@const R = S * 0.05}
+					{@const figure = side === 'heaven'}
+					<!-- a figure (1 : 2) stands in the pan, feet in the bowl; a flame sits in it -->
 					<Sprite
-						key={SOUL_KEY[side]}
-						anchor={0.5}
+						key={soulKey(side, i)}
+						anchor={figure ? { x: 0.5, y: 0.92 } : 0.5}
 						x={[0, -1.6, 1.6][slots[i] % 3] * R}
-						y={bowlY - R * (0.9 + (slots[i] >= 3 ? 1.4 : 0)) - (1 - easeOut(f)) * S * 0.6}
-						width={R * 2.6}
-						height={R * 2.6}
+						y={bowlY -
+							(figure ? -R * 0.6 : R * 0.9) -
+							R * (slots[i] >= 3 ? 1.4 : 0) -
+							(1 - easeOut(f)) * S * 0.6}
+						width={figure ? R * 1.7 : R * 2.6}
+						height={figure ? R * 3.4 : R * 2.6}
 						alpha={f}
 					/>
 				{/if}
