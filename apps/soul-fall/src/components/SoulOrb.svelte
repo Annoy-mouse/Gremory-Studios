@@ -63,6 +63,8 @@
 	const hasArt = $derived(ART.has(props.soul.orb));
 
 	const D = SYMBOL_SIZE * 0.84;
+	// the figure inside a Blue Soul's flame, against its first size (Jessica, 2026-12-10: too big for the flame)
+	const FIGURE = 0.72;
 	const look = $derived(LOOK[props.soul.orb]);
 	// value-weighted drama: small Blue Souls (under 1x the bet) pop in quietly, big ones (20x and up)
 	// drop slowly from above and land with a flash, so players learn to watch for them.
@@ -248,7 +250,7 @@
 		/>
 		{#if figure}
 			<!-- the figure stands in its flame (no glowing orb at its heart: Jessica, 2026-12-09) -->
-			<Sprite anchor={0.5} key={figure.body} width={D * 0.62} height={D * 1.24} />
+			<Sprite anchor={0.5} key={figure.body} y={-D * 0.04} width={D * 0.62 * FIGURE} height={D * 1.24 * FIGURE} />
 		{:else if props.soul.orb === 'SCATTER'}
 			<!-- the Scatter: the ring and its soul hold still; the soul swells only when it activates -->
 			<Sprite anchor={0.5} key="fx.scatter.ring" width={D * 1.18} height={D * 1.18} />
