@@ -28,7 +28,7 @@ QUALITY = 90
 # her face too low on the rig; the stretch shows more neck through the collar's V.
 RIGS = {
     'angel': {'head': 'head', 'fade': (0.70, 0.80)},
-    'demon': {'head': 'head', 'fade': (0.72, 0.82), 'neck': {'band': (0.665, 0.80), 'extra': 0.12}},
+    'demon': {'head': 'head', 'fade': (0.72, 0.82), 'neck': {'band': (0.715, 0.79), 'extra': 0.12}},
 }
 
 
