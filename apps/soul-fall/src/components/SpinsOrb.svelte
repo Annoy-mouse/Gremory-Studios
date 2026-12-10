@@ -29,6 +29,9 @@
 	const s = context.stateGame;
 
 	// keep in step with VIAL_W / VIAL_H in stateGame.svelte.ts
+	// the whole vial is drawn this much bigger (Jessica, 2026-12-09: it was much too small)
+	// (a phone has less room above the board)
+	const VIAL_SCALE = $derived(context.stateLayoutDerived.layoutType() === 'portrait' ? 1.3 : 1.8);
 	const VW = SYMBOL_SIZE * 0.85;
 	const VH = SYMBOL_SIZE * 1.45;
 	// the vial's parts, centred on (0, 0): a narrow neck on top of a round-bottomed body
@@ -181,7 +184,7 @@
 		y={context.stateGameDerived.plaqueLayout().y}
 		rotation={context.stateGameDerived.uprightTurn()}
 	>
-		<Container scale={1 + 0.06 * thump}>
+		<Container scale={VIAL_SCALE * (1 + 0.06 * thump)}>
 			<!-- the glass (Jessica's drop-in art if its file exists) -->
 			{#if hasArt('spins.vial')}
 				{#if hasArt('spins.liquid')}
