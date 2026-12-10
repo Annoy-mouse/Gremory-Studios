@@ -648,18 +648,19 @@
 		font-family: 'Arial Black', 'Arial Rounded MT Bold', Impact, 'Segoe UI Black', system-ui, sans-serif;
 		font-size: 33px;
 		font-weight: 900;
-		letter-spacing: -1px;
+		/* open enough that the thick outlines of neighbouring letters don't run into each other */
+		letter-spacing: 2.5px;
 		paint-order: stroke fill;
 		stroke-linejoin: round;
 	}
 	.tag-shadow {
 		fill: #050407;
 		stroke: #050407;
-		stroke-width: 7px;
+		stroke-width: 6px;
 	}
 	.tag-text {
 		stroke: #0c0a10;
-		stroke-width: 6px;
+		stroke-width: 5px;
 	}
 	/* a thin bright edge along the top of each letter */
 	.tag-shine {
