@@ -1,71 +1,93 @@
 <script lang="ts" module>
-	// River Styx opens with the Demon's whip crack (Jessica's video, made see-through by
-	// art/characters/build_whip_crack.py):
-	// she winds up, the whip snaps, Hell opens, she settles and is gone. bookEventHandlerMap starts it and
-	// opens Hell on the crack.
+	// River Styx opens with Jessica's whip crack video, played as it is (src/assets/characters/
+	// demon_whip_crack.mp4, Jessica 2026-12-10: the cut-out version looked choppy). bookEventHandlerMap
+	// starts it, opens Hell on the crack and waits for it to finish.
 	export type EmitterEventStyxCrack = { type: 'styxCrack' };
+
+	/** seconds into the video where the whip snaps (frame 94 at 24 fps) */
+	export const STYX_CRACK_AT = 94 / 24;
+	/** the video's length in seconds */
+	export const STYX_CRACK_LENGTH = 10.03;
+
+	// bookEventHandlerMap waits on the video itself, not a clock, so Hell opens on the real crack and the
+	// first spin waits for the real end (a video that can't play resolves both at once)
+	let crackWaiters: (() => void)[] = [];
+	let endWaiters: (() => void)[] = [];
+	const release = (list: (() => void)[]) => list.splice(0).forEach((resolve) => resolve());
+	export const styxCrackSnap = () => new Promise<void>((resolve) => crackWaiters.push(resolve));
+	export const styxCrackEnd = () => new Promise<void>((resolve) => endWaiters.push(resolve));
 </script>
 
 <script lang="ts">
 	import * as PIXI from 'pixi.js';
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { Container, Rectangle } from 'pixi-svelte';
+	import { BaseSprite, Container, Rectangle } from 'pixi-svelte';
 
-	import WhipCrackVideo from './WhipCrackVideo.svelte';
 	import { getContext } from '../game/context';
-	import { WHIP_CRACK_FEET, WHIP_CRACK_MID, WHIP_CRACK_RATIO } from '../game/whipCrack';
-	import whipCrackUrl from '../assets/characters/whipcrack/whipcrack.mp4';
+	import whipCrackUrl from '../assets/characters/demon_whip_crack.mp4';
 
 	const context = getContext();
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	const wide = $derived(canvas.width > canvas.height);
 
-	// one video for the whole game, loaded up front so the crack starts at once (24 fps, her full size:
-	// Jessica, 2026-12-10, the 12 fps picture version looked choppy)
-	let source = $state<PIXI.VideoSource>();
+	// one video for the whole game, loaded up front so it starts at once
+	let texture = $state<PIXI.Texture>();
 	onMount(() => {
 		const video = document.createElement('video');
 		video.src = whipCrackUrl;
 		video.muted = true; // silent, so phones let it play without a tap
 		video.playsInline = true;
 		video.preload = 'auto';
-		source = new PIXI.VideoSource({ resource: video, autoPlay: false, updateFPS: 0 });
-		return () => source?.destroy();
+		const source = new PIXI.VideoSource({ resource: video, autoPlay: false, updateFPS: 0 });
+		texture = new PIXI.Texture({ source });
+		return () => texture?.destroy(true);
 	});
 
 	let playing = $state(false);
 	const shown = new Tween(0, { duration: 0 });
-	const finish = () => void shown.set(0, { duration: 350 }).then(() => (playing = false));
+	const finish = () => {
+		release(crackWaiters);
+		void shown.set(0, { duration: 350 }).then(() => {
+			playing = false;
+			release(endWaiters);
+		});
+	};
 
 	context.eventEmitter.subscribeOnMount({
 		styxCrack: () => {
-			const video = source?.resource as HTMLVideoElement | undefined;
-			if (!video) return;
+			const video = texture?.source.resource as HTMLVideoElement | undefined;
+			if (!video) return finish();
 			video.currentTime = 0;
-			video.onended = finish; // she holds her last pose a moment, then fades
+			video.onended = finish;
 			playing = true;
-			void shown.set(1, { duration: 200 });
+			void shown.set(1, { duration: 250 });
 			video.play().catch(finish);
+			const watch = () => {
+				if (!playing) return;
+				if (video.currentTime >= STYX_CRACK_AT) release(crackWaiters);
+				else requestAnimationFrame(watch);
+			};
+			requestAnimationFrame(watch);
 		},
 	});
 
-	// her size: tall on a wide screen; on a phone the frame (whip and all) fits the width
+	// fills a wide screen; on a phone it fits the width, centred
 	const size = $derived.by(() => {
-		const h = wide ? canvas.height * 0.74 : Math.min(canvas.height * 0.5, (canvas.width * 0.98) / WHIP_CRACK_RATIO);
-		return { width: h * WHIP_CRACK_RATIO, height: h };
+		const ratio = 1280 / 720;
+		const width = wide ? Math.max(canvas.width, canvas.height * ratio) : canvas.width;
+		return { width, height: width / ratio };
 	});
 </script>
 
-{#if playing && source}
-	<!-- the scene darkens behind her -->
-	<Rectangle {...canvas} backgroundColor={0x0a0406} backgroundAlpha={0.55 * shown.current} />
+{#if playing && texture}
+	<Rectangle {...canvas} backgroundColor={0x050203} backgroundAlpha={0.9 * shown.current} />
 	<Container alpha={shown.current}>
-		<!-- her body's middle at the screen's middle, her feet just above the button bar -->
-		<WhipCrackVideo
-			{source}
-			x={canvas.width / 2 - size.width * WHIP_CRACK_MID}
-			y={(wide ? canvas.height * 0.83 : canvas.height * 0.62) - size.height * WHIP_CRACK_FEET}
+		<BaseSprite
+			{texture}
+			anchor={0.5}
+			x={canvas.width / 2}
+			y={canvas.height / 2}
 			width={size.width}
 			height={size.height}
 		/>

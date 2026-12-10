@@ -20,7 +20,7 @@ import { SYMBOL_SIZE, SCATTER_LAND_SOUND_MAP } from './constants';
 import { cascadeMoves } from './soulCascade';
 import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
-import { WHIP_CRACK_AT, WHIP_CRACK_FPS, WHIP_CRACK_FRAMES } from './whipCrack';
+import { STYX_CRACK_AT, STYX_CRACK_LENGTH, styxCrackEnd, styxCrackSnap } from '../components/StyxCrack.svelte';
 import { featureBed, soulSfx } from './soulSfx';
 import { isSkipping, skippableWait } from './skip';
 import { pushIn, release, shakeBoard } from './juice.svelte';
@@ -511,9 +511,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			eventEmitter.broadcast({ type: 'boardUnlockAll', columns: bookEvent.columns });
 		// River Styx: the Demon cracks her whip (StyxCrack.svelte) and Hell opens on the crack
 		const styxCrack = bookEvent.feature === 'RIVER_STYX' && !isSkipping();
+		// (waits on the video itself, with a time limit so a video that won't play can't hold the game)
+		const crackEnd = styxCrack ? styxCrackEnd() : undefined;
 		if (styxCrack) {
+			const snap = styxCrackSnap();
 			eventEmitter.broadcast({ type: 'styxCrack' });
-			await wait((WHIP_CRACK_AT / WHIP_CRACK_FPS) * 1000);
+			await Promise.race([snap, wait(STYX_CRACK_AT * 1000 + 2000)]);
 			shakeBoard(9, 420);
 			soulSfx('damnation');
 		}
@@ -524,7 +527,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				kind: bookEvent.feature === 'RIVER_STYX' ? 'hell' : 'heaven',
 			});
 		// ...and she settles while Hell's fog blows away
-		if (styxCrack) await wait(((WHIP_CRACK_FRAMES - WHIP_CRACK_AT) / WHIP_CRACK_FPS) * 1000 + 200);
+		if (crackEnd) await Promise.race([crackEnd, wait((STYX_CRACK_LENGTH - STYX_CRACK_AT) * 1000 + 2500)]);
 		// the board clears to the Scatters, which stay where they landed
 		stateGame.souls = {};
 		const board = stateGame.mathBoard ?? [];
