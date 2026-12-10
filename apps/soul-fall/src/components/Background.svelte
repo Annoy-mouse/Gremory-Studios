@@ -1,9 +1,9 @@
 <script lang="ts">
 	// The backgrounds, always covering the screen without stretching (scaled to cover, cropped at the
 	// edges).
-	//   Base game: the loading screen's backdrop (cover.backdrop: Heaven's halls on the left, the portal
-	//     in the middle, Hell on the right, softly blurred so it never competes with the symbols), upright
-	//     and scaled to cover (Jessica, 2026-12-10). On a wide screen Heaven sits behind the Angel and
+	//   Base game: the loading screen's key art, sharp (background.keyArt, art/loading/key_art.png:
+	//     Heaven's halls on the left, the portal in the middle, Hell on the right), upright and scaled to
+	//     cover (Jessica, 2026-12-10; the cover's blurred copy looked smeared round the characters). On a wide screen Heaven sits behind the Angel and
 	//     Heaven's side of the board, Hell behind the Demon. (It replaced the tall Heaven-over-Hell
 	//     painting, art/background/soul_base_background.kra, which had to lie sideways on wide screens.)
 	//   Heaven's features (Pearly Gates, Six to Heaven): Heaven's picture, the gates in the clouds, fills
@@ -18,7 +18,7 @@
 	import { getContext } from '../game/context';
 	import { hasArt } from '../game/dropInArt';
 
-	const BASE_RATIO = 2048 / 1152; // the base picture's width / height (cover_backdrop.jpg)
+	const BASE_RATIO = 2048 / 1152; // the base picture's width / height (key_art.jpg)
 	// the feature pictures' own sizes (width / height)
 	const SIZES = {
 		'zone.heaven': 1536 / 1792,
@@ -64,7 +64,7 @@
 <Rectangle {...canvas} backgroundColor={0x07050d} zIndex={-3} />
 
 <Sprite
-	key="cover.backdrop"
+	key="background.keyArt"
 	anchor={0.5}
 	x={canvas.width / 2}
 	y={canvas.height / 2}
