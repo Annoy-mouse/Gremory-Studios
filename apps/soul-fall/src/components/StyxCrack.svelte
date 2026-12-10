@@ -1,47 +1,52 @@
 <script lang="ts" module>
-	// River Styx opens with the Demon's whip crack (Jessica's video, art/characters/build_whip_crack.py):
+	// River Styx opens with the Demon's whip crack (Jessica's video, made see-through by
+	// art/characters/build_whip_crack.py):
 	// she winds up, the whip snaps, Hell opens, she settles and is gone. bookEventHandlerMap starts it and
 	// opens Hell on the crack.
 	export type EmitterEventStyxCrack = { type: 'styxCrack' };
 </script>
 
 <script lang="ts">
+	import * as PIXI from 'pixi.js';
+	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
-	import { Container, Rectangle, Sprite } from 'pixi-svelte';
+	import { Container, Rectangle } from 'pixi-svelte';
 
+	import WhipCrackVideo from './WhipCrackVideo.svelte';
 	import { getContext } from '../game/context';
-	import {
-		WHIP_CRACK_FEET,
-		WHIP_CRACK_FPS,
-		WHIP_CRACK_FRAMES,
-		WHIP_CRACK_MID,
-		WHIP_CRACK_RATIO,
-		whipCrackKey,
-	} from '../game/whipCrack';
+	import { WHIP_CRACK_FEET, WHIP_CRACK_MID, WHIP_CRACK_RATIO } from '../game/whipCrack';
+	import whipCrackUrl from '../assets/characters/whipcrack/whipcrack.mp4';
 
 	const context = getContext();
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	const wide = $derived(canvas.width > canvas.height);
 
-	let frame = $state(-1); // -1 = not playing
+	// one video for the whole game, loaded up front so the crack starts at once (24 fps, her full size:
+	// Jessica, 2026-12-10, the 12 fps picture version looked choppy)
+	let source = $state<PIXI.VideoSource>();
+	onMount(() => {
+		const video = document.createElement('video');
+		video.src = whipCrackUrl;
+		video.muted = true; // silent, so phones let it play without a tap
+		video.playsInline = true;
+		video.preload = 'auto';
+		source = new PIXI.VideoSource({ resource: video, autoPlay: false, updateFPS: 0 });
+		return () => source?.destroy();
+	});
+
+	let playing = $state(false);
 	const shown = new Tween(0, { duration: 0 });
+	const finish = () => void shown.set(0, { duration: 350 }).then(() => (playing = false));
+
 	context.eventEmitter.subscribeOnMount({
 		styxCrack: () => {
-			const t0 = performance.now();
-			frame = 0;
+			const video = source?.resource as HTMLVideoElement | undefined;
+			if (!video) return;
+			video.currentTime = 0;
+			video.onended = finish; // she holds her last pose a moment, then fades
+			playing = true;
 			void shown.set(1, { duration: 200 });
-			const tick = (t: number) => {
-				const f = Math.floor(((t - t0) / 1000) * WHIP_CRACK_FPS);
-				if (f >= WHIP_CRACK_FRAMES) {
-					// she holds her last pose a moment, then fades
-					frame = WHIP_CRACK_FRAMES - 1;
-					void shown.set(0, { duration: 350 }).then(() => (frame = -1));
-					return;
-				}
-				frame = f;
-				requestAnimationFrame(tick);
-			};
-			requestAnimationFrame(tick);
+			video.play().catch(finish);
 		},
 	});
 
@@ -52,13 +57,13 @@
 	});
 </script>
 
-{#if frame >= 0}
+{#if playing && source}
 	<!-- the scene darkens behind her -->
 	<Rectangle {...canvas} backgroundColor={0x0a0406} backgroundAlpha={0.55 * shown.current} />
 	<Container alpha={shown.current}>
 		<!-- her body's middle at the screen's middle, her feet just above the button bar -->
-		<Sprite
-			key={whipCrackKey(frame)}
+		<WhipCrackVideo
+			{source}
 			x={canvas.width / 2 - size.width * WHIP_CRACK_MID}
 			y={(wide ? canvas.height * 0.83 : canvas.height * 0.62) - size.height * WHIP_CRACK_FEET}
 			width={size.width}

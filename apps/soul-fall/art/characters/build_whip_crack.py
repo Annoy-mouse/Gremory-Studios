@@ -1,5 +1,5 @@
 """The River Styx opener: the Demon's whip crack, from Jessica's video (art/characters/demon_whip_crack.mp4,
-a 10 s clip on a plain grey backdrop) to sprite sheets the game plays frame by frame.
+a 10 s clip on a plain grey backdrop) to a see-through video the game plays at the clip's full 24 fps.
 
   python art/characters/build_whip_crack.py        (from apps/soul-fall; needs: pip install imageio-ffmpeg)
 
@@ -10,13 +10,15 @@ What it does:
   3. cuts each kept frame out of the backdrop: anything coloured or far from the grey is solid (the Demon,
      her whip, the sparks); grey a little darker than the backdrop is her shadow on the floor, kept as soft
      see-through black; grey a little lighter is the smoke, kept as soft see-through smoke
-  4. keeps the action (her wind-up, the crack, the settle) at 12 fps, crops every frame to the same box,
-     scales it and packs the frames into sprite sheets (PixiJS sprite sheet JSON + webp)
-  5. writes src/game/whipCrack.ts: the frame keys, the frame rate, the frame size and the crack's frame
+  4. keeps the action (her wind-up, the crack, the settle), crops every frame to the same box and writes
+     them as one H.264 video with her see-through mask stacked under her colour (colour on top, already
+     multiplied by the mask; the mask below as grey). StyxCrack.svelte puts the two halves back together
+     on the graphics card. Unlike a see-through WebM this plays on iPhones too, and it is far lighter than
+     the same frames as pictures (Jessica, 2026-12-10: the 12 fps picture version looked choppy)
+  5. writes src/game/whipCrack.ts: the frame count, the frame rate, the frame size and the crack's frame
 
 Change START / END / STEP / SCALE below and run it again to retime or resize the animation.
 """
-import json
 import math
 import os
 
@@ -32,12 +34,11 @@ OUT_TS = os.path.join(APP, 'src', 'game', 'whipCrack.ts')
 
 START = 36  # first frame kept (24 fps): she starts to raise the whip
 END = 178  # last frame kept: she has settled
-STEP = 2  # keep every 2nd frame: 12 fps
+STEP = 1  # keep every frame: the clip's full 24 fps
 CRACK = 94  # the frame where the whip snaps straight (24 fps numbering)
 FPS = 24 / STEP
-SCALE = 0.6  # the frames' size against the video's
-SHEET = 4096  # the largest sheet side
-QUALITY = 82  # webp quality
+SCALE = 1.0  # the frames' size against the clip's (1.0: the clip's full sharpness)
+CRF = 20  # H.264 quality: lower is sharper and bigger
 FLOOR = 0.8  # below this share of the video's height there is no smoke, only floor
 
 
@@ -129,43 +130,40 @@ def main():
     y0 = max(0, min(b[1] for b in boxes) - 4)
     x1 = min(cuts[0].width, max(b[2] for b in boxes) + 4)
     y1 = min(cuts[0].height, max(b[3] for b in boxes) + 4)
-    fw, fh = round((x1 - x0) * SCALE), round((y1 - y0) * SCALE)
+    # the video's sides must be multiples of 16: widen the box to fit rather than squash her
+    def fit(lo, hi, limit):
+        need = (-(round((hi - lo) * SCALE))) % 16
+        grow = math.ceil(need / SCALE)
+        lo2 = max(0, lo - grow // 2)
+        hi2 = min(limit, lo2 + (hi - lo) + grow)
+        lo2 = max(0, hi2 - (hi - lo) - grow)
+        return lo2, hi2
+    x0, x1 = fit(x0, x1, cuts[0].width)
+    y0, y1 = fit(y0, y1, cuts[0].height)
+    fw, fh = round((x1 - x0) * SCALE) // 16 * 16, round((y1 - y0) * SCALE) // 16 * 16
     small = [c.crop((x0, y0, x1, y1)).resize((fw, fh), Image.LANCZOS) for c in cuts]
-    cols = SHEET // fw
-    rows = SHEET // fh
-    per = cols * rows
     os.makedirs(OUT_DIR, exist_ok=True)
     for f in os.listdir(OUT_DIR):
         os.remove(os.path.join(OUT_DIR, f))
-    sheets = []
-    for s in range(math.ceil(len(small) / per)):
-        chunk = small[s * per:(s + 1) * per]
-        n_rows = math.ceil(len(chunk) / cols)
-        sheet = Image.new('RGBA', (cols * fw if len(chunk) >= cols else len(chunk) * fw, n_rows * fh))
-        frames_json = {}
-        for j, im in enumerate(chunk):
-            x, y = (j % cols) * fw, (j // cols) * fh
-            sheet.paste(im, (x, y))
-            idx = s * per + j
-            frames_json[f'whipcrack_{idx:02d}'] = {
-                'frame': {'x': x, 'y': y, 'w': fw, 'h': fh},
-                'rotated': False,
-                'trimmed': False,
-                'spriteSourceSize': {'x': 0, 'y': 0, 'w': fw, 'h': fh},
-                'sourceSize': {'w': fw, 'h': fh},
-            }
-        name = f'whipcrack_{s}'
-        sheet.save(os.path.join(OUT_DIR, name + '.webp'), quality=QUALITY, method=6)
-        with open(os.path.join(OUT_DIR, name + '.json'), 'w') as fh_:
-            json.dump(
-                {
-                    'frames': frames_json,
-                    'meta': {'image': name + '.webp', 'size': {'w': sheet.width, 'h': sheet.height}, 'scale': '1'},
-                },
-                fh_,
-                indent=1,
-            )
-        sheets.append(name)
+    video = os.path.join(OUT_DIR, 'whipcrack.mp4')
+    writer = imageio_ffmpeg.write_frames(
+        video,
+        (fw, fh * 2),
+        fps=FPS,
+        codec='libx264',
+        quality=None,
+        macro_block_size=16,
+        output_params=['-crf', str(CRF), '-preset', 'slow', '-pix_fmt', 'yuv420p', '-profile:v', 'high',
+                       '-movflags', '+faststart', '-an'],
+    )
+    writer.send(None)
+    for im in small:
+        rgba = np.asarray(im, dtype=np.float32)
+        al = rgba[..., 3:4] / 255
+        top = rgba[..., :3] * al  # colour already multiplied by the mask: clear pixels are black
+        bottom = np.repeat(rgba[..., 3:4], 3, axis=2)
+        writer.send(np.ascontiguousarray(np.vstack([top, bottom]).round().astype(np.uint8)))
+    writer.close()
     crack_index = (CRACK - START) // STEP
     # where her feet are, as a share of the frame's height (the lowest solid row in the settled frame)
     last = np.array(small[-1].getchannel('A'))
@@ -176,25 +174,23 @@ def main():
     ts = f"""// GENERATED by art/characters/build_whip_crack.py from demon_whip_crack.mp4. Run that script to change it.
 // The River Styx opener: the Demon's whip crack, {len(small)} frames at {FPS:g} fps.
 
-export const WHIP_CRACK_SHEETS = {json.dumps(sheets)} as const;
 export const WHIP_CRACK_FRAMES = {len(small)};
 export const WHIP_CRACK_FPS = {FPS:g};
 /** the frame where the whip snaps straight: the flash, the jolt and the sound go here */
 export const WHIP_CRACK_AT = {crack_index};
+/** a frame's size in the video (the video is twice as tall: her colour above, her mask below) */
+export const WHIP_CRACK_SIZE = {{ width: {fw}, height: {fh} }};
 /** a frame's width / height */
 export const WHIP_CRACK_RATIO = {fw / fh:.4f};
 /** her feet, as a share of the frame's height from the top */
 export const WHIP_CRACK_FEET = {feet:.4f};
 /** her body's middle, as a share of the frame's width from the left */
 export const WHIP_CRACK_MID = {mid:.4f};
-export const whipCrackKey = (frame: number) => `whipcrack_${{String(frame).padStart(2, '0')}}`;
 """
     with open(OUT_TS, 'w', newline='\n') as f:
         f.write(ts)
-    print(f'{len(small)} frames of {fw}x{fh} in {len(sheets)} sheet(s); crack at frame {crack_index}')
-    for n in sheets:
-        p = os.path.join(OUT_DIR, n + '.webp')
-        print(n, Image.open(p).size, round(os.path.getsize(p) / 1e6, 2), 'MB')
+    print(f'{len(small)} frames of {fw}x{fh} at {FPS:g} fps; crack at frame {crack_index}; '
+          f'whipcrack.mp4 {os.path.getsize(video) / 1e6:.2f} MB')
 
 
 if __name__ == '__main__':

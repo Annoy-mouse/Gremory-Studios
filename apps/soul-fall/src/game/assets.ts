@@ -121,15 +121,6 @@ const soulArt = {
 		type: 'sprite',
 		src: new URL('../assets/zones/zone_heaven.jpg', import.meta.url).href,
 	},
-	// River Styx's opener: the Demon's whip crack (art/characters/build_whip_crack.py), frames whipcrack_NN
-	whipCrack0: {
-		type: 'sprites',
-		src: new URL('../assets/characters/whipcrack/whipcrack_0.json', import.meta.url).href,
-	},
-	whipCrack1: {
-		type: 'sprites',
-		src: new URL('../assets/characters/whipcrack/whipcrack_1.json', import.meta.url).href,
-	},
 	'zone.hell': {
 		type: 'sprite',
 		src: new URL('../assets/zones/zone_hell.jpg', import.meta.url).href,
