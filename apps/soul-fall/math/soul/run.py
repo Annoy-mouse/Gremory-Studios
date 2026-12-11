@@ -15,8 +15,8 @@ Round opens with 30 positions (rows 5-9, cols 0-5).
 WINS
 ----
 Orthogonal clusters, minimum MIN_CLUSTER = 6 ("6 matches").
-WINCAP = 250000.0 is the SOLE cap, in multiples of the bet.
-No cascade multiplier: every cascade pays its raw value.
+WINCAP = 100000.0 is the SOLE cap, in multiples of the bet (revision 6; was 250,000x).
+Revision 6 adds the wild (x2/x3/x5) and the cascade multiplier (x1, x2, x3, x5, x8): see FINAL.md.
 Winning positions unlock their locked neighbours.
 
 SCATTERS
@@ -64,14 +64,15 @@ against those in Hell by value, Heaven with a slight edge. Heaven -> Mercy:
 +2 or +3 spins. Hell -> Damnation: every held Blue Soul x2 or x3. Not in Earth
 Bound.
 
-MODES (cost in x bet)
+MODES (cost in x bet), revision 6: modes.py is the list the checks read
 ---------------------
-base 1 | soul_collect_3 20 | soul_collect_4 80 | souls_choice 100 |
-eternal_soul_collect 500 | bonus_enhancer_3 2 | bonus_enhancer_5 3
-(the enhancers: the base game with every feature 3x / 5x as likely)
-souls_choice (Mystery): 40% Earth Bound / 27% Pearly Gates / 27% River Styx /
-6% Six to Heaven.  Final odds are set by the optimizer fences
-(game_optimization.py), because each branch is its own criterion.
+base 1 | enhancer_3 2 | enhancer_5 3 | enhancer_7 4 | enhancer_10 5.5 |
+enhancer_max 8 | soul_link 20 | soul_tied 80 | eternal_soul_collect 500 |
+souls_choice_125 125 | souls_choice_250 250 | souls_choice_500 500
+(the enhancers: the base game with every feature 3x / 5x / 7x / 10x / 15x as likely;
+soul_link and soul_tied were soul_collect_3 and soul_collect_4)
+Each Soul's Choice tier draws one of four cards (odds 30/30/30/10, see FINAL.md);
+final odds are set by the optimizer fences (game_optimization.py).
 
 MONEY UNITS IN BOOKS
 --------------------
