@@ -23,6 +23,7 @@ import { replayRound } from './soulReplay';
 import { featureBed, soulSfx } from './soulSfx';
 import { isSkipping, skippableWait } from './skip';
 import { pushIn, release, shakeBoard } from './juice.svelte';
+import { characterSideOf } from './characterSide';
 import {
 	COLS,
 	OPEN_COLS,
@@ -38,6 +39,11 @@ import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEv
 // a tap to finish the round (skip.ts) makes everything run at its short length and ends waits at once
 const turbo = () => stateBet.isTurbo || isSkipping();
 const wait = (ms: number) => skippableWait(ms);
+
+const cheerForPositions = (positions: MathPosition[]) => {
+	const who = characterSideOf(positions);
+	if (who) eventEmitter.broadcast({ type: 'characterCheer', who });
+};
 
 // --- win tier presentation (same flow as the sample's setWin) ------------------------------------
 
@@ -342,21 +348,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'cascadePlaqueUpdate',
 			multiplier: bookEvent.cascadeMultiplier,
 		});
-		// the Angel and the Demon react (BaseCharacters.svelte): a cascade multiplier of x3 or more makes
-		// both shout; a wild's multiplier makes its side's character cheer
-		if (bookEvent.cascadeMultiplier >= 3) eventEmitter.broadcast({ type: 'characterCheer', who: 'both' });
-		else {
-			const wild = bookEvent.wins.find(
-				(w) => ((w.meta as { wildMultiplier?: number } | undefined)?.wildMultiplier ?? 1) > 1,
-			);
-			if (wild) {
-				const side = sideOf(wild.positions);
-				eventEmitter.broadcast({
-					type: 'characterCheer',
-					who: side === 'heaven' ? 'angel' : side === 'hell' ? 'demon' : 'both',
-				});
-			}
-		}
+		cheerForPositions(bookEvent.wins.flatMap((win) => win.positions));
 		// a cascade win only clicks once the round has reached 1x the bet; below that it is quiet
 		if (bookEvent.runningRoundPayout >= 100)
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
@@ -466,7 +458,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({
 			type: 'characterVerdict',
 			winner:
-				f === 'PEARLY_GATES' || f === 'SIX_TO_HEAVEN' ? 'angel' : f === 'RIVER_STYX' ? 'demon' : 'both',
+				f === 'PEARLY_GATES' ? 'angel' : f === 'RIVER_STYX' ? 'demon' : 'both',
+		});
+		eventEmitter.broadcast({
+			type: 'characterCheer',
+			who: f === 'PEARLY_GATES' ? 'angel' : f === 'RIVER_STYX' ? 'demon' : 'both',
+			big: true,
 		});
 		// the Scatters that won it celebrate together, and the moment is let to land
 		const scatters = scatterCells();
@@ -698,6 +695,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	// with soft blue light to open the 2-3 nearest locked cells, and stays until the spin ends
 	baseSoul: async (bookEvent: BookEventOfType<'baseSoul'>) => {
 		const e = bookEvent;
+		cheerForPositions([e.position]);
 		hold(e.position, { orb: 'BLUE', value: e.value });
 		stateGame.roundPayout = e.runningRoundPayout;
 		const big = e.value >= 2000;

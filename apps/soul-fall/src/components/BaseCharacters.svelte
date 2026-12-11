@@ -19,7 +19,7 @@
 	//   2 Scatters down (stateGame.anticipation >= 2): both go tense - rise on raised, quivering wings,
 	//     a soul / hellfire ready in hand, eyes kindling, leaning in toward the board
 	//   the spin ends on two (nearMiss): the Angel's wings drop and he sighs, the Demon laughs
-	//   wins: they stay still; wins are the board's moment, not theirs (characterCheer is ignored)
+	//   wins and soul landings: the corresponding side reacts; major wins use the big-win pose
 	//   in a feature they are gone: the board fills the screen and there is no room beside it
 	//   (Jessica, 2026-12-10); they come back when the feature ends
 	// Drawn after the board (Game.svelte), in front of its fog, which otherwise washes over them. They
@@ -35,10 +35,8 @@
 	const context = getContext();
 	const main = $derived(context.stateLayoutDerived.mainLayout());
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
-	// they step out while a big win counts up: the win has the screen to itself
-	let bigWinShowing = $state(false);
 	const hidden = $derived(
-		context.stateGame.introShowing || bigWinShowing || context.stateGame.featureActive,
+		context.stateGame.introShowing || context.stateGame.featureActive,
 	);
 
 	// x, feet y and height, as shares of the main frame
@@ -69,15 +67,16 @@
 	// the first Scatter down is their first anticipation moment: both start up (the 'land' pose: wings
 	// snap up, eyes blaze, a shout from him, a laugh from her), then settle; the second turns them tense
 	let alertUntil = $state(0);
+	let angelCheer = $state({ until: 0, big: false });
+	let demonCheer = $state({ until: 0, big: false });
 	let verdict = $state<{ winner: 'angel' | 'demon' | 'both'; until: number }>({ winner: 'both', until: 0 });
 	const moodOf = (who: 'angel' | 'demon') =>
 		now < verdict.until ? (verdict.winner === who || verdict.winner === 'both' ? 'happy' : 'sad') : undefined;
 	context.eventEmitter.subscribeOnMount({
-		winUpdate: (e) => {
-			if (e.winLevelData.type === 'big') bigWinShowing = true;
-		},
-		winHide: () => {
-			bigWinShowing = false;
+		characterCheer: (e) => {
+			const cheer = { until: performance.now() + (e.big ? 4000 : 1100), big: !!e.big };
+			if (e.who === 'angel' || e.who === 'both') angelCheer = cheer;
+			if (e.who === 'demon' || e.who === 'both') demonCheer = cheer;
 		},
 		characterVerdict: (e) => {
 			verdict = { winner: e.winner, until: performance.now() + 4000 };
@@ -99,8 +98,12 @@
 					? 'land'
 					: 'idle',
 	);
-	const angelMode = $derived<AngelMode>(base);
-	const demonMode = $derived<DemonMode>(base);
+	const angelMode = $derived<AngelMode>(
+		now < angelCheer.until ? (angelCheer.big ? 'bigWin' : 'land') : base,
+	);
+	const demonMode = $derived<DemonMode>(
+		now < demonCheer.until ? (demonCheer.big ? 'bigWin' : 'land') : base,
+	);
 
 	const fade = new Tween(1, { duration: 400 });
 	$effect(() => {
