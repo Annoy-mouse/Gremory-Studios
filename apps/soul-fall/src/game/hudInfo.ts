@@ -2,11 +2,12 @@
 // docs/rules-text.md.
 //
 // config.ts is generated from Soul Fall's math (soul/games/soul-fall.json), so the paytable here
-// follows it. Paytable pictures are added once the symbol art exists (src/assets/paytable/<ID>.png, as in
-// Santa Paws).
+// follows it. Each paytable row shows the symbol's own painted art from symbolArt.ts, so a repaint in Krita
+// updates the paytable too.
 import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
 
 import config from './config';
+import { symbolArt, symbolArtKey } from './symbolArt';
 
 const RTP = '96.40%';
 const MAX_WIN = '100,000× bet';
@@ -51,6 +52,10 @@ const paying: HudPaySymbol[] = Object.entries(config.symbols)
 	.filter(([, s]) => 'paytable' in s && s.paytable)
 	.map(([id, s]) => ({
 		name: NAMES[id] ?? id,
+		image: (() => {
+			const key = symbolArtKey(id);
+			return key ? symbolArt[key].src : undefined;
+		})(),
 		pays: payRows((s as unknown as { paytable: Record<string, number>[] }).paytable),
 	}));
 
