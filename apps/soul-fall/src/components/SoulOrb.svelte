@@ -114,7 +114,12 @@
 		size: 0.12 + Math.random() * 0.1,
 	}));
 	onMount(() => {
-		if (props.soul.orb === 'SCATTER') return void scale.set(1);
+		if (props.soul.orb === 'SCATTER') {
+			// a Scatter sits on its cell from the start: no glide, but it must still be fully visible (the
+			// alpha follows the glide, so a Scatter left at glide 1 was invisible: Jessica, 2026-12-11)
+			glide.set(0, { duration: 0 });
+			return void scale.set(1);
+		}
 		const flight = FLIGHT[tier];
 		reach = SYMBOL_SIZE * flight.cells;
 		scale.set(tier === 'big' ? 1.35 : 0.7, { duration: 0 });
