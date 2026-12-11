@@ -6,7 +6,7 @@
 	import { getContextApp } from '../context.svelte';
 	import { preloadFont } from '../utils.svelte';
 
-	type Props = { children: Snippet };
+	type Props = { children: Snippet; maxResolution?: number; loadWebFont?: boolean };
 
 	const props: Props = $props();
 	const context = getContextApp();
@@ -17,7 +17,8 @@
 	const initialiseApplication = async () => {
 		PIXI.Assets.reset();
 
-		await preloadFont();
+		// Yield even without the web font so App's mount-time reset runs before creating the renderer.
+		await (props.loadWebFont === false ? Promise.resolve() : preloadFont());
 		context.stateApp.pixiApplication = new PIXI.Application<PIXI.Renderer<HTMLCanvasElement>>();
 		await context.stateApp.pixiApplication.init({
 			autoDensity: true,
@@ -31,7 +32,7 @@
 			// the window was resized. WebGL has no such check.
 			preference: 'webgl',
 			powerPreference: 'high-performance',
-			resolution: devicePixelRatio.current,
+			resolution: Math.min(devicePixelRatio.current ?? 1, props.maxResolution ?? Infinity),
 			resizeTo: window,
 		});
 
@@ -48,6 +49,13 @@
 			initialised = true;
 		} catch (error) {
 			console.error(error);
+		}
+	});
+
+	$effect(() => {
+		const resolution = Math.min(devicePixelRatio.current ?? 1, props.maxResolution ?? Infinity);
+		if (initialised && props.maxResolution !== undefined) {
+			context.stateApp.pixiApplication.renderer.resize(window.innerWidth, window.innerHeight, resolution);
 		}
 	});
 

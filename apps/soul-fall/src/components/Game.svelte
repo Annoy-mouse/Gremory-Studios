@@ -71,7 +71,7 @@
 </script>
 
 {#await fontsReady then}
-	<App>
+	<App maxResolution={2.5} loadWebFont={false}>
 		<EnableSound />
 		<EnableHotkey />
 		<EnableGameActor />
