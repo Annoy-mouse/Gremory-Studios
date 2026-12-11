@@ -1,13 +1,12 @@
 # Soul Fall – running to-do
 
 ## Math
-- [x] Rev 4 books generated and optimized; all five modes at RTP 0.96000; `check_books` ALL MODES OK
+- [x] Revision 6 is final (`math/FINAL.md`): 12 modes at RTP 96.40%, 100,000x cap. (Rev 4 had five modes at 96.00%.)
 - [x] Soul's Choice keeps in-feature scatter upgrades
 - [x] Soul Collect 3 buy volatility accepted as is
 - [ ] Replace placeholder optimizer `parameters` (num_show 5000, num_per_fence 10000, ...)
-- [ ] Delete stale files from earlier mode names before upload:
-  - `publish_files`: `lookUpTable_buy_3_scatter_0`, `lookUpTable_buy_4_scatter_0`, `lookUpTable_mystery_buy_0`
-  - matching verification / event_config files in `configs`
+- [x] Stale files from earlier mode names are gone: `math/publish_files` holds only the 12 revision 6 modes
+  listed in `index.json`, and no `buy_*` / `mystery_buy` files are tracked (checked Dec 11 2026)
 
 ## Rules text (`docs/rules-text.md`)
 - [x] Revision 6 rules (Dec 10 2026): wild, cascade multiplier, the locked board, Soul Link / Soul Tied,
@@ -21,7 +20,7 @@
 
 ## Front end
 - [x] Engine app (`apps/soul-fall`) from the cluster cascade sample, set up like Santa Paws
-- [x] Gremory HUD, bonus buy menu (5 modes, `src/game/betModeMeta.ts`), game info (`src/game/hudInfo.ts`)
+- [x] Gremory HUD, bonus buy menu (`src/game/betModeMeta.ts`, all 12 revision 6 modes), game info (`src/game/hudInfo.ts`)
 - [x] Stake: Gremory ident (CSP-safe sound), WebGL renderer, resume / skip to result, local RGS, dev HTTP shim
 - [x] `SCATTER_EVENTS.md` in `docs/`; final math in `math/soul/` (see `math/FINAL.md`), 156 tests passing
 - [x] Pipeline scripts (`make_configs.py`, `run_optimizer.py`, `report.py`, `check_books.py`, `scatter_stats.py`) from the Drive working folder
@@ -43,5 +42,5 @@
 - [ ] Audio (sample's for now)
 
 ## Release
-- [ ] Final book export to `publish_files`
+- [x] Revision 6 book export committed at `math/publish_files` (Git LFS; checksums in `math/FINAL.md`)
 - [ ] Upload to Stake Engine
