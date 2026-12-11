@@ -5,9 +5,9 @@ an end-to-end approval run.
 
 ## Blocking or unverified
 
-- The asset registry references absent `apps/soul-fall/assets/` files, including the sample sound pack,
-  Spine files and sprite sheets. The build warns about unresolved URLs; asset loading logs errors and
-  the game expects the sound pack. Supply or replace the required assets and verify the production game.
+- The asset registry references legacy assets through URLs Vite cannot resolve at build time. The
+  production smoke test loaded the sampled Spine, sprite and audio files from `static/assets`, but the
+  warnings and production deployment paths still need review. The sound pack is sample audio.
 - Published books in a checkout without Git LFS objects are pointers. Obtain the release artifacts and
   run the math verification and realistic RGS-backed play, replay and interrupted-round tests.
 - Test insufficient balance, network failures, recovery, social wording and all rules/paytable pages in
@@ -25,7 +25,7 @@ an end-to-end approval run.
 - Complete and visually verify feature-time character reactions, idle effects, celebration poses and all
   requested slot effects and sound coverage. Existing code includes some effects, but they have not
   been approved as a complete set.
-- Resolve build warnings, including missing assets, and verify that the build command exits cleanly.
+- Resolve build warnings, including unresolved asset URLs, and verify that the build command exits cleanly.
   The current bundle inlines roughly 65 MB of JavaScript and needs a load-time/device performance review.
 - Restore the lint configuration: the standard command uses ESLint 9 with a legacy configuration;
   legacy mode also reports that the configured `svelte3/svelte3` processor is unavailable.
