@@ -276,22 +276,7 @@
 				/>
 			</Container>
 
-			<!-- the pour: a thin stream down through the neck -->
-			{#if pour.current > 0.02}
-				<Graphics
-					draw={(g) => {
-						g.rect(
-							-VW * 0.025,
-							NECK_TOP + VH * 0.06,
-							VW * 0.05,
-							(BODY_BOTTOM - NECK_TOP) * 0.8 * pour.current,
-						).fill({
-							color: SAND,
-							alpha: 0.85 * pour.current,
-						});
-					}}
-				/>
-			{/if}
+			<!-- no sand stream down the middle: it read as a stray line through the number (Jessica, 2026-12-10) -->
 
 			<!-- falling grains -->
 			{#if grains.length}
