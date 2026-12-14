@@ -69,16 +69,21 @@ export const fxKindOf = (symbol: string): SymbolFxKind => {
 };
 
 /**
- * How big each symbol is drawn in its cell (1 = the full cell). The royals are painted solid to the
- * edges of their canvas, so at full size they look much bigger than the rest; the Angel and the Demon
- * are busts with empty space above them, so they are drawn a little bigger.
+ * How big each symbol is drawn in its cell (1 = the full cell). Bigger symbols read sharper on screen
+ * (Jessica, 2026-12-14: "they look very small and blurry"), so every painting is drawn to fill about
+ * 86% of its cell, measured from the art's visible part (alpha > 40) and the cell size painted() gives
+ * it (0.94, the wilds 0.98): royals 80% of the canvas, books 90%, whip 71%, sword 81%, wild 77%. The
+ * Angel and the Demon are busts with empty space above them, and the Scatter fills its canvas: those
+ * three already filled their cells and are unchanged.
  */
 export const symbolScale = (symbol: string): number => {
-	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 0.76;
+	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 1.14; // was 0.76
 	if (symbol === 'H1') return 1.3;
 	if (symbol === 'H2') return 1.15;
-	// the books and the Scatter fill their whole canvas; drawn smaller to match the rest
-	if (symbol === 'L1' || symbol === 'L2') return 0.76;
+	if (symbol === 'L1' || symbol === 'L2') return 1.02; // was 0.76
+	if (symbol === 'M1') return 1.29; // was 1
+	if (symbol === 'M2') return 1.13; // was 1
+	if (symbol === 'W2' || symbol === 'W3' || symbol === 'W5') return 1.14; // was 1
 	if (symbol === 'S') return 0.84;
 	return 1;
 };
