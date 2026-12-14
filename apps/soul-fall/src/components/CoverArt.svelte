@@ -23,8 +23,10 @@
 	// the backdrop (2048 x 1152) covers the screen, centred on the portal
 	const BG = { w: 2048, h: 1152 };
 	const k = $derived(Math.max(W / BG.w, H / BG.h));
-	const LOGO_RATIO = 1000 / 597;
-	const logoW = $derived(portrait ? W * 0.86 : Math.min(W * 0.4, H * 0.62));
+	// the logo with the Angel's and the Demon's wings (Jessica, 2026-12-14): 1600 x 640, wider than the
+	// old one, so it gets a little more width for about the same height
+	const LOGO_RATIO = 1600 / 640;
+	const logoW = $derived(portrait ? W * 0.94 : Math.min(W * 0.42, H * 0.95));
 	const logoY = $derived(portrait ? H * 0.17 : H * 0.17);
 	// the characters: either side of the portal on a wide screen; side by side under the logo on a phone
 	const U0 = $derived(Math.min(W, H * 0.62));
