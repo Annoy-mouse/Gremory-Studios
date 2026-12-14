@@ -5,7 +5,7 @@
 
 	import GremoryHud from './GremoryHud.svelte';
 	import { createEngineHudAdapter } from './adapters/engine.svelte';
-	import type { HudGameInfo, HudResume, HudTheme } from './types';
+	import type { HudBonus, HudGameInfo, HudResume, HudTheme } from './types';
 	import type { HudThemeName } from './themes';
 
 	type Props = {
@@ -13,7 +13,7 @@
 		theme?: HudThemeName | HudTheme;
 		/** the game calls `adapter.notifyFeature()` (via `onadapter`) when a feature triggers */
 		stopOnFeature?: boolean;
-		bonusExtras?: Record<string, { icon?: string; volatility?: number }>;
+		bonusExtras?: Record<string, Pick<HudBonus, 'icon' | 'volatility' | 'group' | 'groupTitle' | 'step'>>;
 		historyKey?: string;
 		/** set false if the game already binds the spacebar to spin */
 		keyboardSpin?: boolean;

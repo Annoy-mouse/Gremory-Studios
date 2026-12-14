@@ -249,12 +249,24 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 // (sources in art/buy_cards). Shown in the Gremory HUD's bonus panel. The same pictures are the faces
 // Soul's Choice turns over to (FeatureOverlay.svelte).
 const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.png`, import.meta.url).href;
-export const SOUL_FALL_BONUS_EXTRAS: Record<string, { icon?: string; volatility?: number }> = {
+// group + step: the Enhancers and the Soul's Choice tiers each share one card with a level slider
+// (PanelBonus.svelte), the way other games show a boost ladder (Jessica, 2026-12-14)
+const enhancer = (step: string) => ({ group: 'enhancer', groupTitle: 'ENHANCER', step });
+const choice = (step: string) => ({ icon: buyCard('souls_choice'), group: 'souls_choice', groupTitle: "SOUL'S CHOICE", step });
+export const SOUL_FALL_BONUS_EXTRAS: Record<
+	string,
+	{ icon?: string; volatility?: number; group?: string; groupTitle?: string; step?: string }
+> = {
+	enhancer_3: enhancer('3×'),
+	enhancer_5: enhancer('5×'),
+	enhancer_7: enhancer('7×'),
+	enhancer_10: enhancer('10×'),
+	enhancer_max: enhancer('MAX'),
 	soul_link: { icon: buyCard('soul_collect_3') }, // Sacred Tomes (bonus spins)
 	soul_tied: { icon: buyCard('soul_collect_4') }, // Sacred Tomes (bonus spins)
-	souls_choice_125: { icon: buyCard('souls_choice') }, // crossroads
-	souls_choice_250: { icon: buyCard('souls_choice') },
-	souls_choice_500: { icon: buyCard('souls_choice') },
+	souls_choice_125: choice('125×'), // crossroads
+	souls_choice_250: choice('250×'),
+	souls_choice_500: choice('500×'),
 	eternal_soul_collect: { icon: buyCard('eternal_soul_collect') }, // Celestial Ascension (six beams)
 };
 

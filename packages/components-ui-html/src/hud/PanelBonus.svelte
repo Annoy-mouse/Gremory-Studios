@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick, untrack } from 'svelte';
 	import type { HudAdapter, HudBonus } from './types';
 	import HudPanel from './HudPanel.svelte';
 	import HudIcon from './HudIcon.svelte';
@@ -40,13 +41,51 @@
 		onclose();
 	};
 
+	// ---- cards -----------------------------------------------------------------------------------------
+	// One card per bonus, except a `group` (a ladder of levels, e.g. Enhancer 3× / 5× / MAX): its bonuses
+	// share one card with a slider across them. The slider picks which level the card shows, prices and
+	// buys; it starts on the active level, if any.
+	type Card = { key: string; title: string; items: HudBonus[]; pick: number; b: HudBonus; anyActive: boolean };
+	let picks = $state<Record<string, number>>({});
+	const cards = $derived.by((): Card[] => {
+		const order: { key: string; title?: string; items: HudBonus[] }[] = [];
+		const groups = new Map<string, { key: string; title?: string; items: HudBonus[] }>();
+		for (const b of adapter.bonuses()) {
+			if (!b.group) {
+				order.push({ key: b.id, items: [b] });
+				continue;
+			}
+			let g = groups.get(b.group);
+			if (!g) {
+				g = { key: `group:${b.group}`, items: [] };
+				groups.set(b.group, g);
+				order.push(g);
+			}
+			g.items.push(b);
+			g.title ??= b.groupTitle;
+		}
+		return order.map((g) => {
+			const activeAt = g.items.findIndex((x) => x.active);
+			const pick = Math.min(g.items.length - 1, picks[g.key] ?? Math.max(0, activeAt));
+			const b = g.items[pick];
+			const title = g.items.length > 1 ? (g.title ?? b.title) : b.title;
+			return { key: g.key, title, items: g.items, pick, b, anyActive: activeAt >= 0 };
+		});
+	});
+	const stepOf = (b: HudBonus) => b.step ?? b.title;
+	const setPick = (c: Card, i: number) => {
+		if (i === c.pick) return;
+		picks = { ...picks, [c.key]: i };
+		confirming = null;
+		adapter.soundPress?.();
+	};
+
 	// ---- the wheel -------------------------------------------------------------------------------------
 	// `pos` is the card in the middle (fractional while sliding). Each card sits at its distance from
 	// it, wrapped round so the wheel has no end: the middle card faces you, the others step out to the
 	// sides, tilt away, shrink and dim. Drag or swipe slides it; on release it settles on the nearest card.
-	const bonuses = $derived(adapter.bonuses());
-	const n = $derived(bonuses.length);
-	let pos = $state(Math.max(0, adapter.bonuses().findIndex((b) => b.active)));
+	const n = $derived(cards.length);
+	let pos = $state(Math.max(0, untrack(() => cards.findIndex((c) => c.anyActive))));
 	let drag = $state<{ x: number; from: number; moved: boolean } | null>(null);
 	let wheelEl = $state<HTMLElement | null>(null);
 	const current = $derived(n ? (((Math.round(pos) % n) + n) % n) : 0);
@@ -84,7 +123,7 @@
 		].join(';');
 	};
 	const down = (e: PointerEvent) => {
-		if ((e.target as HTMLElement).closest('button')) return;
+		if ((e.target as HTMLElement).closest('button, input')) return;
 		e.preventDefault(); // no text selection or native drag while sliding
 		drag = { x: e.clientX, from: pos, moved: false };
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -107,17 +146,45 @@
 		window.addEventListener('click', eat, { capture: true, once: true });
 		setTimeout(() => window.removeEventListener('click', eat, { capture: true }), 0);
 	};
+	// Fit on one screen, never a scroll to reach the buy button (Jessica, 2026-12-14): when the panel
+	// is taller than the room above the dock, the wheel shrinks its cards (down to 55%) until the panel
+	// fits. Measured straight on the page in one go (set full height, read the overflow, set the fitted
+	// height), so nothing flickers. Sized for the tallest card, so it doesn't jump while sliding.
+	const refit = () => {
+		if (!wheelEl) return;
+		const body = wheelEl.closest('.body') as HTMLElement | null;
+		const all = [...wheelEl.querySelectorAll<HTMLElement>('.wheel-card')];
+		if (!body || !all.length) return;
+		const natural = Math.max(...all.map((c) => c.offsetHeight)) + 8;
+		wheelEl.style.height = `${natural}px`;
+		const overflow = Math.max(0, body.scrollHeight - body.clientHeight);
+		const fit = Math.max(0.55, Math.min(1, (natural - overflow) / natural));
+		wheelEl.style.setProperty('--wheel-fit', String(fit));
+		wheelEl.style.height = `${Math.ceil(natural * fit)}px`;
+	};
+	$effect(() => {
+		// again whenever a card's contents change (a level picked, Confirm / Cancel shown)
+		void [wheelEl, cards, confirming];
+		tick().then(refit);
+	});
+	$effect(() => {
+		const onResize = () => refit();
+		window.addEventListener('resize', onResize);
+		return () => window.removeEventListener('resize', onResize);
+	});
 	const keys = (e: KeyboardEvent) => {
+		if ((e.target as HTMLElement).closest('input')) return; // the arrows move a level slider
 		if (e.key === 'ArrowLeft') (e.preventDefault(), go(-1));
 		else if (e.key === 'ArrowRight') (e.preventDefault(), go(1));
 	};
 </script>
 
-{#snippet cardBody(b: HudBonus, live: boolean)}
+{#snippet cardBody(c: Card, live: boolean)}
+	{@const b = c.b}
 	<div class="art" aria-hidden="true">
 		{#if b.icon}<img src={b.icon} alt="" draggable="false" />{:else}<HudIcon name="bonus" size={44} />{/if}
 	</div>
-	<h3 class="name">{b.title}</h3>
+	<h3 class="name">{c.title}</h3>
 	<p class="desc">{b.description}</p>
 	{#if b.volatility}
 		<p class="vol">
@@ -127,6 +194,35 @@
 				{#each [1, 2, 3, 4, 5] as d}<i class:on={d <= b.volatility}></i>{/each}
 			</span>
 		</p>
+	{/if}
+	{#if c.items.length > 1}
+		<!-- the level slider: drag the knob or tap a level -->
+		<div class="ladder" style="--steps: {c.items.length - 1}; --at: {c.pick}">
+			<input
+				type="range"
+				min="0"
+				max={c.items.length - 1}
+				step="1"
+				value={c.pick}
+				disabled={!live}
+				aria-label="{c.title} level"
+				aria-valuetext={stepOf(b)}
+				oninput={(e) => setPick(c, Number(e.currentTarget.value))}
+			/>
+			<div class="ticks" aria-hidden="true">
+				{#each c.items as s, i (s.id)}
+					<button
+						type="button"
+						tabindex="-1"
+						class:on={i === c.pick}
+						class:lit={s.active}
+						style="--i: {i}"
+						disabled={!live}
+						onclick={() => setPick(c, i)}>{stepOf(s)}</button
+					>
+				{/each}
+			</div>
+		</div>
 	{/if}
 	<p class="price">
 		<span class="sr">Price</span>{adapter.format(price(b))}
@@ -196,20 +292,20 @@
 				<HudIcon name="chevron" size={22} />
 			</button>
 			<ul class="track">
-				{#each bonuses as b, i (b.id)}
+				{#each cards as c, i (c.key)}
 					{@const live = i === current && Math.abs(offsetOf(i)) < 0.5}
 					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 					<li
 						class="card wheel-card"
-						class:active={b.active}
+						class:active={c.anyActive}
 						class:live
 						style={cardStyle(i)}
 						aria-hidden={!live}
 						aria-roledescription="slide"
-						aria-label="{i + 1} of {n}: {b.title}"
+						aria-label="{i + 1} of {n}: {c.title}"
 						onclick={() => { if (!live && !drag?.moved) goToCard(i); }}
 					>
-						{@render cardBody(b, live)}
+						{@render cardBody(c, live)}
 					</li>
 				{/each}
 			</ul>
@@ -218,15 +314,15 @@
 			</button>
 		</div>
 		<div class="pips" aria-hidden="true">
-			{#each bonuses as b, i (b.id)}
+			{#each cards as c, i (c.key)}
 				<button type="button" tabindex="-1" class:on={i === current} onclick={() => goToCard(i)}></button>
 			{/each}
 		</div>
 	{:else}
 		<ul class="cards" aria-label="Bonus features">
-			{#each bonuses as b (b.id)}
-				<li class="card" class:active={b.active} data-stagger>
-					{@render cardBody(b, true)}
+			{#each cards as c (c.key)}
+				<li class="card" class:active={c.anyActive} data-stagger>
+					{@render cardBody(c, true)}
 				</li>
 			{/each}
 		</ul>
@@ -420,11 +516,116 @@
 		text-transform: uppercase;
 		letter-spacing: 0.1em;
 	}
+	/* ---- the level slider (a grouped card) ---- */
+	.ladder {
+		--thumb: 26px;
+		position: relative;
+		width: 100%;
+		padding-bottom: 18px;
+	}
+	.ladder input {
+		display: block;
+		width: 100%;
+		height: var(--thumb);
+		margin: 0;
+		background: transparent;
+		appearance: none;
+		-webkit-appearance: none;
+		touch-action: none;
+		cursor: pointer;
+	}
+	.ladder input:disabled {
+		cursor: inherit;
+	}
+	/* the track fills up to the knob */
+	.ladder input::-webkit-slider-runnable-track {
+		height: 6px;
+		border-radius: 999px;
+		background: linear-gradient(
+			90deg,
+			var(--hud-accent) calc(var(--at) / var(--steps) * 100%),
+			rgba(255, 255, 255, 0.14) 0
+		);
+	}
+	.ladder input::-moz-range-track {
+		height: 6px;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.14);
+	}
+	.ladder input::-moz-range-progress {
+		height: 6px;
+		border-radius: 999px;
+		background: var(--hud-accent);
+	}
+	.ladder input::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		width: var(--thumb);
+		height: var(--thumb);
+		margin-top: calc(3px - var(--thumb) / 2);
+		border-radius: 50%;
+		border: 2px solid rgba(255, 255, 255, 0.85);
+		background: var(--hud-slider-thumb, radial-gradient(circle at 35% 30%, #fff, var(--hud-accent) 55%));
+		background-size: cover;
+		box-shadow: 0 0 0 4px var(--hud-accent-soft), 0 3px 8px rgba(0, 0, 0, 0.5);
+		transition: transform 0.15s;
+	}
+	.ladder input::-moz-range-thumb {
+		width: var(--thumb);
+		height: var(--thumb);
+		box-sizing: border-box;
+		border-radius: 50%;
+		border: 2px solid rgba(255, 255, 255, 0.85);
+		background: var(--hud-slider-thumb, radial-gradient(circle at 35% 30%, #fff, var(--hud-accent) 55%));
+		background-size: cover;
+		box-shadow: 0 0 0 4px var(--hud-accent-soft), 0 3px 8px rgba(0, 0, 0, 0.5);
+	}
+	.ladder input:active::-webkit-slider-thumb {
+		transform: scale(1.12);
+	}
+	.ladder input:focus-visible::-webkit-slider-thumb {
+		outline: 2px solid var(--hud-text);
+		outline-offset: 2px;
+	}
+	/* level labels, each under its stop (the knob's centre runs from thumb/2 to 100% - thumb/2) */
+	.ticks {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 16px;
+	}
+	.ticks button {
+		position: absolute;
+		left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--i) / var(--steps));
+		transform: translateX(-50%);
+		padding: 0 2px;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-size: 11px;
+		font-weight: 800;
+		letter-spacing: 0.04em;
+		color: var(--hud-muted);
+		white-space: nowrap;
+		cursor: pointer;
+		transition: color 0.15s, transform 0.15s;
+	}
+	.ticks button:disabled {
+		cursor: inherit;
+	}
+	.ticks button.lit {
+		color: var(--hud-text);
+	}
+	.ticks button.on {
+		color: var(--hud-accent);
+		transform: translateX(-50%) scale(1.15);
+	}
+
 	/* ---- the wheel ---- */
 	.wheel {
 		--wheel-card-w: 230px;
 		position: relative;
-		height: calc(var(--hud-bonus-art-h, 84px) * 0.8 + 232px);
+		height: calc(var(--hud-bonus-art-h, 84px) * 0.8 + 276px);
 		perspective: 1100px;
 		touch-action: pan-y;
 		user-select: none;
@@ -443,6 +644,9 @@
 		padding: 0;
 		list-style: none;
 		transform-style: preserve-3d;
+		/* shrunk to fit the screen (refit) */
+		transform: scale(var(--wheel-fit, 1));
+		transform-origin: 50% 0;
 	}
 	.wheel-card {
 		position: absolute;

@@ -19,6 +19,15 @@ export type HudBonus = {
 	icon?: string;
 	/** currently switched on (activate modes) */
 	active?: boolean;
+	/**
+	 * Bonuses with the same group share one card with a slider across them (a ladder of levels, e.g.
+	 * Enhancer 3× / 5× / MAX), in the order they come. Omitted = a card of its own.
+	 */
+	group?: string;
+	/** the grouped card's title (the first in the group that has one wins); default: this bonus's title */
+	groupTitle?: string;
+	/** this level's label on the slider, e.g. '5×' or 'MAX'; default: its title */
+	step?: string;
 };
 
 export type HudRound = {
