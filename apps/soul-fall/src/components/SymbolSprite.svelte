@@ -294,7 +294,25 @@
 		await scale.set(1, { duration: ms(220), easing: backOut });
 	};
 
+	// a bought feature's Scatter dropping in: it falls toward the board from above the camera (big and
+	// see-through), slams onto its cell, squashes and settles. Toward the camera, not down the column,
+	// so it reads as a drop on the sideways board too.
+	const appear = new Tween(1, { duration: 0 });
+	const drop = async () => {
+		appear.set(0, { duration: 0 });
+		scale.set(2.6, { duration: 0 });
+		void appear.set(1, { duration: ms(200) });
+		await scale.set(1, { duration: ms(300), easing: cubicIn });
+		squashX.set(1.12, { duration: 0 });
+		scale.set(0.88, { duration: 0 });
+		await Promise.all([
+			squashX.set(1, { duration: ms(260), easing: backOut }),
+			scale.set(1, { duration: ms(260), easing: backOut }),
+		]);
+	};
+
 	const reset = () => {
+		appear.set(1, { duration: 0 });
 		for (const t of [squashX, scale]) t.set(1, { duration: 0 });
 		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, swing, crack, shatter])
 			t.set(0, { duration: 0 });
@@ -343,6 +361,9 @@
 					.set(0.6, { duration: ms(120), easing: cubicOut })
 					.then(() => soulSwell.set(0, { duration: ms(300) }));
 			void settle().then(() => done?.());
+		} else if (state === 'drop') {
+			reset();
+			void drop().then(() => done?.());
 		} else if (state === 'explosion') {
 			// it bursts: a flash, then the shards fly
 			soulSfx('symbol_burst', 0.75);
@@ -383,6 +404,7 @@
 	y={(props.y ?? 0) + lift.current * SYMBOL_SIZE}
 	rotation={tilt.current}
 	visible={shards.length === 0}
+	alpha={appear.current}
 >
 	<Container
 		y={symbolShiftY(symbol) * H}

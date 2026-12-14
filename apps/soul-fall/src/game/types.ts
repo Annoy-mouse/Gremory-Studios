@@ -13,6 +13,8 @@ export const SYMBOL_STATES = [
 	'win',
 	'postWinStatic',
 	'explosion',
+	// a bought feature's Scatter dropping onto its cell (bookEventHandlerMap.ts dropInScatters)
+	'drop',
 ] as const;
 
 export type SymbolState = CascadingReelSymbolState | (typeof SYMBOL_STATES)[number];

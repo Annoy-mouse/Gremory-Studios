@@ -9,7 +9,7 @@
 import _ from 'lodash';
 
 import { recordBookEvent, type BookEventHandlerMap } from 'utils-book';
-import { stateBet } from 'state-shared';
+import { stateBet, stateBetDerived } from 'state-shared';
 
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent, getSymbolX, getSymbolY } from './utils';
@@ -32,6 +32,7 @@ import {
 	sideOf,
 	toEngineBoard,
 	toSlot,
+	zoneOf,
 	type MathPosition,
 } from './soulBoard';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
@@ -112,6 +113,23 @@ const slow = () => (stateGame.anticipation >= 2 && !stateGame.featureActive ? 1.
 
 /** set the anticipation level from the Scatters on the board; play it up when it rises */
 let scattersShown = 0;
+// where this round's Scatters are (the deal's, then each late drop's): the second one's side decides who
+// takes the anticipation moment
+let scatterSpots: MathPosition[] = [];
+let tieGoesTo: 'angel' | 'demon' = 'angel';
+/** the side holding more of the Scatters: Heaven (above the Earth row) the Angel, Hell the Demon; a tie alternates */
+const anticipationSide = (): 'angel' | 'demon' => {
+	let heaven = 0;
+	let hell = 0;
+	for (const [row] of scatterSpots) {
+		const z = zoneOf(row);
+		if (z === 'heaven') heaven++;
+		else if (z === 'hell') hell++;
+	}
+	if (heaven !== hell) return heaven > hell ? 'angel' : 'demon';
+	tieGoesTo = tieGoesTo === 'angel' ? 'demon' : 'angel';
+	return tieGoesTo;
+};
 const anticipate = (count: number) => {
 	// the first Scatter of a round: the Angel and the Demon start up (BaseCharacters.svelte)
 	if (count >= 1 && scattersShown === 0 && !stateGame.featureActive)
@@ -122,7 +140,50 @@ const anticipate = (count: number) => {
 	if (stateGame.anticipation > before && stateGame.anticipation >= 2) {
 		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_anticipation_start' });
 		eventEmitter.broadcast({ type: 'boardFlash', strength: before ? 0.55 : 0.35 });
+		// the second Scatter: the Angel or the Demon takes the moment (BaseCharacters.svelte)
+		if (before < 2 && !stateGame.featureActive)
+			eventEmitter.broadcast({ type: 'characterAnticipation', who: anticipationSide() });
 	}
+};
+
+// --- a bought feature's Scatters (Jessica, 2026-12-14: "when they buy a feature it has to show the
+// scatters dropping in") ----------------------------------------------------------------------------
+// A bought round's book deals its Scatters with the board. Instead, the board deals with a royal in
+// each Scatter's cell, then, one at a time (left to right), that royal bursts and the Scatter drops in
+// (SymbolSprite 'drop'), with the usual landing burst, ping and jolt. The Angel and the Demon start up at
+// the first, the second is the anticipation moment, the last gets the gold showpiece. The result is the
+// book's own board: only the order of the reveal changes.
+const bought = () => stateBetDerived.activeBetMode()?.type === 'buy';
+const ROYALS = ['J', 'Q', 'K', 'A'];
+const withoutScatters = (board: (string | null)[][]) =>
+	board.map((row, r) => row.map((s, c) => (s === 'S' ? ROYALS[(r + c) % ROYALS.length] : s)));
+const dropInScatters = async (board: (string | null)[][], spots: MathPosition[]) => {
+	const order = [...spots].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+	const shown = withoutScatters(board);
+	scatterSpots = [];
+	await beat(250);
+	for (const [i, p] of order.entries()) {
+		const [row, col] = p;
+		// the royal in its way bursts...
+		slotSymbol(p).symbolState = 'explosion';
+		await wait(turbo() ? 120 : 280);
+		// ...and the Scatter drops in
+		shown[row][col] = 'S';
+		stateGameDerived.enhancedBoard.settle(toEngineBoard(shown));
+		stateGame.mathBoard = shown.map((r) => [...r]);
+		slotSymbol(p).symbolState = 'drop';
+		await wait(turbo() ? 140 : 300);
+		soulSfx('scatter_ping');
+		eventEmitter.broadcast({ type: 'scatterBurst', positions: [p] });
+		shakeBoard(i === order.length - 1 ? 5 : 3, 240);
+		stateGame.scatterCount = i + 1;
+		scatterSpots.push(p);
+		anticipate(i + 1);
+		const last = i === order.length - 1;
+		if (last && order.length >= 3) await showpiece(p, 'gold');
+		else await wait(turbo() ? 200 : 520);
+	}
+	stateGame.mathBoard = board;
 };
 
 /** reel anticipation on the deal: once 2 Scatters have landed in earlier columns, the rest spin slow */
@@ -324,16 +385,25 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.unlocked = maskFromBoard(bookEvent.board);
 		stateGame.mathBoard = bookEvent.board;
 		eventEmitter.broadcast({ type: 'cascadePlaqueReset' });
+		// a bought feature: the board deals without its Scatters, then they drop in one by one
+		const dropIn = bought() && bookEvent.scatterPositions.length > 0;
+		const dealt = dropIn ? withoutScatters(bookEvent.board) : bookEvent.board;
+		stateGame.mathBoard = dealt;
 		await stateGameDerived.enhancedBoard.spin({
 			revealEvent: {
 				index: bookEvent.index,
 				type: 'reveal',
-				board: toEngineBoard(bookEvent.board),
-				anticipation: dealAnticipation(bookEvent.scatterPositions),
+				board: toEngineBoard(dealt),
+				anticipation: dropIn ? dealAnticipation([]) : dealAnticipation(bookEvent.scatterPositions),
 			},
 		});
 		eventEmitter.broadcast({ type: 'soundScatterCounterClear' });
+		if (dropIn) {
+			await dropInScatters(bookEvent.board, bookEvent.scatterPositions);
+			return;
+		}
 		stateGame.scatterCount = bookEvent.scatterPositions.length;
+		scatterSpots = [...bookEvent.scatterPositions];
 		anticipate(stateGame.scatterCount);
 	},
 
@@ -423,6 +493,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'scatterBurst', positions: bookEvent.positions });
 		shakeBoard(2.5, 220);
 		const reached = bookEvent.scatterCount >= 3 && stateGame.anticipation < 3;
+		scatterSpots.push(...bookEvent.positions);
 		anticipate(bookEvent.scatterCount);
 		await wait(turbo() ? 150 : 450);
 		// the late drop (a showpiece): this cascade's Scatter is the one that starts the feature

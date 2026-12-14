@@ -426,6 +426,7 @@ const painted = (symbol: string, size = 0.94) => {
 		static: picture,
 		spin: picture,
 		land: picture,
+		drop: picture, // a bought feature's Scatter dropping in (SymbolSprite)
 	};
 };
 
