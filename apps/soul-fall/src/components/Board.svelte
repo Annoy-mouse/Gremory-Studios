@@ -14,6 +14,7 @@
 <script lang="ts">
 	import { waitForResolve } from 'utils-shared/wait';
 	import { BoardContext } from 'components-shared';
+	import { Container } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import BoardContainer from './BoardContainer.svelte';
@@ -22,6 +23,8 @@
 	import BoardZones from './BoardZones.svelte';
 	import SoulLayer from './SoulLayer.svelte';
 	import BoardAnticipation from './BoardAnticipation.svelte';
+	import CellBacking from './CellBacking.svelte';
+	import { symbolFilters } from '../game/symbolLook';
 
 	const context = getContext();
 
@@ -53,14 +56,20 @@
 		<BoardContainer>
 			<BoardMask />
 			<BoardZones />
-			<BoardBase />
+			<!-- a dark tile under each open cell, and an outline and shadow on the symbols (symbolLook.ts) -->
+			<CellBacking />
+			<Container filters={symbolFilters()}>
+				<BoardBase />
+			</Container>
 		</BoardContainer>
 	</BoardContext>
 
 	<BoardContext animate={true}>
 		<BoardContainer>
 			{#if context.stateGameDerived.portal()}<BoardMask openRows />{/if}
-			<BoardBase />
+			<Container filters={symbolFilters()}>
+				<BoardBase />
+			</Container>
 		</BoardContainer>
 		<BoardContainer>
 			<SoulLayer />

@@ -54,6 +54,7 @@
 		"utils-sound": "workspace:*",
 		"animations-gsap": "workspace:*",
 		"gsap": "3.15.1",
+		"pixi-filters": "6.1.0",
 		"pixi.js": "8.8.1",
 		"howler": "2.2.4",
 		"@types/howler": "2.2.12"

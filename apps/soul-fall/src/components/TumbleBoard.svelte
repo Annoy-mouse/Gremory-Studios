@@ -20,6 +20,7 @@
 	import { backOut } from 'svelte/easing';
 
 	import { BoardContext } from 'components-shared';
+	import { Container } from 'pixi-svelte';
 	import { waitForResolve } from 'utils-shared/wait';
 
 	import TumbleBoardBase from './TumbleBoardBase.svelte';
@@ -27,6 +28,7 @@
 	import BoardMask from './BoardMask.svelte';
 	import { getSymbolY } from '../game/utils';
 	import { getContext } from '../game/context';
+	import { symbolFilters } from '../game/symbolLook';
 
 	const context = getContext();
 
@@ -136,14 +138,19 @@
 	<BoardContext animate={false}>
 		<BoardContainer>
 			<BoardMask />
-			<TumbleBoardBase />
+			<!-- an outline and shadow on the symbols (symbolLook.ts) -->
+			<Container filters={symbolFilters()}>
+				<TumbleBoardBase />
+			</Container>
 		</BoardContainer>
 	</BoardContext>
 
 	<BoardContext animate={true}>
 		<BoardContainer>
 			{#if context.stateGameDerived.portal()}<BoardMask openRows />{/if}
-			<TumbleBoardBase />
+			<Container filters={symbolFilters()}>
+				<TumbleBoardBase />
+			</Container>
 		</BoardContainer>
 	</BoardContext>
 {/if}
