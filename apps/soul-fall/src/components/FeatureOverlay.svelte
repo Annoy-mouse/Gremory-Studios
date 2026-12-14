@@ -70,7 +70,7 @@
 	import { Container, Graphics, Rectangle, Sprite, Text } from 'pixi-svelte';
 	import { OnHotkey } from 'components-shared';
 	import { MainContainer, OnPressFullScreen } from 'components-layout';
-	import { isSkipping, requestSkip } from '../game/skip';
+	import { isDoubleTap, isSkipping, requestSkip } from '../game/skip';
 	import { stateBet } from 'state-shared';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
@@ -549,8 +549,10 @@
 			skip?.();
 		}}
 	/>
+	<!-- two quick taps, like the game's own tap to finish (game/skip.ts isDoubleTap); Space stays one press -->
 	<OnPressFullScreen
 		onpress={() => {
+			if (!isDoubleTap()) return;
 			requestSkip();
 			skip?.();
 		}}

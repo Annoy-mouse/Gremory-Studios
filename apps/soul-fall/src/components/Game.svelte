@@ -39,7 +39,7 @@
 	import FreeSpinOutro from './FreeSpinOutro.svelte';
 	import SoulTransition from './SoulTransition.svelte';
 	import { preloadSoulSfx } from '../game/soulSfx';
-	import { requestSkip } from '../game/skip';
+	import { isDoubleTap, requestSkip } from '../game/skip';
 	import { OnPressFullScreen } from 'components-layout';
 	import Camera from './Camera.svelte';
 	import BoardContainer from './BoardContainer.svelte';
@@ -126,8 +126,9 @@
 				</Camera>
 			</MainContainer>
 
-			<!-- tap to finish: a tap anywhere on the game while a round plays ends it quickly (game/skip.ts) -->
-			<OnPressFullScreen onpress={() => requestSkip()} />
+			<!-- double-tap to finish: two quick taps anywhere on the game while a round plays end it quickly; one
+			     stray tap does nothing (game/skip.ts isDoubleTap) -->
+			<OnPressFullScreen onpress={() => isDoubleTap() && requestSkip()} />
 			<FeatureOverlay />
 			<Win />
 			<FreeSpinIntro />

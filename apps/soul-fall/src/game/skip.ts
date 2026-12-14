@@ -25,6 +25,22 @@ export const requestSkip = () => {
 	return true;
 };
 
+// Misclick insurance (Jessica, 2026-12-14): a tap on the game finishes the round only as the second of two
+// quick taps; one stray tap does nothing. The same tap can reach two listeners (the game's and a feature
+// overlay's): within TAP_SAME_MS it gets the first listener's answer, so it never counts as two.
+const DOUBLE_TAP_MS = 450;
+const TAP_SAME_MS = 40;
+let tapAt = -Infinity;
+let tapDouble = false;
+/** call on every tap on the game: true when this tap is the second of a quick pair */
+export const isDoubleTap = () => {
+	const now = performance.now();
+	if (now - tapAt < TAP_SAME_MS) return tapDouble;
+	tapDouble = !tapDouble && now - tapAt < DOUBLE_TAP_MS;
+	tapAt = now;
+	return tapDouble;
+};
+
 /** wait ms, or until the player taps to finish; no wait at all once they have */
 export const skippableWait = (ms: number) =>
 	new Promise<void>((resolve) => {
