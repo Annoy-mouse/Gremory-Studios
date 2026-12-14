@@ -90,7 +90,7 @@
 		return () => cancelAnimationFrame(raf);
 	});
 
-	const fontSize = $derived(shown >= 10 ? VW * 0.3 : VW * 0.4); // (the vial is drawn big: VIAL_SCALE)
+	const fontSize = $derived(shown >= 10 ? VW * 0.22 : VW * 0.28); // (the vial is drawn big: VIAL_SCALE)
 	const crumble = (n: number) => {
 		const w = fontSize * (shown >= 10 ? 1.1 : 0.6);
 		grains = [
@@ -260,9 +260,9 @@
 					style={{
 						fill: red ? 0xf09a6a : SAND,
 						fontSize,
-						fontWeight: '900',
+						fontWeight: '600',
 						fontFamily: TEXT_FONT,
-						stroke: { color: SAND_DARK, width: VW * 0.04 },
+						stroke: { color: SAND_DARK, width: VW * 0.02 },
 						dropShadow: { color: 0x000000, alpha: 0.6, blur: 3, distance: 2, angle: Math.PI / 2 },
 					}}
 				/>
