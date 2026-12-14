@@ -53,9 +53,13 @@
 
 {#if show}
 	<BoardContext animate={false}>
+		<!-- the zones (the veil of clouds and smoke) are not cropped to the board: the veil runs on past it
+		     over the whole background, and clears as the board opens (ZoneFog.svelte, EXT) -->
+		<BoardContainer>
+			<BoardZones />
+		</BoardContainer>
 		<BoardContainer>
 			<BoardMask />
-			<BoardZones />
 			<!-- a dark tile under each open cell, and an outline and shadow on the symbols (symbolLook.ts) -->
 			<CellBacking />
 			<Container filters={symbolFilters()}>

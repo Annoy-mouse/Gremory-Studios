@@ -57,18 +57,26 @@
 	const BLAST = 0.28; // how far past its size a hole punches (a share of its radius)
 	const BLAST_GUST = 0.5;
 	const FOG_ALPHA = 0.8; // how solid the veil is: the background painting shows through the rest
+	// The veil runs on past the board's far ends (Heaven's first row, Hell's last), EXT cells each way, so
+	// it covers the whole background, not just the board (Jessica, 2026-12-14: "the smoke and clouds are
+	// missing on most of the background... it removes the reveal of the whole image"). Past the board no
+	// cell opens, so that part clears as its side opens instead (FAR_CLEAR): the whole picture shows only
+	// once the board is fully open. 7 cells reaches the screen's edge at the camera's closest zoom.
+	const EXT = 7;
+	const FAR_CLEAR = 1.6; // how late the far veil clears: 1 = in step with its side's open share, higher = later
 
 	// --- the area the veil covers, in board space (cells left to right = reels, top to bottom = rows) ---
 	const x0 = getSymbolX(0) - S / 2 - SIDE * S;
 	const areaW = (OPEN_COLS + SIDE * 2) * S;
-	const areaH = ROWS * S;
+	const areaY = -EXT * S;
+	const areaH = (ROWS + EXT * 2) * S;
 	// the two veils overlap across the Earth row and Hell's smoke fades in over Heaven's clouds there
 	// (BLEND rows either side of the Earth row's middle), so beside the board, where no hole covers the
 	// join, they melt into each other instead of meeting in a straight line
 	const BLEND = 1.6;
 	const mid = (EARTH_ROW + 0.5) * S;
-	const heavenBox = { y: 0, h: mid + BLEND * S };
-	const hellBox = { y: mid - BLEND * S, h: ROWS * S - (mid - BLEND * S) };
+	const heavenBox = { y: areaY, h: mid + BLEND * S - areaY };
+	const hellBox = { y: mid - BLEND * S, h: (ROWS + EXT) * S - (mid - BLEND * S) };
 	const hellFade = (() => {
 		const c = document.createElement('canvas');
 		c.width = 2;
@@ -106,7 +114,7 @@
 
 	// --- the mask ------------------------------------------------------------------------------------
 	const maskW = Math.round((OPEN_COLS + SIDE * 2) * PX);
-	const maskH = ROWS * PX;
+	const maskH = (ROWS + EXT * 2) * PX;
 	const maskCanvas = document.createElement('canvas');
 	maskCanvas.width = maskW;
 	maskCanvas.height = maskH;
@@ -152,7 +160,7 @@
 		// the holder undoes the board's transform, so its children are in screen space
 		const inv = blurLayer.parent.getGlobalTransform(new PIXI.Matrix(), false).invert();
 		blurHolder.setFromMatrix(inv);
-		blurMask.position.set(x0, 0);
+		blurMask.position.set(x0, areaY);
 		blurMask.width = areaW;
 		blurMask.height = areaH;
 		// only in the base game: a feature shows its own picture
@@ -208,6 +216,30 @@
 		fade(maskW, 0, maskW - side, 0);
 		fade(0, 0, 0, end);
 		fade(0, maskH, 0, maskH - end);
+		// past the board's far ends: each side's far veil clears as that side opens (its open share,
+		// eased late), and blends into the board's own veil over two rows
+		const share = (r0: number, r1: number) => {
+			let sum = 0;
+			let n = 0;
+			for (let reel = 0; reel < OPEN_COLS; reel++)
+				for (let row = r0; row <= r1; row++) {
+					sum += openness[reel][row];
+					n++;
+				}
+			return n ? sum / n : 0;
+		};
+		const far = (yFar: number, yBoard: number, clear: number) => {
+			if (clear <= 0.001) return;
+			const g = mctx.createLinearGradient(0, yFar, 0, yBoard);
+			const edge = EXT / (EXT + 2);
+			g.addColorStop(0, `rgba(0,0,0,${clear})`);
+			g.addColorStop(edge, `rgba(0,0,0,${clear})`);
+			g.addColorStop(1, 'rgba(0,0,0,0)');
+			mctx.fillStyle = g;
+			mctx.fillRect(0, Math.min(yFar, yBoard), maskW, Math.abs(yBoard - yFar));
+		};
+		far(0, (EXT + 2) * PX, share(0, EARTH_ROW - 1) ** FAR_CLEAR);
+		far(maskH, maskH - (EXT + 2) * PX, share(EARTH_ROW + 1, ROWS - 1) ** FAR_CLEAR);
 		// a soft hole per open cell (and the same holes, white on black, for the blur's mask)
 		bctx.globalCompositeOperation = 'source-over';
 		bctx.fillStyle = '#000';
@@ -218,7 +250,7 @@
 				if (o <= 0.001) continue;
 				const e = ease(o);
 				const cx = (SIDE + reel + 0.5) * PX;
-				const cy = (row + 0.5) * PX;
+				const cy = (row + EXT + 0.5) * PX;
 				// a little uneven per cell, so the openings don't look stamped
 				const jitter = 0.92 + 0.16 * seed(reel, row);
 				const b = blastOf(reel, row);
@@ -272,8 +304,11 @@
 		const z = ZONES.heaven;
 		const out: (Tile & { layer: number })[] = [];
 		for (let layer = 0; layer < 2; layer++)
-			for (let row = z.rows[0]; row <= z.rows[1]; row++)
-				for (let c = -Math.ceil(SIDE) - 1; c < OPEN_COLS + Math.ceil(SIDE) + 1; c += 1.5) {
+			for (let row = z.rows[0] - EXT; row <= z.rows[1]; row++) {
+				// past the board: every other row, bigger puffs further apart (fewer sprites, same cover)
+				const farOut = row < 0;
+				if (farOut && row % 2) continue;
+				for (let c = -Math.ceil(SIDE) - 1; c < OPEN_COLS + Math.ceil(SIDE) + 1; c += farOut ? 2.4 : 1.5) {
 					const r = (i: number) => seed(Math.round(c * 2) * 7 + i + layer * 101, row * 5 + i * 13 + 57);
 					out.push({
 						layer,
@@ -285,9 +320,10 @@
 						flip: r(5) < 0.5 ? -1 : 1,
 						phase: r(6) * Math.PI * 2,
 						dir: 1,
-						size: layer === 0 ? 3.6 + r(7) * 0.8 : 3.0 + r(7) * 0.8,
+						size: (layer === 0 ? 3.6 + r(7) * 0.8 : 3.0 + r(7) * 0.8) * (farOut ? 1.5 : 1),
 					});
 				}
+			}
 		return out.sort((a, b) => a.layer - b.layer || a.y - b.y);
 	};
 	// Hell is Jessica's smoke plumes (fogtile.hell.*, hell_smoke_1..5) the same way (Jessica, 2026-12-10):
@@ -297,8 +333,10 @@
 		const z = ZONES.hell;
 		const out: (Tile & { layer: number })[] = [];
 		for (let layer = 0; layer < 2; layer++)
-			for (let row = z.rows[0]; row <= z.rows[1]; row++)
-				for (let c = -Math.ceil(SIDE) - 1; c < OPEN_COLS + Math.ceil(SIDE) + 1; c += 1.1) {
+			for (let row = z.rows[0]; row <= z.rows[1] + EXT; row++) {
+				const farOut = row >= ROWS;
+				if (farOut && (row - ROWS) % 2) continue;
+				for (let c = -Math.ceil(SIDE) - 1; c < OPEN_COLS + Math.ceil(SIDE) + 1; c += farOut ? 1.8 : 1.1) {
 					const r = (i: number) => seed(Math.round(c * 10) * 7 + i + layer * 211, row * 5 + i * 17 + 91);
 					out.push({
 						layer,
@@ -310,9 +348,10 @@
 						flip: r(5) < 0.5 ? -1 : 1,
 						phase: r(6) * Math.PI * 2,
 						dir: (row + Math.round(c)) % 2 ? 1 : -1,
-						size: layer === 0 ? 2.8 + r(7) * 0.6 : 2.3 + r(7) * 0.6,
+						size: (layer === 0 ? 2.8 + r(7) * 0.6 : 2.3 + r(7) * 0.6) * (farOut ? 1.5 : 1),
 					});
 				}
+			}
 		return out.sort((a, b) => a.layer - b.layer || a.y - b.y);
 	};
 	const TILES = { heaven: cloudsOf(), hell: smokeOf() };
@@ -426,5 +465,5 @@
 		<BaseSprite texture={hellFade} x={x0} y={hellBox.y} width={areaW} height={hellBox.h} isMask />
 	</Container>
 	<!-- white = fog, black = open (the mask is stretched over the whole veil) -->
-	<BaseSprite texture={maskTexture} x={x0} y={0} width={areaW} height={areaH} isMask />
+	<BaseSprite texture={maskTexture} x={x0} y={areaY} width={areaW} height={areaH} isMask />
 </Container>
