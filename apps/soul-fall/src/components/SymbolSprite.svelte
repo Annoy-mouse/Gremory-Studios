@@ -444,37 +444,16 @@
 		/>
 	{/if}
 </Container>
-{#if kind === 'slash' && swing.current > 0.001 && swing.current < 0.999}
-	<!-- the slash: a crescent sweeping over the top from left to right, its tail fading behind the head
-	     (drawn in board space, so it stays put while the sword turns) -->
-	<Graphics
-		x={props.x}
-		y={props.y}
-		blendMode="add"
-		draw={(g) => {
-			const r = SYMBOL_SIZE * 0.58;
-			const from = -Math.PI * 0.9;
-			const to = -Math.PI * 0.1;
-			const head = from + (to - from) * Math.min(1, swing.current * 1.4);
-			const tail = Math.max(from, head - Math.PI * 0.55);
-			const fade = swing.current < 0.6 ? 1 : 1 - (swing.current - 0.6) / 0.4;
-			g.arc(0, 0, r, tail, head).stroke({ color: fxLight.M2, alpha: 0.35 * fade, width: SYMBOL_SIZE * 0.16 });
-			g.arc(0, 0, r, tail + (head - tail) * 0.35, head).stroke({ color: 0xffffff, alpha: 0.9 * fade, width: SYMBOL_SIZE * 0.045 });
-		}}
-	/>
-{/if}
+<!-- no slash arc: the gold crescent and the whip's red line flashed by like stray yellow and red arrows
+     (Jessica, 2026-12-14). The glint at the sword's tip and the crack's ring and flash stay. -->
 {#if kind === 'lash' && crack.current > 0.001 && crack.current < 0.999}
-	<!-- the crack: the lash's line flicks out to the tip, a flash and a ring burst there -->
+	<!-- the crack: a flash and a ring burst at the lash's tip -->
 	{@const k = crack.current}
 	<Graphics
 		x={props.x}
 		y={props.y}
 		blendMode="add"
 		draw={(g) => {
-			const line = k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65;
-			g.moveTo(0, -H * 0.22)
-				.quadraticCurveTo(W * 0.2, -H * 0.45, crackX, crackY)
-				.stroke({ color: fxLight.M1, alpha: 0.85 * line, width: SYMBOL_SIZE * 0.035 });
 			g.circle(crackX, crackY, SYMBOL_SIZE * (0.08 + 0.5 * k)).stroke({
 				color: 0xffd0a0,
 				alpha: 0.8 * (1 - k),
