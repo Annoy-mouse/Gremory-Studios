@@ -447,7 +447,7 @@ export const SYMBOL_INFO_MAP = {
 	W3: painted('W3', 0.98),
 	W5: painted('W5', 0.98),
 	// a base Blue Soul (math rev 5) is drawn as a soul orb (SoulLayer); the board cell itself shows filler
-	BS: SAMPLE_SYMBOL_ART.L4,
+	BS: { ...SAMPLE_SYMBOL_ART.L4, drop: SAMPLE_SYMBOL_ART.L4.static }, // never drops; every symbol needs every state
 } as const satisfies Record<SymbolName, unknown>;
 
 export const SCATTER_LAND_SOUND_MAP = {
