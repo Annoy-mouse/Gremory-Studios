@@ -32,15 +32,25 @@
 		oncomplete?: () => void;
 		/** overrides the face: happy when her side wins the moment, sad when it goes to Heaven */
 		mood?: 'happy' | 'sad';
+		/** 0..1: livelier rest while a spin plays (BaseCharacters.svelte): bigger, quicker sway */
+		energy?: number;
 	};
 	const props: Props = $props();
 	const mode = $derived(props.mode ?? 'idle');
+	let iclock = $state(0);
+	// rest sway grows while a spin plays (Jessica, 2026-12-14: more movement during spins). Only whole-figure
+	// motion grows (the float, the wing rock, a lean from the feet): the head, arms and body breathe as one
+	// piece, or the neck shows (the head and arms used to rise twice as far as the body)
+	const amp = $derived(1 + 1.6 * (props.energy ?? 0));
+	const lean = $derived(mode === 'idle' ? 0.018 * (props.energy ?? 0) * Math.sin(iclock * 0.9 + 2.2) : 0);
 
 	// ---- clock -------------------------------------------------------------------------------------
 	let now = $state(performance.now());
 	let start = $state(performance.now());
 	$effect(() => {
 		let frame = requestAnimationFrame(function tick(t) {
+			// the rest loops run on their own clock, which runs faster while a spin plays (no jump when energy changes)
+			iclock += (Math.min(100, t - now) / 1000) * (1 + 0.9 * (props.energy ?? 0));
 			now = t;
 			frame = requestAnimationFrame(tick);
 		});
@@ -87,7 +97,7 @@
 				: mode === 'miss'
 					? -10 * Math.abs(Math.sin(t / 110)) * Math.max(0, 1 - t / 1400)
 					: mode === 'idle'
-						? -4 * (0.5 + 0.5 * Math.sin(clock * 0.9 + 2))
+						? -6 * amp * (0.5 + 0.5 * Math.sin(iclock * 0.9 + 2))
 						: 0,
 	);
 	const blinking = $derived(mode === 'idle' && (clock + 1.6) % 4.3 < 0.13);
@@ -114,7 +124,7 @@
 			: mode === 'miss'
 				? 0.06 * Math.sin(t / 90) * Math.max(0, 1 - t / 1400)
 				: mode === 'idle'
-			? 0.026 * Math.sin(clock * 0.8 + 1)
+			? 0.026 * amp * Math.sin(iclock * 0.8 + 1)
 			: mode === 'bigWin'
 				? 0.05 * Math.sin(flap * Math.PI * 2)
 				: mode === 'land'
@@ -211,6 +221,7 @@
 	y={(props.y ?? 0) + hover * scale}
 	alpha={props.alpha ?? 1}
 	scale={scale * punch}
+	rotation={lean}
 	pivot={{ x: DEMON_CANVAS.width / 2, y: DEMON_CANVAS.height * FEET }}
 >
 	<!-- red light behind her (big win): the Angel's burst, tinted. Always present and hidden when
@@ -238,7 +249,7 @@
 		<Sprite key="demon.{k}" x={P(k).x} y={P(k).y} />
 	</Container>
 
-	<Container y={-6 * breath}>
+	<Container y={-3 * breath}>
 		<!-- head behind the body: her collar covers the neck when it tilts -->
 		<Container x={NECK.x} y={NECK.y} pivot={NECK} rotation={headTilt}>
 			<Sprite key="demon.{expr}" x={DEMON_FACES[expr].x} y={DEMON_FACES[expr].y} />
@@ -257,7 +268,7 @@
 		<Sprite key="demon.body" x={P('body').x} y={P('body').y} />
 	</Container>
 
-	<Container y={-6 * breath}>
+	<Container y={-3 * breath}>
 		<!-- her left arm (right of the picture): fist on a laugh, open hand for the hellfire -->
 		<Container x={SHOULDER_BACK.x} y={SHOULDER_BACK.y} pivot={SHOULDER_BACK} rotation={-armSway}>
 			<Sprite key="demon.{armBack}" x={P(armBack).x} y={P(armBack).y} />

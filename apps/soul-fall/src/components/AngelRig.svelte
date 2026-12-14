@@ -31,17 +31,27 @@
 		alpha?: number;
 		/** overrides the face: happy when his side wins the moment, sad when it goes to Hell */
 		mood?: 'happy' | 'sad';
+		/** 0..1: livelier rest while a spin plays (BaseCharacters.svelte): bigger, quicker sway */
+		energy?: number;
 		/** land only: called when the shout has played */
 		oncomplete?: () => void;
 	};
 	const props: Props = $props();
 	const mode = $derived(props.mode ?? 'idle');
+	let iclock = $state(0);
+	// rest sway grows while a spin plays (Jessica, 2026-12-14: more movement during spins). Only whole-figure
+	// motion grows (the float, the wing rock, a lean from the feet): the head, arms and body breathe as one
+	// piece, or the neck shows (the head and arms used to rise twice as far as the body)
+	const amp = $derived(1 + 1.6 * (props.energy ?? 0));
+	const lean = $derived(mode === 'idle' ? 0.018 * (props.energy ?? 0) * Math.sin(iclock * 0.9 + 0) : 0);
 
 	// ---- clock -------------------------------------------------------------------------------------
 	let now = $state(performance.now());
 	let start = $state(performance.now());
 	$effect(() => {
 		let frame = requestAnimationFrame(function tick(t) {
+			// the rest loops run on their own clock, which runs faster while a spin plays (no jump when energy changes)
+			iclock += (Math.min(100, t - now) / 1000) * (1 + 0.9 * (props.energy ?? 0));
 			now = t;
 			frame = requestAnimationFrame(tick);
 		});
@@ -88,7 +98,7 @@
 				: mode === 'miss'
 					? 18 * Math.sin(Math.min(1, t / 1400) * Math.PI)
 					: mode === 'idle'
-						? -7 * (0.5 + 0.5 * Math.sin(clock * 1.05))
+						? -7 * amp * (0.5 + 0.5 * Math.sin(iclock * 1.05))
 						: 0,
 	);
 	const blinking = $derived(mode === 'idle' && clock % 3.7 < 0.13);
@@ -120,7 +130,7 @@
 			: mode === 'miss'
 				? -0.05 * Math.max(0, 1 - t / 1000)
 				: mode === 'idle'
-			? 0.022 * Math.sin(clock * 1.05 + 0.6)
+			? 0.022 * amp * Math.sin(iclock * 1.05 + 0.6)
 			: mode === 'bigWin'
 				? 0.05 * Math.sin(flap * Math.PI * 2)
 				: mode === 'land'
@@ -210,6 +220,7 @@
 	y={(props.y ?? 0) + hover * scale}
 	alpha={props.alpha ?? 1}
 	scale={scale * punch}
+	rotation={lean}
 	pivot={{ x: ANGEL_CANVAS.width / 2, y: ANGEL_CANVAS.height * 0.935 }}
 >
 	<!-- light burst behind him (big win). Always present and hidden when unused: a picture added later
@@ -238,7 +249,7 @@
 	</Container>
 
 	<!-- breathing: everything above the legs rises a little -->
-	<Container y={-6 * breath}>
+	<Container y={-3 * breath}>
 		<!-- head sits behind the body: the collar covers the neck when it tilts -->
 		<Container x={NECK.x} y={NECK.y} pivot={NECK} rotation={headTilt}>
 			<Sprite key="angel.{expr}" x={ANGEL_FACES[expr].x} y={ANGEL_FACES[expr].y} />
@@ -258,7 +269,7 @@
 		<Sprite key="angel.body" x={P('body').x} y={P('body').y} />
 	</Container>
 
-	<Container y={-6 * breath}>
+	<Container y={-3 * breath}>
 		<!-- his left arm (right of the picture): fist on a shout, open hand for the soul -->
 		<Container x={SHOULDER_BACK.x} y={SHOULDER_BACK.y} pivot={SHOULDER_BACK} rotation={-armSway}>
 			<Sprite key="angel.{armBack}" x={P(armBack).x} y={P(armBack).y} />
