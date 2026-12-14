@@ -192,6 +192,14 @@ const portal = () =>
 const PORTAL_TURN = -Math.PI / 2;
 const uprightTurn = () => (portal() ? -PORTAL_TURN : 0);
 const seventhOpen = () => stateGame.unlocked[COLS - 1]?.some(Boolean) ?? false;
+// The Angel and the Demon stand beside the board in the base game (BaseCharacters.svelte). As the board
+// opens wider the camera would fill the screen with it and they would stand over symbols, so the base
+// game keeps a lane free at each side of the screen for them (Jessica, 2026-12-14); they fit themselves
+// to whatever room is left (boardSpan). In a feature they step out, so the board has the full width.
+const CHARACTER_LANE = 0.13; // a share of the screen's width, each side
+const characterLane = () =>
+	portal() && !inFeature() ? stateLayoutDerived.mainLayout().width * CHARACTER_LANE : 0;
+const PORTAL_PAD = SYMBOL_SIZE * 0.6;
 const cameraPortal = () => {
 	const main = stateLayoutDerived.mainLayout();
 	const board = boardLayout();
@@ -199,7 +207,7 @@ const cameraPortal = () => {
 	const left = board.x - board.width / 2;
 	const boardTop = board.y - board.height / 2;
 	const cols = seventhOpen() ? COLS : OPEN_COLS;
-	const pad = SYMBOL_SIZE * 0.6;
+	const pad = PORTAL_PAD;
 	// in a feature the spins vial sits right of the board on screen, so the frame makes room for it
 	const extra = inFeature() ? VIAL_SIDE : 0;
 	const across = (bottom - top + 1) * SYMBOL_SIZE + extra + pad * 2; // the rows run across the screen
@@ -211,9 +219,21 @@ const cameraPortal = () => {
 		y: (areaTop + areaBottom) / 2,
 		focusX: left + (cols * SYMBOL_SIZE) / 2,
 		focusY: boardTop + ((top + bottom + 1) / 2) * SYMBOL_SIZE + extra / 2,
-		scale: Math.max(0.5, Math.min(2.3, (main.width - 12) / across, (areaBottom - areaTop) / down)),
+		scale: Math.max(
+			0.5,
+			Math.min(2.3, (main.width - 12 - characterLane() * 2) / across, (areaBottom - areaTop) / down),
+		),
 		rotation: PORTAL_TURN,
 	};
+};
+/** the portal board's open rows on screen: their left and right edges (main-layout x), where the camera
+ * is headed; undefined on the upright board */
+const boardSpan = () => {
+	if (!portal()) return undefined;
+	const c = cameraPortal();
+	const { top, bottom } = viewRows();
+	const half = (((bottom - top + 1) * SYMBOL_SIZE) / 2) * c.scale;
+	return { left: c.x - half, right: c.x + half };
 };
 
 const camera = () => {
@@ -309,6 +329,7 @@ export const stateGameDerived = {
 	plaqueLayout,
 	viewRows,
 	camera,
+	boardSpan,
 	portal,
 	uprightTurn,
 	boardRaw,
