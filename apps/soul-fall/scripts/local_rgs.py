@@ -20,6 +20,7 @@ certificate. An HTTPS port with a self-signed localhost certificate also runs, f
 skipped (with a note) when openssl is not installed.
 
 Options:  --port 7081 (HTTP)  --tls-port 7444 (HTTPS, 0 = off)  --balance 1000  --currency USD
+          --lan (also answer other devices on the home network, e.g. a phone; prints the phone link)
           --sample 5000 (rounds cached per mode)  --rebuild  --math <folder with index.json>
 State is per sessionID and lives in memory. Every page load (authenticate) resets the balance to --balance, unless
 a round is still open: then balance and round are kept, so the game can offer Resume / Skip to result.
@@ -33,6 +34,7 @@ import itertools
 import json
 import os
 import random
+import socket
 import ssl
 import subprocess
 import sys
@@ -283,6 +285,13 @@ def make_handler(books, sessions):
 
 # ---- https -----------------------------------------------------------------------------------------------------------
 
+def lan_address() -> str:
+    """This computer's address on the home network (the one a phone on the same Wi-Fi reaches it at)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(("192.168.0.1", 9))      # no packet is sent: this only picks the network interface
+        return s.getsockname()[0]
+
+
 def certificate():
     cert, key = os.path.join(CACHE, "localhost.crt"), os.path.join(CACHE, "localhost.key")
     if not (os.path.exists(cert) and os.path.exists(key)):
@@ -298,6 +307,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=7081, help="plain HTTP port (development builds use this)")
     ap.add_argument("--tls-port", type=int, default=7444, help="HTTPS port, self-signed localhost certificate (0 = off)")
+    ap.add_argument("--lan", action="store_true", help="answer other devices on the home network too (a phone), not only this computer")
     ap.add_argument("--balance", type=float, default=1_000)
     ap.add_argument("--currency", default="USD")
     ap.add_argument("--sample", type=int, default=5000, help="rounds drawn by weight and cached per mode")
@@ -317,16 +327,21 @@ def main():
         except (OSError, subprocess.CalledProcessError) as e:
             print(f"  (no HTTPS port: could not make a localhost certificate with openssl: {e}. The game only needs HTTP.)", flush=True)
             args.tls_port = 0
+    bind = "0.0.0.0" if args.lan else "127.0.0.1"
     if args.tls_port:
-        tls = ThreadingHTTPServer(("127.0.0.1", args.tls_port), handler)
+        tls = ThreadingHTTPServer((bind, args.tls_port), handler)
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(*cert)
         tls.socket = ctx.wrap_socket(tls.socket, server_side=True)
         threading.Thread(target=tls.serve_forever, daemon=True).start()
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+    server = ThreadingHTTPServer((bind, args.port), handler)
     https_note = f" and https://localhost:{args.tls_port}/" if args.tls_port else ""
     print(f"\nReady: http://localhost:{args.port}/{https_note}  (balance {args.balance:,.2f} {args.currency} per new sessionID)")
-    print(f"Game:  http://localhost:3002/?sessionID=local&rgs_url=localhost:{args.port}&lang=en&device=desktop\n", flush=True)
+    print(f"Game:  http://localhost:3002/?sessionID=local&rgs_url=localhost:{args.port}&lang=en&device=desktop", flush=True)
+    if args.lan:
+        lan = lan_address()
+        print(f"Phone: http://{lan}:3002/?sessionID=phone&rgs_url={lan}:{args.port}&lang=en&device=mobile", flush=True)
+    print(flush=True)
     server.serve_forever()
 
 
