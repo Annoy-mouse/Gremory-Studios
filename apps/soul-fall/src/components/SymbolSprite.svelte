@@ -424,14 +424,15 @@
 			{@const roots = WING_ROOTS[symbol as 'H1' | 'H2']}
 			{#each [['L', 1], ['R', -1]] as const as [side, dir]}
 				{@const r = roots[side]}
+				<!-- each wing is on a 768 canvas with the 512 cell in its middle, so its beat can pass the cell's edge -->
 				<Sprite
 					key={`rig.${symbol}.wing${side}`}
-					anchor={{ x: r.x / 512, y: r.y / 512 }}
+					anchor={{ x: (r.x + 128) / 768, y: (r.y + 128) / 768 }}
 					x={(r.x / 512 - 0.5) * W}
 					y={(r.y / 512 - 0.5) * H}
 					rotation={dir * flap.current}
-					width={W}
-					height={H}
+					width={W * 1.5}
+					height={H * 1.5}
 				/>
 			{/each}
 			<Sprite anchor={0.5} key={`rig.${symbol}.bust`} width={W} height={H} />

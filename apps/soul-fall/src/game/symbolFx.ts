@@ -93,7 +93,7 @@ export const fxKindOf = (symbol: string): SymbolFxKind => {
  */
 export const symbolScale = (symbol: string): number => {
 	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 1.14; // was 0.76
-	if (symbol === 'H1' || symbol === 'H2') return 1.14; // the new busts fill 80%, centred (build_bust_symbols.py)
+	if (symbol === 'H1' || symbol === 'H2') return 1; // square crops of the full figures that fill their canvas, edges faded (build_bust_symbols.py)
 	if (symbol === 'L1' || symbol === 'L2') return 1.02; // was 0.76
 	if (symbol === 'M1' || symbol === 'M2') return 1.14; // the new whip and sword fill 80% (build_whip_sword.py)
 	if (symbol === 'W2' || symbol === 'W3' || symbol === 'W5') return 1.14; // was 1
