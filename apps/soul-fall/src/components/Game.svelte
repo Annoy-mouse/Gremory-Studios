@@ -22,6 +22,7 @@
 	import ResumeBet from './ResumeBet.svelte';
 	import Sound from './Sound.svelte';
 	import Background from './Background.svelte';
+	import BackgroundDrift from './BackgroundDrift.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
@@ -82,6 +83,8 @@
 		{#if context.stateLayout.showLoadingScreen}
 			<LoadingScreen onloaded={() => (context.stateLayout.showLoadingScreen = false)} />
 		{:else}
+			<!-- clouds drifting over Heaven's side of the painting, smoke rising over Hell's (once the art is loaded) -->
+			<BackgroundDrift />
 			<ResumeBet />
 			<!--
 				The reason why <Sound /> is rendered after clicking the loading screen:

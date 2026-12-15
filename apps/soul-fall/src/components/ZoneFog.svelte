@@ -378,23 +378,27 @@
 	// Hell: smoke plumes lean slowly back and forth (neighbours the other way) and wander in small circles.
 	// Tiles overlap by 40%, so these small moves never open a gap (the backing fills behind anyway).
 	let now = $state(performance.now());
+	// Livelier since Jessica, 2026-12-15 ("the background clouds and smoke need some movement"): wider and
+	// quicker, and the two layers move against each other, so the depth reads.
 	const drift = (t: Tile, which: keyof typeof ZONES) => {
 		const s = now / 1000;
+		const layer = (t as Tile & { layer?: number }).layer ?? 0;
+		const way = layer ? 1 : -1;
 		if (which === 'heaven') {
-			const a = s * 0.11 + t.phase;
+			const a = s * 0.23 + t.phase;
 			return {
-				x: t.x + Math.sin(a) * S * 0.09,
-				y: t.y + Math.sin(a * 0.7 + 1.3) * S * 0.035,
-				rotation: t.rotation + Math.sin(a * 0.5) * 0.05,
-				scale: 1 + Math.sin(s * 0.16 + t.phase * 1.7) * 0.05,
+				x: t.x + way * Math.sin(a) * S * 0.28,
+				y: t.y + Math.sin(a * 0.7 + 1.3) * S * 0.08,
+				rotation: t.rotation + Math.sin(a * 0.5) * 0.07,
+				scale: 1 + Math.sin(s * 0.3 + t.phase * 1.7) * 0.08,
 			};
 		}
-		const a = s * 0.14 + t.phase;
+		const a = s * 0.32 + t.phase;
 		return {
-			x: t.x + Math.cos(a) * S * 0.05,
-			y: t.y + Math.sin(a) * S * 0.05,
-			rotation: t.rotation + t.dir * Math.sin(s * 0.09 + t.phase) * 0.07,
-			scale: 1 + Math.sin(s * 0.2 + t.phase) * 0.03,
+			x: t.x + way * Math.cos(a) * S * 0.14,
+			y: t.y + Math.sin(a) * S * 0.14 - Math.abs(Math.sin(s * 0.18 + t.phase)) * S * 0.12,
+			rotation: t.rotation + t.dir * Math.sin(s * 0.2 + t.phase) * 0.14,
+			scale: 1 + Math.sin(s * 0.4 + t.phase) * 0.07,
 		};
 	};
 
