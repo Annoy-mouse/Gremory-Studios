@@ -174,15 +174,44 @@
 	// forearm folds back in and up at the elbow, so the hand comes up beside her hip rather than flying
 	// out sideways. reachL/R: how far each arm is lifted (0 hanging, 1 fully up).
 	const reachL = $derived(pump + (mode === 'bigWin' ? 0.9 + 0.08 * Math.sin(clock * 4) : 0) + 0.12 * Math.abs(laughShake));
-	const reachR = $derived(pump + orbIn + 0.12 * Math.abs(laughShake));
+	const reachR = $derived(pump + 0.12 * Math.abs(laughShake));
 	// her right arm (picture left): + turns it out from her side
 	const shoulderL = $derived(armSway + 0.55 * reachL);
 	const elbowL = $derived(-1.25 * reachL - 0.03 * Math.sin(clock * 0.9));
 	// her left arm (picture right): the hellfire hand (mirror signs)
-	const shoulderR = $derived(-armSway - 0.55 * reachR);
-	const elbowR = $derived(1.25 * reachR + 0.03 * Math.sin(clock * 0.9 + 1));
+	// holding the hellfire she keeps the arm a little out and the forearm nearly straight, palm up,
+	// so the orb sits cupped in her hand (a bent elbow twisted the palm sideways, Jessica 2026-12-14)
+	const shoulderR = $derived(-armSway - 0.55 * reachR - 0.2 * orbIn);
+	const elbowR = $derived(1.25 * reachR + 0.15 * orbIn + 0.03 * Math.sin(clock * 0.9 + 1));
 	const fistL = $derived((mode === 'land' && t < 900) || mode === 'bigWin');
 	const fistR = $derived(mode === 'land' && t < 900);
+	// her left hand turns palm up while it holds the hellfire
+	const palmUp = $derived(!fistR && orbIn > 0);
+
+	// her face: a laugh when she lands or the third Scatter never comes, a battle shout as a big win
+	// opens, stern while two Scatters wait, sad when the moment goes to Heaven; otherwise her grin.
+	// She blinks every few seconds whenever her eyes are open (half-closed, closed, half-closed).
+	const mood = $derived(
+		props.mood === 'sad'
+			? 'faceSad'
+			: (mode === 'land' && t < 1000) || (mode === 'miss' && t < 1300)
+				? 'faceLaugh'
+				: mode === 'bigWin' && t < 1100
+					? 'faceShout'
+					: mode === 'tense'
+						? 'faceStern'
+						: 'head',
+	);
+	const blinkAt = $derived((clock * 1000 + 1700) % 4300);
+	const face = $derived<Demon2Piece>(
+		mood === 'head' || mood === 'faceStern'
+			? blinkAt < 50 || (blinkAt >= 160 && blinkAt < 220)
+				? 'faceHalfblink'
+				: blinkAt < 160
+					? 'faceBlink'
+					: (mood as Demon2Piece)
+			: (mood as Demon2Piece),
+	);
 
 	// followers: the hair swings after her head, the tabard after her body
 	const hairTarget = $derived(headTilt + 1.4 * lean + 0.018 * Math.sin(iclock * 1.3));
@@ -231,7 +260,7 @@
 {/snippet}
 
 {#snippet head()}
-	{@render piece('head')}
+	{@render piece(face)}
 	{#if crownIn > 0}
 		<Sprite
 			key="demon2.crown"
@@ -318,13 +347,13 @@
 		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={shoulderR}>
 			{@render piece('upperArmR')}
 			<Container x={J.elbowR.x} y={J.elbowR.y} pivot={J.elbowR} rotation={elbowR}>
-				{@render piece(fistR ? 'fistR' : 'forearmR')}
+				{@render piece(fistR ? 'fistR' : palmUp ? 'forearmOrbR' : 'forearmR')}
 				{#if orbIn > 0}
 					<Sprite
 						key="demon2.hellfire"
 						anchor={0.5}
-						x={J.handR.x + 2}
-						y={J.handR.y - 28 + 3 * Math.sin(clock * 2.4)}
+						x={J.handR.x + 14}
+						y={J.handR.y - 6 + 2 * Math.sin(clock * 2.4)}
 						scale={0.24 * orbIn * (1 + 0.06 * Math.sin(clock * 6))}
 						rotation={clock * 0.4}
 						blendMode="add"

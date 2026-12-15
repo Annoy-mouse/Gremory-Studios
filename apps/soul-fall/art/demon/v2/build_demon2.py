@@ -133,11 +133,15 @@ def glow(size: int = 512, rays: int = 28) -> Image.Image:
     return Image.fromarray(out, 'RGBA')
 
 
+FACES = ('blink', 'halfblink', 'shout', 'laugh', 'stern', 'sad')
+
+
 def main():
     L = {n: key(n) for n in (
         'wing_L', 'wing_R', 'torso', 'tabard', 'thighs', 'knee_cops', 'shins', 'upper_arms',
-        'forearms_open', 'forearms_fist', 'pauldrons', 'head_short', 'hair_back')}
-    for n in ('head_short', 'hair_back'):
+        'forearms_open', 'forearms_fist', 'forearms_orb', 'pauldrons', 'head_short', 'hair_back',
+        *(f'face_{f}' for f in FACES))}
+    for n in ('head_short', 'hair_back', *(f'face_{f}' for f in FACES)):
         L[n] = head_space(L[n])
 
     pieces: dict[str, np.ndarray] = {}
@@ -145,6 +149,10 @@ def main():
     # hair_locks.jpg is not used: its strands came out small and joined at the top, so they sat on her
     # crown as a loop instead of framing her face (Jessica, 2026-12-14). hairBack gives the trailing sway.
     pieces['hairBack'], pieces['head'] = L['hair_back'], L['head_short']
+    # her other faces: whole heads painted on the same canvas as head_short (Gemini, 2026-12-14), so each
+    # swaps in for the head exactly. The head's neck below her collar is the same in all of them.
+    for f in FACES:
+        pieces['face' + f[0].upper() + f[1:]] = L[f'face_{f}']
 
     # the torso's neck stub stops at the collar: the head (drawn behind) shows its own neck there
     torso = fade_above(L['torso'], 440, 4)
@@ -204,6 +212,10 @@ def main():
         bt = bracer_top(fo)
         fo, ff = above_bracer_off(fo, bt), above_bracer_off(ff, bracer_top(ff))
         pieces[f'forearm{s}'], pieces[f'fist{s}'] = fo, ff
+        if not left:
+            # her left hand (picture right) turned palm up, for holding the hellfire orb
+            fh = side(L['forearms_orb'], left)
+            pieces['forearmOrbR'] = above_bracer_off(fh, bracer_top(fh))
         ua = side(L['upper_arms'], left)
         jy = bt + 18
         cols = np.nonzero(opaque(ua)[bt - 10])[0]
