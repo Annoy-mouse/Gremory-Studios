@@ -11,8 +11,13 @@
 		returnFocus?: HTMLElement | null;
 		/** 'grid': every card at once. 'wheel': one big card in the middle on a curved sliding track. */
 		layout?: 'grid' | 'wheel';
+		/** 'tile': the picture in a box on a dark card. 'poster': a card with a picture is that picture in
+		 *  full (its title and description are read out, not shown: the art carries them), with the
+		 *  price and the button under it. Cards without a picture stay tiles. */
+		cardKind?: 'tile' | 'poster';
 	};
-	const { adapter, onclose, returnFocus, layout = 'grid' }: Props = $props();
+	const { adapter, onclose, returnFocus, layout = 'grid', cardKind = 'tile' }: Props = $props();
+	const posterOf = (b: HudBonus) => cardKind === 'poster' && !!b.icon;
 
 	let confirming = $state<string | null>(null);
 
@@ -181,11 +186,18 @@
 
 {#snippet cardBody(c: Card, live: boolean)}
 	{@const b = c.b}
-	<div class="art" aria-hidden="true">
-		{#if b.icon}<img src={b.icon} alt="" draggable="false" />{:else}<HudIcon name="bonus" size={44} />{/if}
-	</div>
-	<h3 class="name">{c.title}</h3>
-	<p class="desc">{b.description}</p>
+	{#if posterOf(b)}
+		<!-- the wheel measures its cards' height: again once the picture has its size -->
+		<img class="poster-img" src={b.icon} alt="" aria-hidden="true" draggable="false" onload={() => refit()} />
+		<h3 class="sr">{c.title}</h3>
+		<p class="sr">{b.description}</p>
+	{:else}
+		<div class="art" aria-hidden="true">
+			{#if b.icon}<img src={b.icon} alt="" draggable="false" />{:else}<HudIcon name="bonus" size={44} />{/if}
+		</div>
+		<h3 class="name">{c.title}</h3>
+		<p class="desc">{b.description}</p>
+	{/if}
 	{#if b.volatility}
 		<p class="vol">
 			<span class="sr">Volatility {b.volatility} of 5</span>
@@ -297,6 +309,7 @@
 					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 					<li
 						class="card wheel-card"
+						class:poster={posterOf(c.b)}
 						class:active={c.anyActive}
 						class:live
 						style={cardStyle(i)}
@@ -321,7 +334,7 @@
 	{:else}
 		<ul class="cards" aria-label="Bonus features">
 			{#each cards as c (c.key)}
-				<li class="card" class:active={c.anyActive} data-stagger>
+				<li class="card" class:poster={posterOf(c.b)} class:active={c.anyActive} data-stagger>
 					{@render cardBody(c, true)}
 				</li>
 			{/each}
@@ -730,6 +743,25 @@
 		}
 	}
 
+	/* ---- poster cards: the picture is the card ---- */
+	.card.poster {
+		padding: 0 0 4px;
+		gap: 6px;
+		background: none;
+		border: 0;
+		box-shadow: none;
+	}
+	.poster-img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 10px;
+		filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6));
+	}
+	.card.poster.active .poster-img,
+	.wheel-card.poster.live .poster-img {
+		filter: drop-shadow(0 0 16px var(--hud-accent-soft)) drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6));
+	}
 	.sr {
 		position: absolute;
 		width: 1px;

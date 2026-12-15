@@ -505,7 +505,7 @@
 	{:else if panel === 'bet'}
 		<PanelBet {adapter} onclose={close} returnFocus={opener} />
 	{:else if panel === 'bonus'}
-		<PanelBonus {adapter} layout={t.bonusLayout ?? 'grid'} onclose={close} returnFocus={opener} />
+		<PanelBonus {adapter} layout={t.bonusLayout ?? 'grid'} cardKind={t.bonusCard ?? 'tile'} onclose={close} returnFocus={opener} />
 	{:else if panel === 'info' && info}
 		<PanelInfo {adapter} {info} onclose={close} returnFocus={opener} />
 	{:else if panel === 'history'}

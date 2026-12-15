@@ -178,4 +178,8 @@ export type HudTheme = {
 	/** how the bonus menu lays out its cards: 'grid' (default, all at once) or 'wheel' (one big card in
 	 *  the middle, the others tilted away on a curved track; swipe, drag, arrows or keys to slide) */
 	bonusLayout?: 'grid' | 'wheel';
+	/** how a bonus card with a picture looks: 'tile' (default: the picture in a box on a dark card, with the
+	 *  title and description) or 'poster' (the picture in full, as the card itself, with the price and the
+	 *  button under it; for full card art that already shows the title and its information) */
+	bonusCard?: 'tile' | 'poster';
 };
