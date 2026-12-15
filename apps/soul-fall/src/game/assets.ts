@@ -12,6 +12,10 @@ import { symbolFxArt } from './symbolFx';
 // zoomed-out board. Soul Fall only; set before anything loads.
 TextureSource.defaultOptions.autoGenerateMipmaps = true;
 TextureSource.defaultOptions.scaleMode = 'linear';
+// ...but each picture is drawn from the one smaller copy nearest its size on screen, not a blend of two
+// (Jessica, 2026-12-15: "why does everything look so blurry?"). 'linear' here mixed every symbol with
+// the copy half its size, which softened the whole board.
+TextureSource.defaultOptions.mipmapFilter = 'nearest';
 
 // Jessica's soul art, two layers each (SoulOrb.svelte animates them apart): `soul.<ORB>` is the soul
 // itself (the figure, the hourglass) and `soul.<ORB>.glow` the flame behind it. Not symbols in the
