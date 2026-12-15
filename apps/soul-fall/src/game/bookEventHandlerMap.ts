@@ -266,7 +266,7 @@ const revealMysteries = async () => {
 		stateGame.souls[k] = { ...s, hidden: false, charging: undefined };
 		shakeBoard(v >= 2000 ? 8 : v >= 1000 ? 6 : 4, 360);
 		soulSfx('symbol_burst', v >= 1000 ? 0.9 : 0.6);
-		await beat(v >= 2000 ? 800 : 450);
+		await read(v >= 2000 ? 800 : 450);
 	}
 };
 const BEAM = { GREEN: 0x4dff9a, BLACK: 0xc0283a };
@@ -277,6 +277,13 @@ const callout = (position: MathPosition, text: string, color: number, big = fals
 /** a soul with no free cell to sit on (Green / Black, position null) beams from the board's middle */
 const BOARD_MIDDLE: MathPosition = [7, 3];
 const beat = (base: number) => wait(turbo() ? base * 0.4 : base);
+/**
+ * A beat after a feature shows a value (a mystery's number, a multiplier landing, a Black Soul banking):
+ * held READ times longer so the player can read it (Jessica, 2026-12-15), and as short as any beat in
+ * turbo (hype speed), which plays these at the old turbo pace.
+ */
+const READ = 1.6;
+const read = (base: number) => wait(turbo() ? base * 0.4 : base * READ);
 /** the Scatters on the open board, [row, col] */
 const scatterCells = (): MathPosition[] =>
 	(stateGame.mathBoard ?? []).flatMap((row, r) =>
@@ -643,7 +650,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				heartbeat(e.remainingSpins);
 				eventEmitter.broadcast({ type: 'spinsAdded', spins: e.addedSpins });
 				soulSfx('hourglass');
-				await beat(1100); // the sand pours into the Spins Left orb
+				await read(900); // the sand pours into the Spins Left orb
 				break;
 			case 'GOLDEN':
 				hold(e.position, { orb: 'GOLDEN', opened: e.opened });
@@ -661,9 +668,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					kind: 'golden',
 					from: e.position,
 				});
+				if (e.positions.length) await read(300);
 				break;
 			case 'PRISM':
 				hold(e.position, { orb: 'PRISM', mult: e.multiplier });
+				await read(250);
 				break;
 			case 'GREEN': {
 				if (e.position) hold(e.position, { orb: 'GREEN', mult: e.multiplier });
@@ -681,7 +690,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					hold(a.position, { orb: 'BLUE', value: a.after });
 					callout(a.position, `×${e.multiplier}`, SAY.GREEN);
 				}
-				if (e.affectedSouls.length) await beat(350);
+				if (e.affectedSouls.length) await read(450);
 				break;
 			}
 			case 'BLACK': {
@@ -699,8 +708,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 					!!e.position && blues.some((b) => key(b.p[0], b.p[1]) === key(at[0], at[1]));
 				if (e.position && !landsOnBlue) hold(e.position, { orb: 'BLACK', stored });
 				await beat(350);
-				const flight = turbo() ? 180 : 420;
-				const stagger = turbo() ? 25 : Math.min(110, 900 / Math.max(1, blues.length));
+				const flight = turbo() ? 180 : 520;
+				const stagger = turbo() ? 25 : Math.min(160, 1400 / Math.max(1, blues.length));
 				soulSfx('souls_fade');
 				eventEmitter.broadcast({
 					type: 'soulCollect',
@@ -720,7 +729,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				}
 				if (e.position) hold(e.position, { orb: 'BLACK', stored: e.storedValue });
 				callout(at, 'BANKED', SAY.BLACK, true);
-				await beat(350);
+				await read(450);
 				break;
 			}
 		}
@@ -772,7 +781,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const big = e.value >= 2000;
 		const small = e.value < 100;
 		soulSfx(big ? 'soul_land_big' : small ? 'soul_land_small' : 'soul_land', small ? 0.7 : 1);
-		await beat(big ? 900 : 350);
+		await read(big ? 900 : 350);
 		stateBet.winBookEventAmount = e.runningRoundPayout;
 		if (e.unlocked.length) {
 			eventEmitter.broadcast({

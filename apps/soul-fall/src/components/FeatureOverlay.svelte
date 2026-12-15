@@ -150,10 +150,13 @@
 		});
 	const turbo = () => stateBet.isTurbo || isSkipping();
 
+	// a panel (a feature's name, an upgrade, the end total) holds READ times longer than it did, so the
+	// player can read it (Jessica, 2026-12-15); turbo still plays it short, and a tap still skips it
+	const READ = 1.4;
 	const show = async (p: Panel, ms: number) => {
 		panel = p;
 		await alpha.set(1);
-		await hold(turbo() ? ms * 0.4 : ms);
+		await hold(turbo() ? ms * 0.4 : ms * READ);
 	};
 	const hide = async () => {
 		await alpha.set(0);
@@ -305,7 +308,7 @@
 				await hold(turbo() ? 200 : 500);
 				prismShown++;
 				running *= m;
-				await amount.set(Math.min(running, e.capped), { duration: turbo() ? 250 : 700 });
+				await amount.set(Math.min(running, e.capped), { duration: turbo() ? 250 : 1000 });
 			}
 			if (!e.prisms.length) await hold(turbo() ? 300 : 800);
 			await hold(turbo() ? 900 : 2200);
