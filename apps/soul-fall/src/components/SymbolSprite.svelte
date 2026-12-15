@@ -20,7 +20,8 @@
 	import { getSymbolInfo } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { isSkipping } from '../game/skip';
-	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS } from '../game/symbolFx';
+	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS, bookFrameKey } from '../game/symbolFx';
+	import { BOOK_FRAMES, BOOK_COVER_FRAMES } from '../game/bookFrames';
 	import { SPARKS, FEATHERS, emberAt } from '../game/particles';
 	import { soulSfx } from '../game/soulSfx';
 	import type { SymbolState } from '../game/types';
@@ -169,12 +170,24 @@
 	};
 
 	const book = async () => {
-		// a hop; the cover swings (half open); it lands flat open with a flash and the motes rise
+		// a hop; the cover swings open frame by frame (Jessica's frames); it lands flat open with a flash,
+		// the pages fan, and the motes rise
+		const sym = symbol as keyof typeof BOOK_FRAMES;
+		const frames = BOOK_FRAMES[sym] ?? 0;
+		const firstOpen = BOOK_COVER_FRAMES[sym] + 1;
 		await lift.set(-0.12, { duration: ms(150), easing: cubicOut });
-		face = `fx.book.${symbol}.half`;
-		await wait(110);
-		face = `fx.book.${symbol}.open`;
+		for (let n = 1; n < firstOpen && n <= frames; n++) {
+			face = bookFrameKey(sym, n);
+			await wait(70);
+		}
+		face = bookFrameKey(sym, firstOpen);
 		void lift.set(0, { duration: ms(220), easing: backOut });
+		void (async () => {
+			for (let n = firstOpen + 1; n <= frames; n++) {
+				await wait(90);
+				face = bookFrameKey(sym, n);
+			}
+		})();
 		scale.set(0.92, { duration: 0 });
 		void scale.set(1, { duration: ms(260), easing: backOut });
 		void burst(380, 0.75);

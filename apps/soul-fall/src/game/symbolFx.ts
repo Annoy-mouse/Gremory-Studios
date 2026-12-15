@@ -6,14 +6,28 @@
 //   rig/<angel|demon>_*              the Angel (H1) and the Demon (H2) in parts, each on the symbol's 512
 //                                    canvas: wings (they flap), the bust, and the bust grinning
 //   scatter_ring / scatter_soul      the Scatter in two layers: the ring, and the soul that pulses in it
-//   book_<L1|L2>_half / _open        a winning book opens: half open, then flat open (768 x 768,
-//                                    the closed book's 512 canvas centred in it, same scale)
+//   book_<L1|L2>_<NN>.webp           a winning book opens, frame by frame (Jessica's Gemini frames,
+//                                    built by art/symbols/build_book_open.py; 768 x 768, the closed
+//                                    book's 512 canvas centred in it, same scale)
+import { BOOK_FRAMES } from './bookFrames';
 import { SYMBOL_SIZE } from './constants';
 import { zoneOf, type Zone } from './soulBoard';
 
 const url = (file: string) => new URL(`../assets/symbolfx/${file}.png`, import.meta.url).href;
 // the rig pieces live in a subfolder: Vite only finds files for a `${file}` that has no slash in it, so
 // the subfolder needs its own pattern (with `rig/` inside `file`, every rig piece came out undefined)
+const webpUrl = (file: string) => new URL(`../assets/symbolfx/${file}.webp`, import.meta.url).href;
+/** the key of a book's opening frame n (1 to BOOK_FRAMES[symbol]) */
+export const bookFrameKey = (symbol: keyof typeof BOOK_FRAMES, n: number) =>
+	`fx.book.${symbol}.${String(n).padStart(2, '0')}`;
+const bookArt = Object.fromEntries(
+	(Object.keys(BOOK_FRAMES) as (keyof typeof BOOK_FRAMES)[]).flatMap((sym) =>
+		Array.from({ length: BOOK_FRAMES[sym] }, (_, i) => {
+			const k = bookFrameKey(sym, i + 1);
+			return [k, { type: 'sprite' as const, src: webpUrl(`book_${sym}_${k.slice(-2)}`) }];
+		}),
+	),
+);
 const rigUrl = (file: string) => new URL(`../assets/symbolfx/rig/${file}.png`, import.meta.url).href;
 
 export const symbolFxArt = {
@@ -42,10 +56,7 @@ export const symbolFxArt = {
 	'fx.whip.5': { type: 'sprite', src: url('whip_5') },
 	'fx.scatter.ring': { type: 'sprite', src: url('scatter_ring') },
 	'fx.scatter.soul': { type: 'sprite', src: url('scatter_soul') },
-	'fx.book.L1.half': { type: 'sprite', src: url('book_L1_half') },
-	'fx.book.L1.open': { type: 'sprite', src: url('book_L1_open') },
-	'fx.book.L2.half': { type: 'sprite', src: url('book_L2_half') },
-	'fx.book.L2.open': { type: 'sprite', src: url('book_L2_open') },
+	...bookArt,
 } as const;
 
 export type SymbolFxKind = 'royal' | 'book' | 'slash' | 'lash' | 'smile' | 'scatter' | 'wild' | 'plain';
