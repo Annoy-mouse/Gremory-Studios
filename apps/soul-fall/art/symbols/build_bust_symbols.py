@@ -35,8 +35,8 @@ FIGURES = {
     #          how far below the chest joint the bust fades out (rig px), the fade's length, how far the wings
     #          are raised (rig px: the rig's wings hang from mid-back, the symbol's rise above the shoulders))
     'H1': ('angel', 'ANGEL2', 'angel2',
-           ['torso', 'head', 'upperArmL', 'forearmL', 'upperArmR', 'forearmR', 'pauldronL', 'pauldronR'],
-           ('head', 'faceSmile'), 0.56, 110, 90, 150),
+           ['head', 'body', 'upperArmR', 'forearmR', 'upperArmL', 'forearmL'],
+           ('head', 'faceSmile'), 0.62, 110, 90, 0),
     'H2': ('demon', 'DEMON2', 'demon2',
            ['hairBack', 'torso', 'faceStern', 'upperArmL', 'forearmL', 'upperArmR', 'forearmR', 'pauldronL', 'pauldronR'],
            ('faceStern', 'faceLaugh'), 0.62, 90, 90, 0),
@@ -103,7 +103,8 @@ def main():
             w = scaled_about(layer(canvas, pieces, folder, [f'wing{s}']), ws, r['x'], r['y'])
             up = Image.new('RGBA', w.size)
             up.paste(w, (0, -raise_), w)
-            wings[s] = up
+            # the wings fade out a little below the bust, as the body does (the Angel's reach his knees)
+            wings[s] = fade_below(up, cut, fade * 1.5)
         # fit everything (body and both wings) into FILL of the cell, centred
         x0, y0, x1, y1 = bbox(body, wings['L'], wings['R'])
         k = FILL * CELL / max(x1 - x0, y1 - y0)
