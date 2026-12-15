@@ -2,6 +2,7 @@ import { TextureSource } from 'pixi.js';
 import { symbolArt } from './symbolArt';
 import { dropInArt } from './dropInArt';
 import { angelArt } from './angelRig';
+import { angel2Art } from './angelRig2';
 import { demon2Art } from './demonRig2';
 import { rigFaceArt } from './rigFaces';
 import { symbolFxArt } from './symbolFx';
@@ -209,6 +210,8 @@ export default {
 	...dropInArt,
 	// the Angel's full-body rig (AngelRig.svelte), built by art/angel/build_angel.py
 	...angelArt,
+	// the Angel's jointed rig (AngelRig.svelte), built by art/angel/v2/build_angel2.py
+	...angel2Art,
 	// the Demon's full-body rig (DemonRig.svelte), built by art/demon/build_demon.py
 	...demon2Art,
 	// Jessica's expression heads for both rigs (art/faces/build_faces.py)
