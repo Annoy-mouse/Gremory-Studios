@@ -114,6 +114,11 @@ const isFullGrid = () => countOpen(stateGame.unlocked) === POSITIONS;
 const PORTRAIT_TOP = 130;
 const PORTRAIT_BOTTOM_BAR = 230;
 const WIDE_BOTTOM_BAR = 0.145;
+// The board is as big as the screen allows (Jessica, 2026-12-15: "expand the board as much as possible ... make
+// the ui transparent"): the control bar is faint (Game.svelte) and the board may run behind it, so the camera
+// only keeps this share of the screen's height clear at the bottom on a wide screen.
+const BOARD_BOTTOM_CLEAR = 0.02;
+const ZOOM_MAX = 3.2;
 const boardCentreY = () => {
 	const height = stateLayoutDerived.mainLayout().height;
 	// Desktop / landscape: the control bar covers about the bottom 14% of the screen. The 14-row board
@@ -199,7 +204,7 @@ const seventhOpen = () => stateGame.unlocked[COLS - 1]?.some(Boolean) ?? false;
 const CHARACTER_LANE = 0.13; // a share of the screen's width, each side
 const characterLane = () =>
 	portal() && !inFeature() ? stateLayoutDerived.mainLayout().width * CHARACTER_LANE : 0;
-const PORTAL_PAD = SYMBOL_SIZE * 0.6;
+const PORTAL_PAD = SYMBOL_SIZE * 0.25;
 const cameraPortal = () => {
 	const main = stateLayoutDerived.mainLayout();
 	const board = boardLayout();
@@ -213,7 +218,7 @@ const cameraPortal = () => {
 	const across = (bottom - top + 1) * SYMBOL_SIZE + extra + pad * 2; // the rows run across the screen
 	const down = cols * SYMBOL_SIZE + pad * 2; // the columns run down it
 	const areaTop = 6;
-	const areaBottom = main.height * (1 - WIDE_BOTTOM_BAR);
+	const areaBottom = main.height * (1 - BOARD_BOTTOM_CLEAR);
 	return {
 		x: main.width / 2,
 		y: (areaTop + areaBottom) / 2,
@@ -221,7 +226,7 @@ const cameraPortal = () => {
 		focusY: boardTop + ((top + bottom + 1) / 2) * SYMBOL_SIZE + extra / 2,
 		scale: Math.max(
 			0.5,
-			Math.min(2.3, (main.width - 12 - characterLane() * 2) / across, (areaBottom - areaTop) / down),
+			Math.min(ZOOM_MAX, (main.width - 12 - characterLane() * 2) / across, (areaBottom - areaTop) / down),
 		),
 		rotation: PORTAL_TURN,
 	};
@@ -253,7 +258,7 @@ const camera = () => {
 		// never shorter than the spins vial
 		const height = Math.max((bottom - top + 1) * SYMBOL_SIZE, VIAL_H + SYMBOL_SIZE * 0.4);
 		const areaTop = 6;
-		const areaBottom = main.height * (1 - WIDE_BOTTOM_BAR);
+		const areaBottom = main.height * (1 - BOARD_BOTTOM_CLEAR);
 		return {
 			x: main.width / 2,
 			y: (areaTop + areaBottom) / 2,
@@ -262,7 +267,7 @@ const camera = () => {
 			scale: Math.max(
 				1,
 				Math.min(
-					2.1,
+					ZOOM_MAX,
 					(main.width - 12) / (width + pad * 2),
 					(areaBottom - areaTop) / (height + pad * 2),
 				),
@@ -271,7 +276,7 @@ const camera = () => {
 		};
 	}
 	// what must fit: the open rows of the six columns, plus room around them for the spins vial
-	const padX = portrait ? SYMBOL_SIZE * 0.3 : SYMBOL_SIZE * 2.3;
+	const padX = portrait ? SYMBOL_SIZE * 0.12 : SYMBOL_SIZE * 0.4;
 	const padTop = portrait ? SYMBOL_SIZE * 2.5 : SYMBOL_SIZE * 1.5;
 	const padBottom = SYMBOL_SIZE * 0.5;
 	const width = OPEN_COLS * SYMBOL_SIZE + padX * 2;
@@ -279,10 +284,10 @@ const camera = () => {
 	const areaTop = portrait ? 60 : 6;
 	const areaBottom = portrait
 		? main.height - PORTRAIT_BOTTOM_BAR
-		: main.height * (1 - WIDE_BOTTOM_BAR);
+		: main.height * (1 - BOARD_BOTTOM_CLEAR);
 	const scale = Math.max(
 		1,
-		Math.min(portrait ? 1.6 : 2.3, (main.width - 12) / width, (areaBottom - areaTop) / height),
+		Math.min(portrait ? 2.8 : ZOOM_MAX, (main.width - 8) / width, (areaBottom - areaTop) / height),
 	);
 	return {
 		x: main.width / 2,

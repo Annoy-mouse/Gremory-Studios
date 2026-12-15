@@ -162,16 +162,34 @@
 		{/snippet}
 	</Modals>
 
-	<style>
-		/* the canvas laid out inline left a 5px text-baseline gap under it: the page grew past the window and scrollbars
-		   appeared in the Stake viewer (as in Santa Paws) */
-		:global(#storybook-root canvas),
-		:global(body > div canvas) {
-			display: block;
-		}
-		/* the game never scrolls: no scrollbars in the Storybook viewer */
-		:global(body.sb-show-main) {
-			overflow: hidden;
-		}
-	</style>
 {/await}
+
+<!-- top level, so Svelte compiles it: the same rules nested inside {#await} were left as a plain <style>
+     element, where :global(...) is not valid CSS, and none of them applied -->
+<style>
+	/* the canvas laid out inline left a 5px text-baseline gap under it: the page grew past the window and scrollbars
+	   appeared in the Stake viewer (as in Santa Paws) */
+	:global(#storybook-root canvas),
+	:global(body > div canvas) {
+		display: block;
+	}
+	/* the control bar is faint so the board can use the whole screen (Jessica, 2026-12-15): it comes up while
+	   the pointer is on it or a control has keyboard focus, and stays readable while a win is showing. The panels it
+	   opens (bet, autoplay, menu) are not part of the dock and stay solid. */
+	:global(.hud .dock) {
+		opacity: 0.4;
+		transition: opacity 0.25s ease;
+	}
+	:global(.hud .dock:has(.win.has-win)) {
+		opacity: 0.85;
+	}
+	:global(.hud .dock:hover),
+	:global(.hud .dock:has(:focus-visible)),
+	:global(.hud .dock:active) {
+		opacity: 1;
+	}
+	/* the game never scrolls: no scrollbars in the Storybook viewer */
+	:global(body.sb-show-main) {
+		overflow: hidden;
+	}
+</style>
