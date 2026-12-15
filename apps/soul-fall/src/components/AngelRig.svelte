@@ -12,10 +12,10 @@
 </script>
 
 <script lang="ts">
-	// The Angel (H1) in full body: a jointed rig from Jessica's layers (art/angel/v2/build_angel2.py), built
-	// the same way as the Demon's (DemonRig.svelte). Every piece turns about a joint measured from the art:
-	// wings at their roots, the head at the neck, arms at the shoulder and elbow, legs at the hip. His tabard
-	// follows on a spring, so it trails a moment behind him and swings back.
+	// The Angel (H1) in full body: a jointed rig cut from his original layers, the ones that match Jessica's
+	// painting (art/angel/build_angel_jointed.py), built the same way as the Demon's (DemonRig.svelte). Every
+	// piece turns about a joint measured from the art: wings at their roots, the head at the neck, arms at
+	// the shoulder and elbow.
 	import { Container, Sprite } from 'pixi-svelte';
 	import { stateBet } from 'state-shared';
 
@@ -50,17 +50,11 @@
 	let start = $state(performance.now());
 	// the rest loops run on their own clock, which runs faster while a spin plays (no jump when energy changes)
 	let iclock = $state(0);
-	let clothA = $state(0);
-	let clothV = 0;
 	$effect(() => {
 		let frame = requestAnimationFrame(function tick(tm) {
 			const dt = Math.min(100, tm - now) / 1000;
 			iclock += dt * (1 + 0.9 * energy);
 			now = tm;
-			// a soft, underdamped spring toward the target: it lags, overshoots a little, settles
-			const nv = clothV + (30 * (clothTarget - clothA) - 4 * clothV) * dt;
-			clothA += nv * dt;
-			clothV = nv;
 			frame = requestAnimationFrame(tick);
 		});
 		return () => cancelAnimationFrame(frame);
@@ -139,29 +133,26 @@
 	);
 	const headDrop = $derived(props.mood === 'sad' || mode === 'miss' ? 5 * (mode === 'miss' ? bump(t / 1400) : 1) : 0);
 
-	// a sag at the hips on a near miss, a brace on a shout
-	const legSpread = $derived(mode === 'land' ? bump(t / 420) : mode === 'tense' ? 0.4 : 0);
-
 	// arms: the shoulder swings, the elbow bends. reachL/R: how far each arm is lifted (0 hanging, 1 up)
 	const armSway = $derived(mode === 'idle' ? 0.01 * amp * Math.sin(iclock * 0.8 + 1.2) : 0.012 * Math.sin(clock * 1.3));
 	const pump = $derived(mode === 'land' ? ease(t / 180) * fade(700, 300) : 0);
 	const sag = $derived(mode === 'miss' ? bump(t / 1400) : 0);
 	const soulIn = $derived(mode === 'claim' || mode === 'bigWin' || mode === 'tense' ? ease(t / 450) : 0);
-	// his right arm (picture left): the soul hand. Reaching, the painted forearm already holds it out,
-	// palm up, so the elbow stays as painted
-	const reachL = $derived(soulIn > 0 ? 0 : pump);
-	const reachR = $derived(pump + (mode === 'bigWin' ? 0.85 + 0.08 * Math.sin(clock * 4) : 0));
-	const shoulderL = $derived(armSway + 0.5 * reachL + 0.06 * soulIn - 0.05 * sag);
+	// his left arm (picture right): the soul hand. Reaching, the painted forearm already holds it out,
+	// palm up, so the elbow stays as painted. His right arm (picture left, in front) raises its fist on a
+	// big win
+	const reachR = $derived(soulIn > 0 ? 0 : pump);
+	const reachL = $derived(pump + (mode === 'bigWin' ? 0.85 + 0.08 * Math.sin(clock * 4) : 0));
+	const shoulderL = $derived(armSway + 0.5 * reachL - 0.05 * sag);
 	const elbowL = $derived(-1.2 * reachL - 0.03 * Math.sin(clock * 0.9));
-	const shoulderR = $derived(-armSway - 0.5 * reachR + 0.05 * sag);
+	const shoulderR = $derived(-armSway - 0.5 * reachR - 0.06 * soulIn + 0.05 * sag);
 	const elbowR = $derived(1.2 * reachR + 0.03 * Math.sin(clock * 0.9 + 1));
 	const fists = $derived(mode === 'land' && t < 900);
-	const fistR = $derived(fists || mode === 'bigWin');
+	const fistL = $derived(fists || mode === 'bigWin');
 
-	// his face: one of Jessica's seven heads by moment. A shout as he lands, then blazing eyes; tense: a
+	// his face: one of his painted heads by moment. A shout as he lands, then blazing eyes; tense: a
 	// shout as the Scatters land, then kindled eyes while he waits; presenting a soul he smiles; a big
-	// win opens with blazing eyes; a near miss is sad. He blinks every few seconds when his eyes are open
-	// (narrowed, closed, narrowed).
+	// win opens with blazing eyes; a near miss is sad. He blinks every few seconds when his eyes are open.
 	const mood = $derived<Angel2Piece>(
 		props.mood === 'happy'
 			? 'faceSmile'
@@ -190,16 +181,11 @@
 	const blinkAt = $derived((clock * 1000) % 3700);
 	const face = $derived<Angel2Piece>(
 		mood === 'head' || mood === 'faceSmile' || mood === 'faceStern'
-			? blinkAt < 50 || (blinkAt >= 160 && blinkAt < 220)
-				? 'faceNarrow'
-				: blinkAt < 160
-					? 'faceBlink'
-					: mood
+			? blinkAt < 140
+				? 'faceBlink'
+				: mood
 			: mood,
 	);
-
-	// the tabard swings after his body
-	const clothTarget = $derived(-1.6 * lean + 0.012 * Math.sin(iclock * 1.1) + 0.02 * legSpread + 0.02 * wingRaise);
 
 	// props
 	const haloIn = $derived(mode === 'bigWin' ? ease((t - 250) / 500) : 0);
@@ -253,20 +239,8 @@
 
 	</Container>
 
-	<!-- legs, each turning a little at the hip -->
-	<Container x={J.hipL.x} y={J.hipL.y} pivot={J.hipL} rotation={0.03 * legSpread}>
-		{@render piece('legL')}
-	</Container>
-	<Container x={J.hipR.x} y={J.hipR.y} pivot={J.hipR} rotation={-0.03 * legSpread}>
-		{@render piece('legR')}
-	</Container>
-
 	<Container y={upperY}>
-		<Container x={J.belt.x} y={J.belt.y} pivot={J.belt} rotation={clothA}>
-			{@render piece('tabard')}
-		</Container>
-		{@render piece('torso')}
-		<!-- head in front of the torso: his neck fades out at the collar (build_angel2.py) -->
+		<!-- the head behind the body, so the collar covers the base of his neck as painted -->
 		<Container y={headDrop}>
 			<Container x={J.neck.x} y={J.neck.y} pivot={J.neck} rotation={headTilt}>
 				{@render piece(face)}
@@ -281,12 +255,13 @@
 				{/if}
 			</Container>
 		</Container>
+		{@render piece('body')}
 
-		<!-- his right arm (picture left): the soul hand -->
-		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={shoulderL}>
-			{@render piece('upperArmL')}
-			<Container x={J.elbowL.x} y={J.elbowL.y} pivot={J.elbowL} rotation={elbowL}>
-				{@render piece(fists ? 'fistL' : soulIn > 0 ? 'reachL' : 'forearmL')}
+		<!-- his left arm (picture right): the soul hand -->
+		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={shoulderR}>
+			{@render piece('upperArmR')}
+			<Container x={J.elbowR.x} y={J.elbowR.y} pivot={J.elbowR} rotation={elbowR}>
+				{@render piece(fists ? 'fistR' : soulIn > 0 ? 'reachR' : 'forearmR')}
 				{#if soulIn > 0}
 					{@const bob = 5 * Math.sin(clock * 2.6)}
 					<!-- the soul's own glow, added as light, then the soul itself -->
@@ -295,28 +270,20 @@
 						anchor={0.5}
 						x={J.palm.x}
 						y={J.palm.y + bob}
-						scale={0.9 * soulIn}
+						scale={1.3 * soulIn}
 						alpha={0.35 + 0.15 * Math.sin(clock * 5)}
 						blendMode="add"
 					/>
-					<Sprite key="angel2.soul" anchor={0.5} x={J.palm.x} y={J.palm.y + bob} scale={0.6 * soulIn} />
+					<Sprite key="angel2.soul" anchor={0.5} x={J.palm.x} y={J.palm.y + bob} scale={soulIn} />
 				{/if}
 			</Container>
 		</Container>
-		<!-- his left arm (picture right) -->
-		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={shoulderR}>
-			{@render piece('upperArmR')}
-			<Container x={J.elbowR.x} y={J.elbowR.y} pivot={J.elbowR} rotation={elbowR}>
-				{@render piece(fistR ? 'fistR' : 'forearmR')}
+		<!-- his right arm (picture left), painted in front -->
+		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={shoulderL}>
+			{@render piece('upperArmL')}
+			<Container x={J.elbowL.x} y={J.elbowL.y} pivot={J.elbowL} rotation={elbowL}>
+				{@render piece(fistL ? 'fistL' : 'forearmL')}
 			</Container>
-		</Container>
-
-		<!-- the pauldrons sit on the shoulders and move a little with them -->
-		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={0.35 * shoulderL}>
-			{@render piece('pauldronL')}
-		</Container>
-		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={0.35 * shoulderR}>
-			{@render piece('pauldronR')}
 		</Container>
 	</Container>
 

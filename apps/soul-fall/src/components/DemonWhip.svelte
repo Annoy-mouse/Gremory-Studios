@@ -91,7 +91,7 @@
 			}}
 		/>
 		<Sprite
-			key="angel.burst"
+			key="angel2.burst"
 			anchor={0.5}
 			x={tipX}
 			y={tipY}

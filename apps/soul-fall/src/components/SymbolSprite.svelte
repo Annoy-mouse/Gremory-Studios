@@ -54,7 +54,7 @@
 	const lift = new Tween(0, { duration: 0 }); // in cells, up is negative
 	const tilt = new Tween(0, { duration: 0 });
 
-	// the light behind the Angel and the Demon (and the books and royals): angel.burst, tinted
+	// the light behind the Angel and the Demon (and the books and royals): angel2.burst (its edges faded, build_angel_jointed.py), tinted
 	const glow = new Tween(0, { duration: 0 });
 	const spin = new Tween(0, { duration: 0 });
 	const isAngel = $derived(symbol === 'H1');
@@ -393,7 +393,7 @@
 
 <!-- always present (hidden when unused) so it stays behind the picture -->
 <Sprite
-	key="angel.burst"
+	key="angel2.burst"
 	anchor={0.5}
 	x={props.x}
 	y={props.y}
@@ -460,7 +460,7 @@
 	{#if kind === 'slash' && flash.current > 0.01}
 		<!-- the glint at the sword's tip -->
 		<Sprite
-			key="angel.burst"
+			key="angel2.burst"
 			anchor={0.5}
 			y={tipY}
 			width={SYMBOL_SIZE * (0.35 + 0.6 * (1 - flash.current))}
@@ -490,7 +490,7 @@
 		}}
 	/>
 	<Sprite
-		key="angel.burst"
+		key="angel2.burst"
 		anchor={0.5}
 		x={(props.x ?? 0) + crackX}
 		y={(props.y ?? 0) + crackY}
