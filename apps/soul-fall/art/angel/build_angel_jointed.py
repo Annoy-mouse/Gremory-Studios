@@ -89,45 +89,60 @@ def rows(a: np.ndarray, y0: int, y1: int) -> np.ndarray:
     return b
 
 
-def upper_arm(a: np.ndarray, elbow: dict) -> np.ndarray:
-    """The arm above the elbow, ending in a round cap of clean chainmail about the elbow joint, so nothing
-    of the cuff stays on it and no square corner shows however far the elbow bends (Jessica, 2026-12-15:
-    "his elbows have weird layering and edges"). From CUFF_RISE above the bend down, where the painted cuff
-    overlaps the mail, the mail is rebuilt from the clean rows just above, repeated, within the arm's width
-    there and, below the bend, within a circle of half that width about the joint."""
+def cuff_line(a: np.ndarray) -> np.ndarray:
+    """Per column, the row where the gauntlet starts: the first coloured pixel at or below ELBOW_Y - CUFF_RISE
+    (the chainmail above it is grey; the cuff is bronze and its gem blue, both coloured)."""
     top = ELBOW_Y - CUFF_RISE
-    period = 24                                    # rows of clean mail repeated downward
+    rgb = a[..., :3].astype(int)
+    bronze = (rgb.max(-1) - rgb.min(-1) > 40) & (a[..., 3] > 128)
+    cut = np.full(W, top + 60)                     # no cuff in this column (top + 60 marks it)
+    for c in range(W):
+        hits = np.nonzero(bronze[top:top + 60, c])[0]
+        if len(hits):
+            cut[c] = top + hits[0]
+    return cut
+
+
+def upper_arm(a: np.ndarray, elbow: dict) -> np.ndarray:
+    """The arm above the cuff, exactly as painted, so at rest it and the forearm make the painting again
+    (Jessica, 2026-12-15: rebuilt mail looked like "layers of chain mail"). Under the cuff, where only a bent
+    elbow shows it, the mail is filled in from the clean rows just above and ends in a round cap about the
+    elbow joint, so no square corner or leftover cuff shows however far the elbow bends."""
+    top = ELBOW_Y - CUFF_RISE
+    period = 24                                    # rows of clean mail repeated downward, under the cuff only
+    cut = cuff_line(a)
     xs = np.nonzero(a[top - 2, :, 3] > 200)[0]
     x0, x1 = xs.min(), xs.max() + 1
     r = (x1 - x0) / 2
     b = a.copy()
-    b[top:, :, 3] = 0
+    rows = np.arange(H)[:, None]
+    b[..., 3] = np.where(rows < cut[None, :], b[..., 3], 0)
+    # from the cuff's top down, only the mail itself (the cuff's painted outline beside it goes)
+    b[top:, :max(x0 - 2, 0), 3] = 0
+    b[top:, x1 + 2:, 3] = 0
     for y in range(top, min(H, int(elbow['y'] + r) + 2)):
         src = top - period + (y - top) % period
-        b[y, x0:x1] = a[src, x0:x1]
+        fill = a[src, x0:x1].copy()
         if y >= elbow['y']:
             x = np.arange(x0, x1)
             k = np.clip((r - np.hypot(x - elbow['x'], y - elbow['y'])) / 2 + 0.5, 0, 1)
-            b[y, x0:x1, 3] = (b[y, x0:x1, 3] * k).astype(np.uint8)
+            fill[:, 3] = (fill[:, 3] * k).astype(np.uint8)
+        under = y >= cut[x0:x1]                    # only where the cuff covers it at rest
+        b[y, x0:x1][under] = fill[under]
     return b
 
 
 def gauntlet(a: np.ndarray) -> np.ndarray:
-    """The forearm from the top of its gauntlet's cuff down: in each column, from the first coloured
-    pixel at or below ELBOW_Y - CUFF_RISE (the chainmail above it is grey, so it stays with the upper arm, and none of
-    it turns with the forearm out of line with the rest)."""
+    """The forearm from the top of its gauntlet's cuff down (cuff_line): the grey chainmail above it stays
+    with the upper arm, so none of it turns with the forearm out of line with the rest."""
     top = ELBOW_Y - CUFF_RISE
-    rgb = a[..., :3].astype(int)
-    # not chainmail: the mail is grey; the cuff is bronze and its gem blue, both coloured
-    bronze = (rgb.max(-1) - rgb.min(-1) > 40) & (a[..., 3] > 128)
+    cut = cuff_line(a)
     b = a.copy()
     b[:top, :, 3] = 0
     for c in range(W):
-        hits = np.nonzero(bronze[top:top + 60, c])[0]
-        cut = top + hits[0] if len(hits) else top + 60
-        b[top:cut, c, 3] = 0
-        if cut < H and b[cut, c, 3]:
-            b[cut, c, 3] //= 2                     # a 1 px soft edge on the cuff's rim
+        b[top:cut[c], c, 3] = 0
+        if cut[c] < top + 60 and b[cut[c], c, 3]:
+            b[cut[c], c, 3] //= 2                  # a 1 px soft edge on the cuff's rim
     return b
 
 
