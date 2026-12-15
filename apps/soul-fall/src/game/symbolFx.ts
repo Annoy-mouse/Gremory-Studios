@@ -4,7 +4,8 @@
 //   royal_<J|Q|K|A>_heaven / _hell   a winning royal turns into its Heaven or Hell letter, by the zone
 //                                    it won in (Earth: Heaven on the even columns, Hell on the odd)
 //   rig/<angel|demon>_*              the Angel (H1) and the Demon (H2) in parts, each on the symbol's 512
-//                                    canvas: wings (they flap), the bust, and the bust grinning
+//                                    canvas: wings (they flap), the bust, and the bust with the win face
+//                                    (built from their rigs by art/symbols/build_bust_symbols.py)
 //   whip_<NN>.webp                   the whip cracks, frame by frame (Jessica's spiked chain whip,
 //                                    built by art/symbols/build_whip_sword.py; 820 x 820, the symbol's
 //                                    512 canvas centred in it)
@@ -67,11 +68,8 @@ export const symbolFxArt = {
 
 export type SymbolFxKind = 'royal' | 'book' | 'slash' | 'lash' | 'smile' | 'scatter' | 'wild' | 'plain';
 
-/** where each wing joins the shoulder, in the 512 canvas (from art/symbols: build_rig) */
-export const WING_ROOTS = {
-	H1: { L: { x: 218.3, y: 304.5 }, R: { x: 293.7, y: 304.5 } },
-	H2: { L: { x: 214, y: 317.4 }, R: { x: 298, y: 317.4 } },
-} as const;
+/** where each wing joins the shoulder, in the 512 canvas (from art/symbols/build_bust_symbols.py) */
+export { WING_ROOTS } from './bustRig';
 
 /** which win animation a painted symbol plays */
 export const fxKindOf = (symbol: string): SymbolFxKind => {
@@ -95,8 +93,7 @@ export const fxKindOf = (symbol: string): SymbolFxKind => {
  */
 export const symbolScale = (symbol: string): number => {
 	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 1.14; // was 0.76
-	if (symbol === 'H1') return 1.3;
-	if (symbol === 'H2') return 1.15;
+	if (symbol === 'H1' || symbol === 'H2') return 1.14; // the new busts fill 80%, centred (build_bust_symbols.py)
 	if (symbol === 'L1' || symbol === 'L2') return 1.02; // was 0.76
 	if (symbol === 'M1' || symbol === 'M2') return 1.14; // the new whip and sword fill 80% (build_whip_sword.py)
 	if (symbol === 'W2' || symbol === 'W3' || symbol === 'W5') return 1.14; // was 1
@@ -106,14 +103,10 @@ export const symbolScale = (symbol: string): number => {
 
 /**
  * How far to shift a symbol up (negative) or down, in cells, so its painting sits in the middle of the
- * cell. The Angel's and the Demon's busts are painted low on their canvas (measured from the art: the
- * Angel's middle is at 68% of the way down, the Demon's at 62%), so they are lifted.
+ * cell. Every painting is centred on its canvas now (the Angel's and the Demon's busts were painted low
+ * until build_bust_symbols.py rebuilt them centred), so none is shifted; kept for art that needs it.
  */
-export const symbolShiftY = (symbol: string): number => {
-	if (symbol === 'H1') return -(0.682 - 0.5) * symbolScale(symbol);
-	if (symbol === 'H2') return -(0.624 - 0.5) * symbolScale(symbol);
-	return 0;
-};
+export const symbolShiftY = (_symbol: string): number => 0;
 
 /** the zone a symbol sits in, from its position on the board (board units, before any turn) */
 export const zoneAt = (y: number | undefined): Zone | undefined =>
