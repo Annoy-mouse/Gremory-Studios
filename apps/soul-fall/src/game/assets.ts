@@ -2,7 +2,7 @@ import { TextureSource } from 'pixi.js';
 import { symbolArt } from './symbolArt';
 import { dropInArt } from './dropInArt';
 import { angelArt } from './angelRig';
-import { demonArt } from './demonRig';
+import { demon2Art } from './demonRig2';
 import { rigFaceArt } from './rigFaces';
 import { symbolFxArt } from './symbolFx';
 
@@ -210,7 +210,7 @@ export default {
 	// the Angel's full-body rig (AngelRig.svelte), built by art/angel/build_angel.py
 	...angelArt,
 	// the Demon's full-body rig (DemonRig.svelte), built by art/demon/build_demon.py
-	...demonArt,
+	...demon2Art,
 	// Jessica's expression heads for both rigs (art/faces/build_faces.py)
 	...rigFaceArt,
 	// the Demon with her whip (Jessica's full-body art): she takes her rig's place in River Styx
