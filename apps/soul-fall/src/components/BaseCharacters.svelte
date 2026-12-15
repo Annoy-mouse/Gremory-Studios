@@ -22,6 +22,9 @@
 	//     a soul / hellfire ready in hand, eyes kindling, leaning in toward the board
 	//   the spin ends on two (nearMiss): the Angel's wings drop and he sighs, the Demon laughs
 	//   wins and soul landings: the corresponding side reacts; major wins use the big-win pose
+	//   one at a time (Jessica, 2026-12-15: "having both move at the same time takes away from the movements"):
+	//     a reaction meant for both goes to one side (a big win to the side that won more, otherwise they take
+	//     turns), the newest reaction takes the stage, and while one performs the other stands calmly
 	//   in a feature they are gone: the board fills the screen and there is no room beside it
 	//   (Jessica, 2026-12-10); they come back when the feature ends
 	// Drawn after the board (Game.svelte), in front of its fog, which otherwise washes over them. They
@@ -95,23 +98,43 @@
 	let alertUntil = $state(0);
 	let angelCheer = $state({ until: 0, big: false });
 	let demonCheer = $state({ until: 0, big: false });
-	let verdict = $state<{ winner: 'angel' | 'demon' | 'both'; until: number }>({ winner: 'both', until: 0 });
+	let verdict = $state<{ winner: 'angel' | 'demon'; loser: boolean; until: number }>({ winner: 'angel', loser: false, until: 0 });
 	const moodOf = (who: 'angel' | 'demon') =>
-		now < verdict.until ? (verdict.winner === who || verdict.winner === 'both' ? 'happy' : 'sad') : undefined;
+		now < verdict.until ? (verdict.winner === who ? 'happy' : verdict.loser ? 'sad' : undefined) : undefined;
+	// whose turn it is when a moment is for both: they alternate
+	let turn = $state<'angel' | 'demon'>('angel');
+	const takeTurn = () => {
+		const who = turn;
+		turn = who === 'angel' ? 'demon' : 'angel';
+		return who;
+	};
+	/** one side for a moment meant for both: the side that won more this round if it is clear, else turns */
+	const oneOf = (who: 'angel' | 'demon' | 'both', big = false): 'angel' | 'demon' => {
+		if (who !== 'both') return who;
+		const { heavenWin, hellWin } = context.stateGame;
+		if (big && heavenWin !== hellWin) return heavenWin > hellWin ? 'angel' : 'demon';
+		return takeTurn();
+	};
+	let alertWho = $state<'angel' | 'demon'>('angel');
 	context.eventEmitter.subscribeOnMount({
 		characterCheer: (e) => {
 			const cheer = { until: performance.now() + (e.big ? 4000 : 1100), big: !!e.big };
-			if (e.who === 'angel' || e.who === 'both') angelCheer = cheer;
-			if (e.who === 'demon' || e.who === 'both') demonCheer = cheer;
+			const off = { until: 0, big: false };
+			// the newest reaction takes the stage: the other side's stops
+			const who = e.who === 'both' && now < verdict.until ? verdict.winner : oneOf(e.who, e.big);
+			angelCheer = who === 'angel' ? cheer : off;
+			demonCheer = who === 'demon' ? cheer : off;
 		},
 		characterVerdict: (e) => {
-			verdict = { winner: e.winner, until: performance.now() + 4000 };
+			// a feature for both (Soul Collect, Six to Heaven): one smiles, the other keeps a straight face
+			verdict = { winner: oneOf(e.winner), loser: e.winner !== 'both', until: performance.now() + 4000 };
 		},
 		characterAnticipation: (e) => {
 			star = e.who;
 			starAt = performance.now();
 		},
 		characterAlert: () => {
+			alertWho = takeTurn();
 			alertUntil = performance.now() + 1100;
 		},
 		nearMiss: () => {
@@ -119,15 +142,20 @@
 			missUntil = performance.now() + 1500;
 		},
 	});
-	const base = $derived<AngelMode & DemonMode>(
+	// the shared moments, each played by one side: the near miss is the Demon's laugh; the tense wait is the
+	// star's (the other stands back); the first Scatter's start-up goes to whoever's turn it is
+	const baseOf = (who: 'angel' | 'demon'): AngelMode & DemonMode =>
 		now < missUntil
-			? 'miss'
+			? who === 'demon'
+				? 'miss'
+				: 'idle'
 			: level >= 2 && !settled
-				? 'tense'
-				: now < alertUntil
+				? star === null || star === who
+					? 'tense'
+					: 'idle'
+				: now < alertUntil && alertWho === who
 					? 'land'
-					: 'idle',
-	);
+					: 'idle';
 	// the star shouts as the moment starts, then holds the tense pose; otherwise a cheer (a win) plays
 	// its pose, or the shared base mode
 	const modeOf = (who: 'angel' | 'demon', cheer: { until: number; big?: boolean }) =>
@@ -139,7 +167,7 @@
 				? cheer.big
 					? 'bigWin'
 					: 'land'
-				: base;
+				: baseOf(who);
 	const angelMode = $derived<AngelMode>(modeOf('angel', angelCheer));
 	const demonMode = $derived<DemonMode>(modeOf('demon', demonCheer));
 
@@ -194,9 +222,18 @@
 	const pulse = $derived(0.85 + 0.15 * Math.sin(now / 160));
 
 	// livelier while a spin plays, easing in and out (AngelRig / DemonRig: energy)
+	// while one of them performs, the other stands calmly (no spin-time liveliness)
 	const energy = new Tween(0, { duration: 600 });
 	$effect(() => {
 		energy.set(stateXstateDerived.isPlaying() ? 1 : 0);
+	});
+	const calm = {
+		angel: new Tween(0, { duration: 400 }),
+		demon: new Tween(0, { duration: 400 }),
+	};
+	$effect(() => {
+		calm.angel.set(demonMode !== 'idle' && angelMode === 'idle' ? 1 : 0);
+		calm.demon.set(angelMode !== 'idle' && demonMode === 'idle' ? 1 : 0);
 	});
 
 	const fade = new Tween(1, { duration: 400 });
@@ -227,7 +264,7 @@
 		<AngelRig
 			mode={angelMode}
 			mood={moodOf('angel')}
-			energy={energy.current}
+			energy={energy.current * (1 - calm.angel.current)}
 			alpha={fade.current * (1 - 0.45 * a.b)}
 			x={a.x}
 			y={a.y}
@@ -236,7 +273,7 @@
 		<DemonRig
 			mode={demonMode}
 			mood={moodOf('demon')}
-			energy={energy.current}
+			energy={energy.current * (1 - calm.demon.current)}
 			alpha={fade.current * (1 - 0.45 * d.b)}
 			x={d.x}
 			y={d.y}
