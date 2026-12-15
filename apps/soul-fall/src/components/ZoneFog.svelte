@@ -50,7 +50,14 @@
 	const CLOSE_MS = 1400; // the veil rolls back in (slower: it should feel like weather, not a reset)
 	const HOLE_SOLID = 0.5; // fully clear out to this far from the cell's middle (in cells)
 	const HOLE_SOFT = 1.3; // ...fading back to fog by here: open neighbours merge, corners stay round
-	const SIDE = 2.4; // the veil reaches this far past the board's sides (in cells), fading out
+	// The veil is built SIDE cells past the board's sides. On a wide screen it shows only SIDE_WIDE of them,
+	// fading out, so the background painting shows beside the board, behind the Angel and the Demon. On a
+	// phone or a near-square screen there are no characters, and the clouds and smoke cover the background
+	// out to the screen's edges (Jessica, 2026-12-15: "on mobile view remove the characters and cover the
+	// rest of the background with the clouds and smoke").
+	const SIDE = 8;
+	const SIDE_WIDE = 2.4;
+	const coversAll = () => ['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType());
 	const PX = 24; // mask pixels per cell: the mask is stretched smooth, so it needs few
 	const BLAST_MS = 520; // a hole punches out past its size, then settles back to its edge
 	const BLAST_GUST_MS = 800;
@@ -85,9 +92,11 @@
 		// covers all of Hell's veil: the ramp is its top part, the rest stays solid
 		const ramp = (BLEND * 2 * S) / hellBox.h;
 		const grad = g.createLinearGradient(0, 0, 0, 64);
+		// fades in over the band's upper half and is solid from its middle, while Heaven's clouds are still
+		// solid there: the two overlap, so the background never shows through between them (it did, at
+		// 60%, beside the board on a phone: Jessica, 2026-12-15)
 		grad.addColorStop(0, '#000');
-		grad.addColorStop(ramp * 0.5, '#808080');
-		grad.addColorStop(ramp, '#fff');
+		grad.addColorStop(ramp * 0.5, '#fff');
 		grad.addColorStop(1, '#fff');
 		g.fillStyle = grad;
 		g.fillRect(0, 0, 2, 64);
@@ -104,9 +113,8 @@
 		const start = 1 - (BLEND * 2 * S) / heavenBox.h;
 		const grad = g.createLinearGradient(0, 0, 0, 64);
 		grad.addColorStop(0, '#fff');
-		grad.addColorStop(start, '#fff');
-		grad.addColorStop(start + (1 - start) * 0.5, '#808080');
-		grad.addColorStop(1, '#000');
+		grad.addColorStop(start + (1 - start) * 0.5, '#fff'); // solid to the band's middle...
+		grad.addColorStop(1, '#000'); // ...then fades out under Hell's (now solid) smoke
 		g.fillStyle = grad;
 		g.fillRect(0, 0, 2, 64);
 		return PIXI.Texture.from(c);
@@ -210,10 +218,19 @@
 				Math.abs(y1 - y0) || maskH,
 			);
 		};
-		const side = SIDE * PX;
 		const end = VEIL_END_FADE * PX;
-		fade(0, 0, side, 0);
-		fade(maskW, 0, maskW - side, 0);
+		if (coversAll()) {
+			// to the screen's edges: only the veil's own far edge (well off screen) thins out
+			fade(0, 0, PX, 0);
+			fade(maskW, 0, maskW - PX, 0);
+		} else {
+			const clear = (SIDE - SIDE_WIDE) * PX; // none past SIDE_WIDE...
+			mctx.fillStyle = '#000';
+			mctx.fillRect(0, 0, clear, maskH);
+			mctx.fillRect(maskW - clear, 0, clear, maskH);
+			fade(clear, 0, clear + SIDE_WIDE * PX, 0); // ...and a fade over SIDE_WIDE
+			fade(maskW - clear, 0, maskW - clear - SIDE_WIDE * PX, 0);
+		}
 		fade(0, 0, 0, end);
 		fade(0, maskH, 0, maskH - end);
 		// past the board's far ends: each side's far veil clears as that side opens (its open share,
@@ -385,6 +402,7 @@
 	$effect(() => {
 		let first = true;
 		let last = performance.now();
+		let covered = coversAll();
 		let frame = requestAnimationFrame(function tick(t) {
 			const dt = Math.min(100, t - last);
 			last = t;
@@ -393,6 +411,11 @@
 			const snap = first || isSkipping();
 			const openMs = stateBet.isTurbo ? OPEN_TURBO_MS : OPEN_MS;
 			let moved = first;
+			// the screen turned between wide and tall: the sides cover or clear
+			if (coversAll() !== covered) {
+				covered = coversAll();
+				moved = true;
+			}
 			for (let reel = 0; reel < COLS; reel++) {
 				for (let row = 0; row < ROWS; row++) {
 					const target = props.isOpen(reel, row) ? 1 : 0;

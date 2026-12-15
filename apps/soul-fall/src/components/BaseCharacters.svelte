@@ -40,8 +40,11 @@
 	const context = getContext();
 	const main = $derived(context.stateLayoutDerived.mainLayout());
 	const portrait = $derived(context.stateLayoutDerived.layoutType() === 'portrait');
+	// not on a phone or a near-square screen: the board takes the room, and the clouds and smoke cover the
+	// background instead (ZoneFog.svelte; Jessica, 2026-12-15)
+	const noRoom = $derived(['portrait', 'tablet'].includes(context.stateLayoutDerived.layoutType()));
 	const hidden = $derived(
-		context.stateGame.introShowing || context.stateGame.featureActive,
+		noRoom || context.stateGame.introShowing || context.stateGame.featureActive,
 	);
 
 	// x, feet y and height, as shares of the main frame
