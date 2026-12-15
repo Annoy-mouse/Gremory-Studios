@@ -187,12 +187,36 @@ def main():
         joints[f'hip{s}'] = (hx, 1080.0)
 
         fo, ff = side(L['forearms_open'], left), side(L['forearms_fist'], left)
+        # each forearm layer came with a patch of elbow skin above the bracer, a shade off from the upper
+        # arm: it read as a ring stuck on the elbow. Cut it off at the bracer's top edge, so the upper arm's
+        # skin runs unbroken into the bracer, and turn the elbow just inside that edge (Jessica 2026-12-14)
+        def bracer_top(fa: np.ndarray) -> int:
+            armour = (fa[..., :3].max(-1) < 110) & opaque(fa)
+            wide = np.nonzero(armour.sum(1) > 40)[0]
+            return int(wide[0])
+        def above_bracer_off(fa: np.ndarray, top: int) -> np.ndarray:
+            fa = fa.copy()
+            rgb = fa[..., :3]
+            skin = (rgb[..., 0] > 100) & (rgb[..., 0] - rgb[..., 1] > 45) & opaque(fa)
+            skin[top + 6:] = False
+            fa[..., 3] *= 1 - ndimage.gaussian_filter(skin.astype(np.float32), 1.0).clip(0, 1)
+            return fa
+        bt = bracer_top(fo)
+        fo, ff = above_bracer_off(fo, bt), above_bracer_off(ff, bracer_top(ff))
         pieces[f'forearm{s}'], pieces[f'fist{s}'] = fo, ff
-        ex, ey = top_cap(fo, 60)
-        joints[f'elbow{s}'] = (ex, ey + 20)
-        # the upper arm stops just under the bracer's elbow cap, so the forearm can turn without it showing
         ua = side(L['upper_arms'], left)
-        pieces[f'upperArm{s}'] = fade_below(ua, ey + 55, 6)
+        jy = bt + 18
+        cols = np.nonzero(opaque(ua)[bt - 10])[0]
+        jx = float(cols.mean()) if len(cols) else top_cap(fo, 60)[0]
+        joints[f'elbow{s}'] = (jx, float(jy))
+        # the upper arm runs under the bracer and ends in a round cap about the elbow joint, so turning
+        # about that point it stays covered by the bracer's top at any bend
+        r = min(42.0, (cols[-1] - cols[0]) / 2 + 2) if len(cols) else 36.0
+        yy, xx = np.mgrid[0:2048, 0:2048]
+        cap = (yy < jy) | (np.hypot(xx - jx, yy - jy) < r)
+        ua = ua.copy()
+        ua[..., 3] *= ndimage.gaussian_filter(cap.astype(np.float32), 1.5)
+        pieces[f'upperArm{s}'] = ua
         sx, sy = top_cap(ua, 70)
         joints[f'shoulder{s}'] = (sx, sy + 25)
         pieces[f'pauldron{s}'] = side(L['pauldrons'], left)

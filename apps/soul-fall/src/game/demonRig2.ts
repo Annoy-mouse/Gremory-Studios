@@ -73,9 +73,9 @@ export const DEMON2_PIECES = {
 		"h": 212
 	},
 	"upperArmL": {
-		"x": 263.7,
+		"x": 271.6,
 		"y": 307.2,
-		"w": 110,
+		"w": 102,
 		"h": 193
 	},
 	"pauldronL": {
@@ -117,8 +117,8 @@ export const DEMON2_PIECES = {
 	"upperArmR": {
 		"x": 501.7,
 		"y": 307.7,
-		"w": 110,
-		"h": 193
+		"w": 102,
+		"h": 192
 	},
 	"pauldronR": {
 		"x": 488.6,
@@ -162,8 +162,8 @@ export const DEMON2_JOINTS = {
 		"y": 608.6
 	},
 	"elbowL": {
-		"x": 290.3,
-		"y": 482.0
+		"x": 306.4,
+		"y": 476.5
 	},
 	"shoulderL": {
 		"x": 346.9,
@@ -182,8 +182,8 @@ export const DEMON2_JOINTS = {
 		"y": 608.6
 	},
 	"elbowR": {
-		"x": 584.6,
-		"y": 482.0
+		"x": 568.8,
+		"y": 476.5
 	},
 	"shoulderR": {
 		"x": 528.2,

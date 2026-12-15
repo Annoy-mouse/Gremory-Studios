@@ -176,11 +176,11 @@
 	const reachL = $derived(pump + (mode === 'bigWin' ? 0.9 + 0.08 * Math.sin(clock * 4) : 0) + 0.12 * Math.abs(laughShake));
 	const reachR = $derived(pump + orbIn + 0.12 * Math.abs(laughShake));
 	// her right arm (picture left): + turns it out from her side
-	const shoulderL = $derived(armSway + 0.32 * reachL);
-	const elbowL = $derived(-0.95 * reachL - 0.03 * Math.sin(clock * 0.9));
+	const shoulderL = $derived(armSway + 0.55 * reachL);
+	const elbowL = $derived(-1.25 * reachL - 0.03 * Math.sin(clock * 0.9));
 	// her left arm (picture right): the hellfire hand (mirror signs)
-	const shoulderR = $derived(-armSway - 0.32 * reachR);
-	const elbowR = $derived(0.95 * reachR + 0.03 * Math.sin(clock * 0.9 + 1));
+	const shoulderR = $derived(-armSway - 0.55 * reachR);
+	const elbowR = $derived(1.25 * reachR + 0.03 * Math.sin(clock * 0.9 + 1));
 	const fistL = $derived((mode === 'land' && t < 900) || mode === 'bigWin');
 	const fistR = $derived(mode === 'land' && t < 900);
 
