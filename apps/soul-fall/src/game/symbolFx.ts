@@ -5,11 +5,15 @@
 //                                    it won in (Earth: Heaven on the even columns, Hell on the odd)
 //   rig/<angel|demon>_*              the Angel (H1) and the Demon (H2) in parts, each on the symbol's 512
 //                                    canvas: wings (they flap), the bust, and the bust grinning
+//   whip_<NN>.webp                   the whip cracks, frame by frame (Jessica's spiked chain whip,
+//                                    built by art/symbols/build_whip_sword.py; 820 x 820, the symbol's
+//                                    512 canvas centred in it)
 //   scatter_ring / scatter_soul      the Scatter in two layers: the ring, and the soul that pulses in it
 //   book_<L1|L2>_<NN>.webp           a winning book opens, frame by frame (Jessica's Gemini frames,
 //                                    built by art/symbols/build_book_open.py; 768 x 768, the closed
 //                                    book's 512 canvas centred in it, same scale)
 import { BOOK_FRAMES } from './bookFrames';
+import { WHIP_FRAMES } from './whipFrames';
 import { SYMBOL_SIZE } from './constants';
 import { zoneOf, type Zone } from './soulBoard';
 
@@ -27,6 +31,14 @@ const bookArt = Object.fromEntries(
 			return [k, { type: 'sprite' as const, src: webpUrl(`book_${sym}_${k.slice(-2)}`) }];
 		}),
 	),
+);
+/** the key of the whip's crack frame n (1 to WHIP_FRAMES; 1 is the symbol's rest pose) */
+export const whipFrameKey = (n: number) => `fx.whip.${String(n).padStart(2, '0')}`;
+const whipArt = Object.fromEntries(
+	Array.from({ length: WHIP_FRAMES }, (_, i) => [
+		whipFrameKey(i + 1),
+		{ type: 'sprite' as const, src: webpUrl(`whip_${String(i + 1).padStart(2, '0')}`) },
+	]),
 );
 const rigUrl = (file: string) => new URL(`../assets/symbolfx/rig/${file}.png`, import.meta.url).href;
 
@@ -47,13 +59,7 @@ export const symbolFxArt = {
 	'rig.H2.grin': { type: 'sprite', src: rigUrl('demon_bust_grin') },
 	'rig.H2.wingL': { type: 'sprite', src: rigUrl('demon_wingL') },
 	'rig.H2.wingR': { type: 'sprite', src: rigUrl('demon_wingR') },
-	// the whip's poses (Jessica's whip sheet): played through on a win; whip_2 is the symbol's own pose
-	'fx.whip.0': { type: 'sprite', src: url('whip_0') },
-	'fx.whip.1': { type: 'sprite', src: url('whip_1') },
-	'fx.whip.2': { type: 'sprite', src: url('whip_2') },
-	'fx.whip.3': { type: 'sprite', src: url('whip_3') },
-	'fx.whip.4': { type: 'sprite', src: url('whip_4') },
-	'fx.whip.5': { type: 'sprite', src: url('whip_5') },
+	...whipArt,
 	'fx.scatter.ring': { type: 'sprite', src: url('scatter_ring') },
 	'fx.scatter.soul': { type: 'sprite', src: url('scatter_soul') },
 	...bookArt,
@@ -92,8 +98,7 @@ export const symbolScale = (symbol: string): number => {
 	if (symbol === 'H1') return 1.3;
 	if (symbol === 'H2') return 1.15;
 	if (symbol === 'L1' || symbol === 'L2') return 1.02; // was 0.76
-	if (symbol === 'M1') return 1.29; // was 1
-	if (symbol === 'M2') return 1.13; // was 1
+	if (symbol === 'M1' || symbol === 'M2') return 1.14; // the new whip and sword fill 80% (build_whip_sword.py)
 	if (symbol === 'W2' || symbol === 'W3' || symbol === 'W5') return 1.14; // was 1
 	if (symbol === 'S') return 0.84;
 	return 1;

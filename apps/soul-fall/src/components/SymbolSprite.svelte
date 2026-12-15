@@ -20,7 +20,8 @@
 	import { getSymbolInfo } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { isSkipping } from '../game/skip';
-	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS, bookFrameKey } from '../game/symbolFx';
+	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS, bookFrameKey, whipFrameKey } from '../game/symbolFx';
+	import { WHIP_FRAMES, WHIP_CRACK_FRAME, WHIP_TIP } from '../game/whipFrames';
 	import { BOOK_FRAMES, BOOK_COVER_FRAMES } from '../game/bookFrames';
 	import { SPARKS, FEATHERS, emberAt } from '../game/particles';
 	import { soulSfx } from '../game/soulSfx';
@@ -40,10 +41,6 @@
 
 	const symbol = $derived(String(props.symbolInfo.assetKey).replace(/^symbol\./, ''));
 	const kind = $derived(fxKindOf(symbol));
-	// the whip's pose frames (fx.whip.0-5): Jessica's sheet of the ornate whip, each pose pinned at the
-	// handle's ring so the handle holds still while the lash moves
-	const WHIP_POSES = true;
-	const TAIL = { x: 0.305, y: 0.147 };
 	const W = $derived(SYMBOL_SIZE * props.symbolInfo.sizeRatios.width);
 	const H = $derived(SYMBOL_SIZE * props.symbolInfo.sizeRatios.height);
 
@@ -221,43 +218,41 @@
 	};
 
 	const lash = async () => {
-		// the whip: coil, draw back, snap straight, the crack at the tip and its ring, curl back, rest.
-		// The poses are Jessica's whip sheet (fx.whip.0-5); fx.whip.2 is the symbol's own pose.
-		// the pose frames come from the whip sheet (WHIP_POSES)
-		if (WHIP_POSES) {
-			face = 'fx.whip.0';
-			await wait(90);
-			face = 'fx.whip.3';
+		// the whip (Jessica's frames): the tail lifts, winds back over the shoulder, snaps straight with the
+		// crack at the tip and its ring, coils back and settles to rest, the handle held still throughout
+		const wind = Promise.all([
+			tilt.set(-0.12, { duration: ms(240), easing: quadInOut }),
+			lift.set(0.04, { duration: ms(240), easing: quadInOut }),
+		]);
+		for (let n = 1; n < WHIP_CRACK_FRAME; n++) {
+			face = whipFrameKey(n);
+			await wait(65);
 		}
-		await Promise.all([
-			tilt.set(-0.26, { duration: ms(170), easing: quadInOut }),
-			squashX.set(0.93, { duration: ms(170), easing: quadInOut }),
-			lift.set(0.05, { duration: ms(170), easing: quadInOut }),
-		]);
-		await Promise.all([
-			tilt.set(0.2, { duration: ms(70), easing: cubicIn }),
-			squashX.set(1.06, { duration: ms(70), easing: cubicIn }),
-			lift.set(-0.04, { duration: ms(70), easing: cubicIn }),
-		]);
-		if (WHIP_POSES) face = 'fx.whip.4';
+		await wind;
+		face = whipFrameKey(WHIP_CRACK_FRAME);
+		void tilt.set(0.08, { duration: ms(60), easing: cubicIn });
+		void lift.set(-0.03, { duration: ms(60), easing: cubicIn });
 		crack.set(0, { duration: 0 });
 		void crack.set(1, { duration: ms(420), easing: cubicOut });
 		flash.set(1, { duration: 0 });
 		void flash.set(0, { duration: ms(300), easing: cubicOut });
-		if (WHIP_POSES) {
-			await wait(70);
-			face = 'fx.whip.5';
+		await wait(110);
+		for (const [n, t] of [
+			[WHIP_CRACK_FRAME + 1, -0.05],
+			[WHIP_CRACK_FRAME + 2, 0.03],
+			[WHIP_CRACK_FRAME + 3, -0.015],
+		] as const) {
+			if (n <= WHIP_FRAMES) face = whipFrameKey(n);
+			void tilt.set(t, { duration: ms(70) });
+			await wait(75);
 		}
-		for (const t of [-0.08, 0.06, -0.03, 0]) await tilt.set(t, { duration: ms(55) });
-		if (WHIP_POSES) {
-			face = 'fx.whip.1';
+		void tilt.set(0, { duration: ms(200), easing: backOut });
+		void lift.set(0, { duration: ms(200), easing: backOut });
+		for (let n = WHIP_CRACK_FRAME + 4; n <= WHIP_FRAMES; n++) {
+			face = whipFrameKey(n);
 			await wait(80);
-			face = undefined;
 		}
-		await Promise.all([
-			squashX.set(1, { duration: ms(220), easing: backOut }),
-			lift.set(0, { duration: ms(220), easing: backOut }),
-		]);
+		face = undefined;
 	};
 
 	const beat = async () => {
@@ -391,11 +386,9 @@
 	});
 
 	const tipY = $derived(-H * 0.46); // the sword's tip
-	// the whip's tip: out to the upper right, where it cracks
-	// where the whip cracks: the lash's tip in the straight pose (fx.whip.4) when the pose frames play,
-	// otherwise the forked tail of the resting whip (measured from the art)
-	const crackX = $derived(WHIP_POSES ? W * 0.48 : W * TAIL.x);
-	const crackY = $derived(WHIP_POSES ? -H * 0.36 : H * TAIL.y);
+	// where the whip cracks: the lash's tip in its straight frame (whipFrames.ts), scaled as the symbol is
+	const crackX = $derived(W * WHIP_TIP.x * symbolScale(symbol));
+	const crackY = $derived(H * WHIP_TIP.y * symbolScale(symbol));
 </script>
 
 <!-- always present (hidden when unused) so it stays behind the picture -->
