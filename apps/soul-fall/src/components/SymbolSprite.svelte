@@ -14,7 +14,8 @@
 	import { Tween } from 'svelte/motion';
 	import { cubicOut, cubicIn, backOut, quadInOut } from 'svelte/easing';
 	import * as PIXI from 'pixi.js';
-	import { BaseSprite, Container, Graphics, Sprite, getContextApp } from 'pixi-svelte';
+	import { BaseSprite, Container, Graphics, Sprite, Text, getContextApp } from 'pixi-svelte';
+	import { TITLE_FONT } from '../game/fonts';
 	import { stateBet } from 'state-shared';
 
 	import { getSymbolInfo } from '../game/utils';
@@ -68,6 +69,8 @@
 	const flap = new Tween(0, { duration: 0 });
 	// the Scatter: its soul's swell and turn
 	const soulSwell = new Tween(0, { duration: 0 });
+	// the Scatter's soul dropping into its ring as it lands: how far above, in cells (0 = home)
+	const soulDrop = new Tween(0, { duration: 0 });
 	const soulTurn = new Tween(0, { duration: 0 });
 	// the sword's slash arc and the whip's crack: 0 -> 1 as each sweeps out and fades
 	const swing = new Tween(0, { duration: 0 });
@@ -322,7 +325,7 @@
 	const reset = () => {
 		appear.set(1, { duration: 0 });
 		for (const t of [squashX, scale]) t.set(1, { duration: 0 });
-		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, swing, crack, shatter])
+		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, soulDrop, swing, crack, shatter])
 			t.set(0, { duration: 0 });
 		face = undefined;
 	};
@@ -352,7 +355,14 @@
 			void play().then(() => done?.());
 		} else if (state === 'land') {
 			reset();
-			soulSfx('symbol_land', 0.55);
+			// each kind of symbol lands with its own weight: the royals light and quick, the books and
+			// weapons with a thud, the Angel and the Demon deepest (one landing sound, pitched per kind)
+			const heavy = kind === 'smile' ? 2 : kind === 'royal' ? 0 : 1;
+			soulSfx('symbol_land', [0.4, 0.55, 0.7][heavy], [1.18, 0.96, 0.8][heavy]);
+			if (heavy === 1)
+				lift.set(0.045, { duration: ms(70), easing: cubicOut }).then(() =>
+					lift.set(0, { duration: ms(240), easing: backOut }),
+				);
 			if (kind === 'smile') {
 				// the Angel / the Demon land with a move of their own: a hop, two wing beats and a quick
 				// grin (no light behind them: that is only for a win, Jessica 2026-12-10)
@@ -364,10 +374,15 @@
 					.then(() => wait(380))
 					.then(() => smile.set(0, { duration: ms(260) }));
 			}
-			if (kind === 'scatter')
-				soulSwell
-					.set(0.6, { duration: ms(120), easing: cubicOut })
+			if (kind === 'scatter') {
+				// the ring lands empty and its soul falls in from above, then swells as it settles
+				// (Jessica, 2026-12-15: so players see what a Scatter is)
+				soulDrop.set(-1.1, { duration: 0 });
+				soulDrop
+					.set(0, { duration: ms(380), easing: backOut })
+					.then(() => soulSwell.set(0.6, { duration: ms(120), easing: cubicOut }))
 					.then(() => soulSwell.set(0, { duration: ms(300) }));
+			}
 			void settle().then(() => done?.());
 		} else if (state === 'drop') {
 			reset();
@@ -442,13 +457,30 @@
 		{:else if kind === 'scatter'}
 			<!-- the Scatter in two layers: the ring, and its soul swelling and turning inside it -->
 			<Sprite anchor={0.5} key="fx.scatter.ring" width={W} height={H} />
-			<Sprite
-				anchor={0.5}
-				key="fx.scatter.soul"
-				rotation={soulTurn.current}
-				width={W * (1 + 0.22 * soulSwell.current)}
-				height={H * (1 + 0.22 * soulSwell.current)}
-			/>
+			<Container y={soulDrop.current * H} alpha={Math.min(1, 1 + soulDrop.current * 0.6)}>
+				<Sprite
+					anchor={0.5}
+					key="fx.scatter.soul"
+					rotation={soulTurn.current}
+					width={W * (1 + 0.22 * soulSwell.current)}
+					height={H * (1 + 0.22 * soulSwell.current)}
+				/>
+				<!-- the S: says what this is; it stays upright while the soul turns -->
+				<Text
+					anchor={0.5}
+					y={H * 0.02}
+					scale={1 + 0.22 * soulSwell.current}
+					text="S"
+					style={{
+						fontFamily: TITLE_FONT,
+						fontWeight: '900',
+						fontSize: H * 0.34,
+						fill: 0xfff4d0,
+						stroke: { color: 0x7a3e08, width: H * 0.035 },
+						dropShadow: { color: 0xffb640, blur: H * 0.05, distance: 0, alpha: 0.9 },
+					}}
+				/>
+			</Container>
 		{:else}
 			<Sprite
 				anchor={0.5}

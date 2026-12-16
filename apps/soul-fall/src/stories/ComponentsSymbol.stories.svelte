@@ -25,6 +25,13 @@
 
 	const SYMBOLS_LEFT: RawSymbol[] = [{ name: 'S' }];
 
+	// the Scatter's landing, large and replayed every 2 s, so the soul dropping into its ring shows
+	let landTick = $state(0);
+	$effect(() => {
+		const id = setInterval(() => (landTick += 1), 2000);
+		return () => clearInterval(id);
+	});
+
 	const PAYING: SymbolName[] = ['J', 'Q', 'K', 'A', 'L1', 'L2', 'M1', 'M2', 'H1', 'H2'];
 	const SYMBOLS_RIGHT: RawSymbol[] = PAYING.map((name) => ({ name }));
 </script>
@@ -60,6 +67,18 @@
 						<Symbol {x} {y} rawSymbol={symbol} {state} loop />
 					{/each}
 				{/each}
+			</Container>
+		</StoryPixiApp>
+	{/snippet}
+</Story>
+
+<Story name="scatter landing">
+	{#snippet template()}
+		<StoryPixiApp {assets}>
+			<Container x={200} y={200} scale={4}>
+				{#key landTick}
+					<Symbol x={0} y={0} rawSymbol={{ name: 'S', scatter: true }} state="land" />
+				{/key}
 			</Container>
 		</StoryPixiApp>
 	{/snippet}
