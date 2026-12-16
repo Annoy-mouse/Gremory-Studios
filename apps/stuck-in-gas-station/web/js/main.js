@@ -198,11 +198,6 @@ async function boot() {
     app.ui.setBalance(app.balance);
     app.ui.setBet(app.bet, app.canDown(), app.canUp());
     app.ui.setWin(0);
-    if (app.client.kind === 'demo') {
-      const tag = $('#demoTag');
-      tag.style.display = '';
-      tag.textContent = T.demo;
-    }
   } else {
     setCurrency(params.currency || (social ? 'XGC' : 'USD'));
   }

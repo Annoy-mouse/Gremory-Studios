@@ -95,6 +95,9 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .port #teaser { flex-direction: row; gap: 20px; padding: 10px 24px; justify-content: flex-start; text-align: left; }
 .port #teaser .tline { font-size: 40px; } .port #teaser .tsub { font-size: 30px; margin-top: 4px; }
 #stage.inbonus #teaser { display: none; }
+/* Base game: no tile behind the bee, just the bee */
+#stage:not(.inbonus) #side { background: none; box-shadow: none; }
+.port #teaser { justify-content: center; }
 #hud { position: absolute; inset: 0; display: none; padding: 22px; }
 #stage.inbonus #hud { display: block; }
 .hudlabel { font-size: 30px; color: #cdb8e6; }
@@ -138,19 +141,15 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 #winbar.pop .msg { animation: winpop .35s; }
 @keyframes winpop { 40% { transform: scale(1.18); } }
 
-/* ---- buy button ---- */
-#buyBtn { position: absolute; display: block; transition: transform .15s, filter .2s; }
-.land #buyBtn { left: 1468px; top: 150px; width: 400px; }
-.port #buyBtn { left: 40px; top: 1300px; width: 250px; }
-#buyBtn img { width: 100%; border-radius: 20px; box-shadow: 0 0 0 5px var(--ink), 0 10px 30px rgba(0, 0, 0, .6); display: block; }
-#buyBtn .lbl { position: absolute; left: 50%; bottom: -26px; transform: translateX(-50%) rotate(-3deg); white-space: nowrap; padding: 8px 26px 2px; border-radius: 16px; background: var(--toxic); color: var(--ink); font-size: 50px; box-shadow: 0 0 0 5px var(--ink), 0 6px 0 5px var(--ink); }
-.port #buyBtn .lbl { font-size: 38px; bottom: -20px; padding: 6px 18px 2px; }
-#buyBtn:hover:not(:disabled) { transform: rotate(-1.5deg) scale(1.03); }
-#buyBtn:disabled { filter: grayscale(.8) brightness(.6); }
+/* ---- bonus button: collapsed into the bottom bar, opens the bonus menu ---- */
+#buyBtn { overflow: visible; background: var(--toxic); }
+#buyBtn img { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
+#buyBtn .lbl { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); white-space: nowrap; padding: 3px 12px 0; border-radius: 10px; background: var(--toxic); color: var(--ink); font-size: 24px; line-height: 1.1; box-shadow: 0 0 0 4px var(--ink); }
+.land #buyBtn { left: 1800px; top: 18px; }
+.port #buyBtn { left: 140px; top: 360px; }
+#buyBtn:hover:not(:disabled) { transform: scale(1.06); }
+#buyBtn:disabled { filter: grayscale(.8) brightness(.6); opacity: 1; }
 #stage.inbonus #buyBtn { display: none; }
-.land #sidecap { position: absolute; left: 1468px; top: 720px; width: 400px; text-align: center; font-size: 30px; color: #cdb8e6; line-height: 1.15; }
-.port #sidecap { display: none; }
-#stage.inbonus #sidecap { display: none; }
 
 /* ---- bottom bar ---- */
 #bar { position: absolute; left: 0; right: 0; }
@@ -185,9 +184,6 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 #topbtns { position: absolute; display: flex; gap: 18px; z-index: 20; }
 .land #topbtns { right: 30px; top: 26px; } .port #topbtns { right: 30px; top: 30px; }
 #topbtns .rbtn { position: relative; }
-#demoTag { position: absolute; z-index: 20; font-size: 24px; color: var(--ink); background: var(--gold); padding: 6px 14px 2px; border-radius: 10px; box-shadow: 0 0 0 3px var(--ink); }
-.land #demoTag { left: 30px; top: 30px; } .port #demoTag { left: 30px; bottom: 24px; }
-#demoTag button { margin-left: 10px; text-decoration: underline; color: var(--ink); }
 
 /* ---- overlays ---- */
 .overlay { position: absolute; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(5, 0, 10, .72); backdrop-filter: blur(3px); }
@@ -284,7 +280,7 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .port #replaybar { height: 260px; flex-direction: column; gap: 16px; }
 #replaybar .rh { font-size: 44px; color: var(--gold); }
 #stage.replay #replaybar { display: flex; }
-#stage.replay #bar, #stage.replay #buyBtn, #stage.replay #sidecap, #stage.replay #demoTag { display: none; }
+#stage.replay #bar, #stage.replay #buyBtn { display: none; }
 
 /* loader */
 #loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0b0610; color: var(--gold); text-align: center; }

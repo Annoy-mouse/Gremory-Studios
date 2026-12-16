@@ -28,7 +28,7 @@ export class UI {
 
   labels() {
     $('#balK').textContent = T.balance; $('#betK').textContent = T.bet; $('#winK').textContent = T.win;
-    $('#spinLbl').textContent = T.spin; $('#buyLbl').textContent = T.buyTitle;
+    $('#spinLbl').textContent = T.spin; $('#buyLbl').textContent = T.bonusBtn;
     $('#betUp').setAttribute('aria-label', T.betUp); $('#betDown').setAttribute('aria-label', T.betDown);
     $('#autoBtn').setAttribute('aria-label', T.autoplay); $('#turboBtn').setAttribute('aria-label', T.turbo);
   }
@@ -37,7 +37,7 @@ export class UI {
     this.stage.classList.toggle('port', port); this.stage.classList.toggle('land', !port);
     $('#bgBase').src = IMG(port ? 'bg_base_port' : 'bg_base_land');
     $('#bgBonus').src = IMG(port ? 'bg_bonus_port' : 'bg_bonus_land');
-    if (this.teaserBee) { this.teaserBee.style.width = `${port ? 120 : 240}px`; this.teaserBee.style.height = `${(port ? 120 : 240) * 0.957}px`; }
+    if (this.teaserBee) { this.teaserBee.style.width = `${port ? 130 : 340}px`; this.teaserBee.style.height = `${(port ? 130 : 340) * 0.957}px`; }
   }
 
   bind() {
