@@ -121,7 +121,7 @@ export class UI {
     $('#spinLbl').textContent = auto ? T.stop : T.spin;
     $('#autoN').textContent = auto && this.app.auto.left < 1e6 ? T.autoLeft(this.app.auto.left) : '';
   }
-  setSpinning(on) { this.spinning = on; }
+  setSpinning(on) { this.spinning = on; $('#spinBtn').classList.toggle('playing', !!on); }
 
   // ---- bonus HUD ----
   buildHud() {

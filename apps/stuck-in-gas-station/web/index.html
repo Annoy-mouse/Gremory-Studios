@@ -7,11 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="preload" href="assets/fonts/Bangers.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/intro.css">
 </head>
 <body>
 <div id="loader">
-  <!-- PLACEHOLDER studio splash: the Gremory Studios opening art isn't in this repo yet; swap in the real art here -->
-  <div class="lsplash" id="splash"><div class="gs ink">GREMORY<span>STUDIOS</span></div><div class="pres">presents</div></div>
   <div class="lt" id="loaderLogo"><h1 class="ink" style="margin:0">ZOMBEE</h1></div>
   <div class="lbar"><i></i></div>
   <div class="lfeat" id="loaderFeat"></div>
@@ -55,15 +54,15 @@
       <div id="winbar"><div class="msg ink" id="winMsg"></div></div>
     </div>
 
-    <div id="bar">
+    <div id="bar"><i class="neon"></i>
       <div class="stat" id="balStat"><span class="k" id="balK">BALANCE</span><span class="v" id="balV">0.00</span></div>
       <button class="rbtn betbtn" id="betDown" aria-label="Decrease bet">−</button>
       <div class="stat" id="betStat"><span class="k" id="betK">BET</span><span class="v" id="betV">1.00</span></div>
       <button class="rbtn betbtn" id="betUp" aria-label="Increase bet">+</button>
       <div class="stat" id="winStat"><span class="k" id="winK">WIN</span><span class="v" id="winV">0.00</span></div>
       <button class="rbtn" id="autoBtn" aria-label="Autoplay"><svg viewBox="0 0 48 48"><path d="M38 18a15 15 0 1 0 2 10"/><path d="M40 8v10H30"/><path d="M20 17l11 7-11 7z"/></svg></button>
-      <button id="spinBtn" aria-label="Spin"><span id="spinLbl">SPIN</span><span class="autoN" id="autoN"></span></button>
-      <button class="rbtn" id="buyBtn" aria-label="Get Bonus"><img id="buyImg" alt=""><span class="lbl" id="buyLbl">BONUS</span></button>
+      <button id="spinBtn" aria-label="Spin"><span class="spin-face"></span><svg class="g-arrow" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset=".5" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs><g transform="rotate(-8 50 50)"><g class="ga-shadow" transform="translate(2.6 3.4)"><path d="M32.4 64.8 A23 23 0 1 1 69.9 61.5"/><polygon points="63.4,72.8 81.1,66.2 60.3,54.2"/></g><g class="ga-outline"><path d="M32.4 64.8 A23 23 0 1 1 69.9 61.5"/><polygon points="63.4,72.8 81.1,66.2 60.3,54.2"/></g><g class="ga-fill"><path d="M32.4 64.8 A23 23 0 1 1 69.9 61.5"/><polygon points="63.4,72.8 81.1,66.2 60.3,54.2"/></g><path class="ga-shine" d="M33.5 59.5 A19 19 0 1 1 68.4 54.6"/></g></svg><span class="sr" id="spinLbl">SPIN</span><span class="autoN" id="autoN"></span></button>
+      <button id="buyBtn" aria-label="Get Bonus"><img id="buyImg" alt="" hidden><span class="sr" id="buyLbl">BONUS</span><svg class="tag" viewBox="0 0 168 56" aria-hidden="true"><defs><linearGradient id="tagFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f4f1f7"/><stop offset="1" stop-color="#9e9ca1"/></linearGradient></defs><text class="tag-shadow" x="86" y="42" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3" text-anchor="middle">BONUS</text><text class="tag-text" x="84" y="39" fill="url(#tagFill)" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3" text-anchor="middle">BONUS</text><text class="tag-shine" x="84" y="39" rotate="-9 6 -5 8 -6" dy="0 -3 4 -4 3" text-anchor="middle">BONUS</text></svg></button>
       <button class="rbtn" id="turboBtn" aria-label="Turbo"><svg viewBox="0 0 48 48"><path d="M27 4L10 27h12l-3 17 19-25H25z"/></svg></button>
     </div>
 

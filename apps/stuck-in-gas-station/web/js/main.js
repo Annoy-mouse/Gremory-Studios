@@ -12,6 +12,10 @@ import { UI } from './ui.js';
 import { Round } from './play.js';
 import { logoSVG } from './logo.js';
 import { initScene } from './scene.js';
+import { playIntro } from './intro.js';
+
+// the Gremory Studios studio intro plays over the loader while assets load behind it
+playIntro();
 
 $('#loaderLogo').innerHTML = logoSVG();
 $('#title').innerHTML = logoSVG();

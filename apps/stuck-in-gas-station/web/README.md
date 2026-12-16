@@ -47,3 +47,16 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 ## Testing
 
 `../tools/fe-headless-test.mjs` loads the page in jsdom and plays every demo round through the real handlers, checking that the total shown equals the book's payout. It does not test how the page looks; check that in a real browser on desktop and phone.
+
+**Studio intro.** `js/intro.js` + `css/intro.css` play the Gremory Studios intro over the loader at start-up. It is a
+plain-JS port of the studio's shared intro (XAkenoX/gremory-engine, branch `gremory-intro`,
+`packages/gremory-intro/src/GremoryIntro.svelte`): same logo pieces (`assets/img/intro/`), timings and sound
+(`assets/audio/gremory-intro-sfx.mp3`, credits in that package's README: Mechvibes key presses, MIT; Kenney clink, CC0).
+About 5.6 s, tap skips after 1 s, TAP TO START when the browser holds sound, a short fade with reduced motion. If the
+studio package changes, copy its parts and timings across again.
+
+**Bottom bar.** Styled to match the studio's house HUD (XAkenoX/gremory-engine, branch `gremory-main-hud`,
+`packages/components-ui-html/src/hud`, theme `gremory`): glass dock with a white neon edge, graffiti BONUS tag,
+bet pod, glass icon buttons, and the graffiti spin arrow that turns crimson and spins during a round. Only the look
+is shared; the controls and panels are still this game's own. The full studio HUD is Svelte 5 and runs through the
+engine's state, so using it as-is means moving this game onto the SvelteKit engine.

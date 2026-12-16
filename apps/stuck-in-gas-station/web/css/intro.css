@@ -1,0 +1,36 @@
+/* Gremory Studios studio intro, from the studio's gremory-intro package (see js/intro.js). */
+.gintro { position: fixed; inset: 0; z-index: 999; overflow: hidden; background: #060405; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: opacity var(--out) ease; }
+.gintro.leaving { opacity: 0; }
+.gintro:not(.running) *:not(.tap) { animation-play-state: paused !important; }
+.gintro .tap { position: absolute; left: 50%; bottom: 12%; z-index: 3; transform: translateX(-50%); padding: 10px 24px; border: 1px solid rgba(255,255,255,.35); color: rgba(255,255,255,.85); font-family: 'Segoe UI', system-ui, sans-serif; font-size: clamp(11px, 1.8vmin, 14px); letter-spacing: .35em; animation: gi-tap 2s ease-in-out infinite !important; animation-play-state: running !important; }
+@keyframes gi-tap { 0%, 100% { opacity: .9; } 50% { opacity: .4; } }
+.gintro .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.025) 0%, transparent 45%, rgba(0,0,0,.6) 100%); pointer-events: none; }
+.gintro .stage { position: relative; width: min(62vmin, 520px); aspect-ratio: 900 / 871; animation: gi-push 5.6s cubic-bezier(.2,.6,.2,1) both, gi-thud .32s ease-out 3.4s both; }
+.gintro .underglow { position: absolute; inset: -30%; background: radial-gradient(circle at 50% 48%, rgba(142,26,32,.5) 0%, rgba(142,26,32,.14) 30%, transparent 58%); opacity: 0; animation: gi-underglow 1.8s ease-out 3.35s forwards; }
+.gintro .logo { position: absolute; inset: 0; filter: drop-shadow(0 2px 10px rgba(0,0,0,.8)); animation: gi-reframe .95s cubic-bezier(.65,0,.35,1) 1.75s both; }
+.gintro .part { position: absolute; display: block; opacity: 0; animation-fill-mode: both; }
+.gintro .word { animation: gi-letter .6s cubic-bezier(.2,.8,.2,1) calc(.25s + var(--i) * .13s) both; }
+.gintro .studio { animation: gi-small .45s ease-out calc(1.15s + var(--i) * .065s) both; }
+.gintro .rule_l { transform-origin: 100% 50%; animation: gi-rule .5s cubic-bezier(.65,0,.35,1) 1.55s both; }
+.gintro .rule_r { transform-origin: 0% 50%; animation: gi-rule .5s cubic-bezier(.65,0,.35,1) 1.55s both; }
+.gintro .diamond { animation: gi-pop .45s cubic-bezier(.34,1.56,.64,1) 1.8s both; }
+.gintro .emblem { transform-origin: 50% 70%; animation: gi-emblem .7s cubic-bezier(.2,.8,.2,1) 1.9s both; }
+.gintro .wing_l { transform-origin: 100% 45%; animation: gi-wing-l .85s cubic-bezier(.25,.8,.3,1) 2.35s both; }
+.gintro .wing_r { transform-origin: 0% 45%; animation: gi-wing-r .85s cubic-bezier(.25,.8,.3,1) 2.35s both; }
+.gintro .crown { transform-origin: 50% 100%; animation: gi-crown .75s linear 3.05s both; }
+.gintro .shine { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%); background-size: 300% 100%; background-position: 130% 0; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; mix-blend-mode: screen; opacity: 0; animation: gi-shine 1.4s cubic-bezier(.45,0,.25,1) 3.8s forwards; }
+.gintro .grain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .07; mix-blend-mode: overlay; pointer-events: none; }
+@keyframes gi-push { from { transform: scale(.965); } to { transform: scale(1); } }
+@keyframes gi-reframe { from { transform: translateY(-27%); } to { transform: none; } }
+@keyframes gi-thud { 0% { translate: 0 0; } 30% { translate: 0 .6%; } 100% { translate: 0 0; } }
+@keyframes gi-letter { 0% { opacity: 0; transform: translateY(22%) scale(.92); filter: blur(6px) brightness(2); } 60% { opacity: 1; filter: blur(0) brightness(1.4); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes gi-small { 0% { opacity: 0; transform: translateY(40%); filter: blur(3px); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes gi-rule { 0% { opacity: 0; transform: scaleX(0); } 30% { opacity: 1; } 100% { opacity: 1; transform: scaleX(1); } }
+@keyframes gi-pop { 0% { opacity: 0; transform: scale(.3) rotate(-45deg); } 100% { opacity: 1; transform: none; } }
+@keyframes gi-emblem { 0% { opacity: 0; transform: translateY(8%) scale(.88); filter: blur(8px) brightness(1.8); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes gi-wing-l { 0% { opacity: 0; transform: translateX(-70%) rotate(-28deg) scale(.85); } 35% { opacity: 1; } 62% { transform: translateX(3%) rotate(9deg) scale(1.02); } 82% { transform: rotate(-4deg); } 100% { opacity: 1; transform: none; } }
+@keyframes gi-wing-r { 0% { opacity: 0; transform: translateX(70%) rotate(28deg) scale(.85); } 35% { opacity: 1; } 62% { transform: translateX(-3%) rotate(-9deg) scale(1.02); } 82% { transform: rotate(4deg); } 100% { opacity: 1; transform: none; } }
+@keyframes gi-crown { 0% { opacity: 0; transform: translateY(-150%); animation-timing-function: cubic-bezier(.5,0,.9,.6); } 12% { opacity: 1; } 47% { transform: translateY(0) scale(1); animation-timing-function: ease-out; } 56% { transform: translateY(0) scale(1.1,.86); animation-timing-function: ease-out; } 72% { transform: translateY(-7%) scale(.97,1.04); animation-timing-function: ease-in; } 86% { transform: translateY(0) scale(1.02,.98); } 100% { opacity: 1; transform: none; } }
+@keyframes gi-underglow { 0% { opacity: 0; } 20% { opacity: 1.3; } 100% { opacity: 1; } }
+@keyframes gi-shine { 0% { opacity: 1; background-position: 130% 0; } 100% { opacity: 1; background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .gintro * { animation: none !important; } .gintro .part, .gintro .underglow { opacity: 1 !important; } .gintro .shine { display: none; } }
