@@ -1,9 +1,10 @@
 // Background music.
 // 'base' is Jessica's base game song (assets/audio/base_loop.mp3), baked into a seamless loop by
 //   art/tools/make_music_loop.py and played from a decoded buffer so it loops without a gap.
-// 'bonus' is still a small step sequencer in Web Audio (PLACEHOLDER: faster and heavier, E minor) until a bonus
-//   song arrives. The sequencer also stands in for the base song if the file can't load.
-let A = null, bus = null, timer = null, kind = 'none', step = 0, nextT = 0, enabled = true;
+// 'bonus' is Jessica's bonus song (assets/audio/bonus_loop.mp3), baked the same way (make_music_loop.py --bonus).
+// Switching between them crossfades (XF seconds). A small Web Audio step sequencer stands in for either song
+// if its file can't load. stinger() plays Jessica's big win stinger once, with the music ducked under it.
+let A = null, bus = null, synthBus = null, timer = null, kind = 'none', step = 0, nextT = 0, enabled = true;
 try { enabled = localStorage.getItem('zombee-music') !== '0'; } catch (e) { /* no storage */ }
 
 const N = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI note to Hz
@@ -27,7 +28,7 @@ function osc(type, f, t, d, v, a = 0.005, filt = 0) {
   o.type = type; o.frequency.setValueAtTime(f, t);
   let out = o;
   if (filt) { const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(filt, t); lp.frequency.exponentialRampToValueAtTime(Math.max(120, filt / 4), t + d); o.connect(lp); out = lp; }
-  env(g, t, a, v, d); out.connect(g).connect(bus); o.start(t); o.stop(t + d + 0.05);
+  env(g, t, a, v, d); out.connect(g).connect(synthBus); o.start(t); o.stop(t + d + 0.05);
   return o;
 }
 let nbuf = null;
@@ -38,7 +39,7 @@ function hit(t, d, v, hp, lp) {
   let node = s;
   if (hp) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; node.connect(f); node = f; }
   if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; node.connect(f); node = f; }
-  const g = ctx.createGain(); env(g, t, 0.002, v, d); node.connect(g).connect(bus); s.start(t); s.stop(t + d + 0.05);
+  const g = ctx.createGain(); env(g, t, 0.002, v, d); node.connect(g).connect(synthBus); s.start(t); s.stop(t + d + 0.05);
 }
 function kick(t) { const o = osc('sine', 150, t, 0.32, 0.55, 0.002); o.frequency.exponentialRampToValueAtTime(42, t + 0.25); }
 
@@ -70,60 +71,110 @@ function tick() {
   if (nextT < ctx.currentTime) nextT = ctx.currentTime + 0.05;
   while (nextT < ctx.currentTime + 0.15) { play(step, nextT); step++; nextT += s16; }
 }
-const VOL = 0.32;
-// the base song sits under the reel and win sounds (the file is levelled to about -18 LUFS)
-const TRACK_VOL = 0.45;
-const BASE_SRC = 'assets/audio/base_loop.mp3';
-let baseBuf = null, baseLoading = null, baseSrc = null, loopS = 0, loopE = 0;
-const vol = () => (kind === 'base' && baseBuf ? TRACK_VOL : VOL);
+// Levels: songs are levelled to about -18 LUFS and sit under the reel and win sounds at TRACK_VOL; the sequencer is
+// quieter on its own scale. bus carries the music level (duck() works on it); each song and the sequencer has its own
+// gain under it, which is what crossfades.
+const TRACK_VOL = 0.45, SYNTH_VOL = 0.32 / 0.45, XF = 1.6, STING_VOL = 0.9;
+const TRACKS = {
+  base: { src: 'assets/audio/base_loop.mp3', buf: null, loading: null, loopS: 0, loopE: 0 },
+  bonus: { src: 'assets/audio/bonus_loop.mp3', buf: null, loading: null, loopS: 0, loopE: 0 },
+  sting: { src: 'assets/audio/bigwin_stinger.mp3', buf: null, loading: null, loopS: 0, loopE: 0 },
+};
+let cur = null; // { src, g } of the song now playing
 // some browsers keep the mp3 encoder's few ms of silence at either end: loop between the first and last sound
-function findLoop(buf) {
-  const c = buf.getChannelData(0), th = 1e-4;
+function findLoop(tr) {
+  const c = tr.buf.getChannelData(0), th = 1e-4;
   let a = 0, b = c.length - 1;
   while (a < b && Math.abs(c[a]) < th) a++;
   while (b > a && Math.abs(c[b]) < th) b--;
-  loopS = a / buf.sampleRate; loopE = (b + 1) / buf.sampleRate;
+  tr.loopS = a / tr.buf.sampleRate; tr.loopE = (b + 1) / tr.buf.sampleRate;
 }
-function stopBase() { if (baseSrc) { try { baseSrc.stop(); } catch (e) { /* */ } baseSrc.disconnect(); baseSrc = null; } }
-function startBase() {
-  stopBase();
+function fadeOutSong(sec = XF) {
+  if (!cur) return;
+  const { src, g } = cur, t = A.ctx.currentTime;
+  g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + sec);
+  try { src.stop(t + sec + 0.05); } catch (e) { /* */ }
+  setTimeout(() => { try { src.disconnect(); g.disconnect(); } catch (e) { /* */ } }, (sec + 0.3) * 1000);
+  cur = null;
+}
+function startSong(tr, sec = XF) {
+  fadeOutSong(sec);
   const ctx = A.ctx, t = ctx.currentTime + 0.05;
-  baseSrc = ctx.createBufferSource();
-  baseSrc.buffer = baseBuf; baseSrc.loop = true; baseSrc.loopStart = loopS; baseSrc.loopEnd = loopE;
-  baseSrc.connect(bus); baseSrc.start(t, loopS);
-  bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(0, t); bus.gain.setTargetAtTime(TRACK_VOL, t, 0.8);
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = tr.buf; src.loop = true; src.loopStart = tr.loopS; src.loopEnd = tr.loopE;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + sec);
+  src.connect(g).connect(bus); src.start(t, tr.loopS);
+  cur = { src, g };
 }
-function loadBase() {
-  if (baseLoading || !A || typeof fetch !== 'function') { if (!baseLoading) baseBuf = false; return; }
-  baseLoading = fetch(BASE_SRC).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+function startSynth(sec = XF) {
+  fadeOutSong(sec);
+  const t = A.ctx.currentTime;
+  step = 0; nextT = t + 0.1;
+  clearInterval(timer); timer = setInterval(tick, 25);
+  synthBus.gain.cancelScheduledValues(t); synthBus.gain.setValueAtTime(0, t); synthBus.gain.linearRampToValueAtTime(SYNTH_VOL, t + sec);
+}
+function stopSynth(sec = XF) {
+  if (!timer) return;
+  const t = A.ctx.currentTime;
+  clearInterval(timer); timer = null; // notes already scheduled (0.15 s ahead) ring out under the fade
+  synthBus.gain.cancelScheduledValues(t); synthBus.gain.setValueAtTime(synthBus.gain.value, t); synthBus.gain.linearRampToValueAtTime(0, t + sec);
+}
+function load(name) {
+  const tr = TRACKS[name];
+  if (tr.loading || !A) return tr.loading;
+  if (typeof fetch !== 'function') { tr.buf = false; return null; }
+  tr.loading = fetch(tr.src).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then(b => new Promise((res, rej) => A.ctx.decodeAudioData(b, res, rej)))
-    .then(buf => { baseBuf = buf; findLoop(buf); if (kind === 'base') { clearInterval(timer); timer = null; startBase(); } })
-    .catch(() => { baseBuf = false; if (kind === 'base' && !timer) { step = 0; nextT = A.ctx.currentTime + 0.1; timer = setInterval(tick, 25); bus.gain.setTargetAtTime(VOL, A.ctx.currentTime, 0.8); } });
+    .then(buf => { tr.buf = buf; findLoop(tr); if (kind === name) { stopSynth(0.4); startSong(tr); } })
+    .catch(() => { tr.buf = false; if (kind === name && !timer) startSynth(); });
+  return tr.loading;
+}
+// start whatever `kind` needs: its song if decoded, the sequencer if the song failed, or wait for the decode
+function startKind(sec = XF) {
+  if (kind === 'none') { fadeOutSong(sec); stopSynth(sec); return; }
+  const tr = TRACKS[kind];
+  if (tr && tr.buf) { stopSynth(sec); startSong(tr, sec); return; }
+  if (tr && tr.buf === null) { fadeOutSong(sec); stopSynth(sec); load(kind); return; } // starts when decoded
+  startSynth(sec);
 }
 
 export const music = {
   // out = { ctx, master } from audio.js once sound is unlocked
-  attach(out) { if (A || !out) return; A = out; bus = A.ctx.createGain(); bus.gain.value = 0; bus.connect(A.master); loadBase(); },
+  attach(out) {
+    if (A || !out) return;
+    A = out;
+    bus = A.ctx.createGain(); bus.gain.value = TRACK_VOL; bus.connect(A.master);
+    synthBus = A.ctx.createGain(); synthBus.gain.value = 0; synthBus.connect(bus);
+    load('base'); load('bonus'); load('sting');
+  },
   play(k) {
     if (k !== 'none' && k !== '__') this.want = k;
     if (!A) return;
     if (k === kind) return;
+    const from = kind;
     kind = enabled ? k : 'none';
-    step = 0; nextT = A.ctx.currentTime + 0.1;
-    clearInterval(timer); timer = null; stopBase();
-    bus.gain.cancelScheduledValues(A.ctx.currentTime);
-    bus.gain.setValueAtTime(0, A.ctx.currentTime);
-    if (kind === 'none') return;
-    if (kind === 'base' && baseBuf) return startBase();
-    if (kind === 'base' && baseBuf === null) return loadBase(); // starts when decoded
-    bus.gain.setTargetAtTime(VOL, A.ctx.currentTime + 0.1, 0.8);
-    timer = setInterval(tick, 25);
+    // from silence the song fades in a little faster; between songs it crossfades
+    startKind(from === 'none' || from === '__' ? 1.2 : XF);
   },
   // quieter for a moment under big moments (win screens, the bonus intro)
   duck(sec = 3) {
     if (!A || kind === 'none') return;
     const t = A.ctx.currentTime;
-    bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(vol() * 0.25, t, 0.1); bus.gain.setTargetAtTime(vol(), t + sec, 0.6);
+    bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(TRACK_VOL * 0.25, t, 0.1); bus.gain.setTargetAtTime(TRACK_VOL, t + sec, 0.6);
+  },
+  // Jessica's big win stinger, once, over the ducked music. Returns false (caller plays its own fanfare) if music is
+  // off or the file isn't ready.
+  stinger(hold = 0) {
+    const tr = TRACKS.sting;
+    if (!A || !enabled || !tr.buf) return false;
+    if (A.ctx.currentTime - (this.lastSting || -99) < 4) return true; // already playing (max win, then the summary)
+    this.lastSting = A.ctx.currentTime;
+    const ctx = A.ctx, s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = tr.buf; g.gain.value = STING_VOL;
+    s.connect(g).connect(A.master); s.start(ctx.currentTime + 0.02);
+    s.onended = () => { try { s.disconnect(); g.disconnect(); } catch (e) { /* */ } };
+    this.duck(Math.max(hold, tr.buf.duration - 0.6));
+    return true;
   },
   setEnabled(on) {
     enabled = !!on;
@@ -132,4 +183,5 @@ export const music = {
   },
   get enabled() { return enabled; },
   want: null,
+  lastSting: null,
 };

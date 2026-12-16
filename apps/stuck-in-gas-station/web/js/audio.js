@@ -122,7 +122,7 @@ export const sfx = {
   day() { if (!ok()) return; tone({ f: 70, f2: 45, d: 0.6, v: 0.5 }); noise({ d: 0.3, v: 0.12, lp: 500 }); tone({ f: 220, type: 'sawtooth', d: 0.5, v: 0.04, t: 0.1 }); },
   heli() { if (!ok()) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
   overrun() { if (!ok()) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
-  wincap() { if (!ok()) return; music.duck(8); sfx.bigWin(); sfx.heli(); },
+  wincap() { if (!ok()) return; if (!music.stinger(8)) { music.duck(8); sfx.bigWin(); } sfx.heli(); },
 };
 
 // Quiet background drone: base game = a fluorescent hum, bonus = a low pad. heartbeat() follows the Swarm meter.

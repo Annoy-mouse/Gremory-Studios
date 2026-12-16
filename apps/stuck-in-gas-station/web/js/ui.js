@@ -207,7 +207,7 @@ export class UI {
     show(steps[0] || tier, false);
     this.bigOpen = true;
     state.skipCount = false;
-    sfx.bigWin();
+    if (!music.stinger()) sfx.bigWin();
     burst.start(o, (steps[0] || tier).level);
     o.onclick = () => { state.skipCount = true; };
     let last = 0;
@@ -240,7 +240,7 @@ export class UI {
     this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     this.setPlaque(lv, true);
     this.bigOpen = true; state.skipCount = false;
-    sfx.bigWin();
+    if (!(tier.level >= 6 && amount > 0 && music.stinger())) sfx.bigWin();
     if (amount > 0) burst.start(o, Math.max(tier.level, 6));
     await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
     await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2200); o.onclick = () => { clearTimeout(t); res(); }; });

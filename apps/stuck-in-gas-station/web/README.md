@@ -25,7 +25,7 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 - `js/ui.js` HUD, buy menu, autoplay, menu, rules
 - `js/fx.js` particles, banners, bee, shake
 - `js/audio.js` synthesized sound (Web Audio, no files), one sound per paying symbol
-- `js/music.js` synthesized base and bonus music loops (placeholder-grade), Music on/off in the menu
+- `js/music.js` Jessica's base and bonus songs as seamless loops with crossfades, her big win stinger, a synth fallback; Music on/off in the menu
 - `js/burst.js` coin and ooze bursts on the win screens (canvas, Jessica's spinning coin)
 - `js/winfx.js` win-screen sprites: sparkle bursts, ooze and honey splats, the swarm
 - `js/bmfont.js` Jessica's bitmap lettering: `detailed` for display words (ZOMBEE, win titles, bonus and Day banners, SWARM BREACH), `simple` for numbers that count up (win amounts, multipliers). Metrics in `js/fontmetrics.js`, atlases in `assets/img/font/`, cut by `art/tools/key_font.py`. Small UI text stays in Bangers.
@@ -64,4 +64,10 @@ engine's state, so using it as-is means moving this game onto the SvelteKit engi
 **Music.** The base game plays Jessica's base song (`assets/audio/base_loop.mp3`), baked into a seamless 3:07.6 loop
 by `art/tools/make_music_loop.py` (the song ends on a fade, so its tail is crossfaded into its opening on the beat)
 and played from a decoded Web Audio buffer, so there is no gap at the loop point. It sits under the reel and win
-sounds and dips under big wins. The bonus music is still the stand-in step sequencer until a bonus song arrives.
+sounds and dips under big wins. The bonus rounds play her bonus song (`assets/audio/bonus_loop.mp3`, a 47.4 s loop
+made with `make_music_loop.py --bonus`; the last 4 s of the file are left out because the loop point sits in the
+quieter break that best matches the opening). Base and bonus crossfade over 1.6 s when a bonus starts and ends. The
+Big/Mega/Epic win screens, the bonus total screen (Big win or more) and the max win play her stinger
+(`assets/audio/bigwin_stinger.mp3`, trimmed to 5.8 s and turned down 2.6 dB) once, with the music ducked under it;
+with music off they keep the synth fanfare. If a song file can't load, the old step sequencer plays in its place.
+None of the audio has been checked by ear in a browser.
