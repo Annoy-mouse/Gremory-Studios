@@ -1,7 +1,9 @@
-// Background music: a small step sequencer in Web Audio, so there are no music files to license or load.
-// Two loops: 'base' (slow, creepy, E minor) and 'bonus' (faster and heavier). PLACEHOLDER-grade: written to sit
-// under the game and set the mood; a composed track can replace it later by swapping this module.
-let A = null, bus = null, timer = null, kind = 'none', step = 0, nextT = 0, enabled = true, duckT = 0;
+// Background music.
+// 'base' is Jessica's base game song (assets/audio/base_loop.mp3), baked into a seamless loop by
+//   art/tools/make_music_loop.py and played from a decoded buffer so it loops without a gap.
+// 'bonus' is still a small step sequencer in Web Audio (PLACEHOLDER: faster and heavier, E minor) until a bonus
+//   song arrives. The sequencer also stands in for the base song if the file can't load.
+let A = null, bus = null, timer = null, kind = 'none', step = 0, nextT = 0, enabled = true;
 try { enabled = localStorage.getItem('zombee-music') !== '0'; } catch (e) { /* no storage */ }
 
 const N = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI note to Hz
@@ -67,29 +69,62 @@ function tick() {
   const ctx = A.ctx; const s16 = 60 / SONG[kind].bpm / 4;
   if (nextT < ctx.currentTime) nextT = ctx.currentTime + 0.05;
   while (nextT < ctx.currentTime + 0.15) { play(step, nextT); step++; nextT += s16; }
-  // let the music back up after a duck
-  if (duckT && ctx.currentTime > duckT) { bus.gain.setTargetAtTime(VOL, ctx.currentTime, 0.6); duckT = 0; }
 }
 const VOL = 0.32;
+// the base song sits under the reel and win sounds (the file is levelled to about -18 LUFS)
+const TRACK_VOL = 0.45;
+const BASE_SRC = 'assets/audio/base_loop.mp3';
+let baseBuf = null, baseLoading = null, baseSrc = null, loopS = 0, loopE = 0;
+const vol = () => (kind === 'base' && baseBuf ? TRACK_VOL : VOL);
+// some browsers keep the mp3 encoder's few ms of silence at either end: loop between the first and last sound
+function findLoop(buf) {
+  const c = buf.getChannelData(0), th = 1e-4;
+  let a = 0, b = c.length - 1;
+  while (a < b && Math.abs(c[a]) < th) a++;
+  while (b > a && Math.abs(c[b]) < th) b--;
+  loopS = a / buf.sampleRate; loopE = (b + 1) / buf.sampleRate;
+}
+function stopBase() { if (baseSrc) { try { baseSrc.stop(); } catch (e) { /* */ } baseSrc.disconnect(); baseSrc = null; } }
+function startBase() {
+  stopBase();
+  const ctx = A.ctx, t = ctx.currentTime + 0.05;
+  baseSrc = ctx.createBufferSource();
+  baseSrc.buffer = baseBuf; baseSrc.loop = true; baseSrc.loopStart = loopS; baseSrc.loopEnd = loopE;
+  baseSrc.connect(bus); baseSrc.start(t, loopS);
+  bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(0, t); bus.gain.setTargetAtTime(TRACK_VOL, t, 0.8);
+}
+function loadBase() {
+  if (baseLoading || !A || typeof fetch !== 'function') { if (!baseLoading) baseBuf = false; return; }
+  baseLoading = fetch(BASE_SRC).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => new Promise((res, rej) => A.ctx.decodeAudioData(b, res, rej)))
+    .then(buf => { baseBuf = buf; findLoop(buf); if (kind === 'base') { clearInterval(timer); timer = null; startBase(); } })
+    .catch(() => { baseBuf = false; if (kind === 'base' && !timer) { step = 0; nextT = A.ctx.currentTime + 0.1; timer = setInterval(tick, 25); bus.gain.setTargetAtTime(VOL, A.ctx.currentTime, 0.8); } });
+}
 
 export const music = {
   // out = { ctx, master } from audio.js once sound is unlocked
-  attach(out) { if (A || !out) return; A = out; bus = A.ctx.createGain(); bus.gain.value = 0; bus.connect(A.master); },
+  attach(out) { if (A || !out) return; A = out; bus = A.ctx.createGain(); bus.gain.value = 0; bus.connect(A.master); loadBase(); },
   play(k) {
     if (k !== 'none' && k !== '__') this.want = k;
     if (!A) return;
     if (k === kind) return;
     kind = enabled ? k : 'none';
     step = 0; nextT = A.ctx.currentTime + 0.1;
-    clearInterval(timer); timer = null;
+    clearInterval(timer); timer = null; stopBase();
     bus.gain.cancelScheduledValues(A.ctx.currentTime);
     bus.gain.setValueAtTime(0, A.ctx.currentTime);
     if (kind === 'none') return;
+    if (kind === 'base' && baseBuf) return startBase();
+    if (kind === 'base' && baseBuf === null) return loadBase(); // starts when decoded
     bus.gain.setTargetAtTime(VOL, A.ctx.currentTime + 0.1, 0.8);
     timer = setInterval(tick, 25);
   },
   // quieter for a moment under big moments (win screens, the bonus intro)
-  duck(sec = 3) { if (!A || kind === 'none') return; bus.gain.setTargetAtTime(VOL * 0.25, A.ctx.currentTime, 0.1); duckT = A.ctx.currentTime + sec; },
+  duck(sec = 3) {
+    if (!A || kind === 'none') return;
+    const t = A.ctx.currentTime;
+    bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(vol() * 0.25, t, 0.1); bus.gain.setTargetAtTime(vol(), t + sec, 0.6);
+  },
   setEnabled(on) {
     enabled = !!on;
     try { localStorage.setItem('zombee-music', on ? '1' : '0'); } catch (e) { /* no storage */ }

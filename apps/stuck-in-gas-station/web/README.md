@@ -60,3 +60,8 @@ studio package changes, copy its parts and timings across again.
 bet pod, glass icon buttons, and the graffiti spin arrow that turns crimson and spins during a round. Only the look
 is shared; the controls and panels are still this game's own. The full studio HUD is Svelte 5 and runs through the
 engine's state, so using it as-is means moving this game onto the SvelteKit engine.
+
+**Music.** The base game plays Jessica's base song (`assets/audio/base_loop.mp3`), baked into a seamless 3:07.6 loop
+by `art/tools/make_music_loop.py` (the song ends on a fade, so its tail is crossfaded into its opening on the beat)
+and played from a decoded Web Audio buffer, so there is no gap at the loop point. It sits under the reel and win
+sounds and dips under big wins. The bonus music is still the stand-in step sequencer until a bonus song arrives.
