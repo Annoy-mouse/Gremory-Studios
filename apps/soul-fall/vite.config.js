@@ -16,6 +16,7 @@ export default {
 		// The script is inlined into index.html, so it has no address of its own and Vite's usual
 		// "relative to the script" URLs resolve against the page: they'd miss the _app/immutable/ folder.
 		// Point each asset at its full path from the page instead.
+		/** @param {string} filename @param {{ hostType: 'js' | 'css' | 'html' }} where */
 		renderBuiltUrl(filename, { hostType }) {
 			if (hostType === 'js') return { runtime: `new URL(${JSON.stringify('./' + filename)}, document.baseURI).href` };
 			return { relative: true };
