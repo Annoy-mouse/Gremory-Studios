@@ -2,7 +2,7 @@
 /** how many opening frames each book has (src/assets/symbolfx/book_<symbol>_<NN>.webp, from 01) */
 export const BOOK_FRAMES = {
 	L1: 9,
-	L2: 8,
+	L2: 9,
 } as const;
 /** how many of those frames still have the cover up (the rest are flat open, pages fanning) */
 export const BOOK_COVER_FRAMES = {

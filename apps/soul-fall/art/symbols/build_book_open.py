@@ -32,7 +32,8 @@ OPEN_WIDTH = 1.5                     # the open spread's width, in closed books
 # per book: the frames with the cover up, then the flat-open frames (frame numbers)
 BOOKS = {
     'L1': ('heaven', [2, 3, 4, 5, 6], [7, 8, 9, 10]),
-    'L2': ('hell', [2, 3, 4, 5], [6, 7, 8, 9]),
+    # frame_10: a page turning over, burning at its edge, between the blank pages and the runes
+    'L2': ('hell', [2, 3, 4, 5], [6, 10, 7, 8, 9]),
 }
 
 
