@@ -359,7 +359,8 @@ img.tp, .port img.tl { display: none; } .port img.tp { display: block; }   /* bu
 @keyframes crownbob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
 #bigwin .bwhex { position: absolute; width: 1000px; z-index: 1; opacity: 0; pointer-events: none; transition: opacity .4s; }
 .port #bigwin .bwhex { width: 900px; }
-#bigwin.l9 .bwhex, #bigwin.l10 .bwhex { opacity: .9; animation: spinr 40s linear infinite; }
+/* the big honeycomb ring behind the plaque: max win only (Jessica, Dec 16: too much clutter on smaller totals) */
+#bigwin.l10 .bwhex { opacity: .9; animation: spinr 40s linear infinite; }
 #bigwin .wfx { position: absolute; z-index: 3; transform: translate(-50%, -50%); background-repeat: no-repeat; background-position: 0 0; pointer-events: none; }
 #bigwin .wswarm { z-index: 3; transform: none; }
 #bigwin .bwglow { position: absolute; width: 1200px; animation: spinr 8s linear infinite; opacity: .55; pointer-events: none; }
@@ -454,7 +455,7 @@ img.tp, .port img.tl { display: none; } .port img.tp { display: block; }   /* bu
 #loader .lf { width: 19vmin; padding: 1.4vmin; border-radius: 1.6vmin; background: rgba(42, 29, 58, .85); box-shadow: 0 0 0 .4vmin #000; display: flex; flex-direction: column; align-items: center; gap: 1vmin; color: var(--paper); font-size: 2.3vmin; line-height: 1.1; animation: gsin .6s both; }
 #loader .lf:nth-child(2) { animation-delay: .1s; } #loader .lf:nth-child(3) { animation-delay: .2s; } #loader .lf:nth-child(4) { animation-delay: .3s; }
 #loader .lf img { width: 10vmin; height: 10vmin; object-fit: contain; }
-@media (prefers-reduced-motion: reduce) { #loader .lnote { position: absolute; bottom: 3vmin; font-size: 2.4vmin; color: #8a7a9c; font-family: system-ui, sans-serif; letter-spacing: 0; }
+#loader .lnote { position: absolute; bottom: 3vmin; font-size: 2.4vmin; color: #8a7a9c; font-family: system-ui, sans-serif; letter-spacing: 0; }
 
 /* Scatter tier reveal: a ladder of 4 rungs (3 Basic, 4 Super, 5 Epic, 6 Hidden), lit one per Broadcast */
 .tierreveal { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: radial-gradient(ellipse at center, rgba(11, 6, 18, .78) 0%, rgba(11, 6, 18, .35) 60%, rgba(11, 6, 18, 0) 80%); pointer-events: none; }

@@ -88,3 +88,5 @@ tier reveals (the ladder still uses the alarm) and the rest.
 Any file that fails to load falls back to its synth sound.
 
 None of the audio has been checked by ear in a browser.
+
+**Checked in a real browser (Dec 16, 23:00):** headless Chromium at 1600x900 (an npm-packaged build; the playwright browser download is blocked here). A merged line in `css/game.css` from the 20:18 HUD commit left an `@media` block unclosed, so every rule after it was dropped: all the drawn bitmap lettering (win numbers, plaque titles, banners), the tier ladder and the Bonus Hunt slider styles. Fixed; the bonus total, max win, tier ladder and bonus menu were looked at in screenshots after the fix. Sound is still unchecked by ear.
