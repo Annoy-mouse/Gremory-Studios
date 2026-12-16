@@ -82,21 +82,34 @@ export async function popText(text, x, y, cls = 'poptext', hold = 700) {
 
 // A flapping zombee: three registered frames (wings up, level, down) swapped on a timer.
 const FRAMES = ['bee_up', 'bee_level', 'bee_down', 'bee_level'];
-export function bee(parent, { size = 200, fps = 18, flip = false, cls = '' } = {}) {
+export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig = false } = {}) {
   const wrap = h('div', `bee ${cls}`);
   wrap.style.width = `${size}px`; wrap.style.height = `${size * 0.957}px`;
-  const imgs = FRAMES.slice(0, 3).map((f, i) => {
+  // rig: frames sit inside two extra layers (twitch, body sway) plus a clipped copy of the abdomen
+  // that pulses on its own, and a toxic glow at the mouth. All from the same three frames.
+  let host = wrap, abdo = null;
+  if (rig) {
+    const tw = h('div', 'tw'), body = h('div', 'rig');
+    tw.appendChild(body); wrap.appendChild(tw); host = body;
+  }
+  const make = (into) => FRAMES.slice(0, 3).map((f, i) => {
     const im = h('img'); im.src = IMG(f); im.alt = ''; im.draggable = false;
     if (i) im.style.opacity = 0;
-    wrap.appendChild(im); return im;
+    into.appendChild(im); return im;
   });
+  const imgs = make(host);
+  if (rig) {
+    abdo = h('div', 'abdo'); host.appendChild(abdo);
+    imgs.push(...make(abdo));
+    host.appendChild(h('div', 'mouthglow'));
+  }
   if (flip) wrap.style.transform = 'scaleX(-1)';
   let i = 0;
   const order = [0, 1, 2, 1];
   const t = setInterval(() => {
     if (!wrap.isConnected) { clearInterval(t); return; }
     i = (i + 1) % 4;
-    imgs.forEach((im, k) => (im.style.opacity = k === order[i] ? 1 : 0));
+    imgs.forEach((im, k) => (im.style.opacity = k % 3 === order[i] ? 1 : 0));
   }, 1000 / fps);
   parent.appendChild(wrap);
   return wrap;
@@ -146,10 +159,11 @@ export { sp };
 // and turning to face the way it flies. zone() returns {x0, x1, y0, y1, size} in stage pixels (bee centre).
 export function roamingBee(parent, zone) {
   const z0 = zone();
-  const b = bee(parent, { size: z0.size, fps: 16, cls: 'roam' });
+  const b = bee(parent, { size: z0.size, fps: 16, cls: 'roam', rig: true });
+  const tw = b.querySelector('.tw');
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x = (z0.x0 + z0.x1) / 2, y = (z0.y0 + z0.y1) / 2, vx = 0, vy = 0, tx = x, ty = y, face = -1, size = z0.size;
-  let last = performance.now(), nextPick = 0, t = 0;
+  let last = performance.now(), nextPick = 0, t = 0, nextTwitch = rand(1.5, 4), nextDrip = 0.6, tilt = 0, bob = 0;
   const pick = z => { tx = rand(z.x0, z.x1); ty = rand(z.y0, z.y1); nextPick = t + rand(1.6, 3.4); };
   const step = now => {
     if (!b.isConnected) return;
@@ -167,11 +181,39 @@ export function roamingBee(parent, zone) {
       x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1);
       if (Math.abs(vx) > 25) face = vx > 0 ? 1 : -1;
     }
-    const bob = Math.sin(t * 5.2) * size * 0.05;
-    const tilt = still ? 0 : Math.max(-18, Math.min(18, vy * 0.06 + vx * 0.03));
+    // two bob rhythms out of step with the wing flap, so the body never moves like a metronome
+    bob = still ? 0 : Math.sin(t * 5.2) * size * 0.07 + Math.sin(t * 8.9 + 1.3) * size * 0.025;
+    tilt = still ? 0 : Math.max(-18, Math.min(18, vy * 0.06 + vx * 0.03));
+    if (!still && t > nextTwitch) { // a jerky zombie spasm now and then
+      tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch');
+      nextTwitch = t + rand(1.8, 5);
+    }
+    if (!still && t > nextDrip) { drip(); nextDrip = t + rand(0.16, 0.42); }
     b.style.left = `${x - size / 2}px`; b.style.top = `${y + bob - size * 0.48}px`;
     b.style.transform = `rotate(${tilt}deg) scaleX(${face > 0 ? -1 : 1})`;
     requestAnimationFrame(step);
+  };
+  // green ooze falling from the jaws: placed in the stage, at the mouth as the bee is drawn right now
+  const drip = () => {
+    if (!b.offsetParent && b.isConnected && getComputedStyle(b).display === 'none') return;
+    const fx = 0.27, fy = 0.56; // mouth, as a share of the frame (art faces left)
+    let dx = (fx - 0.5) * size, dy = (fy - 0.5) * size * 0.957;
+    if (face > 0) dx = -dx;
+    const r = tilt * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r);
+    const mx = x + dx * cos - dy * sin, my = y + bob + dx * sin + dy * cos;
+    const d = h('div', 'ooze'), s0 = size * rand(0.028, 0.05);
+    d.style.width = `${s0}px`; d.style.height = `${s0 * 1.25}px`;
+    d.style.left = `${mx - s0 / 2 + rand(-size * 0.03, size * 0.03)}px`; d.style.top = `${my}px`;
+    if (!d.animate) return;
+    parent.appendChild(d);
+    const fall = size * rand(0.35, 0.7), drift = -vx * 0.12 + rand(-8, 8), ms = rand(650, 1100);
+    const a = d.animate([
+      { transform: 'translate(0,0) scale(.4,.6)', opacity: 0 },
+      { transform: 'translate(0,2px) scale(1,1.5)', opacity: 1, offset: 0.18 },
+      { transform: `translate(${drift * 0.5}px,${fall * 0.45}px) scale(.85,1.2)`, opacity: 1, offset: 0.6 },
+      { transform: `translate(${drift}px,${fall}px) scale(.5,.7)`, opacity: 0 },
+    ], { duration: ms, easing: 'cubic-bezier(.45,0,.9,.6)' });
+    a.onfinish = () => d.remove();
   };
   pick(z0);
   requestAnimationFrame(step);
