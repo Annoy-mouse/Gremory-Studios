@@ -198,8 +198,25 @@ const fogTileArt = Object.fromEntries([
 	...[0, 1, 2, 3, 4].map((i) => [`fogtile.puff.${i}`, fogTile(`puff_${i}`)]),
 ]);
 
+// math rev 7's base-game moments (BaseMoments.svelte, FeatureOverlay.svelte): Jessica's art, keyed by
+// art/fx/build_moment_fx.py
+const momentFile = (file: string) => ({
+	type: 'sprite' as const,
+	src: new URL(`../assets/momentfx/${file}.webp`, import.meta.url).href,
+});
+const momentArt = {
+	'moment.soul': momentFile('soul_orb'),
+	'moment.trail': momentFile('soul_trail'),
+	'moment.rift': momentFile('rift'),
+	'moment.ringHeaven': momentFile('ring_heaven'),
+	'moment.ringHell': momentFile('ring_hell'),
+	'moment.titleBlessing': momentFile('title_blessing'),
+	'moment.titleBurning': momentFile('title_burning'),
+};
+
 export default {
 	...symbolArt,
+	...momentArt,
 	...fogTileArt,
 	...choiceArt,
 	...wispArt,

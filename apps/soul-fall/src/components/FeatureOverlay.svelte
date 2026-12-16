@@ -127,6 +127,7 @@
 				souls?: OrbKind[]; // the intro teaches the souls this feature can produce
 				angel?: boolean; // Heaven's features: the Angel presents the Golden Soul beside the title
 				demon?: boolean; // Hell's feature: the Demon holds up hellfire on the other side
+				titleArt?: string; // a painted title (asset key) in place of the title text
 		  }
 		| { kind: 'end'; prisms: number[]; capped: boolean }
 		| { kind: 'card'; fading?: boolean; branch: SoulsChoiceBranch; judgement?: boolean }
@@ -305,8 +306,8 @@
 			await weigh(e.side);
 			await show(
 				e.effect === 'blessing'
-					? { kind: 'upgrade', title: 'BLESSING', line: 'WILDS FALL FROM HEAVEN' }
-					: { kind: 'upgrade', title: 'BURNING', line: 'THE ROYALS BURN' },
+					? { kind: 'upgrade', title: 'BLESSING', line: 'WILDS FALL FROM HEAVEN', titleArt: 'moment.titleBlessing' }
+					: { kind: 'upgrade', title: 'BURNING', line: 'THE ROYALS BURN', titleArt: 'moment.titleBurning' },
 				turbo() ? 500 : 1200,
 			);
 			await hide();
@@ -499,6 +500,9 @@
 					/>
 				{/if}
 			{:else}
+				{#if panel.titleArt}
+					<Sprite key={panel.titleArt} anchor={{ x: 0.5, y: 1 }} y={-W * 0.0} width={W} height={W * 0.375} />
+				{:else}
 				<Text
 					anchor={{ x: 0.5, y: 1 }}
 					y={-W * 0.02}
@@ -513,6 +517,7 @@
 						wordWrapWidth: W,
 					}}
 				/>
+				{/if}
 				<Text
 					anchor={0.5}
 					y={W * 0.04}

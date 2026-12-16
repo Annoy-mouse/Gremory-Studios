@@ -1,0 +1,92 @@
+"""Key the green out of Jessica's rev 7 effect art and write the game's files.
+
+Sources: art/fx/source/*.jpg (Gemini, on flat #00FF00). Run from apps/soul-fall:
+    python art/fx/build_moment_fx.py
+
+The green is unmixed, not just cut: each pixel is treated as the art over the key colour, so the soft
+edges of glows and mist keep their own colour (white mist stays white, not green-grey) and fade out.
+Writes src/assets/momentfx/<name>.webp and src/assets/buycards/enhancer.png.
+"""
+import os
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.join(HERE, "source")
+APP = os.path.join(HERE, "..", "..")
+FX = os.path.join(APP, "src", "assets", "momentfx")
+
+# name -> (output size, where it goes). Sizes are about 2-3x the largest they are drawn on a phone.
+OUT = {
+    "soul_orb": ((768, 768), "fx"),
+    "soul_trail": ((384, 768), "fx"),
+    "rift": ((2048, 512), "fx"),
+    "ring_heaven": ((768, 768), "fx"),
+    "ring_hell": ((768, 768), "fx"),
+    "title_blessing": ((1536, 576), "fx"),
+    "title_burning": ((1536, 576), "fx"),
+    "card_enhancer": ((838, 1306), "card"),  # twice the other buy cards (419x653), same shape
+}
+
+
+FIERY = {"ring_hell", "title_burning", "rift"}
+
+
+def key_colour(a):
+    """The background: the median of the four corner patches."""
+    h, w, _ = a.shape
+    k = 24
+    patches = [a[:k, :k], a[:k, -k:], a[-k:, :k], a[-k:, -k:]]
+    return np.median(np.concatenate([p.reshape(-1, 3) for p in patches]), axis=0)
+
+
+def unmix(img, fiery=False):
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
+    g = key_colour(a)
+    excess = a[..., 1] - np.maximum(a[..., 0], a[..., 2])        # how green each pixel is
+    key_excess = g[1] - max(g[0], g[2])
+    alpha = np.clip(1.0 - excess / key_excess, 0.0, 1.0)
+    alpha[alpha < 0.05] = 0.0                                     # JPEG noise in the green
+    alpha[alpha > 0.97] = 1.0
+    safe = np.maximum(alpha, 1e-3)[..., None]
+    rgb = (a - (1.0 - alpha)[..., None] * g) / safe               # the art's own colour
+    rgb = np.clip(rgb, 0, 255)
+    # no green in the art: pull any green left in an edge back to its other channels
+    rgb[..., 1] = np.minimum(rgb[..., 1], np.maximum(rgb[..., 0], rgb[..., 2]) + 12)
+    # in the soft edges (glows, mist) the colour estimate leans green: keep it warm or neutral there
+    edge = alpha < 0.95
+    # fire art: the generator painted green smoke into the haze, so it is turned to ember brown
+    warm_cap = (0.6 if fiery else 0.9) * rgb[..., 0] + 0.1 * rgb[..., 2]
+    neutral = np.abs(rgb[..., 0] - rgb[..., 2]) < 40               # white or silver mist stays white
+    cap = np.where(neutral, np.maximum(rgb[..., 0], rgb[..., 2]), warm_cap)
+    rgb[..., 1] = np.where(edge, np.minimum(rgb[..., 1], cap), rgb[..., 1])
+    out = np.dstack([rgb, alpha * 255.0]).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
+def fit(im, size):
+    """Scale into size keeping the shape, centred on a transparent canvas."""
+    im = im.copy()
+    im.thumbnail(size, Image.LANCZOS)
+    canvas = Image.new("RGBA", size, (0, 0, 0, 0))
+    canvas.alpha_composite(im, ((size[0] - im.width) // 2, (size[1] - im.height) // 2))
+    return canvas
+
+
+def main():
+    os.makedirs(FX, exist_ok=True)
+    for name, (size, where) in OUT.items():
+        im = unmix(Image.open(os.path.join(SRC, name + ".jpg")), fiery=name in FIERY)
+        if where == "card":                                       # trim to the card itself
+            im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
+            path = os.path.join(APP, "src", "assets", "buycards", "enhancer.png")
+            fit(im, size).save(path, optimize=True)
+        else:
+            path = os.path.join(FX, name + ".webp")
+            fit(im, size).save(path, quality=90, method=6)
+        print("wrote", os.path.relpath(path, APP), size)
+
+
+if __name__ == "__main__":
+    main()

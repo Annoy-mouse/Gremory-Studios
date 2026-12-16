@@ -251,7 +251,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.png`, import.meta.url).href;
 // group + step: the Enhancers and the Soul's Choice tiers each share one card with a level slider
 // (PanelBonus.svelte), the way other games show a boost ladder (Jessica, 2026-12-14)
-const enhancer = (step: string) => ({ group: 'enhancer', groupTitle: 'ENHANCER', step });
+const enhancer = (step: string) => ({ icon: buyCard('enhancer'), group: 'enhancer', groupTitle: 'ENHANCER', step });
 const choice = (step: string) => ({ icon: buyCard('souls_choice'), group: 'souls_choice', groupTitle: "SOUL'S CHOICE", step });
 export const SOUL_FALL_BONUS_EXTRAS: Record<
 	string,
