@@ -14,6 +14,13 @@ import { logoSVG } from './logo.js';
 
 $('#loaderLogo').innerHTML = logoSVG();
 $('#title').innerHTML = logoSVG();
+// What the game is about, shown on the intro screen under the logo
+$('#loaderFeat').innerHTML = [
+  ['sym_S', '3 to 6 Broadcasts start 4 bonus tiers'],
+  ['sym_W', 'Beeswax Wilds seal whole reels'],
+  ['sym_F', 'Blooms multiply every win'],
+  ['sym_Z', 'Survive 7 Days, win up to 15,000x'],
+].map(([img, txt]) => `<div class="lf"><img src="${IMG(img)}" alt=""><span>${txt}</span></div>`).join('');
 
 // From the math (game_config.py / the published index.json). Costs are multiples of the bet.
 const COSTS = { base: 1, bonus: 100, day4: 125, shield: 250, bloom: 500, maxwin: 1000, breach: 20 };

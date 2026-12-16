@@ -329,6 +329,7 @@ export class UI {
 <table><tr><th>Mode</th><th>${social ? 'Play amount' : 'Cost'}</th><th>At ${money(bet)}</th><th>RTP</th><th>Max win</th></tr>${costRows}</table>
 <p>${BUY_ORDER.map(m => `<b>${MODE_NAMES[m]}:</b> ${MODE_BLURB[m]}`).join('<br>')}</p>
 <p>The maximum win is 15,000x the ${betW} in every mode. A round that reaches it ends at once.</p>
+<p>Win celebrations are for show only and don't change any result: BIG WIN from 15x the ${betW}, MEGA WIN from 30x, EPIC WIN from 50x, APOCALYPSE WIN from 100x and MAX WIN at 15,000x.</p>
 <h3>How to play</h3>
 <table>
 <tr><td>SPIN or the space bar</td><td>Plays one round at the current ${betW}. Press again while the reels spin to stop them faster.</td></tr>

@@ -334,13 +334,25 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 
 /* loader */
 #loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0b0610; color: var(--gold); text-align: center; }
-#loader .lt { width: min(86vw, 120vmin); }
+#loader .lt { width: min(86vw, 100vmin); }
 #loader .lt .logo { width: 100%; height: auto; }
 #loader .lbar { width: 50vmin; height: 2.4vmin; margin-top: 4vmin; border-radius: 2vmin; background: #2a1d3a; box-shadow: 0 0 0 .5vmin #000; overflow: hidden; }
 #loader .lbar i { display: block; height: 100%; width: 0; background: var(--toxic); transition: width .2s; }
 #loader .lgo { margin-top: 4vmin; font-size: 6vmin; padding: 1.4vmin 5vmin .6vmin; border-radius: 2vmin; background: var(--toxic); color: var(--ink); display: none; box-shadow: 0 0 0 .6vmin #000; }
 #loader .lmsg { margin-top: 3vmin; font-size: 3.4vmin; color: var(--paper); max-width: 80vw; }
 #loader.ready .lgo { display: block; } #loader.ready .lbar { display: none; }
+#loader .lsplash { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #050208; pointer-events: none; animation: splash 2.4s ease-in forwards; }
+#loader .gs { font-size: 14vmin; color: #e8243c; letter-spacing: .12em; line-height: .9; text-align: center; animation: gsin 1.2s cubic-bezier(.2,.8,.3,1) both; }
+#loader .gs span { display: block; font-size: 5vmin; color: var(--paper); letter-spacing: .6em; margin-top: 1.5vmin; }
+#loader .pres { margin-top: 3vmin; font-size: 3vmin; color: #9a8aac; letter-spacing: .3em; font-family: system-ui, sans-serif; animation: gsin 1.2s .5s both; }
+@keyframes splash { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes gsin { from { opacity: 0; transform: scale(.85); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+#loader .lfeat { display: none; gap: 2vmin; margin-top: 3vmin; flex-wrap: wrap; justify-content: center; max-width: 92vw; }
+#loader.ready .lfeat { display: flex; }
+#loader .lf { width: 19vmin; padding: 1.4vmin; border-radius: 1.6vmin; background: rgba(42, 29, 58, .85); box-shadow: 0 0 0 .4vmin #000; display: flex; flex-direction: column; align-items: center; gap: 1vmin; color: var(--paper); font-size: 2.3vmin; line-height: 1.1; animation: gsin .6s both; }
+#loader .lf:nth-child(2) { animation-delay: .1s; } #loader .lf:nth-child(3) { animation-delay: .2s; } #loader .lf:nth-child(4) { animation-delay: .3s; }
+#loader .lf img { width: 10vmin; height: 10vmin; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { #loader .lsplash { animation-duration: .01s; } }
 #loader .lnote { position: absolute; bottom: 3vmin; font-size: 2.4vmin; color: #8a7a9c; font-family: system-ui, sans-serif; letter-spacing: 0; }
 
 /* Scatter tier reveal: a ladder of 4 rungs (3 Basic, 4 Super, 5 Epic, 6 Hidden), lit one per Broadcast */
