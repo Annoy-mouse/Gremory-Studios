@@ -35,7 +35,7 @@ const PRELOAD = [
   'bee_up', 'bee_level', 'bee_down', 'bee_body_up', 'bee_body_level', 'bee_body_down', 'bee_belly', 'bee_jaw', 'bee_head', 'bee_leg_fa', 'bee_leg_fb', 'bee_leg_mid', 'bee_leg_hind', 'ooze_drip', 'fx_wax', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
   'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand', 'fx/logo_backing',
   ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),
-  ...['H1', 'H2', 'H4', 'L1', 'L2', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
+  ...['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
 ];
 
 const app = {

@@ -16,7 +16,7 @@ export const LINES = [
 ];
 
 // Symbols with a hand-drawn win strip (art/tools/key_symanim.py): 384px frames side by side in fx/sa_<name>.
-export const SYM_ANIM = { H1: 3, H2: 3, H4: 3, L1: 3, L2: 3, L3: 3, L4: 3, S: 3, W: 3, F: 2, Z: 2 };
+export const SYM_ANIM = { H1: 3, H2: 3, H3: 2, H4: 3, L1: 3, L2: 3, L3: 3, L4: 3, S: 3, W: 3, F: 3, Z: 2 };
 
 export function symEl(cell) {
   const name = typeof cell === 'string' ? cell : cell.name;

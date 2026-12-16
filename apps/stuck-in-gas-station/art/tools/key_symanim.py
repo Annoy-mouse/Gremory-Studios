@@ -53,6 +53,14 @@ def drop_dark_bits(img, min_mean=60):
         if arr[..., :3][m].max(1).mean() < min_mean: arr[..., 3][m] = 0
     return Image.fromarray(arr, 'RGBA')
 
+def fade_right(img, ramp=170):
+    """Art cut flat by the right side of its box (a spray cloud, a beam): fade the last `ramp` px so no straight edge shows."""
+    a = np.array(img).astype(np.float32)
+    w = a.shape[1]; r = min(ramp, w)
+    a[:, w - r:, 3] *= np.linspace(1, 0, r)[None, :] ** 1.6
+    return Image.fromarray(a.astype(np.uint8))
+
+
 def drop_beam(img, far=5):
     """Remove the flashlight's drawn beam: the broad flat fill with no ink lines in it, right of the lens."""
     from scipy import ndimage
@@ -112,7 +120,7 @@ def cut(sym, name, sub='', wide=False):
     if wide: src = erase_lines(src, *lines_)
     return [hard(unmix(key_magenta(src.crop(b))), 100) for b in bx]
 
-def place(frames, sym, order):
+def place(frames, sym, order, edge_fade=0):
     """One transform for all frames: frame 1's art box -> the current symbol's art box."""
     ref = Image.open(os.path.join(APP, 'web', 'assets', 'img', f'sym_{sym}.webp')).convert('RGBA')
     rb = ref.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
@@ -127,6 +135,7 @@ def place(frames, sym, order):
         c = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
         x, y = round(rcx - fcx * s), round(rcy - fcy * s)
         c.alpha_composite(g, dest=(max(0, x), max(0, y)), source=(max(0, -x), max(0, -y)))
+        if edge_fade: c = fade_right(c, edge_fade)   # art that runs past the cell's right side too
         cells.append(c)
     strip = Image.new('RGBA', (CELL * len(order), CELL), (0, 0, 0, 0))
     for i, k in enumerate(order): strip.paste(cells[k], (i * CELL, 0))
@@ -135,24 +144,21 @@ def place(frames, sym, order):
 PLAN = {   # symbol: (source name, sub folder, frames used in strip order, fixes)
     'H1': ('fuelcan', '', [0, 1, 2], []),
     'H2': ('crowbar', '', [0, 1, 2], []),                     # frame 2 is the swing
-    # H3 flashlight: the drawn beams are soft, pink-edged and cut flat by the box, and taking them out takes the lens
-    # with them (drop_beam). Until a rerun comes, the reel symbol plays its code flick and CSS beam instead.
-    'H4': ('bugspray', '', [0, 1, 2], ['body']),              # cloud fades to pink: CSS draws the puff
+    'H3': ('flashlight', 'v3', [0, 1], ['fadeR']),            # v3: frames 1-2 solid beam (frame 2's cut at the box: faded); frame 3 has pink rays, code flicker instead
+    'H4': ('bugspray', 'v3', [0, 1, 2], ['fadeR']),            # v3: solid cloud, cut flat at the box's right side: faded
     'L1': ('canned', '', [0, 1, 2], []),
     'L2': ('snacks', '', [0, 1, 2], ['wide']),                # chips fly past the box in frame 3
     'L3': ('batteries', '', [0, 1, 2], []),                   # v1: v2 adds a soft glow and pink smoke
     'L4': ('keys', '', [0, 1, 2], []),
     'S': ('radio', '', [0, 1, 2], ['body']),                  # drawn rings key badly: CSS draws the rings
-    'W': ('wax', '', [0, 1, 2], []),
-    'F': ('bloom', '', [0, 1], ['fade']),                     # frame 3's gas blast is cut flat by the box: 1-2 loop, CSS draws the gas
+    'W': ('wax', 'v3', [0, 1, 2], []),                        # v3 honeycomb wax, clean
+    'F': ('bloom', 'v3', [0, 1, 2], []),                      # v3 whole flower and gas blast, clean
     'Z': ('swarm', '', [0, 1], ['dark']),                     # frame 3 has speed lines and the bees jump: 1-2 loop
 }
-# The v2 reruns (symbol-anim/v2) draw keys, wax, bloom and swarm as different objects from the symbols on the reels,
+# The v2 reruns (symbol-anim/v2) draw keys and swarm as different objects from the symbols on the reels,
 # so a win would swap the picture. They key cleanly; to use them, swap these in (and repaint the reel symbols to match).
 V2 = {
     'L4': ('keys', 'v2', [0, 1, 2], []),
-    'W': ('wax', 'v2', [0, 1, 2], ['pink']),                  # pink top on frame 3's drip
-    'F': ('bloom', 'v2', [0, 1, 2], ['body']),                # gas cloud is soft with a pink edge
     'Z': ('swarm', 'v2', [0, 1, 2], ['dark']),
 }
 if '--v2' in sys.argv: PLAN.update(V2); sys.argv.remove('--v2')
@@ -164,11 +170,12 @@ def main(only=None):
         frames = cut(sym, name, sub, 'wide' in fixes)
         if 'pink' in fixes: frames = [kill_pink(f)[0] for f in frames]
         if 'dark' in fixes: frames = [drop_dark_bits(f) for f in frames]
+        if 'fadeR' in fixes: frames = [fade_right(f) for f in frames]
         if 'beam' in fixes: frames = [drop_beam(f) for f in frames]
         if 'fade' in fixes: frames = [fade_edges(f) for f in frames]
         if 'body' in fixes: frames = [frames[0]] + [body_mask(f, frames[0]) for f in frames[1:]]
         for i, f in enumerate(frames): f.save(os.path.join(MASTER, f'{sym}_{name}_{i + 1}.png'))
-        strip, cells = place(frames, sym, order)
+        strip, cells = place(frames, sym, order, 60 if 'fadeR' in fixes else 0)
         strip.save(os.path.join(OUT, f'sa_{sym}.webp'), quality=88)
         left = [leftover(c)[0] for c in cells]
         report[sym] = dict(frames=len(order), order=[k + 1 for k in order], magenta_left=left, fixes=fixes)
