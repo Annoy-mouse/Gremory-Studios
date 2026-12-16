@@ -406,8 +406,10 @@ export class Round {
   }
 
   async on_freeSpinEnd(e) {
-    const x = e.amount / 100;
-    await this.ui.bonusSummary(this.amt(e.amount), tierOf(x));
+    // freeSpinEnd carries only the free spins' win; the plaque says "Total paid", so it counts to the whole
+    // round's total (the trigger spin's win included), which is what the bar and the book's payout show.
+    const paid = Math.max(this.total, e.amount);
+    await this.ui.bonusSummary(this.amt(paid), tierOf(paid / 100));
     this.inBonus = false;
     this.board.unsealAll();
     this.board.setBonus(false);
