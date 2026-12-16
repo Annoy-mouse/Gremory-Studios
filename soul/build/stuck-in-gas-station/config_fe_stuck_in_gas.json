@@ -4,7 +4,7 @@
         "Source of truth: soul/games/stuck-in-gas-station.json (inherits lines → base)",
         "To change it, edit the game file and run: node soul/cli.mjs build stuck-in-gas-station",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: 943fe67e819347ae132437b67de07441590341236797a6b86b74868fef1e6381"
+        "soul-body-sha256: c798b6d2b468827bf5aa4b8acb3c26ae56dda7281f6541523a84a1abadf46e2c"
     ],
     "providerName": "gremory_studios",
     "gameName": "Stuck In: The Gas Station",
@@ -33,7 +33,7 @@
             "buyBonus": true,
             "rtp": 0.963,
             "max_win": 5000,
-            "description": "Get Bonus: Survive the Week from Day 1"
+            "description": "Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1"
         },
         "day4": {
             "cost": 109,
@@ -44,23 +44,23 @@
             "description": "Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first"
         },
         "shield": {
-            "cost": 202,
+            "cost": 208,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.963,
             "max_win": 5000,
-            "description": "Beekeeper Bonus: from Day 1 with a Shield that stops one Overrun"
+            "description": "Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun"
         },
         "bloom": {
-            "cost": 230,
+            "cost": 255,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.963,
             "max_win": 5000,
-            "description": "Bloom Season: a Blighted Bloom on every bonus spin, richer Bloom values"
+            "description": "Bloom Season: the Epic bonus (5 Scatters), a Blighted Bloom on every bonus spin, richer Bloom values"
         },
         "breach": {
-            "cost": 12.5,
+            "cost": 12,
             "feature": false,
             "buyBonus": true,
             "rtp": 0.963,
@@ -370,7 +370,7 @@
         "basegame": [
             [
                 {
-                    "name": "H3"
+                    "name": "H2"
                 },
                 {
                     "name": "L1"
@@ -397,7 +397,7 @@
                     "name": "L2"
                 },
                 {
-                    "name": "L1"
+                    "name": "H4"
                 },
                 {
                     "name": "L2"
@@ -421,7 +421,7 @@
                     "name": "L3"
                 },
                 {
-                    "name": "H4"
+                    "name": "H3"
                 },
                 {
                     "name": "L4"
@@ -442,7 +442,7 @@
                     "name": "H3"
                 },
                 {
-                    "name": "H2"
+                    "name": "H1"
                 },
                 {
                     "name": "L1"
@@ -576,7 +576,7 @@
                     "name": "L3"
                 },
                 {
-                    "name": "H2"
+                    "name": "H1"
                 },
                 {
                     "name": "L2"
@@ -621,7 +621,7 @@
                     "name": "H3"
                 },
                 {
-                    "name": "H4"
+                    "name": "H3"
                 },
                 {
                     "name": "H1"
@@ -699,7 +699,7 @@
                     "name": "H2"
                 },
                 {
-                    "name": "H3"
+                    "name": "H2"
                 },
                 {
                     "name": "H4"
@@ -720,7 +720,7 @@
                     "name": "L3"
                 },
                 {
-                    "name": "L1"
+                    "name": "H4"
                 },
                 {
                     "name": "H2"
@@ -770,7 +770,7 @@
                     "name": "L1"
                 },
                 {
-                    "name": "H2"
+                    "name": "H1"
                 },
                 {
                     "name": "L2"
@@ -794,7 +794,7 @@
                     "name": "L2"
                 },
                 {
-                    "name": "H4"
+                    "name": "H3"
                 },
                 {
                     "name": "W"
@@ -803,7 +803,7 @@
                     "name": "L2"
                 },
                 {
-                    "name": "H3"
+                    "name": "H2"
                 },
                 {
                     "name": "L3"
@@ -893,7 +893,7 @@
                     "name": "H3"
                 },
                 {
-                    "name": "L1"
+                    "name": "H4"
                 },
                 {
                     "name": "L2"
@@ -943,7 +943,7 @@
                     "name": "L1"
                 },
                 {
-                    "name": "H2"
+                    "name": "H1"
                 },
                 {
                     "name": "H1"
@@ -1033,31 +1033,31 @@
                     "name": "L2"
                 },
                 {
-                    "name": "H4"
-                },
-                {
-                    "name": "H4"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L4"
-                },
-                {
-                    "name": "L3"
-                },
-                {
-                    "name": "L3"
-                },
-                {
                     "name": "H3"
                 },
                 {
-                    "name": "L1"
+                    "name": "H4"
+                },
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L4"
+                },
+                {
+                    "name": "L3"
+                },
+                {
+                    "name": "L3"
+                },
+                {
+                    "name": "H2"
+                },
+                {
+                    "name": "H4"
                 },
                 {
                     "name": "L4"
@@ -1125,7 +1125,7 @@
                     "name": "L3"
                 },
                 {
-                    "name": "H3"
+                    "name": "H2"
                 },
                 {
                     "name": "W"
@@ -1176,7 +1176,7 @@
                     "name": "H1"
                 },
                 {
-                    "name": "L1"
+                    "name": "H4"
                 },
                 {
                     "name": "L4"
@@ -1230,7 +1230,7 @@
                     "name": "H3"
                 },
                 {
-                    "name": "H2"
+                    "name": "H1"
                 },
                 {
                     "name": "L4"
@@ -1245,7 +1245,7 @@
                     "name": "L3"
                 },
                 {
-                    "name": "H4"
+                    "name": "H3"
                 },
                 {
                     "name": "L3"

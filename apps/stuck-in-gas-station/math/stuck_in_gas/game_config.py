@@ -57,9 +57,18 @@ SWARM_SPIN_COUNT = {4: 40, 5: 30, 6: 20, 7: 10}
 # Bloom Season (mode "bloom"): a Bloom on every bonus spin, drawn from this richer table.
 BLOOM_SEASON_MULTS = {2: 45, 3: 28, 5: 14, 10: 8, 25: 3.5, 50: 1.2, 100: 0.3}
 
-# Natural ratio of 3:4:5 Scatters on BR0 (8/108 = 7.41% per reel, bonus 1 in 275.8), used when a trigger board is forced.
-SCATTER_ODDS = {3: 34846, 4: 1394, 5: 22}
-
+# Scatter tiers (Dec 16): how many Scatters land picks the bonus. 3 Basic, 4 Super, 5 Epic, 6 Hidden.
+# Six Scatters can land because reel 3 carries one pair of Scatters two stops apart (see make_reels.py).
+# The tier split among triggers is set by design (the reels only decide WHETHER the bonus triggers):
+TIER_ODDS = {3: 890, 4: 82, 5: 22, 6: 6}
+# The Hidden bonus, Hive Queen: Bloom on every spin from an even richer table, and two Shields.
+QUEEN_BLOOM_MULTS = {2: 40, 3: 28, 5: 16, 10: 9, 25: 4.5, 50: 1.8, 100: 0.6}
+TIERS = {
+    3: {"tier": "basic", "bonus": "week"},
+    4: {"tier": "super", "bonus": "shield", "start_shields": 1},
+    5: {"tier": "epic", "bonus": "bloom", "bloom_every_spin": True, "bloom_mults": BLOOM_SEASON_MULTS},
+    6: {"tier": "hidden", "bonus": "queen", "start_shields": 2, "bloom_every_spin": True, "bloom_mults": QUEEN_BLOOM_MULTS},
+}
 
 class GameConfig(Config):
     """Stuck In: The Gas Station."""
@@ -93,7 +102,7 @@ class GameConfig(Config):
             (5, "L4"): 0.8, (4, "L4"): 0.2, (3, "L4"): 0.1,
         }
         # Scatter pays (any position, multiples of the total bet), paid when the bonus triggers.
-        self.scatter_pays = {3: 1, 4: 5, 5: 25}
+        self.scatter_pays = {3: 1, 4: 5, 5: 25, 6: 50}
 
         self.paylines = {
             1: [0, 0, 0, 0, 0],
@@ -121,21 +130,25 @@ class GameConfig(Config):
         self.include_padding = True
         self.special_symbols = {"wild": ["W"], "scatter": ["S"], "horde": ["Z"], "multiplier": ["W", "F"], "bloom": ["F"]}
 
-        # 3, 4 or 5 Scatters all start Survive the Week at Day 1. There are no retriggers.
-        self.freespin_triggers = {self.basegame_type: {3: SPINS_PER_DAY * LAST_DAY, 4: SPINS_PER_DAY * LAST_DAY, 5: SPINS_PER_DAY * LAST_DAY}}
+        # 3-6 Scatters start a bonus; the count picks its tier (TIERS). There are no retriggers.
+        self.freespin_triggers = {self.basegame_type: {k: SPINS_PER_DAY * LAST_DAY for k in TIERS}}
         self.anticipation_triggers = {self.basegame_type: 2}
 
-        reels = ["BR0", "FR_EARLY", "FR_MID", "FR_LATE", "FRWCAP"]
+        reels = ["BR0", "BRT", "FR_EARLY", "FR_MID", "FR_LATE", "FRWCAP"]
         self.reels = {r: self.read_reels_csv(os.path.join(self.reels_path, f"{r}.csv")) for r in reels}
         self.padding_reels = {self.basegame_type: self.reels["BR0"], self.freegame_type: self.reels["FR_EARLY"]}
 
         base_reels = {self.basegame_type: {"BR0": 1}, self.freegame_type: {"FR_EARLY": 1}}
+        # A spin that triggers the bonus draws its board from BRT (BR0 + one Scatter pair on reel 3), so 6 can land.
+        trigger_reels = {self.basegame_type: {"BRT": 1}, self.freegame_type: {"FR_EARLY": 1}}
 
-        def bonus_conditions(start_day, wincap=False, breach=(0, BREACH_COUNT), **extra):
+        def bonus_conditions(start_day, wincap=False, breach=(0, BREACH_COUNT), scatters=None, **extra):
+            # Spun into (scatters=None): the tier comes from the Scatter count. Bought: a fixed count and bonus.
             return {
-                "reel_weights": base_reels,
+                "reel_weights": trigger_reels,
                 "day_reels": "FRWCAP" if wincap else None,
-                "scatter_triggers": SCATTER_ODDS,
+                "scatter_triggers": TIER_ODDS if scatters is None else {scatters: 1},
+                "use_tiers": scatters is None,
                 "start_day": start_day,
                 "knock": KNOCK_ODDS,
                 "breach_chance": breach[0],
@@ -154,7 +167,7 @@ class GameConfig(Config):
                 "force_freegame": False,
             }
 
-        def buy(name, cost, start_day=1, wincap_quota=0.002, **extra):
+        def buy(name, cost, scatters, start_day=1, wincap_quota=0.002, **extra):
             return BetMode(
                 name=name,
                 cost=cost,
@@ -164,8 +177,8 @@ class GameConfig(Config):
                 is_feature=False,
                 is_buybonus=True,
                 distributions=[
-                    Distribution(criteria="wincap", quota=wincap_quota, win_criteria=self.wincap, conditions=bonus_conditions(start_day, wincap=True, **extra)),
-                    Distribution(criteria="freegame", quota=1 - wincap_quota, conditions=bonus_conditions(start_day, **extra)),
+                    Distribution(criteria="wincap", quota=wincap_quota, win_criteria=self.wincap, conditions=bonus_conditions(start_day, wincap=True, scatters=scatters, **extra)),
+                    Distribution(criteria="freegame", quota=1 - wincap_quota, conditions=bonus_conditions(start_day, scatters=scatters, **extra)),
                 ],
             )
 
@@ -187,18 +200,19 @@ class GameConfig(Config):
                     Distribution(criteria="basegame", quota=0.799, conditions=base_conditions(base_breach)),
                 ],
             ),
-            # Get Bonus: Survive the Week from Day 1.
-            buy("bonus", 100.0, wincap_quota=0.001),
-            # Day 4 Start: from Day 4 (x4), the Knock at the Door first.
-            buy("day4", 109.0, start_day=4),
-            # Beekeeper Bonus: from Day 1 with one Shield (stops one Overrun).
-            buy("shield", 202.0, start_shields=1),
-            # Bloom Season: from Day 1, a Blighted Bloom on every bonus spin, richer Bloom values.
-            buy("bloom", 230.0, bloom_every_spin=True, bloom_mults=BLOOM_SEASON_MULTS),
+            # Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1.
+            buy("bonus", 100.0, 3, wincap_quota=0.001, **TIERS[3]),
+            # Day 4 Start: from Day 4 (x4), the Knock at the Door first (3 Scatters on the trigger board).
+            buy("day4", 109.0, 3, start_day=4, tier="basic", bonus="day4"),
+            # Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with one Shield (stops one Overrun).
+            buy("shield", 208.0, 4, **TIERS[4]),
+            # Bloom Season: the Epic bonus (5 Scatters), a Blighted Bloom on every bonus spin, richer Bloom values.
+            buy("bloom", 255.0, 5, **TIERS[5]),
+            # The Hidden bonus (6 Scatters, Hive Queen) is never for sale: it can only be spun into.
             # Swarm Spin: one base-game spin with a guaranteed 4-7 Wild Swarm Breach (Scatters can still trigger).
             BetMode(
                 name="breach",
-                cost=12.5,
+                cost=12.0,
                 rtp=self.rtp,
                 max_win=self.wincap,
                 auto_close_disabled=False,

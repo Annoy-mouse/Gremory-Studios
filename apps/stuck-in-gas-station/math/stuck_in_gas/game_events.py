@@ -79,3 +79,8 @@ def rescue_event(gamestate, bonus_win, rescue_win):
 
 def scatter_win_event(gamestate, count, pay):
     _add(gamestate, {"type": "scatterWin", "count": int(count), "amount": int(round(pay * 100))})
+
+
+def tier_event(gamestate, tier, bonus, count):
+    """Which bonus the trigger opens: basic/super/epic/hidden by Scatter count, or the bought one."""
+    _add(gamestate, {"type": "bonusTier", "tier": tier, "bonus": bonus, "scatters": int(count)})

@@ -103,9 +103,9 @@ Each buy is its own way into the story, with a feature the natural bonus doesn't
 |---|---|---|---|---|
 | **Get Bonus** | 100x | "The radio crackles. Day 1." | Survive the Week from Day 1 | The reference bonus |
 | **Day 4 Start** | 109x | "You've already lasted three days. Someone's at the door." | Starts at Day 4 on the x4 multiplier with the Knock at the Door, up to 12 spins on the denser swarm strips | Shorter and sharper: 20.6% reach the Rescue |
-| **Beekeeper Bonus** | 202x | "A beekeeper in a patched suit takes the night watch." | Starts with a Shield already held: the first Overrun is absorbed | Low variance, goes deep: 39.7% reach the Rescue (3x Get Bonus) |
-| **Bloom Season** | 230x | "The blight is in full bloom." | A Blighted Bloom lands on every free spin, from a richer table (up to x100 more often) | Highest ceiling: max win 1 in 142, Rescue averages 726x |
-| **Swarm Spin** | 12.5x | "They're at the glass." | One base spin with a guaranteed Swarm Breach of 4–7 multiplier Wilds; Scatters can still start the bonus | Cheap, quick hit: pays back its cost 21% of the time |
+| **Beekeeper Bonus** | 208x | "A beekeeper in a patched suit takes the night watch." | Starts with a Shield already held: the first Overrun is absorbed | Low variance, goes deep: 39.6% reach the Rescue (3x Get Bonus). Also the Super tier from 4 Scatters |
+| **Bloom Season** | 255x | "The blight is in full bloom." | A Blighted Bloom lands on every free spin, from a richer table (up to x100 more often) | Highest ceiling: max win 1 in 137, Rescue averages 750x. Also the Epic tier from 5 Scatters |
+| **Swarm Spin** | 12x | "They're at the glass." | One base spin with a guaranteed Swarm Breach of 4–7 multiplier Wilds; Scatters can still start the bonus | Cheap, quick hit: pays back its cost 21.6% of the time |
 
 Front-end treatment: each buy has its own card in the buy menu (art: wax-sealed radio, a door with light under it, the beekeeper's hood, a sunflower field, a cracked window) and its own intro sting before the round. The beekeeper is a clearly adult character (weathered face, patched veil), drawn in the same comic style as the survivor.
 

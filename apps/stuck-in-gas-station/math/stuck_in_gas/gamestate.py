@@ -11,6 +11,7 @@ from game_config import (
     DAY_REELS,
     SPILL_CHANCE,
     STICKY_WAX,
+    TIERS,
 )
 from game_events import (
     breach_event,
@@ -24,6 +25,7 @@ from game_events import (
     day_survived_event,
     rescue_event,
     scatter_win_event,
+    tier_event,
 )
 from src.calculations.lines import Lines
 from src.calculations.statistics import get_random_outcome
@@ -54,7 +56,13 @@ class GameState(GameStateOverride):
             self.evaluate_lines()
 
             if conditions["force_freegame"]:
+                count = self.count_special_symbols("scatter")
+                # The Scatter count picks the bonus when spun into; a bought bonus is fixed by its mode.
+                keys = ("tier", "bonus", "start_shields", "bloom_every_spin", "bloom_mults")
+                self.bonus = dict(TIERS[count]) if conditions.get("use_tiers") else {k: conditions[k] for k in keys if k in conditions}
                 self.pay_scatters()
+                tier_event(self, self.bonus["tier"], self.bonus["bonus"], count)
+                self.record({"tier": self.bonus["tier"], "gametype": self.gametype})
                 self.tot_fs = SPINS_PER_DAY * (LAST_DAY - conditions["start_day"] + 1)
                 fs_trigger_event(self, basegame_trigger=True, freegame_trigger=False)
                 self.record({"kind": self.count_special_symbols("scatter"), "symbol": "scatter", "gametype": self.gametype})
@@ -182,7 +190,7 @@ class GameState(GameStateOverride):
         conditions = self.get_current_distribution_conditions()
         self.reset_fs_spin()
         # Shields stop one Overrun each: one from the start in Beekeeper Bonus, one from a Survivor at the door.
-        self.shield = int(conditions.get("start_shields", 0))
+        self.shield = int(self.bonus.get("start_shields", 0))
         if self.shield:
             shield_event(self, 0, gained=True)
         self.days_survived = conditions["start_day"] - 1
@@ -211,7 +219,7 @@ class GameState(GameStateOverride):
                 update_freespin_event(self)
                 self.win_manager.reset_spin_win()
                 self.draw_day_board(conditions, day)
-                if conditions.get("bloom_every_spin"):
+                if self.bonus.get("bloom_every_spin"):
                     self.plant_bloom()
                 reveal_event(self)
                 self.expand_barricades()

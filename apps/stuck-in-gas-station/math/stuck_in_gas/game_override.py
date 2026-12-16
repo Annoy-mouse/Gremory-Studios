@@ -15,6 +15,7 @@ class GameStateOverride(GameExecutables):
         self.overrun_day = None
         self.knock = None
         self.sticky = {}
+        self.bonus = {}
 
     def assign_special_sym_function(self):
         self.special_symbol_functions = {"W": [self.assign_wild_mult], "F": [self.assign_bloom_mult]}
@@ -31,7 +32,7 @@ class GameStateOverride(GameExecutables):
 
         table = BLOOM_MULTS[self.gametype]
         if self.gametype == self.config.freegame_type:
-            table = self.get_current_distribution_conditions().get("bloom_mults") or table
+            table = self.bonus.get("bloom_mults") or table
         symbol.assign_attribute({"multiplier": get_random_outcome(table)})
 
     def expanding_reels(self):

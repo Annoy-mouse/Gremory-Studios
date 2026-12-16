@@ -12,7 +12,7 @@ import { UI } from './ui.js';
 import { Round } from './play.js';
 
 // From the math (game_config.py / the published index.json). Costs are multiples of the bet.
-const COSTS = { base: 1, bonus: 100, day4: 109, shield: 202, bloom: 230, breach: 12.5 };
+const COSTS = { base: 1, bonus: 100, day4: 109, shield: 208, bloom: 255, breach: 12 };
 const RTP = '96.30';
 const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of the bet
   H1: [0.5, 2, 7.5], H2: [0.4, 1.5, 5], H3: [0.3, 1, 4], H4: [0.3, 0.8, 3],

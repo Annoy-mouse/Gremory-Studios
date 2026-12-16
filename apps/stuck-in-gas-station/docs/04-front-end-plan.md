@@ -105,7 +105,7 @@ Portrait (mobile)                      Landscape / desktop
 | Space bar spins [228] | A `keydown` listener on `window`: Space does exactly what SPIN does when spinning is allowed, nothing in menus or mid-animation, with `preventDefault()` |
 | Sound toggle [107] | `ButtonSoundSwitch` mutes music, ambience and effects everywhere; every sound goes through `utils-sound` (nothing plays directly) |
 | Autoplay confirmation [104] | The autoplay button opens a panel (number of spins, stop on bonus, stop on single win above X); spins start only from "Start" in that panel |
-| Modes over 2x need confirmation [31] | The buy menu shows each mode's card; pressing one opens `ConfirmCost`: "Get Bonus: 100.00 for this round. Confirm / Cancel" with the real cost (bet × cost). That covers Get Bonus 100x, Day 4 Start 109x, Beekeeper Bonus 202x, Bloom Season 230x and Swarm Spin 12.5x. Base (1x) needs none |
+| Modes over 2x need confirmation [31] | The buy menu shows each mode's card; pressing one opens `ConfirmCost`: "Get Bonus: 100.00 for this round. Confirm / Cancel" with the real cost (bet × cost). That covers Get Bonus 100x, Day 4 Start 109x, Beekeeper Bonus 208x, Bloom Season 255x and Swarm Spin 12x. Base (1x) needs none |
 | Turbo | Shortens animations; never hides the win amount, winning symbols or multiplier values |
 | Bad `rgs_url` [274] | Clear "Can't connect" message, no endless spinner, no fallback host; add `https://` if the param has no scheme [181] |
 | Currency [219][273] | One formatter for USD $10.00, EUR €10.00, CAD CA$10.00, MXN MX$10.00, JPY ¥10 (0 decimals), USDT 10.00 USDT, BTC 10.000000 BTC, XSC 10.00 SC, XGC 10.00 GC. Never `Intl` currency style on a code that isn't three letters; extra decimals for sub-cent wins |

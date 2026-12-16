@@ -67,6 +67,9 @@ def main():
         if trig:
             triggers += 1
             gs.pay_scatters()
+            from game_config import TIERS
+            keys = ('tier', 'bonus', 'start_shields', 'bloom_every_spin', 'bloom_mults')
+            gs.bonus = dict(TIERS[gs.count_special_symbols('scatter')]) if mode in ('base', 'breach') else {k: conditions[k] for k in keys if k in conditions}
             start = conditions.get("start_day", 1) if mode not in ("base", "breach") else 1
             gs.tot_fs = 3 * (8 - start)
             gs._start = start

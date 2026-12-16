@@ -11,6 +11,7 @@ The demo is for showing the game. The published lookup tables are what the RGS p
 import csv, gzip, io, json, os, random, sys
 import zstandard
 
+TIER_BOOKS = 4
 BANDS = [0, 1e-9, 1, 2, 5, 10, 20, 50, 100, 250, 500, 1000, 2500, 5000, 1e12]
 
 
@@ -41,12 +42,27 @@ def main():
             groups.setdefault(g, []).append((bid, w, pay))
         rng = random.Random(f"demo-{mode}")
         k = k_base if mode == "base" else k_buy
+        # bonus tiers (3 Basic, 4 Super, 5 Epic, 6 Hidden): make sure a few books of each are in the sample,
+        # even the rare ones, so the demo can show every tier's reveal. They still share their band's chance.
+        must = set()
+        rec_path = os.path.join(pub, "..", "forces", f"force_record_{mode}.json")
+        if os.path.exists(rec_path):
+            wt = {bid: w for bid, w, _ in rows}
+            for e in json.load(open(rec_path)):
+                sk = {d["name"]: d["value"] for d in e["search"]}
+                if "tier" in sk and len(sk) == 2:
+                    ids = sorted(e["bookIds"], key=lambda b: -wt.get(b, 0))[:400]
+                    must.update(rng.sample(ids, min(TIER_BOOKS, len(ids))))
         picks = {}
         for g, items in groups.items():
             p = sum(w for _, w, _ in items) / tot
             # weighted sample without replacement inside the band
             chosen = []
             pool = list(items)
+            for bid, w, pay in items:
+                if bid in must:
+                    chosen.append((bid, pay))
+            pool = [it for it in pool if it[0] not in must]
             for _ in range(min(k, len(pool))):
                 s = sum(w for _, w, _ in pool)
                 r = rng.random() * s

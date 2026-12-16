@@ -17,9 +17,9 @@ This is the text of the in-game rules screen (stake.com wording). The stake.us w
 | Base game | 1x bet | 96.30% | 5,000x bet |
 | Get Bonus | 100x bet | 96.30% | 5,000x bet |
 | Day 4 Start | 109x bet | 96.30% | 5,000x bet |
-| Beekeeper Bonus | 202x bet | 96.30% | 5,000x bet |
-| Bloom Season | 230x bet | 96.30% | 5,000x bet |
-| Swarm Spin | 12.5x bet | 96.30% | 5,000x bet |
+| Beekeeper Bonus | 208x bet | 96.30% | 5,000x bet |
+| Bloom Season | 255x bet | 96.30% | 5,000x bet |
+| Swarm Spin | 12x bet | 96.30% | 5,000x bet |
 
 The maximum win is 5,000x the bet in every mode. If a round reaches it, the round ends at once and pays 5,000x the bet.
 
@@ -37,6 +37,8 @@ The maximum win is 5,000x the bet in every mode. If a round reaches it, the roun
 | Keys | 0.1x | 0.2x | 0.8x |
 | Emergency Broadcast (Scatter, anywhere) | 1x | 5x | 25x |
 
+6 Emergency Broadcasts anywhere pay 50x the bet.
+
 ### Special symbols
 
 **Beeswax Wild.** Substitutes for every paying symbol (not for the Emergency Broadcast, Blighted Bloom or Zombee Swarm). It has no pay of its own. Each Beeswax Wild carries a multiplier:
@@ -47,7 +49,7 @@ When a line wins, the multipliers of all Wilds on that line are **added together
 
 **Expanding Wilds.** A Beeswax Wild that lands seals its whole reel. In the base game it expands on reels 2, 3 and 4; in Survive the Week, on every reel. The sealed reel takes the highest multiplier of the Wilds that landed on it. Emergency Broadcasts and Blighted Blooms are not covered and keep their place.
 
-**Wax Spill (base game).** When a Beeswax Wild seals reel 2, 3 or 4, the wax can spill sideways onto one neighbouring reel and seal that reel too, with the same multiplier. It happens about once in every 258 spins.
+**Wax Spill (base game).** When a Beeswax Wild seals reel 2, 3 or 4, the wax can spill sideways onto one neighbouring reel and seal that reel too, with the same multiplier. It happens on about 4% of the spins where a Wild seals reel 2, 3 or 4.
 
 **Sticky Wax (Survive the Week).** A reel sealed by wax stays sealed for the rest of that Day's spins and keeps its multiplier. If a higher Wild lands on it later that Day, the reel takes the higher value. A sticky reel keeps blocking Zombee Swarms. All wax melts when a new Day starts.
 
@@ -57,7 +59,14 @@ When a line wins, the multipliers of all Wilds on that line are **added together
 
 If the spin has a line win, all Blooms on screen are **added together** and multiply the total line win of that spin. On a spin with no line win, Blooms do nothing.
 
-**Emergency Broadcast (Scatter).** Appears in the base game on all reels. 3, 4 or 5 anywhere pay 1x, 5x or 25x the bet and start **Survive the Week**.
+**Emergency Broadcast (Scatter).** Appears in the base game on all reels. 3, 4, 5 or 6 anywhere pay 1x, 5x, 25x or 50x the bet and start **Survive the Week**. The more that land, the better the bonus:
+
+| Emergency Broadcasts | Bonus tier | Bonus |
+|---|---|---|
+| 3 | Basic | Survive the Week |
+| 4 | Super | Beekeeper Bonus: Survive the Week with one Shield from the start |
+| 5 | Epic | Bloom Season: Survive the Week with a Blighted Bloom on every free spin |
+| 6 | Hidden | Hive Queen: Survive the Week with two Shields from the start and a Blighted Bloom on every free spin, with the highest Bloom values most often. Only 6 Emergency Broadcasts can start it |
 
 **Zombee Swarm.** Appears only in Survive the Week. It doesn't pay and blocks lines (see below).
 
@@ -74,7 +83,7 @@ On any base-game spin a Swarm Breach can happen at random: zombees smash through
 
 ### Survive the Week (bonus)
 
-3 or more Emergency Broadcasts start Survive the Week at **Day 1**. Each Day is **3 free spins**, for up to **7 Days (21 free spins)**. Free spins are played at the bet that started the bonus.
+3 or more Emergency Broadcasts start Survive the Week at **Day 1**, in the tier set by how many landed (see the Emergency Broadcast above). Each Day is **3 free spins**, for up to **7 Days (21 free spins)**. Free spins are played at the bet that started the bonus.
 
 | Day | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -100,11 +109,11 @@ Every bonus mode is a single round that costs the amount shown and plays out com
 |---|---|---|
 | **Get Bonus** | 100x bet | Survive the Week from Day 1 (x1) |
 | **Day 4 Start** | 109x bet | Survive the Week from Day 4 (x4), starting with the Knock at the Door. Up to 4 Days (12 free spins) |
-| **Beekeeper Bonus** | 202x bet | Survive the Week from Day 1 with a beekeeper on watch: one Shield from the start |
-| **Bloom Season** | 230x bet | Survive the Week from Day 1 with a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
-| **Swarm Spin** | 12.5x bet | One base-game spin with a guaranteed Swarm Breach of 4 to 7 Wilds. Emergency Broadcasts can still land and start Survive the Week |
+| **Beekeeper Bonus** | 208x bet | Survive the Week from Day 1 with a beekeeper on watch: one Shield from the start |
+| **Bloom Season** | 255x bet | Survive the Week from Day 1 with a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
+| **Swarm Spin** | 12x bet | One base-game spin with a guaranteed Swarm Breach of 4 to 7 Wilds. Emergency Broadcasts can still land and start Survive the Week |
 
-Each bonus mode starts with a board showing 3 or more Emergency Broadcasts. Their Scatter pay is paid as normal.
+Each bonus mode starts with a board showing the Emergency Broadcasts for its tier: 3 for Get Bonus and Day 4 Start, 4 for Beekeeper Bonus, 5 for Bloom Season. Their Scatter pay is paid as normal. The Hidden tier is not offered as a bonus mode.
 
 ### How to play (interface guide)
 

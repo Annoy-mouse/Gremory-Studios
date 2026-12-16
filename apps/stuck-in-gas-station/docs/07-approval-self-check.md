@@ -10,7 +10,7 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 |---|---|---|
 | RTP 96.0–96.7% in every mode | ✅ | 96.30% in all six modes (`library/report.md`) |
 | Max win ≤ 1,000,000x; realistically obtainable (more often than 1 in 10M) | ✅ | 5,000x; rarest is Swarm Spin at 1 in 276,591 |
-| Mode cost 1x–50,000x (advisory ≤ 5,000x) | ✅ | 1x to 230x |
+| Mode cost 1x–50,000x (advisory ≤ 5,000x) | ✅ | 1x to 255x |
 | ≤ 20 modes; names ≤ 32 chars, letters/digits/-/_, unique | ✅ | 6: base, bonus, day4, shield, bloom, breach |
 | Base std dev ≥ 0.6 (advisory ≤ 60) | ✅ | 20.21 |
 | Hit rate no rarer than 1 in 50 | ✅ | base 1 in 2.76; buys 100% |

@@ -24,9 +24,9 @@ Original 5×4, 20-line slot for Engine. Zombee outbreak, gas station at night, "
 | `base` | Base game | 1x | 96.30% | 5,000x |
 | `bonus` | Get Bonus | 100x | 96.30% | 5,000x |
 | `day4` | Day 4 Start | 109x | 96.30% | 5,000x |
-| `shield` | Beekeeper Bonus | 202x | 96.30% | 5,000x |
-| `bloom` | Bloom Season | 230x | 96.30% | 5,000x |
-| `breach` | Swarm Spin | 12.5x | 96.30% | 5,000x |
+| `shield` | Beekeeper Bonus | 208x | 96.30% | 5,000x |
+| `bloom` | Bloom Season | 255x | 96.30% | 5,000x |
+| `breach` | Swarm Spin | 12x | 96.30% | 5,000x |
 
 ## Layout
 
