@@ -6,6 +6,18 @@ import { T, money, MODE_NAMES } from './text.js';
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', breach: 'card_breach', base: 'card_bonus' };
+// Scatter tiers (from the math's bonusTier event): which bonus a trigger opens, and how its banner reads.
+const TIER_LADDER = [
+  { n: 3, tier: 'basic', name: 'BASIC' }, { n: 4, tier: 'super', name: 'SUPER' },
+  { n: 5, tier: 'epic', name: 'EPIC' }, { n: 6, tier: 'hidden', name: 'HIDDEN', secret: '???' },
+];
+const BONUS_BANNER = {
+  week: { title: 'SURVIVE THE WEEK', img: 'card_bonus', sub: 'up to 7 Days' },
+  day4: { title: 'SURVIVE THE WEEK', img: 'card_day4', sub: 'from Day 4' },
+  shield: { title: 'BEEKEEPER BONUS', img: 'card_shield', sub: '1 Shield from the start' },
+  bloom: { title: 'BLOOM SEASON', img: 'card_bloom', sub: 'a Bloom on every spin' },
+  queen: { title: 'HIVE QUEEN', img: 'card_bloom', sub: '2 Shields · the richest Blooms on every spin', cls: 'queen' },
+};
 
 export function tierOf(x) {
   if (x >= 5000) return { level: 10, name: 'MAX WIN' };
@@ -212,6 +224,49 @@ export class Round {
     await wait(900);
   }
 
+  // Spun into a bonus: the Scatter count picks the tier. A ladder lights up one rung per Broadcast, then the
+  // tier's own reveal. Bought bonuses skip the ladder (the player already chose).
+  async on_bonusTier(e) {
+    this.bonusKind = e.bonus;
+    if (this.mode !== 'base' && this.mode !== 'breach') return;
+    const stage = $('#stage .fx');
+    const wrap = h('div', `tierreveal t-${e.tier}`);
+    const rungs = TIER_LADDER.map(r => `<div class="rung" data-n="${r.n}"><b>${r.n}</b><span>${r.secret && r.tier !== e.tier ? r.secret : r.name}</span></div>`).join('');
+    const title = { basic: 'BONUS!', super: 'SUPER BONUS!', epic: 'EPIC BONUS!', hidden: 'HIDDEN BONUS!' }[e.tier] || 'BONUS!';
+    wrap.innerHTML = `<div class="ladder">${rungs}</div><div class="tiertitle bannertext">${title}${e.tier === 'hidden' ? '<small>Secret found: 6 Broadcasts</small>' : ''}</div>`;
+    stage.appendChild(wrap);
+    await anim(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+    const rungEls = [...wrap.querySelectorAll('.rung')];
+    for (const el of rungEls) {
+      if (+el.dataset.n > e.scatters) break;
+      el.classList.add('lit');
+      sfx.scatter(Math.min(5, +el.dataset.n - 2));
+      await wait(state.turbo ? 120 : 260);
+    }
+    const c = centerOf(wrap);
+    const t = wrap.querySelector('.tiertitle');
+    t.classList.add('show');
+    if (e.tier === 'basic') { sfx.alarm(); }
+    if (e.tier === 'super') { sfx.alarm(); shake(undefined, 10, 360); burst(c.x, c.y, { n: 14, imgs: ['fx_wax'], size: [40, 100], dist: [160, 460] }); }
+    if (e.tier === 'epic') {
+      sfx.alarm(); flash('#c060ff', 420); shake(undefined, 16, 520);
+      burst(c.x, c.y, { n: 20, imgs: ['fx_slime', 'fx_wax'], size: [50, 130], dist: [200, 620] });
+      beeFlight({ x: c.x - 1000, y: c.y - 200 }, { x: c.x + 1000, y: c.y + 120 }, { size: 170, ms: 1100 });
+    }
+    if (e.tier === 'hidden') {
+      sfx.glass(); flash('#fff', 300);
+      const cr = h('div', 'cracks'); stage.appendChild(cr);
+      cr.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.1 }, { opacity: 0.95, offset: 0.8 }, { opacity: 0 }], { duration: 2600, fill: 'forwards' }).finished.then(() => cr.remove());
+      shake(undefined, 22, 800);
+      await wait(250); flash('#ffd23a', 500); sfx.alarm();
+      burst(c.x, c.y, { n: 28, imgs: ['fx_burst', 'fx_slime', 'fx_wax', 'fx_glass'], size: [60, 160], dist: [240, 760], dur: 1100 });
+      for (let i = 0; i < 5; i++) beeFlight({ x: c.x - 1100, y: c.y - 360 + i * 170 }, { x: c.x + 1100, y: c.y + 300 - i * 150 }, { size: 160 + i * 10, ms: 1000 + i * 120 });
+    }
+    await wait({ basic: 900, super: 1200, epic: 1500, hidden: 2400 }[e.tier] || 900);
+    await anim(wrap, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
+    wrap.remove();
+  }
+
   async on_freeSpinTrigger(e) {
     const b = this.board;
     for (const p of e.positions) {
@@ -229,7 +284,8 @@ export class Round {
     b.setBonus(true);
     b.clearWins();
     ambience('bonus');
-    await banner(`SURVIVE THE WEEK<small>${e.totalFs} free spins · up to 7 Days</small>`, { img: CARD[this.mode] || 'card_bonus', hold: 1500 });
+    const bb = BONUS_BANNER[this.bonusKind] || { title: 'SURVIVE THE WEEK', img: CARD[this.mode] || 'card_bonus', sub: 'up to 7 Days' };
+    await banner(`${bb.title}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { img: bb.img, cls: bb.cls || '', hold: 1500 });
   }
 
   async on_dayStart(e) {

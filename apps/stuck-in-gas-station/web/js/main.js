@@ -14,13 +14,13 @@ import { Round } from './play.js';
 // From the math (game_config.py / the published index.json). Costs are multiples of the bet.
 const COSTS = { base: 1, bonus: 100, day4: 109, shield: 202, bloom: 230, breach: 12.5 };
 const RTP = '96.30';
-const PAYTABLE = { // 3, 4, 5 of a kind, in multiples of the bet
+const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of the bet
   H1: [0.5, 2, 7.5], H2: [0.4, 1.5, 5], H3: [0.3, 1, 4], H4: [0.3, 0.8, 3],
-  L1: [0.2, 0.4, 1.5], L2: [0.1, 0.3, 1.2], L3: [0.1, 0.2, 1], L4: [0.1, 0.2, 0.8], S: [1, 5, 25],
+  L1: [0.2, 0.4, 1.5], L2: [0.1, 0.3, 1.2], L3: [0.1, 0.2, 1], L4: [0.1, 0.2, 0.8], S: [1, 5, 25, 50],
 };
 const PRELOAD = [
   'sym_H1', 'sym_H2', 'sym_H3', 'sym_H4', 'sym_L1', 'sym_L2', 'sym_L3', 'sym_L4', 'sym_W', 'sym_F', 'sym_S', 'sym_Z',
-  'bee_up', 'bee_level', 'bee_down', 'bee_body_up', 'bee_body_level', 'bee_body_down', 'bee_belly', 'ooze_drip', 'fx_wax', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
+  'bee_up', 'bee_level', 'bee_down', 'bee_body_up', 'bee_body_level', 'bee_body_down', 'bee_belly', 'bee_jaw', 'bee_head', 'ooze_drip', 'fx_wax', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
   'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'card_day4', 'card_shield', 'card_bloom', 'card_breach',
 ];
 

@@ -251,7 +251,7 @@ export class UI {
     const PAYS = A.paytable;
     const item = s => {
       const p = PAYS[s];
-      const vals = p ? [3, 4, 5].map(k => `${k} × ${money(p[k - 3] * bet)}`).join('<br>') : '';
+      const vals = p ? p.map((v, i) => `${i + 3} × ${money(v * bet)}`).join('<br>') : '';
       return `<div class="payitem"><img src="${IMG(`sym_${s}`)}" alt=""><div><div class="pn">${SYMBOL_NAMES[s]}</div><div class="pv">${vals}</div></div></div>`;
     };
     const costRows = ['base', ...BUY_ORDER].map(m => `<tr><td>${MODE_NAMES[m]}</td><td>${A.costs[m]}x</td><td>${money(A.costs[m] * bet)}</td><td>${A.rtp}%</td><td>5,000x</td></tr>`).join('');
@@ -261,7 +261,7 @@ export class UI {
 <p>5 reels, 4 rows, 20 fixed lines. Wins ${P} left to right on adjacent reels, starting from the leftmost reel. Only the highest win on each line is counted; wins on different lines are added together. Values below are at the current ${betW} of ${money(bet)}.</p>
 <h3>${T.paytable}</h3>
 <div class="paygrid">${['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'].map(item).join('')}</div>
-<p>Emergency Broadcast is the Scatter: 3, 4 or 5 anywhere ${P === 'pay' ? 'pay' : 'win'} ${PAYS.S.map(v => `${v}x`).join(', ')} the total ${betW} and start Survive the Week.</p>
+<p>Emergency Broadcast is the Scatter: 3, 4, 5 or 6 anywhere ${P === 'pay' ? 'pay' : 'win'} ${PAYS.S.map(v => `${v}x`).join(', ')} the total ${betW} and start a bonus. The more Broadcasts, the better the bonus (see Bonus tiers). Reel 3 can show two Broadcasts at once, so 6 can land.</p>
 <h3>Beeswax Wild</h3>
 <img class="ruleimg" src="${IMG('sym_W')}" alt="">
 <p>Substitutes for every paying symbol (not the Emergency Broadcast, Blighted Bloom or Zombee Swarm). It has no win of its own. Each Wild carries a multiplier: x1, x2, x3 or x5 in the base game; x1, x2, x3, x5 or x10 in Survive the Week. On a winning line the multipliers of all its Wilds are added together.</p>
@@ -278,6 +278,13 @@ export class UI {
 <h3>Survive the Week</h3>
 <img class="ruleimg" src="${IMG('sym_Z')}" alt="">
 <p>3 or more Emergency Broadcasts start the bonus at Day 1. Each Day is 3 free spins, for up to 7 Days (21 free spins), at the ${betW} that started it.</p>
+<h3>Bonus tiers</h3>
+<table><tr><th>Broadcasts</th><th>Tier</th><th>Bonus</th></tr>
+<tr><td>3</td><td>Basic</td><td>Survive the Week</td></tr>
+<tr><td>4</td><td>Super</td><td>Beekeeper Bonus: Survive the Week with 1 Shield from the start</td></tr>
+<tr><td>5</td><td>Epic</td><td>Bloom Season: a Blighted Bloom on every free spin, with bigger Bloom values</td></tr>
+<tr><td>6</td><td>Hidden</td><td>Hive Queen: 2 Shields from the start and a Blighted Bloom on every free spin, with the biggest Bloom values</td></tr></table>
+<p>Every tier is still 7 Days with the same Day multipliers, Swarm meter, Knock at the Door and Rescue Helicopter.</p>
 <table><tr><th>Day</th>${DAY_MULTS.map((m, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>Multiplier</th>${DAY_MULTS.map(m => `<td>x${m}</td>`).join('')}</tr></table>
 <ul>
 <li><b>The swarm grows:</b> Zombee Swarms appear more often from Day 4 and again from Day 6.</li>
@@ -289,7 +296,7 @@ export class UI {
 <li>Survive the Week cannot be retriggered. Nothing carries over between rounds.</li>
 </ul>
 <h3>${T.buyTitle}</h3>
-<p>Every bonus mode is a single round that plays out completely. A confirmation showing its ${social ? 'amount' : 'cost'} appears first. Each bonus mode starts with 3 or more Emergency Broadcasts, whose Scatter win counts as normal.</p>
+<p>Every bonus mode is a single round that plays out completely. A confirmation showing its ${social ? 'amount' : 'cost'} appears first. Get Bonus and Day 4 Start show 3 Emergency Broadcasts, Beekeeper Bonus shows 4 and Bloom Season shows 5; their Scatter win counts as normal. Hive Queen can only be reached with 6 Broadcasts on a spin.</p>
 <table><tr><th>Mode</th><th>${social ? 'Play amount' : 'Cost'}</th><th>At ${money(bet)}</th><th>RTP</th><th>Max win</th></tr>${costRows}</table>
 <p>${BUY_ORDER.map(m => `<b>${MODE_NAMES[m]}:</b> ${MODE_BLURB[m]}`).join('<br>')}</p>
 <p>The maximum win is 5,000x the ${betW} in every mode. A round that reaches it ends at once.</p>

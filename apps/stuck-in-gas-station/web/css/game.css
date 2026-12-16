@@ -269,20 +269,21 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 #stage.port.inbonus .bee.roam { display: none; }
 .bee .tw, .bee .rig { position: absolute; inset: 0; }
 /* belly: its own layer behind the body, swinging from the waist (55.7% 46.7% of the frame) */
-.bee img.belly { transform-origin: 55.7% 46.7%; animation: beeBelly .95s ease-in-out infinite; }
+.bee .bellyw { position: absolute; inset: 0; transform-origin: 55.7% 46.7%; animation: beeBelly .95s ease-in-out infinite; }
+.bee .bellyw img.belly { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* ooze drip hanging from the jaw: a 5-frame strip stepped through */
-.bee .drip { position: absolute; left: 25.5%; top: 54%; width: 7%; height: 28%; background: url('../assets/img/ooze_drip.webp') 0 0 / 500% 100% no-repeat; animation: dripFrames .85s steps(5, end) infinite; }
+.bee .drip { position: absolute; left: 62%; top: 86.5%; width: 5.4%; height: 21%; background: url('../assets/img/ooze_drip.webp') 0 0 / 500% 100% no-repeat; animation: dripFrames .85s steps(5, end) infinite; clip-path: polygon(45% 0, 100% 0, 100% 100%, 0 100%, 0 24%); }
 .bee .rig { transform-origin: 52% 50%; animation: beeBody 1.37s ease-in-out infinite; }
 .bee .tw.twitch { animation: beeTwitch .32s steps(1, end); }
-.bee .mouthglow { position: absolute; left: 12%; top: 38%; width: 30%; height: 30%; border-radius: 50%; background: radial-gradient(circle, rgba(200, 255, 90, .85) 0%, rgba(166, 255, 58, .45) 35%, rgba(166, 255, 58, 0) 70%); mix-blend-mode: screen; animation: mouthGlow .9s ease-in-out infinite; }
 .ooze { position: absolute; z-index: 6; pointer-events: none; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 35% 30%, #eaffb0 0 18%, #a6ff3a 40%, #4f9a12 100%); box-shadow: 0 0 0 1.5px #0b0612, 0 0 8px rgba(166, 255, 58, .7); will-change: transform, opacity; }
 @keyframes beeBody { 0% { transform: rotate(-4deg) translate(0, 0); } 30% { transform: rotate(3deg) translate(1%, -2.5%); } 55% { transform: rotate(5deg) translate(-.5%, 1%); } 80% { transform: rotate(-2deg) translate(-1%, -1.5%); } 100% { transform: rotate(-4deg) translate(0, 0); } }
+/* jaw: hinged at Jessica's ring tab (39.97% 42.29% of the frame); open as drawn, snaps shut twice, hangs open */
+.bee img.jaw { transform-origin: 39.97% 42.29%; animation: beeChomp 2.3s ease-in-out infinite; }
+@keyframes beeChomp { 0%, 34% { transform: rotate(0); } 40% { transform: rotate(-12deg); } 46% { transform: rotate(-11deg); } 52% { transform: rotate(-3deg); } 57% { transform: rotate(-12deg); } 66% { transform: rotate(-11.5deg); } 80%, 100% { transform: rotate(0); } }
 @keyframes beeBelly { 0%, 100% { transform: rotate(-6deg) scale(1, 1); } 40% { transform: rotate(8deg) scale(1.03, 1.06); } 70% { transform: rotate(2deg) scale(1.01, 1.02); } }
 @keyframes dripFrames { from { background-position: 0% 0; } to { background-position: 125% 0; } }
 @keyframes beeTwitch { 0% { transform: rotate(9deg) translate(3%, -2%); } 25% { transform: rotate(-11deg) translate(-3%, 2%); } 50% { transform: rotate(6deg) translate(2%, -1%) scale(1.04); } 75% { transform: rotate(-3deg) translate(-1%, 0); } 100% { transform: none; } }
-@keyframes mouthGlow { 0%, 100% { opacity: .35; transform: scale(.8); } 45% { opacity: 1; transform: scale(1.15); } 70% { opacity: .6; transform: scale(.95); } }
-@media (prefers-reduced-motion: reduce) { .bee .rig, .bee img.belly, .bee .drip, .bee .tw.twitch, .bee .mouthglow { animation: none; } }
-.dawn { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 170, 80, .55), rgba(255, 220, 160, 0) 70%); mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) { .bee .rig, .bee .bellyw, .bee .drip, .bee .tw.twitch, .dawn { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 170, 80, .55), rgba(255, 220, 160, 0) 70%); mix-blend-mode: screen; }
 .cracks { position: absolute; inset: 0; background-image: url('../assets/img/fx_glass.webp'); background-size: cover; background-position: center; mix-blend-mode: screen; }
 
 /* knock scene */
@@ -309,3 +310,30 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 #loader .lmsg { margin-top: 3vmin; font-size: 3.4vmin; color: var(--paper); max-width: 80vw; }
 #loader.ready .lgo { display: block; } #loader.ready .lbar { display: none; }
 #loader .lnote { position: absolute; bottom: 3vmin; font-size: 2.4vmin; color: #8a7a9c; font-family: system-ui, sans-serif; letter-spacing: 0; }
+
+/* Scatter tier reveal: a ladder of 4 rungs (3 Basic, 4 Super, 5 Epic, 6 Hidden), lit one per Broadcast */
+.tierreveal { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: radial-gradient(ellipse at center, rgba(11, 6, 18, .78) 0%, rgba(11, 6, 18, .35) 60%, rgba(11, 6, 18, 0) 80%); pointer-events: none; }
+.tierreveal .ladder { display: flex; gap: 18px; }
+.tierreveal .rung { width: 170px; padding: 14px 0 10px; border-radius: 18px; text-align: center; background: rgba(30, 20, 40, .85); border: 4px solid #3a2a48; color: #6d5b7c; font-family: var(--display, inherit); transition: transform .2s, background .2s, border-color .2s, color .2s; }
+.tierreveal .rung b { display: block; font-size: 64px; line-height: 1; }
+.tierreveal .rung span { display: block; font-size: 26px; letter-spacing: 2px; margin-top: 4px; }
+.tierreveal .rung.lit { transform: translateY(-10px) scale(1.06); color: #0b0612; }
+.tierreveal .rung[data-n="3"].lit { background: var(--toxic, #a6ff3a); border-color: #0b0612; }
+.tierreveal .rung[data-n="4"].lit { background: var(--gold, #ffc93a); border-color: #0b0612; }
+.tierreveal .rung[data-n="5"].lit { background: #c060ff; border-color: #0b0612; }
+.tierreveal .rung[data-n="6"] { border-style: dashed; }
+.tierreveal .rung[data-n="6"].lit { background: linear-gradient(135deg, #ffd23a, #ff4f9a, #8a5cff, #3affd2); border-style: solid; border-color: #fff; box-shadow: 0 0 40px #ffd23a, 0 0 80px #ff4f9a; animation: hiddenGlow .6s ease-in-out infinite alternate; }
+.tierreveal .tiertitle { font-size: 120px; opacity: 0; transform: scale(.4); }
+.tierreveal .tiertitle.show { animation: tierPop .45s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+.tierreveal .tiertitle small { display: block; font-size: 40px; }
+.tierreveal.t-basic .tiertitle { color: var(--toxic, #a6ff3a); }
+.tierreveal.t-super .tiertitle { color: var(--gold, #ffc93a); }
+.tierreveal.t-epic .tiertitle { color: #d58cff; }
+.tierreveal.t-hidden .tiertitle { background: linear-gradient(90deg, #ffd23a, #ff4f9a, #8a5cff, #3affd2, #ffd23a); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: tierPop .45s cubic-bezier(.3, 1.5, .5, 1) forwards, hiddenShift 1.2s linear infinite; }
+.port .tierreveal .rung { width: 220px; } .port .tierreveal .ladder { flex-wrap: wrap; justify-content: center; max-width: 960px; }
+.port .tierreveal .tiertitle { font-size: 104px; text-align: center; }
+.banner.queen .bannerimg { filter: hue-rotate(-60deg) saturate(1.5) brightness(1.1); }
+.banner.queen .bannertext { color: #ffd23a; }
+@keyframes tierPop { from { opacity: 0; transform: scale(.4) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes hiddenGlow { from { box-shadow: 0 0 30px #ffd23a, 0 0 60px #ff4f9a; } to { box-shadow: 0 0 60px #3affd2, 0 0 110px #8a5cff; } }
+@keyframes hiddenShift { from { background-position: 0% 0; } to { background-position: 300% 0; } }

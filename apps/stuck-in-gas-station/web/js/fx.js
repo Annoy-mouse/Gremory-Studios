@@ -86,14 +86,16 @@ export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig 
   const wrap = h('div', `bee ${cls}`);
   wrap.style.width = `${size}px`; wrap.style.height = `${size * 0.957}px`;
   // rig: the mascot is built from Jessica's separate parts (Dec 16): the belly on its own layer behind
-  // the body, swinging from the waist, and the wing-flap frames drawn without a belly. A pulsing glow sits
-  // at the mouth and an ooze drip hangs from the jaw. All layers share the wing frames' canvas, so they line up.
+  // the body, swinging from the waist, the wing-flap frames drawn without a belly or jaw, the jaw that
+  // snaps shut, and an ooze drip hanging from the stinger. All layers share the wing frames' canvas, so they line up.
   let host = wrap;
   if (rig) {
     const tw = h('div', 'tw'), body = h('div', 'rig');
     tw.appendChild(body); wrap.appendChild(tw); host = body;
+    // the belly swings on its own wrapper, and the stinger's ooze drip rides on it, so the drop stays on the tip
+    const bw = h('div', 'bellyw');
     const belly = h('img', 'belly'); belly.src = IMG('bee_belly'); belly.alt = ''; belly.draggable = false;
-    host.appendChild(belly);
+    bw.appendChild(h('div', 'drip')); bw.appendChild(belly); host.appendChild(bw); // drip behind, so the stinger covers its top
   }
   const names = rig ? ['bee_body_up', 'bee_body_level', 'bee_body_down'] : FRAMES.slice(0, 3);
   const imgs = names.map((f, i) => {
@@ -102,8 +104,11 @@ export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig 
     host.appendChild(im); return im;
   });
   if (rig) {
-    host.appendChild(h('div', 'mouthglow'));
-    host.appendChild(h('div', 'drip'));
+    // Jessica's open jaw (Dec 16) on its own layer, hinged at her ring tab, snapping shut now and then;
+    // the head is drawn again on top so the jaw's top tucks into the skull
+    for (const n of ['jaw', 'head']) {
+      const im = h('img', n); im.src = IMG(`bee_${n}`); im.alt = ''; im.draggable = false; host.appendChild(im);
+    }
   }
   if (flip) wrap.style.transform = 'scaleX(-1)';
   let i = 0;
@@ -163,8 +168,21 @@ export function roamingBee(parent, zone) {
   const z0 = zone();
   const b = bee(parent, { size: z0.size, fps: 16, cls: 'roam', rig: true });
   const tw = b.querySelector('.tw');
-  // each time the jaw drip lets go (end of its 5 frames), the drop falls on through the stage
-  b.querySelector('.drip').addEventListener('animationiteration', () => drip(0.29, 0.79, true));
+  // each time the stinger drip lets go (end of its 5 frames), the drop falls on through the stage,
+  // from the tip as the swinging belly holds it right now
+  const bw = b.querySelector('.bellyw');
+  const STING = [0.647, 1.04];
+  const sting = () => {
+    let [fx, fy] = STING;
+    const m = bw && getComputedStyle(bw).transform;
+    if (m && m !== 'none' && window.DOMMatrix) {
+      const M = new DOMMatrix(m), ox = 0.557, oy = 0.467 * 0.957; // transform-origin, in units of the width
+      const p = M.transformPoint({ x: fx - ox, y: fy * 0.957 - oy });
+      fx = p.x + ox; fy = (p.y + oy) / 0.957;
+    }
+    return [fx, fy];
+  };
+  b.querySelector('.drip').addEventListener('animationiteration', () => drip(...sting(), true));
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x = (z0.x0 + z0.x1) / 2, y = (z0.y0 + z0.y1) / 2, vx = 0, vy = 0, tx = x, ty = y, face = -1, size = z0.size;
   let last = performance.now(), nextPick = 0, t = 0, nextTwitch = rand(1.5, 4), nextDrip = 0.6, tilt = 0, bob = 0;
@@ -192,12 +210,13 @@ export function roamingBee(parent, zone) {
       tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch');
       nextTwitch = t + rand(1.8, 5);
     }
-    if (!still && t > nextDrip) { drip(); nextDrip = t + rand(0.5, 1.3); }
+    // small specks: mostly off the stinger, now and then a little drool from the jaw
+    if (!still && t > nextDrip) { if (Math.random() < 0.75) drip(...sting()); else drip(); nextDrip = t + rand(0.6, 1.5); }
     b.style.left = `${x - size / 2}px`; b.style.top = `${y + bob - size * 0.48}px`;
     b.style.transform = `rotate(${tilt}deg) scaleX(${face > 0 ? -1 : 1})`;
     requestAnimationFrame(step);
   };
-  // green ooze falling from the jaws: placed in the stage, at the mouth as the bee is drawn right now
+  // green ooze falling from the bee: placed in the stage, at a point on the bee as it is drawn right now (default: the jaw)
   const drip = (fx = 0.27, fy = 0.56, big = false) => {
     if (!b.offsetParent && b.isConnected && getComputedStyle(b).display === 'none') return;
     // fx, fy: where on the frame (share of width and height; the art faces left). Small specks by default.

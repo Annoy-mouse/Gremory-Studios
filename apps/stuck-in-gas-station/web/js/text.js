@@ -34,10 +34,10 @@ export const MODE_NAMES = {
   bloom: 'Bloom Season', breach: 'Swarm Spin',
 };
 export const MODE_BLURB = {
-  bonus: 'Survive the Week from Day 1.',
+  bonus: 'The Basic bonus: Survive the Week from Day 1.',
   day4: 'Start on Day 4 at x4, Knock at the Door first. Up to 4 Days.',
-  shield: 'A beekeeper on watch: one Shield from the start.',
-  bloom: 'A Blighted Bloom on every free spin, bigger Bloom values.',
+  shield: 'The Super bonus (4 Broadcasts): a beekeeper on watch, one Shield from the start.',
+  bloom: 'The Epic bonus (5 Broadcasts): a Blighted Bloom on every free spin, bigger Bloom values.',
   breach: 'One spin with a guaranteed Swarm Breach of 4 to 7 Wilds.',
 };
 export const SYMBOL_NAMES = {
