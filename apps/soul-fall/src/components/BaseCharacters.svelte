@@ -33,7 +33,8 @@
 	import { MainContainer } from 'components-layout';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
-	import { Container, Graphics } from 'pixi-svelte';
+	import { BaseSprite, Container } from 'pixi-svelte';
+	import { softGlow } from '../game/softGlow';
 
 	import { getContext } from '../game/context';
 	import { stateXstateDerived } from '../game/stateXstate';
@@ -248,13 +249,14 @@
 			{@const st = staged(who)}
 			{#if st.f > 0.01}
 				<Container x={st.x} y={st.y - st.height * 0.5} alpha={fade.current * st.f * pulse}>
-					<Graphics
+					<BaseSprite
+						texture={softGlow()}
+						anchor={0.5}
+						width={st.height * 0.84}
+						height={st.height * 0.84}
+						tint={GLOW[who]}
+						alpha={0.42}
 						blendMode="add"
-						draw={(g) => {
-							g.clear();
-							const r = st.height * 0.42;
-							for (let i = 6; i >= 1; i--) g.circle(0, 0, (r * i) / 6).fill({ color: GLOW[who], alpha: 0.07 });
-						}}
 					/>
 				</Container>
 			{/if}

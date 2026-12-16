@@ -6,7 +6,8 @@
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut, cubicOut } from 'svelte/easing';
-	import { Circle, Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import { BaseSprite, Circle, Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import { softGlow } from '../game/softGlow';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -160,9 +161,6 @@
 	const drawHole = (g: any) => {
 		const R = D * 0.78; // outer reach of the light
 		const core = D * 0.4;
-		// the dim halo of bent light
-		for (let i = 0; i < 5; i++)
-			g.circle(0, 0, R * (1 - i * 0.12)).fill({ color: 0x7a3cff, alpha: 0.09 });
 		// streaks spiralling inward: each arc turns, and sits closer in the further round it is
 		const STREAKS = 9;
 		for (let i = 0; i < STREAKS; i++) {
@@ -247,6 +245,8 @@
 	alpha={Math.min(1, (1 - glide.current) * 2.5)}
 >
 	{#if isHole}
+		<!-- the dim halo of bent light -->
+		<BaseSprite texture={softGlow()} anchor={0.5} width={D * 1.9} height={D * 1.9} tint={0x7a3cff} alpha={0.55} />
 		<Graphics draw={drawHole} />
 	{:else if hasArt}
 		<Sprite

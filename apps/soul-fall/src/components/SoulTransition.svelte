@@ -14,7 +14,8 @@
 	// finish play it short.
 	import { Tween } from 'svelte/motion';
 	import { cubicIn, cubicOut } from 'svelte/easing';
-	import { Graphics } from 'pixi-svelte';
+	import { BaseSprite, Graphics } from 'pixi-svelte';
+	import { softGlow } from '../game/softGlow';
 	import { stateBet } from 'state-shared';
 
 	import { getContext } from '../game/context';
@@ -60,16 +61,28 @@
 		draw={(g) => {
 			const { width, height } = canvas;
 			g.rect(0, 0, width, height).fill({ color: 0x07050d, alpha: Math.min(1, dark.current) });
-			// the light: rings of soft colour, widest and faintest first, around a bright core
-			const cx = width / 2;
-			const cy = height / 2;
-			const R = Math.max(width, height) * 0.55 * bloom.current;
-			const RINGS = 16;
-			for (let i = 0; i < RINGS; i++) {
-				const k = 1 - i / RINGS;
-				g.circle(cx, cy, R * k).fill({ color: LIGHT[tone], alpha: 0.05 * Math.min(1, bloom.current) });
-			}
-			g.circle(cx, cy, R * 0.08).fill({ color: 0xffffff, alpha: 0.5 * Math.min(1, bloom.current) });
 		}}
+	/>
+	<!-- the light: one smooth glow of the feature's colour, with a white-hot core -->
+	<BaseSprite
+		texture={softGlow()}
+		anchor={0.5}
+		x={canvas.width / 2}
+		y={canvas.height / 2}
+		width={Math.max(canvas.width, canvas.height) * 1.1 * bloom.current}
+		height={Math.max(canvas.width, canvas.height) * 1.1 * bloom.current}
+		tint={LIGHT[tone]}
+		alpha={0.75 * Math.min(1, bloom.current)}
+		blendMode="add"
+	/>
+	<BaseSprite
+		texture={softGlow()}
+		anchor={0.5}
+		x={canvas.width / 2}
+		y={canvas.height / 2}
+		width={Math.max(canvas.width, canvas.height) * 0.3 * bloom.current}
+		height={Math.max(canvas.width, canvas.height) * 0.3 * bloom.current}
+		alpha={0.8 * Math.min(1, bloom.current)}
+		blendMode="add"
 	/>
 {/if}
