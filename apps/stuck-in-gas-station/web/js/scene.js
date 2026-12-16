@@ -23,7 +23,8 @@ const FX = {
 const EXTRAS = {
   land: [['ex_lightning', 'bg_day4', 88, 0, 150], ['ex_smoke', 'bg_beekeeper', 86, 66, 130], ['ex_flowers', 'bg_bloom', 85, 71, 124],
     ['ex_glassbee', 'bg_laststand', 85, 24, 190], ['ex_queen', 'bg_queen', 85, 30, 150]],
-  port: [['ex_lightning', 'bg_day4', 22, 0, 140], ['ex_smoke', 'bg_beekeeper', 86, 60.4, 128], ['ex_flowers', 'bg_bloom', 9, 60.6, 118],
+  // Day 4 tall: the strike's trunk sits on the top of the right-hand painted bolt (80% across, 7% down, Dec 16 redraw)
+  port: [['ex_lightning', 'bg_day4', 73.2, 6.8, 170], ['ex_smoke', 'bg_beekeeper', 86, 60.4, 128], ['ex_flowers', 'bg_bloom', 9, 60.6, 118],
     ['ex_glassbee', 'bg_laststand', 76, 4.5, 190], ['ex_queen', 'bg_queen', 13, 7, 120]],
 };
 function spr(key, width, cls = '') {
