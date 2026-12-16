@@ -17,7 +17,8 @@ const WIN_STEPS = [
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'maxwin', 'breach'];
-const BUY_CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_laststand', breach: 'card_breach' };
+// Buy tiles show the background each feature plays on (tile_<mode>_land|port, art/tools/make_tiles.py);
+// the card art (card_*) still backs the bonus button and the feature banners in play.js.
 
 // One background per bonus: <name>_land (1920x1080) and <name>_port (1080x1920) in assets/img. A layout uses a
 // bonus's own picture once that file is listed in BG_READY, otherwise the shared bg_bonus.
@@ -274,7 +275,7 @@ export class UI {
       const price = A.bet * cost;
       const afford = A.balance + 1e-9 >= price;
       return `<button class="buycard m-${m}" data-mode="${m}" ${afford ? '' : 'disabled'}>
-        <img src="${IMG(BUY_CARD[m])}" alt="">
+        <img class="tl" src="${IMG(`tile_${m}_land`)}" alt=""><img class="tp" src="${IMG(`tile_${m}_port`)}" alt="">
         <div class="bn ink">${MODE_NAMES[m]}</div>
         <div class="bb">${MODE_BLURB[m]}</div>
         <div class="bp">${money(price)}</div>
@@ -287,7 +288,7 @@ export class UI {
   confirmBuy(mode) {
     const A = this.app;
     const price = money(A.bet * A.costs[mode]);
-    const d = this.open(`<img class="m-${mode}" src="${IMG(BUY_CARD[mode])}" alt=""><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.confirm(MODE_NAMES[mode], price)}</p>
+    const d = this.open(`<img class="m-${mode} tl" src="${IMG(`tile_${mode}_land`)}" alt=""><img class="m-${mode} tp" src="${IMG(`tile_${mode}_port`)}" alt=""><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.confirm(MODE_NAMES[mode], price)}</p>
       <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes}</button></div>`, 'confirm');
     d.querySelector('#cNo').onclick = () => { sfx.click(); this.openBuy(); };
     d.querySelector('#cYes').onclick = () => { sfx.click(); this.close(); A.play(mode); };
