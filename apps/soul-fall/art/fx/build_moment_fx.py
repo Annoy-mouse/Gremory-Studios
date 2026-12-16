@@ -5,7 +5,7 @@ Sources: art/fx/source/*.jpg (Gemini, on flat #00FF00). Run from apps/soul-fall:
 
 The green is unmixed, not just cut: each pixel is treated as the art over the key colour, so the soft
 edges of glows and mist keep their own colour (white mist stays white, not green-grey) and fade out.
-Writes src/assets/momentfx/<name>.webp and src/assets/buycards/<card>.png (card_<card> sources).
+Writes src/assets/momentfx/<name>.webp and src/assets/buycards/<card>.webp (card_<card> sources).
 """
 import os
 
@@ -87,8 +87,8 @@ def main():
         im = unmix(Image.open(os.path.join(SRC, name + ".jpg")), fiery=name in FIERY)
         if where == "card":                                       # trim to the card itself
             im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
-            path = os.path.join(APP, "src", "assets", "buycards", name[len("card_"):] + ".png")
-            fit(im, size).save(path, optimize=True)
+            path = os.path.join(APP, "src", "assets", "buycards", name[len("card_"):] + ".webp")
+            fit(im, size).save(path, quality=90, alpha_quality=100, method=6)
         else:
             path = os.path.join(FX, name + ".webp")
             fit(im, size).save(path, quality=90, method=6)

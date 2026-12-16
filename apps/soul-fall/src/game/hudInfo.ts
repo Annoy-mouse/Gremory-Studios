@@ -248,7 +248,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 // (art/buy_cards/make_buy_cards.py): the Scatters that start the feature, its title and one short line
 // (sources in art/buy_cards). Shown in the Gremory HUD's bonus panel. The same pictures are the faces
 // Soul's Choice turns over to (FeatureOverlay.svelte).
-const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.png`, import.meta.url).href;
+const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.webp`, import.meta.url).href;
 // group + step: the Enhancers and the Soul's Choice tiers each share one card with a level slider
 // (PanelBonus.svelte), the way other games show a boost ladder (Jessica, 2026-12-14)
 const enhancer = (step: string) => ({ icon: buyCard('enhancer'), group: 'enhancer', groupTitle: 'ENHANCER', step });

@@ -82,7 +82,7 @@ def card(name):
     c.paste(picture(name), (WX0, WY0)); c.alpha_composite(FRAME); return c
 
 for name, file in BUY.items():
-    im = card(name); im.thumbnail((419, 654), Image.LANCZOS); im.save(A(f'src/assets/buycards/{file}.png'), optimize=True)
+    im = card(name); im.thumbnail((419, 654), Image.LANCZOS); im.save(A(f'src/assets/buycards/{file}.webp'), quality=90, alpha_quality=100, method=6)
 for name in CHOICE:
     im = card(name); im.thumbnail((640, 998), Image.LANCZOS); im.save(A(f'src/assets/soulchoice/front_{name}.png'), optimize=True)
 print('cards built')
