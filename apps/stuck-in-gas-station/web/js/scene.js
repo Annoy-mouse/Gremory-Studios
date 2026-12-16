@@ -1,96 +1,138 @@
-// Background movement layered over the flat painted backgrounds: flickering lights, the gas station sign,
-// glowing ooze, drifting clouds and dust, zombees in the distance; in the bonus, glowing windows, a flickering
-// lantern and a swinging bulb. Positions are percentages of the stage, matched to each painting.
-import { h } from './util.js';
+// Background movement layered over the painted backgrounds, kept small and slow so it never pulls the eye
+// from the reels. Base: drifting clouds, zombees in the distance, the neon bee on the gas station sign, a
+// flickering shop light under the canopy with moths, a swinging OPEN sign, a tumbleweed now and then, glowing
+// ooze and pollen. Bonus: a breathing hive, honey drips, a flickering light, the swinging bulb, moths by the
+// lantern. Sprites are Jessica's Set 2 art (assets/img/fx/, keyed by art/tools/key_polish.py).
+// Positions are percentages of the stage, matched to each painting. Anything matched to the default bonus
+// painting carries .tied and hides when a bonus uses its own background (see ui.setBonusBg).
+import { h, IMG } from './util.js';
 
-// [x%, y%, size px, colour, kind]  kind: 'flick' (fluorescent), 'pulse' (slow glow), 'fire' (lantern)
+// Sprite strips: [file, frames, cell width, cell height]
+const FX = {
+  cloud1: ['cloud1', 1, 420, 224], cloud2: ['cloud2', 1, 420, 219], cloud3: ['cloud3', 1, 420, 216],
+  dbee: ['distant_bee', 3, 96, 94], neon: ['neon_bee', 2, 340, 312], fluoro: ['fluoro', 2, 336, 360],
+  moth1: ['moth1', 2, 90, 67], moth2: ['moth2', 2, 90, 64], weed: ['tumbleweed', 1, 180, 173],
+  sign: ['swing_sign', 1, 480, 520], drip: ['honey_drip', 4, 91, 220], hive: ['hive_breathe', 2, 262, 420],
+  pollen: ['pollen', 8, 38, 40],
+};
+function spr(key, width, cls = '') {
+  const [file, frames, cw, ch] = FX[key];
+  const el = h('div', `spr ${cls}`);
+  el.style.backgroundImage = `url(${IMG('fx/' + file)})`;
+  el.style.backgroundSize = `${frames * 100}% 100%`;
+  el.style.width = `${width}px`; el.style.height = `${Math.round(width * ch / cw)}px`;
+  return el;
+}
+const frame = (el, i, n) => { el.style.backgroundPosition = `${n > 1 ? (i / (n - 1)) * 100 : 0}% 0`; };
+
+// [x%, y%, size px, colour, kind]  kind: 'pulse' (slow glow), 'fire' (lantern), 'flick' (fluorescent)
 const SETS = {
   base: {
     land: {
-      glows: [[14, 3.5, 170, '255,240,200', 'flick'], [10.2, 18, 150, '255,240,200', 'flick'], [26.7, 18.3, 150, '255,240,200', 'flick'],
-        [21.9, 72, 260, '166,255,58', 'pulse'], [75, 69, 240, '166,255,58', 'pulse'], [17.5, 93.5, 300, '166,255,58', 'pulse'], [79.5, 91, 300, '166,255,58', 'pulse']],
-      sign: [75.3, 15.6, 9.6],
-      sky: [0, 42],
+      glows: [[21.9, 72, 260, '166,255,58', 'pulse'], [75, 69, 240, '166,255,58', 'pulse'], [17.5, 93.5, 300, '166,255,58', 'pulse'], [79.5, 91, 300, '166,255,58', 'pulse']],
+      sky: [0, 30], neon: [75.6, 15.4, 104], fluoro: [17.5, 17.2, 118], sign: [7.2, 18.2, 104, 'OPEN'],
+      weed: 67, moths: [[17.5, 30], [17.5, 30]],
     },
     port: {
-      glows: [[16, 25.5, 130, '255,240,200', 'flick'], [28, 28.4, 120, '255,240,200', 'flick'], [7, 33.5, 110, '255,240,200', 'flick'],
-        [26.4, 62.5, 260, '166,255,58', 'pulse'], [76.4, 61, 220, '166,255,58', 'pulse'], [15.3, 93.8, 320, '166,255,58', 'pulse'], [84.7, 90.6, 300, '166,255,58', 'pulse']],
-      sign: [73.6, 30.4, 15.4],
-      sky: [0, 36],
+      glows: [[15.3, 93.8, 320, '166,255,58', 'pulse'], [84.7, 90.6, 300, '166,255,58', 'pulse'], [26.4, 62.5, 220, '166,255,58', 'pulse']],
+      sky: [0, 15], weed: 64, moths: [],
     },
   },
   bonus: {
     land: {
       glows: [[6, 42, 420, '166,255,58', 'pulse'], [17.5, 48, 300, '166,255,58', 'pulse'], [25.5, 44, 260, '166,255,58', 'pulse'], [90, 37, 340, '166,255,58', 'pulse'],
         [94.6, 72.5, 260, '255,170,60', 'fire']],
-      bulb: [82, 18],
-      sky: null,
+      bulb: [80, 18], hive: [91.5, 0, 176], fluoro: [13, 0.5, 156],
+      drips: [[22, 7.5, 52], [6, 3.5, 58], [76.5, 6.5, 54], [98.5, 4, 46]],
+      moths: [[94.6, 66], [13, 16]],
     },
     port: {
       glows: [[5.5, 51.5, 360, '166,255,58', 'pulse'], [16.7, 47, 260, '166,255,58', 'pulse'], [96, 42, 300, '166,255,58', 'pulse'], [91.7, 78, 240, '255,170,60', 'fire']],
-      bulb: [84, 8],
-      sky: null,
+      bulb: [64, 8], hive: [86, 0, 160], fluoro: [22, 0.3, 160],
+      drips: [[40, 7, 50], [6, 4, 56], [72, 6.5, 46]],
+      moths: [[91.7, 74], [22, 9]],
     },
   },
 };
 
 const rnd = (a, b) => a + Math.random() * (b - a);
-const pct = (el, x, y) => { el.style.left = `${x}%`; el.style.top = `${y}%`; };
+const at = (el, x, y) => { el.style.left = `${x}%`; el.style.top = `${y}%`; return el; };
 
 function buildSet(kind, orient, S) {
   const set = h('div', `scset ${orient}`);
+  const add = (el, tied = true) => { if (tied) el.classList.add('tied'); set.appendChild(el); return el; };
   if (S.sky) {
-    for (let i = 0; i < 3; i++) {
-      const c = h('div', 'cloud');
-      c.style.top = `${S.sky[0] + rnd(2, S.sky[1] - 12)}%`;
-      c.style.animationDuration = `${rnd(70, 110)}s`;
-      c.style.animationDelay = `${-rnd(0, 100)}s`;
-      c.style.width = `${rnd(26, 40)}%`;
-      set.appendChild(c);
-    }
-    for (let i = 0; i < 4; i++) {
-      const b = h('div', 'dbee'); const inner = h('i');
-      b.appendChild(inner);
-      b.style.top = `${S.sky[0] + rnd(4, S.sky[1] - 6)}%`;
-      b.style.animationDuration = `${rnd(16, 28)}s`;
-      b.style.animationDelay = `${-rnd(0, 28)}s`;
-      if (i % 2) b.classList.add('rev');
-      inner.style.animationDuration = `${rnd(1.4, 2.6)}s`;
-      b.style.setProperty('--s', rnd(0.6, 1.1).toFixed(2));
-      set.appendChild(b);
+    ['cloud1', 'cloud2', 'cloud3'].forEach((k, i) => {
+      const c = add(spr(k, Math.round(rnd(orient === 'land' ? 240 : 300, orient === 'land' ? 340 : 420)), 'cloud'));
+      c.style.top = `${S.sky[0] + rnd(0, S.sky[1] - 10)}%`;
+      c.style.animationDuration = `${rnd(110, 160)}s`; c.style.animationDelay = `${-rnd(0, 150) - i * 40}s`;
+    });
+    for (let i = 0; i < 3; i++) {   // zombees crossing far away, 3 wing frames
+      const lane = add(h('div', 'dbee' + (i % 2 ? ' rev' : '')));
+      lane.style.top = `${S.sky[0] + rnd(3, S.sky[1] - 4)}%`;
+      lane.style.animationDuration = `${rnd(22, 34)}s`; lane.style.animationDelay = `${-rnd(0, 34)}s`;
+      const b = spr('dbee', Math.round(rnd(26, 40)), 'flap3');
+      b.style.animationDuration = `${rnd(0.16, 0.24).toFixed(2)}s, ${rnd(1.6, 2.6).toFixed(1)}s`;
+      lane.appendChild(b);
     }
   }
-  S.glows.forEach(([x, y, size, col, k], i) => {
-    const g = h('div', `glowspot ${k}`);
-    pct(g, x, y);
+  S.glows.forEach(([x, y, size, col, k]) => {
+    const g = add(at(h('div', `glowspot ${k}`), x, y));
     g.style.width = g.style.height = `${size}px`;
     g.style.background = `radial-gradient(circle, rgba(${col},.55), rgba(${col},.18) 40%, rgba(${col},0) 70%)`;
     g.style.animationDelay = `${-rnd(0, 6)}s`;
-    if (k === 'flick') g.style.animationDuration = `${rnd(4, 9)}s`;
-    set.appendChild(g);
   });
-  if (S.sign) {
-    const [x, y, w] = S.sign;
-    const s = h('div', 'neonsign');
-    pct(s, x, y); s.style.width = `${w}%`;
-    s.innerHTML = '<span class="n1">G</span><span class="n2">A</span><span class="n3">S</span><small>OPEN 24H</small>';
-    set.appendChild(s);
+  if (S.neon) {   // the neon bee on the blank gas station sign: tubes from the art, glow in CSS
+    const [x, y, w] = S.neon;
+    add(at(spr('neon', w, 'neon'), x, y));
   }
+  if (S.fluoro) {   // hanging shop light, flickers between its lit and dead frames; the light cone is CSS
+    const [x, y, w] = S.fluoro;
+    const f = add(at(h('div', 'fluoro'), x, y));
+    f.appendChild(h('i', 'fcone'));
+    f.appendChild(spr('fluoro', w, 'ftube'));
+    f.style.animationDelay = f.firstChild.style.animationDelay = f.lastChild.style.animationDelay = `${-rnd(0, 9).toFixed(1)}s`;
+  }
+  if (S.sign) {   // swinging sign, pivots at the chain tops
+    const [x, y, w, txt] = S.sign;
+    const s = add(at(spr('sign', w, 'swing'), x, y));
+    s.innerHTML = `<b>${txt}</b>`;
+  }
+  if (S.hive) {   // the hive breathes: two frames, slow
+    const [x, y, w] = S.hive;
+    add(at(spr('hive', w, 'hive'), x, y));
+  }
+  (S.drips || []).forEach(([x, y, w], i) => {
+    const d = add(at(spr('drip', w, 'drip4'), x, y));
+    d.style.animationDuration = `${rnd(3.2, 4.6).toFixed(1)}s`; d.style.animationDelay = `${-i * 1.3}s`;
+  });
   if (S.bulb) {
     const [x, len] = S.bulb;
-    const b = h('div', 'bulb');
+    const b = add(h('div', 'bulb'));
     b.style.left = `${x}%`; b.style.height = `${len}%`;
     b.innerHTML = '<i class="cord"></i><i class="lamp"></i><i class="cone"></i>';
-    set.appendChild(b);
   }
-  const motes = kind === 'bonus' ? 22 : 16;
-  for (let i = 0; i < motes; i++) {
-    const m = h('div', `mote${kind === 'base' && Math.random() < 0.5 ? ' spore' : ''}`);
-    pct(m, rnd(0, 100), rnd(5, 95));
-    m.style.animationDuration = `${rnd(9, 18)}s`;
-    m.style.animationDelay = `${-rnd(0, 18)}s`;
+  (S.moths || []).forEach(([x, y], i) => {   // a moth circling each light
+    const orbit = add(at(h('div', 'mothorbit'), x, y));
+    orbit.style.animationDuration = `${rnd(5, 8).toFixed(1)}s`; orbit.style.animationDelay = `${-rnd(0, 8).toFixed(1)}s`;
+    if (i % 2) orbit.style.animationDirection = 'reverse';
+    const m = spr(i % 2 ? 'moth2' : 'moth1', 30, 'flap2');
+    orbit.appendChild(m);
+  });
+  if (S.weed != null) {   // a tumbleweed rolls across the lot every so often
+    const lane = add(h('div', 'weedlane'), false);
+    lane.style.top = `${S.weed}%`;
+    lane.style.animationDelay = `${-rnd(0, 30).toFixed(0)}s`;
+    lane.appendChild(spr('weed', orient === 'land' ? 74 : 92, 'weed'));
+  }
+  const motes = kind === 'bonus' ? 20 : 14;
+  for (let i = 0; i < motes; i++) {   // drifting pollen specks (Set 2 sheet) and glowing spores
+    const pollen = Math.random() < 0.6;
+    const m = add(at(pollen ? spr('pollen', Math.round(rnd(9, 15)), 'mote') : h('div', 'mote spore'), rnd(0, 100), rnd(5, 95)), false);
+    if (pollen) frame(m, Math.floor(rnd(0, 8)), 8);
+    m.style.animationDuration = `${rnd(10, 20).toFixed(1)}s`;
+    m.style.animationDelay = `${-rnd(0, 20).toFixed(1)}s`;
     m.style.setProperty('--dx', `${rnd(-60, 60).toFixed(0)}px`);
-    set.appendChild(m);
   }
   return set;
 }
@@ -98,7 +140,7 @@ function buildSet(kind, orient, S) {
 export function initScene(stage) {
   const world = stage.querySelector('.world');
   const after = world.querySelector('#bgBonus');
-  ['base', 'bonus'].forEach(kind => {
+  ['bonus', 'base'].forEach(kind => {
     const layer = h('div', `scene sc-${kind}`);
     layer.setAttribute('aria-hidden', 'true');
     ['land', 'port'].forEach(o => layer.appendChild(buildSet(kind, o, SETS[kind][o])));

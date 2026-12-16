@@ -5,7 +5,7 @@ import { centerOf, splat, burst, shake, flyText, popText, banner, flash, beeFlig
 import { T, money, MODE_NAMES } from './text.js';
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
-const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_bloom', breach: 'card_breach', base: 'card_bonus' };
+const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_laststand', breach: 'card_breach', base: 'card_bonus' };
 // Scatter tiers (from the math's bonusTier event): which bonus a trigger opens, and how its banner reads.
 const TIER_LADDER = [
   { n: 3, tier: 'basic', name: 'BASIC' }, { n: 4, tier: 'super', name: 'SUPER' },
@@ -17,7 +17,7 @@ const BONUS_BANNER = {
   shield: { title: 'BEEKEEPER BONUS', img: 'card_shield', sub: '1 Shield · a Bloom on half the spins' },
   bloom: { title: 'BLOOM SEASON', img: 'card_bloom', sub: '1 Shield · a Bloom on every spin' },
   queen: { title: 'HIVE QUEEN', img: 'card_bloom', sub: '2 Shields · the richest Blooms on every spin', cls: 'queen' },
-  laststand: { title: 'LAST STAND', img: 'card_bloom', sub: '3 Shields · the max-win Blooms on every spin', cls: 'laststand' },
+  laststand: { title: 'LAST STAND', img: 'card_laststand', sub: '3 Shields · the max-win Blooms on every spin', cls: 'laststand' },
 };
 
 export function tierOf(x) {
@@ -283,7 +283,7 @@ export class Round {
     flash('#fff', 400);
     this.inBonus = true;
     this.bonusStart = this.total;
-    this.ui.enterBonus(e.totalFs, this.mode);
+    this.ui.enterBonus(e.totalFs, this.mode, this.bonusKind);
     b.setBonus(true);
     b.clearWins();
     ambience('bonus');

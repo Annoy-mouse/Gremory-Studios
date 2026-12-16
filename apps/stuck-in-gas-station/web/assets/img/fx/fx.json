@@ -1,0 +1,338 @@
+{
+ "coin_spin": {
+  "frames": 6,
+  "cell": [
+   127,
+   128
+  ],
+  "strip": [
+   765,
+   128
+  ],
+  "magenta_left": 0,
+  "visible": 596132,
+  "note": ""
+ },
+ "ooze_splash": {
+  "frames": 6,
+  "cell": [
+   300,
+   258
+  ],
+  "strip": [
+   1800,
+   258
+  ],
+  "magenta_left": 0,
+  "visible": 157933,
+  "note": ""
+ },
+ "honey_splat": {
+  "frames": 6,
+  "cell": [
+   300,
+   286
+  ],
+  "strip": [
+   1800,
+   286
+  ],
+  "magenta_left": 0,
+  "visible": 187742,
+  "note": "4443 pink pixels recoloured in frames 1-2"
+ },
+ "sparkle_burst": {
+  "frames": 6,
+  "cell": [
+   335,
+   360
+  ],
+  "strip": [
+   2007,
+   360
+  ],
+  "magenta_left": 0,
+  "visible": 116864,
+  "note": "hard key"
+ },
+ "swarm": {
+  "frames": 4,
+  "cell": [
+   320,
+   277
+  ],
+  "strip": [
+   1280,
+   277
+  ],
+  "magenta_left": 0,
+  "visible": 291019,
+  "note": ""
+ },
+ "hex_win_frame": {
+  "frames": 1,
+  "cell": [
+   809,
+   900
+  ],
+  "strip": [
+   809,
+   900
+  ],
+  "magenta_left": 0,
+  "visible": 1405941,
+  "note": ""
+ },
+ "hive_queen_crown": {
+  "frames": 1,
+  "cell": [
+   520,
+   454
+  ],
+  "strip": [
+   520,
+   454
+  ],
+  "magenta_left": 0,
+  "visible": 1131148,
+  "note": ""
+ },
+ "plaque_big": {
+  "frames": 1,
+  "cell": [
+   900,
+   689
+  ],
+  "strip": [
+   900,
+   689
+  ],
+  "magenta_left": 0,
+  "visible": 1646294,
+  "note": ""
+ },
+ "plaque_mega": {
+  "frames": 1,
+  "cell": [
+   900,
+   577
+  ],
+  "strip": [
+   900,
+   577
+  ],
+  "magenta_left": 0,
+  "visible": 1363426,
+  "note": ""
+ },
+ "plaque_epic": {
+  "frames": 1,
+  "cell": [
+   900,
+   671
+  ],
+  "strip": [
+   900,
+   671
+  ],
+  "magenta_left": 0,
+  "visible": 1619421,
+  "note": ""
+ },
+ "logo_backing": {
+  "frames": 1,
+  "cell": [
+   1200,
+   820
+  ],
+  "strip": [
+   1200,
+   820
+  ],
+  "magenta_left": 0,
+  "visible": 1740630,
+  "note": ""
+ },
+ "honey_drip": {
+  "frames": 4,
+  "cell": [
+   91,
+   220
+  ],
+  "strip": [
+   365,
+   220
+  ],
+  "magenta_left": 0,
+  "visible": 482674,
+  "note": ""
+ },
+ "hive_breathe": {
+  "frames": 2,
+  "cell": [
+   262,
+   420
+  ],
+  "strip": [
+   524,
+   420
+  ],
+  "magenta_left": 0,
+  "visible": 1441392,
+  "note": ""
+ },
+ "distant_bee": {
+  "frames": 3,
+  "cell": [
+   96,
+   94
+  ],
+  "strip": [
+   288,
+   94
+  ],
+  "magenta_left": 0,
+  "visible": 396800,
+  "note": ""
+ },
+ "neon_bee": {
+  "frames": 2,
+  "cell": [
+   340,
+   313
+  ],
+  "strip": [
+   680,
+   313
+  ],
+  "magenta_left": 0,
+  "visible": 593242,
+  "note": "hard key, glow in CSS"
+ },
+ "fluoro": {
+  "frames": 2,
+  "cell": [
+   356,
+   360
+  ],
+  "strip": [
+   713,
+   360
+  ],
+  "magenta_left": 0,
+  "visible": 521633,
+  "note": "hard key, cone in CSS"
+ },
+ "moth1": {
+  "frames": 2,
+  "cell": [
+   90,
+   67
+  ],
+  "strip": [
+   180,
+   67
+  ],
+  "magenta_left": 0,
+  "visible": 429567,
+  "note": ""
+ },
+ "moth2": {
+  "frames": 2,
+  "cell": [
+   90,
+   64
+  ],
+  "strip": [
+   180,
+   64
+  ],
+  "magenta_left": 0,
+  "visible": 459470,
+  "note": ""
+ },
+ "tumbleweed": {
+  "frames": 1,
+  "cell": [
+   180,
+   173
+  ],
+  "strip": [
+   180,
+   173
+  ],
+  "magenta_left": 0,
+  "visible": 1029260,
+  "note": ""
+ },
+ "swing_sign": {
+  "frames": 1,
+  "cell": [
+   480,
+   520
+  ],
+  "strip": [
+   480,
+   520
+  ],
+  "magenta_left": 0,
+  "visible": 1056629,
+  "note": ""
+ },
+ "cloud1": {
+  "frames": 1,
+  "cell": [
+   420,
+   219
+  ],
+  "strip": [
+   420,
+   219
+  ],
+  "magenta_left": 0,
+  "visible": 492999,
+  "note": ""
+ },
+ "cloud2": {
+  "frames": 1,
+  "cell": [
+   420,
+   217
+  ],
+  "strip": [
+   420,
+   217
+  ],
+  "magenta_left": 0,
+  "visible": 221928,
+  "note": ""
+ },
+ "cloud3": {
+  "frames": 1,
+  "cell": [
+   420,
+   216
+  ],
+  "strip": [
+   420,
+   216
+  ],
+  "magenta_left": 0,
+  "visible": 120610,
+  "note": ""
+ },
+ "pollen": {
+  "frames": 8,
+  "cell": [
+   38,
+   40
+  ],
+  "strip": [
+   305,
+   40
+  ],
+  "magenta_left": 0,
+  "visible": 23058,
+  "note": "kept 309 crisp specks, dropped 53 soft ones; 8 used"
+ }
+}

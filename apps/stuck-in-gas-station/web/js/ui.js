@@ -15,7 +15,13 @@ const WIN_STEPS = [
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'maxwin', 'breach'];
-const BUY_CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_bloom', breach: 'card_breach' };
+const BUY_CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_laststand', breach: 'card_breach' };
+
+// One background per bonus. Each name needs two files in assets/img: <name>_land (1920x1080) and
+// <name>_port (1080x1920). Until a bonus's own pair is added to BG_READY, it uses the shared bg_bonus.
+const BONUS_BG = { week: 'bg_bonus', day4: 'bg_day4', shield: 'bg_beekeeper', bloom: 'bg_bloom', queen: 'bg_queen', laststand: 'bg_laststand' };
+const MODE_KIND = { bonus: 'week', day4: 'day4', shield: 'shield', bloom: 'bloom', maxwin: 'laststand', breach: 'week', base: 'week' };
+const BG_READY = new Set(['bg_bonus']);
 
 export class UI {
   constructor(app) {
@@ -28,7 +34,7 @@ export class UI {
     this.buildHud();
     $('#buyImg').src = IMG('card_bonus');
     $('#bgBase').src = IMG(this.stage.classList.contains('port') ? 'bg_base_port' : 'bg_base_land');
-    $('#bgBonus').src = IMG(this.stage.classList.contains('port') ? 'bg_bonus_port' : 'bg_bonus_land');
+    this.bonusBg = 'bg_bonus'; this.showBonusBg();
     $('#bigwin .bwglow').src = IMG('glow_ring');
     // Mascot bee: wanders beside the reels (right of the board in landscape, the strip above it in portrait).
     this.roamBee = roamingBee($('.world'), () => this.stage.classList.contains('port')
@@ -47,7 +53,18 @@ export class UI {
   setLayout(port) {
     this.stage.classList.toggle('port', port); this.stage.classList.toggle('land', !port);
     $('#bgBase').src = IMG(port ? 'bg_base_port' : 'bg_base_land');
-    $('#bgBonus').src = IMG(port ? 'bg_bonus_port' : 'bg_bonus_land');
+    this.showBonusBg();
+  }
+  // Which bonus background to show: the bonus's own once it exists, otherwise the shared one.
+  setBonusBg(kind) {
+    const want = BONUS_BG[kind] || 'bg_bonus';
+    this.bonusBg = BG_READY.has(want) ? want : 'bg_bonus';
+    this.showBonusBg();
+  }
+  showBonusBg() {
+    const port = this.stage.classList.contains('port');
+    $('#bgBonus').src = IMG(`${this.bonusBg}_${port ? 'port' : 'land'}`);
+    this.stage.classList.toggle('custombg', this.bonusBg !== 'bg_bonus'); // hides scenery matched to bg_bonus
   }
 
   bind() {
@@ -110,7 +127,8 @@ export class UI {
     meter.innerHTML = '';
     for (let i = 0; i < 3; i++) { const s = h('div', 'mslot'); s.innerHTML = `<img src="${IMG('sym_Z')}" alt="">`; meter.appendChild(s); }
   }
-  enterBonus(totalFs, mode) {
+  enterBonus(totalFs, mode, kind) {
+    this.setBonusBg(kind || MODE_KIND[mode]);
     this.stage.classList.add('inbonus');
     [...$('#days').children].forEach(c => c.classList.remove('done', 'now', 'lost'));
     this.setMeter(0, 3); this.setShields(0); this.setSpins(0, totalFs); this.bonusWin(0);

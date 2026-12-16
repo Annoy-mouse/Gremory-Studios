@@ -29,8 +29,14 @@ button:disabled { cursor: default; }
 #title .t1, #title .t2 { display: none; }
 /* Logo stand-in (js/logo.js) until Jessica's hand lettering replaces it */
 .logo { display: block; margin: 0 auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); }
-.land #title { top: 4px; } .land #title .logo { height: 128px; }
-.port #title { top: 20px; } .port #title .logo { height: 152px; }
+/* Title: Jessica's logo backing. Base game, landscape: big, in the empty left column; in the bonus the HUD
+   takes that column, so it shrinks to the strip above the reels. Portrait: above the reels. */
+.land #title { top: 150px; left: 52px; right: auto; width: 420px; transition: all .5s; } .land #title .logo { width: 100%; height: auto; }
+#stage.land.inbonus #title { top: 2px; left: 0; right: 0; width: auto; } #stage.land.inbonus #title .logo { width: auto; height: 130px; }
+.port #title { top: 8px; transition: all .5s; } .port #title .logo { height: 318px; width: auto; }
+#stage.port.inbonus #title .logo { height: 160px; }
+.logo image { transform-box: fill-box; }
+
 .logo .drip { transform-box: fill-box; transform-origin: 50% 0; animation: drip 3.1s ease-in infinite; }
 @keyframes drip { 0%, 55% { transform: scaleY(1); } 80% { transform: scaleY(1.35); } 100% { transform: scaleY(1); } }
 .logo .lbee { animation: lbee 2.6s ease-in-out infinite; }
@@ -334,7 +340,7 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 
 /* loader */
 #loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0b0610; color: var(--gold); text-align: center; }
-#loader .lt { width: min(86vw, 100vmin); }
+#loader .lt { width: min(86vw, 64vh); }
 #loader .lt .logo { width: 100%; height: auto; }
 #loader .lbar { width: 50vmin; height: 2.4vmin; margin-top: 4vmin; border-radius: 2vmin; background: #2a1d3a; box-shadow: 0 0 0 .5vmin #000; overflow: hidden; }
 #loader .lbar i { display: block; height: 100%; width: 0; background: var(--toxic); transition: width .2s; }
@@ -379,7 +385,6 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .banner.queen .bannerimg { filter: hue-rotate(-60deg) saturate(1.5) brightness(1.1); }
 .banner.queen .bannertext { color: #ffd23a; }
 /* Last Stand: placeholder art, the Bloom Season card in red until its own card is drawn. */
-.buycard.m-maxwin img, img.m-maxwin, .banner.laststand .bannerimg { filter: hue-rotate(-110deg) saturate(1.7) brightness(1.05); }
 .buycard.m-maxwin .bn, .banner.laststand .bannertext { color: #ff5a3a; }
 @keyframes tierPop { from { opacity: 0; transform: scale(.4) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes hiddenGlow { from { box-shadow: 0 0 30px #ffd23a, 0 0 60px #ff4f9a; } to { box-shadow: 0 0 60px #3affd2, 0 0 110px #8a5cff; } }
@@ -433,13 +438,48 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
   .reelwin.dim .sym.hit img, .reelwin.dim .sym.hit::after, .sym.tease, .reel.antreel::before, #bigwin .bwtitle, .logo .drip, .logo .lbee, .logo .lbee .wing { animation: none !important; }
 }
 
-/* ---- moving scenery over the backgrounds (js/scene.js) ---- */
+/* ---- moving scenery over the backgrounds (js/scene.js, Set 2 art) ---- */
 .scene { position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity .8s; }
 .scene.sc-bonus { opacity: 0; }
 #stage.inbonus .scene.sc-bonus { opacity: 1; } #stage.inbonus .scene.sc-base { opacity: 0; }
-#stage.inbonus .sc-base *, #stage:not(.inbonus) .sc-bonus * { animation-play-state: paused !important; }
+#stage.custombg .scene.sc-bonus .tied { display: none; }
 .scset { position: absolute; inset: 0; }
 .land .scset.port, .port .scset.land { display: none; }
+.spr { position: absolute; background-repeat: no-repeat; background-position: 0 0; }
+.cloud { left: -25%; opacity: .5; filter: brightness(.62) saturate(.7) hue-rotate(-12deg); animation: drift 130s linear infinite; }
+@keyframes drift { from { left: -25%; } to { left: 105%; } }
+.dbee { position: absolute; left: 0; width: 100%; height: 40px; animation: dbee 26s linear infinite; }
+.dbee.rev { animation-direction: reverse; } .dbee.rev .spr { transform: scaleX(-1); }
+.dbee .spr { opacity: .8; filter: brightness(.6); }
+.flap3 { animation: flap3 .2s steps(1) infinite, dbob 2s ease-in-out infinite; }
+@keyframes flap3 { 0% { background-position: 0% 0; } 25% { background-position: 50% 0; } 50% { background-position: 100% 0; } 75% { background-position: 50% 0; } }
+.flap2 { animation: flap2b .14s steps(1) infinite; }
+@keyframes flap2b { 0% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+.neon { transform: translate(-50%, -50%) rotate(-1deg); animation: neonf 9s steps(1) infinite; }
+@keyframes neonf { 0%, 61%, 63.5%, 66%, 90%, 100% { background-position: 0% 0; filter: drop-shadow(0 0 6px #a6ff3a) drop-shadow(0 0 16px rgba(120, 255, 40, .7)); }
+  62%, 65%, 89% { background-position: 100% 0; filter: none; } }
+.fluoro { position: absolute; transform: translateX(-50%); }
+.fluoro .ftube { position: relative; animation: fluof 7s steps(1) infinite; }
+@keyframes fluof { 0%, 40%, 42%, 44.5%, 100% { background-position: 0% 0; filter: drop-shadow(0 0 10px rgba(200, 255, 255, .55)); } 41%, 43.5%, 72%, 73% { background-position: 100% 0; filter: none; } }
+.fluoro .fcone { position: absolute; left: 50%; top: 78%; width: 330%; height: 380%; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 0%, rgba(215, 255, 250, .30), rgba(215, 255, 250, 0) 68%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); mix-blend-mode: screen; animation: conef 7s steps(1) infinite; }
+@keyframes conef { 0%, 40%, 42%, 44.5%, 100% { opacity: 1; } 41%, 43.5%, 72%, 73% { opacity: 0; } }
+.swing { transform: translateX(-50%) rotate(0deg); transform-origin: 50% 0; animation: sswing 5.5s ease-in-out infinite; display: flex; align-items: center; justify-content: center; }
+.swing b { margin-top: 44%; font-size: 26px; letter-spacing: .06em; color: #2a1406; text-shadow: 1px 1px 0 rgba(255, 240, 190, .35); transform: rotate(-4deg); }
+@keyframes sswing { 0%, 100% { transform: translateX(-50%) rotate(3.5deg); } 50% { transform: translateX(-50%) rotate(-3.5deg); } }
+.hive { transform: translateX(-50%); transform-origin: 50% 0; animation: hiveb 3.6s steps(1) infinite, hivesc 3.6s ease-in-out infinite; }
+@keyframes hiveb { 0% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+@keyframes hivesc { 0%, 100% { scale: 1 1; } 50% { scale: 1.02 .99; } }
+.drip4 { transform: translateX(-50%); animation: drip4 4s steps(1) infinite; opacity: .95; }
+@keyframes drip4 { 0% { background-position: 0% 0; } 30% { background-position: 33.333% 0; } 55% { background-position: 66.667% 0; } 78% { background-position: 100% 0; } }
+.mothorbit { position: absolute; width: 0; height: 0; animation: orbit 6s linear infinite; }
+.mothorbit .spr { left: 38px; top: -12px; opacity: .85; }
+@keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.weedlane { position: absolute; left: 0; width: 100%; animation: weedgo 34s linear infinite; }
+.weedlane .weed { animation: weedroll 1.6s linear infinite, weedhop .8s ease-in-out infinite alternate; }
+@keyframes weedgo { 0% { transform: translateX(-8%); } 30% { transform: translateX(104%); } 100% { transform: translateX(104%); } }
+@keyframes weedroll { to { rotate: 360deg; } }
+@keyframes weedhop { from { translate: 0 0; } to { translate: 0 -14px; } }
+.mote.spr { width: 12px; height: 12px; border-radius: 0; background-color: transparent; box-shadow: none; opacity: .8; }
 .glowspot { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; mix-blend-mode: screen; }
 .glowspot.pulse { animation: gpulse 5s ease-in-out infinite; }
 .glowspot.flick { animation: gflick 6s steps(1) infinite; }
@@ -447,21 +487,6 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 @keyframes gpulse { 0%, 100% { opacity: .35; transform: translate(-50%, -50%) scale(.9); } 50% { opacity: .85; transform: translate(-50%, -50%) scale(1.08); } }
 @keyframes gflick { 0%, 70%, 74%, 78%, 100% { opacity: .9; } 72%, 76% { opacity: .1; } 88% { opacity: .5; } }
 @keyframes gfire { 0% { opacity: .55; transform: translate(-50%, -50%) scale(.95); } 40% { opacity: .9; } 70% { opacity: .65; transform: translate(-49%, -51%) scale(1.04); } 100% { opacity: .95; transform: translate(-50%, -50%) scale(1); } }
-.cloud { position: absolute; left: 0; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, rgba(80, 40, 90, .55), rgba(80, 40, 90, 0) 70%); filter: blur(6px); animation: cloud 90s linear infinite; }
-@keyframes cloud { from { transform: translateX(-110%); } to { transform: translateX(310%); } }
-.dbee { position: absolute; left: 0; width: 100%; height: 30px; animation: dbee 22s linear infinite; }
-.dbee.rev { animation-direction: reverse; }
-.dbee i { position: absolute; left: 0; top: 0; width: 14px; height: 9px; border-radius: 50%; background: #1a0f18; transform: scale(var(--s, 1)); animation: dbob 2s ease-in-out infinite; }
-.dbee i::before, .dbee i::after { content: ''; position: absolute; top: -7px; width: 9px; height: 8px; border-radius: 50%; background: rgba(230, 240, 255, .55); animation: flap .06s linear infinite alternate; }
-.dbee i::before { left: 0; } .dbee i::after { left: 5px; }
-@keyframes dbee { from { transform: translateX(-3%); } to { transform: translateX(103%); } }
-@keyframes dbob { 0%, 100% { translate: 0 0; } 25% { translate: 0 -18px; } 75% { translate: 0 14px; } }
-.neonsign { position: absolute; transform: translate(-50%, -50%) rotate(-1deg); text-align: center; font-size: 62px; line-height: .9; color: #ff4f7a; letter-spacing: .12em; text-shadow: 0 0 6px #ff4f7a, 0 0 18px #ff2a5c, 0 0 34px #ff2a5c; }
-.port .neonsign { font-size: 58px; }
-.neonsign small { display: block; font-size: 22px; letter-spacing: .2em; color: #7af7ff; text-shadow: 0 0 6px #7af7ff, 0 0 16px #20d8ff; animation: nflick 7s steps(1) infinite 1.3s; }
-.neonsign .n1 { animation: nflick 5.3s steps(1) infinite; } .neonsign .n2 { animation: nflick 8.1s steps(1) infinite .7s; } .neonsign .n3 { animation: nbuzz 3.7s steps(1) infinite; }
-@keyframes nflick { 0%, 62%, 66%, 100% { opacity: 1; } 64% { opacity: .15; text-shadow: none; } 80% { opacity: .7; } }
-@keyframes nbuzz { 0%, 30%, 34%, 38%, 100% { opacity: 1; } 32%, 36% { opacity: .1; text-shadow: none; } }
 .mote { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 240, 210, .55); box-shadow: 0 0 6px rgba(255, 240, 210, .6); animation: mote 14s linear infinite; }
 .mote.spore { background: rgba(166, 255, 58, .6); box-shadow: 0 0 8px rgba(166, 255, 58, .7); }
 @keyframes mote { 0% { transform: translate(0, 40px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: .8; } 100% { transform: translate(var(--dx, 30px), -160px); opacity: 0; } }
