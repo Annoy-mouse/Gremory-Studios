@@ -53,7 +53,28 @@
 	// shared motion: overall size, a horizontal squash (coin flip, book opening), a lift, a tilt
 	const scale = new Tween(1, { duration: 0 });
 	const squashX = new Tween(1, { duration: 0 });
+	// a landing's squash: height (its width grows to keep the volume); lift keeps its feet on the cell
+	const squashY = new Tween(1, { duration: 0 });
 	const lift = new Tween(0, { duration: 0 }); // in cells, up is negative
+
+	// stretched along its fall while it moves fast, from how fast its board height changes (animation
+	// audit, Dec 16 2026: falls had no sense of speed)
+	const stretch = new Tween(0, { duration: 0 });
+	let lastY: number | undefined;
+	let lastT = 0;
+	let calm: ReturnType<typeof setTimeout> | undefined;
+	$effect(() => {
+		const y = props.boardY;
+		const t = performance.now();
+		if (y !== undefined && lastY !== undefined && t > lastT) {
+			const cellsPerMs = Math.abs(y - lastY) / SYMBOL_SIZE / (t - lastT);
+			void stretch.set(Math.min(0.14, cellsPerMs * 1.1), { duration: 40 });
+			clearTimeout(calm);
+			calm = setTimeout(() => void stretch.set(0, { duration: 120, easing: cubicOut }), 50);
+		}
+		lastY = y;
+		lastT = t;
+	});
 	const tilt = new Tween(0, { duration: 0 });
 
 	// the light behind the Angel and the Demon (and the books and royals): angel2.burst (its edges faded, build_angel_jointed.py), tinted
@@ -148,13 +169,15 @@
 		spin.set(1.2, { duration: ms(hold + 600), easing: cubicOut });
 		await glow.set(to, { duration: ms(140), easing: cubicOut });
 		await wait(hold);
-		await glow.set(0, { duration: ms(380) });
+		await glow.set(0, { duration: ms(380), easing: cubicOut });
 	};
 
+	// a win's pulse: a small dip first (anticipation), a springy swell past its size, then it settles
 	const pulse = async (times = 2) => {
 		for (let i = 0; i < (quick() ? 1 : times); i++) {
-			await scale.set(1.14, { duration: ms(200), easing: cubicOut });
-			await scale.set(1, { duration: ms(200), easing: cubicOut });
+			await scale.set(0.94, { duration: ms(70), easing: cubicOut });
+			await scale.set(1.15, { duration: ms(170), easing: backOut });
+			await scale.set(1, { duration: ms(230), easing: backOut });
 		}
 	};
 
@@ -301,9 +324,18 @@
 		await pulse(1);
 	};
 
-	const settle = async () => {
-		await scale.set(0.9, { duration: 0 });
-		await scale.set(1, { duration: ms(220), easing: backOut });
+	// it lands: squashed flat at the moment it hits (wider, its feet kept on the cell), then springs
+	// back past round and settles. depth: how hard it hits (royals light, the Angel and the Demon heaviest)
+	const settle = async (depth = 0.12) => {
+		const sy = 1 - depth;
+		squashY.set(sy, { duration: 0 });
+		squashX.set(1 + depth * 0.75, { duration: 0 });
+		lift.set(depth * 0.42, { duration: 0 });
+		await Promise.all([
+			squashY.set(1, { duration: ms(300), easing: backOut }),
+			squashX.set(1, { duration: ms(300), easing: backOut }),
+			lift.set(0, { duration: ms(300), easing: backOut }),
+		]);
 	};
 
 	// a bought feature's Scatter dropping in: it falls toward the board from above the camera (big and
@@ -325,7 +357,7 @@
 
 	const reset = () => {
 		appear.set(1, { duration: 0 });
-		for (const t of [squashX, scale]) t.set(1, { duration: 0 });
+		for (const t of [squashX, squashY, scale]) t.set(1, { duration: 0 });
 		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, soulDrop, swing, crack, shatter])
 			t.set(0, { duration: 0 });
 		face = undefined;
@@ -404,17 +436,13 @@
 			// weapons with a thud, the Angel and the Demon deepest (one landing sound, pitched per kind)
 			const heavy = kind === 'smile' ? 2 : kind === 'royal' ? 0 : 1;
 			soulSfx('symbol_land', [0.4, 0.55, 0.7][heavy], [1.18, 0.96, 0.8][heavy]);
-			if (heavy === 1)
-				lift.set(0.045, { duration: ms(70), easing: cubicOut }).then(() =>
-					lift.set(0, { duration: ms(240), easing: backOut }),
-				);
 			if (kind === 'smile') {
 				// the Angel / the Demon land with a move of their own: a hop, two wing beats and a quick
 				// grin (no light behind them: that is only for a win, Jessica 2026-12-10)
 				void beat();
-				lift.set(-0.1, { duration: ms(130), easing: cubicOut }).then(() =>
-					lift.set(0, { duration: ms(260), easing: backOut }),
-				);
+				wait(160)
+					.then(() => lift.set(-0.1, { duration: ms(130), easing: cubicOut }))
+					.then(() => lift.set(0, { duration: ms(260), easing: backOut }));
 				smile.set(1, { duration: ms(120), easing: cubicOut })
 					.then(() => wait(380))
 					.then(() => smile.set(0, { duration: ms(260) }));
@@ -428,7 +456,7 @@
 					.then(() => soulSwell.set(0.6, { duration: ms(120), easing: cubicOut }))
 					.then(() => soulSwell.set(0, { duration: ms(300) }));
 			}
-			void settle().then(() => done?.());
+			void settle([0.1, 0.14, 0.18][heavy]).then(() => done?.());
 		} else if (state === 'drop') {
 			reset();
 			void drop().then(() => done?.());
@@ -475,8 +503,8 @@
 	<Container
 		y={symbolShiftY(symbol) * H}
 		scale={{
-			x: symbolScale(symbol) * scale.current * squashX.current,
-			y: symbolScale(symbol) * scale.current,
+			x: (symbolScale(symbol) * scale.current * squashX.current) / Math.sqrt(1 + stretch.current),
+			y: symbolScale(symbol) * scale.current * squashY.current * (1 + stretch.current),
 		}}
 	>
 		{#if kind === 'smile'}

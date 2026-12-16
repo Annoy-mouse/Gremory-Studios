@@ -17,7 +17,7 @@
 <script lang="ts">
 	import _ from 'lodash';
 	import { Tween } from 'svelte/motion';
-	import { backOut } from 'svelte/easing';
+	import { stateBet } from 'state-shared';
 
 	import { BoardContext } from 'components-shared';
 	import { Container } from 'pixi-svelte';
@@ -27,6 +27,8 @@
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardMask from './BoardMask.svelte';
 	import { getSymbolY } from '../game/utils';
+	import { SYMBOL_SIZE, gravityLand } from '../game/constants';
+	import { isSkipping } from '../game/skip';
 	import { getContext } from '../game/context';
 	import { symbolFilters } from '../game/symbolLook';
 
@@ -103,16 +105,20 @@
 		tumbleBoardSlideDown: async () => {
 			const getPromises = () =>
 				_.flatten(
-					context.stateGameDerived.tumbleBoardCombined().map((tumbleReel) => {
+					context.stateGameDerived.tumbleBoardCombined().map((tumbleReel, reelIndex) => {
 						return tumbleReel.map(async (tumbleSymbol, symbolIndex) => {
 							const targetY = getSymbolY(symbolIndex - 1); // Refer to initTumbleBoardBase
 							if (targetY !== tumbleSymbol.symbolY.current) {
-								const bounceDuration = 200;
-
-								await tumbleSymbol.symbolY.set(targetY, {
-									duration: bounceDuration,
-									easing: backOut,
-								});
+								// they fall under gravity: longer drops take longer, columns ripple left to right
+								// and the lower symbols of a column move first (animation audit, Dec 16 2026:
+								// every refill took 200 ms at full speed, all at once)
+								const quick = stateBet.isTurbo || isSkipping();
+								const cells = Math.abs(targetY - tumbleSymbol.symbolY.current) / SYMBOL_SIZE;
+								const duration = (quick ? 0.45 : 1) * (150 + 95 * Math.sqrt(cells));
+								const delay = quick ? 0 : reelIndex * 22 + (tumbleReel.length - symbolIndex) * 12;
+								const falling = tumbleSymbol.symbolY.set(targetY, { duration, delay, easing: gravityLand });
+								// it counts as landed when it hits its cell (80% through), not after the rebound
+								await new Promise((r) => setTimeout(r, delay + duration * 0.8));
 
 								if (symbolIndex > 0 && symbolIndex < tumbleReel.length - 1) {
 									tumbleSymbol.symbolState = 'land';
@@ -124,6 +130,7 @@
 										};
 									});
 								}
+								await falling; // the rebound finishes before the board moves on
 							}
 						});
 					}),

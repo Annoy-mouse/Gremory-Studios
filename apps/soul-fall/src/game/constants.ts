@@ -181,8 +181,25 @@ const SPIN_OPTIONS_SHARED = {
 	reelFallOutDelay: 145,
 };
 
+// Symbols fall like things with weight (animation audit, Dec 16 2026: falls were linear with an abrupt
+// brake). In: they speed up under gravity, hit their cell at 80% of the fall, and rebound a touch.
+// Out: they speed up as they drop away. Soul Fall only (utils-slots uses these when they are set).
+const FALL_HIT = 0.8;
+export const gravityLand = (t: number) => {
+	if (t < FALL_HIT) return (t / FALL_HIT) ** 2;
+	const u = (t - FALL_HIT) / (1 - FALL_HIT);
+	return 1 - 0.035 * Math.sin(Math.PI * u) * (1 - u);
+};
+export const gravityDrop = (t: number) => t * t;
+const FALL_MOTION = {
+	symbolFallInEasing: gravityLand,
+	symbolFallInLandAt: FALL_HIT,
+	symbolFallOutEasing: gravityDrop,
+};
+
 export const SPIN_OPTIONS_DEFAULT = {
 	...SPIN_OPTIONS_SHARED,
+	...FALL_MOTION,
 	symbolFallInSpeed: 3.5,
 	symbolFallInInterval: 30,
 	symbolFallInBounceSpeed: 0.15,
@@ -193,6 +210,7 @@ export const SPIN_OPTIONS_DEFAULT = {
 
 export const SPIN_OPTIONS_FAST = {
 	...SPIN_OPTIONS_SHARED,
+	...FALL_MOTION,
 	symbolFallInSpeed: 7,
 	symbolFallInInterval: 0,
 	symbolFallInBounceSpeed: 0.3,
