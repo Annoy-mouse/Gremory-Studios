@@ -25,6 +25,9 @@ QUALITY = 88
 CANVAS_W, CANVAS_H = 876, 1168
 SRC_X0, SRC_Y0, SRC_W = 189, -81, 1671
 S = CANVAS_W / SRC_W                       # source px -> rig px
+# the pieces' pictures are saved TEX times their size on the rig canvas, so she stays sharp drawn large and
+# on high-density screens (animation audit, Dec 16 2026); 1/S would be the source sheets' own resolution
+TEX = 1.9
 CX = 1024                                  # her centre line in source px
 
 # head pieces: horn span 768 px on the head canvas -> 397 px on the body (the body layer's own head);
@@ -261,7 +264,8 @@ def main():
         box = im.getchannel('A').point(lambda a: 255 if a > 4 else 0).getbbox()
         crop = im.crop(box)
         w, h = max(1, round(crop.width * S)), max(1, round(crop.height * S))
-        crop.resize((w, h), Image.LANCZOS).save(OUT / f'{name}.webp', quality=QUALITY, alpha_quality=100, method=6)
+        tw, th = max(1, round(crop.width * S * TEX)), max(1, round(crop.height * S * TEX))
+        crop.resize((tw, th), Image.LANCZOS).save(OUT / f'{name}.webp', quality=QUALITY, alpha_quality=100, method=6)
         manifest[name] = {'x': round((box[0] - SRC_X0) * S, 1), 'y': round((box[1] - SRC_Y0) * S, 1), 'w': w, 'h': h}
     # the old rig's effects carry over unchanged (hellfire on her palm, the crown of fire, embers)
     for fx in ('hellfire', 'crown', 'ember'):

@@ -233,7 +233,7 @@
 </script>
 
 {#snippet piece(k: Demon2Piece)}
-	<Sprite key="demon2.{k}" x={P(k).x} y={P(k).y} />
+	<Sprite key="demon2.{k}" x={P(k).x} y={P(k).y} width={P(k).w} height={P(k).h} />
 {/snippet}
 
 <!-- one leg, from the hip: the thigh turns at the hip, the shin at the knee. `part` picks which layer to
