@@ -26,11 +26,17 @@ button:disabled { cursor: default; }
 /* ---- title ---- */
 #title { position: absolute; left: 0; right: 0; text-align: center; color: var(--gold); line-height: 0.9; pointer-events: none; }
 /* Name: ZOMBEE, with the subtitle under it (Dec 16). */
-#title .t1 { display: block; letter-spacing: .06em; animation: neon 6s infinite; }
-#title .t2 { display: block; color: var(--toxic); letter-spacing: .04em; margin-top: 4px; }
-.land #title { top: 12px; } .land #title .t1 { font-size: 80px; } .land #title .t2 { font-size: 30px; }
-.port #title { top: 34px; } .port #title .t1 { font-size: 100px; } .port #title .t2 { font-size: 40px; }
-@keyframes neon { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: 0.35; } }
+#title .t1, #title .t2 { display: none; }
+/* Logo stand-in (js/logo.js) until Jessica's hand lettering replaces it */
+.logo { display: block; margin: 0 auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .6)); }
+.land #title { top: 4px; } .land #title .logo { height: 128px; }
+.port #title { top: 20px; } .port #title .logo { height: 152px; }
+.logo .drip { transform-box: fill-box; transform-origin: 50% 0; animation: drip 3.1s ease-in infinite; }
+@keyframes drip { 0%, 55% { transform: scaleY(1); } 80% { transform: scaleY(1.35); } 100% { transform: scaleY(1); } }
+.logo .lbee { animation: lbee 2.6s ease-in-out infinite; }
+.logo .lbee .wing { transform-box: fill-box; transform-origin: 70% 100%; animation: flap .09s linear infinite alternate; }
+@keyframes lbee { 0%, 100% { translate: 0 0; rotate: -4deg; } 50% { translate: -10px 8px; rotate: 6deg; } }
+@keyframes flap { to { transform: scaleY(.35); } }
 
 /* ---- board ---- */
 #board { position: absolute; padding: 16px; border-radius: 26px; background: linear-gradient(180deg, rgba(20, 14, 30, .92), rgba(8, 6, 14, .95)); box-shadow: 0 0 0 6px var(--ink), 0 0 0 12px #3a2a1a, 0 0 0 16px var(--ink), 0 20px 60px rgba(0, 0, 0, .7); }
@@ -314,8 +320,8 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 
 /* loader */
 #loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0b0610; color: var(--gold); text-align: center; }
-#loader .lt { font-size: 13vmin; line-height: .9; letter-spacing: .06em; }
-#loader .lt span { display: block; color: var(--toxic); font-size: 4.5vmin; letter-spacing: .04em; margin-top: 1vmin; }
+#loader .lt { width: min(86vw, 120vmin); }
+#loader .lt .logo { width: 100%; height: auto; }
 #loader .lbar { width: 50vmin; height: 2.4vmin; margin-top: 4vmin; border-radius: 2vmin; background: #2a1d3a; box-shadow: 0 0 0 .5vmin #000; overflow: hidden; }
 #loader .lbar i { display: block; height: 100%; width: 0; background: var(--toxic); transition: width .2s; }
 #loader .lgo { margin-top: 4vmin; font-size: 6vmin; padding: 1.4vmin 5vmin .6vmin; border-radius: 2vmin; background: var(--toxic); color: var(--ink); display: none; box-shadow: 0 0 0 .6vmin #000; }

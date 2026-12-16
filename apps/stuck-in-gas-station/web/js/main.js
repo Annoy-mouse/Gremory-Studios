@@ -10,6 +10,10 @@ import { Board } from './board.js';
 import { initFx, clearFx } from './fx.js';
 import { UI } from './ui.js';
 import { Round } from './play.js';
+import { logoSVG } from './logo.js';
+
+$('#loaderLogo').innerHTML = logoSVG();
+$('#title').innerHTML = logoSVG();
 
 // From the math (game_config.py / the published index.json). Costs are multiples of the bet.
 const COSTS = { base: 1, bonus: 100, day4: 125, shield: 250, bloom: 500, maxwin: 1000, breach: 20 };
