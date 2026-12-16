@@ -11,7 +11,8 @@
 </script>
 
 <script lang="ts">
-	import { Container, Graphics, Text } from 'pixi-svelte';
+	import { BaseSprite, Container, Graphics, Text } from 'pixi-svelte';
+	import { softGlow } from '../game/softGlow';
 	import { MainContainer } from 'components-layout';
 	import { stateBet } from 'state-shared';
 
@@ -62,14 +63,38 @@
 	{@const c = COLORS[shown.side]}
 	<MainContainer>
 		<Container x={layout.width / 2} y={layout.height * (wide ? 0.13 : 0.17)} {scale} {alpha}>
-			<!-- a dark plate so the title reads over a busy board -->
+			<!-- a soft dark band that fades out at its ends, so the title reads over a busy board without a
+			     hard box (animation audit, Dec 16 2026), a glow of the side's colour behind the title, and
+			     gold rules above and below that draw outward from the centre as it appears -->
+			{@const w = size * Math.max(5.2, shown.title.length * 0.78, (shown.line?.length ?? 0) * 0.3 + 0.9)}
+			{@const h = size * (shown.line ? 2.05 : 1.45)}
+			{@const midY = shown.line ? size * 0.25 : 0}
+			<BaseSprite texture={softGlow()} anchor={0.5} y={midY} width={w * 1.7} height={h * 2} tint={0x000000} alpha={0.9} />
+			<BaseSprite
+				texture={softGlow()}
+				anchor={0.5}
+				width={w * 1.15}
+				height={size * 2.1}
+				tint={c.glow}
+				alpha={0.32 + 0.25 * (1 - inP)}
+				blendMode="add"
+			/>
 			<Graphics
 				draw={(g) => {
 					g.clear();
-					const w = size * (shown ? Math.max(5.2, shown.title.length * 0.78, (shown.line?.length ?? 0) * 0.3 + 0.9) : 6);
-					const h = size * (shown?.line ? 2.05 : 1.45);
-					g.roundRect(-w / 2, -size * 0.78, w, h, size * 0.4).fill({ color: 0x0a0610, alpha: 0.62 });
-					g.roundRect(-w / 2, -size * 0.78, w, h, size * 0.4).stroke({ color: c.glow, alpha: 0.55, width: 2 });
+					const reach = (w / 2) * (0.2 + 0.8 * (1 - Math.pow(1 - inP, 3)));
+					const SEG = 18;
+					for (const y of [midY - h / 2, midY + h / 2]) {
+						for (let i = 0; i < SEG; i++) {
+							const k = i / SEG;
+							const a = Math.pow(1 - k, 1.6);
+							for (const sgn of [-1, 1])
+								g.moveTo(sgn * reach * k, y)
+									.lineTo(sgn * reach * (k + 1 / SEG), y)
+									.stroke({ color: 0xf1cf7a, alpha: 0.85 * a, width: Math.max(1.5, size * 0.035) });
+						}
+						g.circle(0, y, Math.max(2, size * 0.06)).fill({ color: 0xfff1c4, alpha: 0.95 });
+					}
 				}}
 			/>
 			<Text
