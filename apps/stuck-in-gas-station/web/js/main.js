@@ -11,6 +11,7 @@ import { initFx, clearFx } from './fx.js';
 import { UI } from './ui.js';
 import { Round } from './play.js';
 import { logoSVG } from './logo.js';
+import { initScene } from './scene.js';
 
 $('#loaderLogo').innerHTML = logoSVG();
 $('#title').innerHTML = logoSVG();
@@ -168,6 +169,7 @@ async function boot() {
   const bar = $('#loader .lbar i');
   const pre = preload(p => (bar.style.width = `${Math.round(p * 100)}%`));
   initFx($('#stage'));
+  initScene($('#stage'));
   app.board = new Board($('#board'));
   app.ui = new UI(app);
   fit();
