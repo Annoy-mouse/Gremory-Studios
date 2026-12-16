@@ -993,7 +993,10 @@ class TestCriticalFixes(unittest.TestCase):
                                        "eternal_soul_collect": 500.0,
                                        "souls_choice_125": 125.0,
                                        "souls_choice_250": 250.0,
-                                       "souls_choice_500": 500.0})
+                                       "souls_choice_500": 500.0,
+                                       "soul_fall_spin": 25.0,
+                                       "rift_spin": 50.0,
+                                       "scales_spin": 100.0})
 
     def test_no_soul_mult_cap_constant(self):
         """SOUL_MULT_CAP should be removed (was unused)."""
@@ -1225,7 +1228,8 @@ class TestRev2(unittest.TestCase):
                           ("enhancer_7", 4.0), ("enhancer_10", 5.5), ("enhancer_max", 8.0),
                           ("soul_link", 20.0), ("soul_tied", 80.0),
                           ("eternal_soul_collect", 500.0), ("souls_choice_125", 125.0),
-                          ("souls_choice_250", 250.0), ("souls_choice_500", 500.0)])
+                          ("souls_choice_250", 250.0), ("souls_choice_500", 500.0),
+                          ("soul_fall_spin", 25.0), ("rift_spin", 50.0), ("scales_spin", 100.0)])
         import modes
         self.assertEqual(modes.MODE_COST, {m.name: m.cost for m in cfg.bet_modes})
         self.assertEqual(modes.WINCAP, R.WINCAP)
@@ -2080,6 +2084,50 @@ class TestRev6(unittest.TestCase):
 # ===========================================================================
 # REVISION 7: the Soul Fall, the Scales, the Rift
 # ===========================================================================
+class TestRev7bMomentSpins(unittest.TestCase):
+    """The three moments as one-spin buys: the moment always happens, the spin always pays, and it
+    never starts a feature."""
+
+    def setUp(self):
+        self.gs = fresh()
+
+    def _rounds(self, mode, crit, n=40, seed=3):
+        d = _dist(mode, crit)
+        rng = random.Random(seed)
+        return [self.gs.validated_round(_spec(crit, d.conditions, i), rng=rng) for i in range(n)]
+
+    def test_soul_fall_spin_drops_two_souls_and_pays(self):
+        for b in self._rounds("soul_fall_spin", "buy_soul_fall"):
+            falls = [e for e in b.events if e["type"] == "soulFall"]
+            self.assertEqual(len(falls), 2)
+            self.assertNotEqual(falls[0]["column"], falls[1]["column"])
+            self.assertGreater(b.payout_multiplier, 0)
+            self.assertFalse(any(e["type"] == "freegame_trigger" for e in b.events))
+
+    def test_rift_spin_copies_two_rows_each_way_and_pays(self):
+        for b in self._rounds("rift_spin", "buy_rift"):
+            rift = [e for e in b.events if e["type"] == "rift"][0]
+            rows = {r for r, _c in rift["positions"]}
+            self.assertTrue(rows <= {R.EARTH_ROW - 2, R.EARTH_ROW - 1, R.EARTH_ROW + 1, R.EARTH_ROW + 2})
+            self.assertGreater(b.payout_multiplier, 0)
+
+    def test_scales_spin_always_judges_with_bigger_blessings(self):
+        mults = set()
+        for b in self._rounds("scales_spin", "buy_scales", n=60):
+            sc = [e for e in b.events if e["type"] == "scales"]
+            self.assertEqual(len(sc), 1)
+            if sc[0]["effect"] == "blessing":
+                self.assertGreaterEqual(len(sc[0]["positions"]), 3)
+                mults.add(sc[0]["multiplier"])
+            self.assertGreater(b.payout_multiplier, 0)
+        self.assertTrue(mults & {3, 5, 10})
+
+    def test_base_moments_unchanged_by_the_boost(self):
+        self.assertEqual(R.SOUL_FALL_CLAIM_MULTS, ((2, 0.8), (3, 0.2)))
+        for b in self._rounds("base", "base_soulfall", n=20):
+            self.assertEqual(len([e for e in b.events if e["type"] == "soulFall"]), 1)
+
+
 class TestRev7Moments(unittest.TestCase):
     def setUp(self):
         self.gs = fresh()

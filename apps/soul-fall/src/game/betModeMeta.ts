@@ -1,6 +1,6 @@
 // Soul Fall bet modes for the bet / buy-bonus menu (replaces the engine's demo entries in state-shared).
 // Keys are the published math mode names (index.json, revision 6): base, enhancer_3/5/7/10/max, soul_link,
-// soul_tied, eternal_soul_collect, souls_choice_125/250/500. Costs, RTP and max wins follow math/FINAL.md.
+// soul_tied, eternal_soul_collect, souls_choice_125/250/500, soul_fall_spin, rift_spin, scales_spin. Costs, RTP and max wins follow math/FINAL.md.
 // No external assets: Stake allows no outside requests.
 //
 // The dialog and description texts follow docs/rules-text.md.
@@ -94,4 +94,33 @@ export const SOUL_FALL_BET_MODE_META: BetModeMeta = {
 	souls_choice_500: choice('souls_choice_500', 500, MAX,
 		'Earth Bound 30%, five Scatters 30%, five Scatters with Judgement 30%, Six to Heaven 10%',
 		'Tier 3: up to Six to Heaven.'),
+	// revision 7b: the base game's three moments as one-spin buys (always a win, never a feature).
+	// Max wins from the optimized lookup tables (check_buys.py, Dec 16 2026).
+	soul_fall_spin: mode(
+		'soul_fall_spin',
+		25,
+		788.8,
+		'buy',
+		'SOUL FALL',
+		`One spin at 25x with two Soul Falls in two different columns. Each soul stops in Heaven (Mercy: every royal in its column turns into the same book, weapon, Angel or Demon) or falls into Hell (Claim: the column's Hell cells turn into Wilds of x2, x3, x5 or x10). Always a win; no feature can start. RTP ${RTP}.`,
+		'Two souls fall. Always a win.',
+	),
+	rift_spin: mode(
+		'rift_spin',
+		50,
+		880,
+		'buy',
+		'THE RIFT',
+		`One spin at 50x where the Earth row tears open: a run of 3 to 6 matching symbols lands on it, and every Earth symbol is copied two rows up and two rows down. Always a win; no feature can start. RTP ${RTP}.`,
+		'The Earth row tears open. Always a win.',
+	),
+	scales_spin: mode(
+		'scales_spin',
+		100,
+		5_622.6,
+		'buy',
+		'THE SCALES',
+		`One spin at 100x where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of x2, x3, x5 or x10, or Hell's Burning burns every royal away twice as new symbols fall in. Always a win; no feature can start. RTP ${RTP}.`,
+		'Judgement always falls. Always a win.',
+	),
 };

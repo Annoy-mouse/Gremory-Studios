@@ -71,6 +71,24 @@
             "cost": 500.0,
             "events": "books_souls_choice_500.jsonl.zst",
             "weights": "lookUpTable_souls_choice_500_0.csv"
+        },
+        {
+            "name": "soul_fall_spin",
+            "cost": 25.0,
+            "events": "books_soul_fall_spin.jsonl.zst",
+            "weights": "lookUpTable_soul_fall_spin_0.csv"
+        },
+        {
+            "name": "rift_spin",
+            "cost": 50.0,
+            "events": "books_rift_spin.jsonl.zst",
+            "weights": "lookUpTable_rift_spin_0.csv"
+        },
+        {
+            "name": "scales_spin",
+            "cost": 100.0,
+            "events": "books_scales_spin.jsonl.zst",
+            "weights": "lookUpTable_scales_spin_0.csv"
         }
     ]
 }

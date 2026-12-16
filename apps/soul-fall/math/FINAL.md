@@ -1,14 +1,32 @@
-# Soul Fall math: revision 6 (final)
+# Soul Fall math: revision 7b
 
-Built Dec 9 2026 from `soul/run.py` (version 3.0.0) and `soul/game_optimization.py`, the plan in
-[PLAN-rev6.md](PLAN-rev6.md). Revision 5 is in git history (this file before commit `5517dce`).
+Built Dec 15-16 2026 from `soul/run.py` and `soul/game_optimization.py`. Revision 7 adds three base-game
+moments (the Soul Fall, the Scales, the Rift); revision 7b adds them as one-spin buys. Revision 6 is in git
+history (this file before revision 7).
 
-**Every check passes:** all 12 modes return exactly 96.400%; every book matches its lookup table
-(`check_books.py`: ALL MODES OK); `scripts/verify_rtp.py` (exact RTP, 10,000,000 simulated spins a mode,
-every book against the table, nothing over 100,000x) passes on every mode; `check_buys.py` passes;
-`soul diff` against the math's own `config_fe_soul.json` shows no differences; 183 rules tests pass.
+**Checks:** all 15 modes return exactly 96.400% (`report.py`); `check_buys.py` passes on every mode;
+`soul diff` against the math's own `config_fe_soul.json` shows no differences apart from the mode
+descriptions (the math has none); `check_books.py`: ALL MODES OK (every book matches its lookup table, nothing
+over 100,000x, RTP from the books 96.400% in every mode); 194 rules tests pass.
 
-## What changed from revision 5
+## What changed from revision 6
+
+- **Three base-game moments**, each inside one spin (nothing carries over):
+  - **The Soul Fall** (1 spin in 90 that pays, about 6x; most falls are teases that pay nothing): a soul
+    falls down one column. Mercy (stops in Heaven, 60%): the column's royals become one mid or high symbol.
+    Claim (falls into Hell, 40%): the column's Hell cells become Wilds, all x2 (80%) or x3 (20%).
+  - **The Scales** (1 in 350, about 20x): each win in a cascade chain tips the scales toward its side; at
+    3 wins Judgement falls once. Blessing: 2-4 symbols become x2 Wilds. Burning: every royal burns and new
+    symbols fall in.
+  - **The Rift** (1 in 400, about 9x): the Earth row's symbols are copied into the cells above and below.
+- **Three moment spins** (one base spin, the moment always happens, always a win, no feature can start):
+  Soul Fall 25x (two falls, Claim Wilds up to x10), The Rift 50x (a run of 3-6 on the Earth row, copied two
+  rows each way), The Scales 100x (Blessing 3-6 Wilds up to x10, or Burning twice).
+- **Base game:** the moments' RTP comes mostly from the sub-1x refunds (1 in 10.8 spins, was 1 in 8). Wins
+  of 1x and up are about as common as before (1 in 9.5, was 1 in 8.3), wins of 20x and up a little more
+  common (1 in 98, was 1 in 116); standard deviation is unchanged (50.7).
+
+## Revision 6 (kept): what changed from revision 5
 
 - **Wild** (W2 / W3 / W5): stands in for every paying symbol, carries x2 / x3 / x5; several wilds in one
   cluster add their multipliers; one wild can complete clusters of two symbols. About 1 opening board in 4
@@ -31,30 +49,33 @@ every book against the table, nothing over 100,000x) passes on every mode; `chec
 
 | Mode | Price | RTP | Hit rate | Max win | Max win odds |
 |---|---|---|---|---|---|
-| base | 1x | 96.40% | 1 in 4.02 | 100,000x | 1 in 4,000,000 |
-| enhancer_3 (3x) | 2x | 96.40% | 1 in 3.08 | 100,000x | 1 in 1,333,333 |
-| enhancer_5 (5x) | 3x | 96.40% | 1 in 2.49 | 100,000x | 1 in 800,000 |
-| enhancer_7 (7x) | 4x | 96.40% | 1 in 2.09 | 100,000x | 1 in 571,429 |
-| enhancer_10 (10x) | 5.5x | 96.40% | 1 in 1.69 | 100,000x | 1 in 400,000 |
-| enhancer_max (15x) | 8x | 96.40% | 1 in 1.28 | 100,000x | 1 in 266,667 |
+| base | 1x | 96.40% | 1 in 5.05 | 100,000x | 1 in 4,000,000 |
+| enhancer_3 (3x) | 2x | 96.40% | 1 in 3.75 | 100,000x | 1 in 1,333,333 |
+| enhancer_5 (5x) | 3x | 96.40% | 1 in 2.98 | 100,000x | 1 in 800,000 |
+| enhancer_7 (7x) | 4x | 96.40% | 1 in 2.47 | 100,000x | 1 in 571,429 |
+| enhancer_10 (10x) | 5.5x | 96.40% | 1 in 1.97 | 100,000x | 1 in 400,000 |
+| enhancer_max (15x) | 8x | 96.40% | 1 in 1.47 | 100,000x | 1 in 266,667 |
 | soul_link | 20x | 96.40% | every buy | 11,396x | |
-| soul_tied | 80x | 96.40% | every buy | 100,000x | 1 in 3,500,000 |
+| soul_tied | 80x | 96.40% | every buy | 100,000x | 1 in 2,944,663 |
 | eternal_soul_collect | 500x | 96.40% | every buy | 100,000x | 1 in 8,000 |
 | souls_choice_125 | 125x | 96.40% | every buy | 83,875x | |
 | souls_choice_250 | 250x | 96.40% | every buy | 80,849x | |
 | souls_choice_500 | 500x | 96.40% | every buy | 100,000x | 1 in 8,000 |
+| soul_fall_spin | 25x | 96.40% | every buy | 788.8x | 1 in 33,047 |
+| rift_spin | 50x | 96.40% | every buy | 880x | 1 in 1,346 |
+| scales_spin | 100x | 96.40% | every buy | 5,622.6x | 1 in 2,523,273 |
 
 ## Base game
 
-Standard deviation 50.6 (revision 5: 79.6; Stake's line is 60, so **no risk flags remain**).
+Standard deviation 50.7 (revision 6: 50.6; Stake's line is 60, so **no risk flags remain**).
 
 | Win | How often |
 |---|---|
-| anything | 1 in 4.0 |
-| under 1x | 1 in 8 (revision 5: about 1 in 4.5) |
-| at least 1x | 1 in 8.3 (revision 5: about 1 in 10) |
-| 20x and up | 1 in 116 |
-| 100x and up | 1 in 1,170 |
+| anything | 1 in 5.1 (revision 6: 1 in 4.0) |
+| under 1x | 1 in 10.8 (revision 6: 1 in 8) |
+| at least 1x | 1 in 9.5 (revision 6: 1 in 8.3) |
+| 20x and up | 1 in 98 (revision 6: 1 in 116) |
+| 100x and up | 1 in 1,169 |
 | 100,000x | 1 in 4,000,000 |
 
 | Event | How often |
@@ -62,14 +83,15 @@ Standard deviation 50.6 (revision 5: 79.6; Stake's line is 60, so **no risk flag
 | Soul Link | 1 in 60 (about 11x) |
 | Soul Tied | 1 in 300 (about 32x) |
 | Pearly Gates / River Styx | 1 in 1,800 each (about 115x / 104x) |
-| Six to Heaven | 1 in 118,000 (about 750x) |
-| a wild multiplies a win | 1 in 92 |
-| cascade multiplier reaches x2 / x3 / x5 / x8 | 1 in 21 / 660 / 1,900 / 1,460 |
-| Judgement | 1 in 519 |
-| two-Scatter tease | 1 dead spin in 15 (revision 5: 1 in 9) |
+| Six to Heaven | 1 in 120,000 (about 750x) |
+| a Soul Fall that pays / the Scales / the Rift | 1 in 90 / 350 / 400 (about 6x / 20x / 9x) |
+| a wild multiplies a win | 1 in 92 (revision 6) |
+| cascade multiplier reaches x2 / x3 / x5 / x8 | 1 in 21 / 660 / 1,900 / 1,460 (revision 6) |
+| Judgement (in features) | 1 in 519 (revision 6) |
+| two-Scatter tease | 1 dead spin in 15 (revision 6) |
 
-Dry spells: 75% of spins pay nothing. A run of 50 spins with no win of 1x or more happens 0.2% of the time;
-500 spins with no 20x win, about 1%.
+Dry spells: 80% of spins pay nothing (a Soul Fall tease shows on some of them). A run of 50 spins with no win of
+1x or more happens 0.4% of the time; 500 spins with no 20x win, about 0.6%.
 
 ## Feature buys
 
@@ -88,7 +110,7 @@ Card odds are exact (30/30/30/10). A card is worth the same in every tier it app
 | five Scatters with Judgement | 720x |
 | Six to Heaven (500x tier) | about 1,390x |
 
-| Tier | Pays back | Under 10% of price | Typical buy |
+| Tier (revision 6 tables) | Pays back | Under 10% of price | Typical buy |
 |---|---|---|---|
 | 125x | 24.0% | 32.5% | 31% of price |
 | 250x | 31.7% | 32.4% | 31% of price |
@@ -97,22 +119,25 @@ Card odds are exact (30/30/30/10). A card is worth the same in every tier it app
 The richness comes from `CHOICE_PROFILES` in `run.py` (Blue and Green Soul values tilted up), calibrated by
 `calibrate_profiles.py`.
 
-## Published files (`soul/library/publish_files/`, 748.6 MB in all)
+## Published files (`soul/library/publish_files/`, 904.2 MB in all)
 
 | File | Size |
 |---|---|
-| `books_base.jsonl.zst` | 65.3 MB |
-| `books_enhancer_10.jsonl.zst` | 71.1 MB |
-| `books_enhancer_3.jsonl.zst` | 58.5 MB |
-| `books_enhancer_5.jsonl.zst` | 71.0 MB |
-| `books_enhancer_7.jsonl.zst` | 71.0 MB |
-| `books_enhancer_max.jsonl.zst` | 71.1 MB |
-| `books_eternal_soul_collect.jsonl.zst` | 68.8 MB |
-| `books_soul_link.jsonl.zst` | 48.0 MB |
-| `books_soul_tied.jsonl.zst` | 72.4 MB |
-| `books_souls_choice_125.jsonl.zst` | 46.2 MB |
-| `books_souls_choice_250.jsonl.zst` | 52.6 MB |
-| `books_souls_choice_500.jsonl.zst` | 52.6 MB |
+| `books_base.jsonl.zst` | 72.1 MB |
+| `books_enhancer_10.jsonl.zst` | 76.2 MB |
+| `books_enhancer_3.jsonl.zst` | 63.0 MB |
+| `books_enhancer_5.jsonl.zst` | 76.2 MB |
+| `books_enhancer_7.jsonl.zst` | 76.2 MB |
+| `books_enhancer_max.jsonl.zst` | 76.2 MB |
+| `books_eternal_soul_collect.jsonl.zst` | 72.2 MB |
+| `books_rift_spin.jsonl.zst` | 17.4 MB |
+| `books_scales_spin.jsonl.zst` | 35.6 MB |
+| `books_soul_fall_spin.jsonl.zst` | 18.6 MB |
+| `books_soul_link.jsonl.zst` | 50.4 MB |
+| `books_soul_tied.jsonl.zst` | 75.9 MB |
+| `books_souls_choice_125.jsonl.zst` | 48.4 MB |
+| `books_souls_choice_250.jsonl.zst` | 55.1 MB |
+| `books_souls_choice_500.jsonl.zst` | 55.1 MB |
 
 Lookup tables are 1-7 MB each. Simulation counts are in `run.py` (`SIMS`).
 
@@ -124,31 +149,37 @@ for the committed copy.
 Checksums (SHA-256, first 16 hex digits):
 
 ```
-677ab047a84d7588  books_base.jsonl.zst
-ef70f1971acf9ce0  books_enhancer_10.jsonl.zst
-ec973b74ea0ce1d7  books_enhancer_3.jsonl.zst
-9641237795ed4dca  books_enhancer_5.jsonl.zst
-062628b1a30797bb  books_enhancer_7.jsonl.zst
-0897bf04abd6814b  books_enhancer_max.jsonl.zst
+bfd7b04fb2c5a003  .gitattributes
+6048cd97c0cbca8d  books_base.jsonl.zst
+61db4e727bdb67e1  books_enhancer_10.jsonl.zst
+9221fe686797f59b  books_enhancer_3.jsonl.zst
+28f651b0c1cb4500  books_enhancer_5.jsonl.zst
+2ed84f04f7b003fe  books_enhancer_7.jsonl.zst
+7eacc6af24fe4080  books_enhancer_max.jsonl.zst
 ed79fc496d34f72f  books_eternal_soul_collect.jsonl.zst
+0440eff86fca6701  books_rift_spin.jsonl.zst
+6f8c17446798ee98  books_scales_spin.jsonl.zst
+7c5792c9d6f0bb2c  books_soul_fall_spin.jsonl.zst
 0b7ffc147181f0f5  books_soul_link.jsonl.zst
 aa451dbc0784c9ae  books_soul_tied.jsonl.zst
 573bfb3067fa53a7  books_souls_choice_125.jsonl.zst
 bf559fb291e95ee4  books_souls_choice_250.jsonl.zst
 f229696ef3bdf6be  books_souls_choice_500.jsonl.zst
-be30094d1cf2c7d1  lookUpTable_base_0.csv
-02bf89092e1ad3aa  lookUpTable_enhancer_10_0.csv
-52067b3a5ea46f10  lookUpTable_enhancer_3_0.csv
-9e0c0507ad96bb6f  lookUpTable_enhancer_5_0.csv
-a6ecda3e923e1a47  lookUpTable_enhancer_7_0.csv
-60562287926de274  lookUpTable_enhancer_max_0.csv
-41af6231c273d227  lookUpTable_eternal_soul_collect_0.csv
-9fbd0ac9c76b05fe  lookUpTable_soul_link_0.csv
-0079859c95f65e62  lookUpTable_soul_tied_0.csv
-9b13eec45478cf8e  lookUpTable_souls_choice_125_0.csv
-8279c5b91456f8b2  lookUpTable_souls_choice_250_0.csv
-4426ba4b39fb3627  lookUpTable_souls_choice_500_0.csv
-2f1030ff0aad4788  index.json
+426157fba6fe59b2  lookUpTable_base_0.csv
+ebffba914097f058  lookUpTable_enhancer_10_0.csv
+c5f59be33a4ff108  lookUpTable_enhancer_3_0.csv
+17de60a4516629cc  lookUpTable_enhancer_5_0.csv
+3d7c86ddb2276983  lookUpTable_enhancer_7_0.csv
+8aaf3533055c5e9c  lookUpTable_enhancer_max_0.csv
+1eb8bedb42051416  lookUpTable_eternal_soul_collect_0.csv
+d90e5a0e66101964  lookUpTable_rift_spin_0.csv
+76b5ac47d31834bf  lookUpTable_scales_spin_0.csv
+0fd0839db907b676  lookUpTable_soul_fall_spin_0.csv
+fdb08cffe3b5f119  lookUpTable_soul_link_0.csv
+1289348742d59e0a  lookUpTable_soul_tied_0.csv
+ce251477ff5893a0  lookUpTable_souls_choice_125_0.csv
+b23a33609fac5620  lookUpTable_souls_choice_250_0.csv
+6b074ee090a39740  lookUpTable_souls_choice_500_0.csv
 ```
 
 ## Pipeline notes

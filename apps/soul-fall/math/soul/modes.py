@@ -18,6 +18,10 @@ MODE_COST = {
     "souls_choice_125": 125.0,
     "souls_choice_250": 250.0,
     "souls_choice_500": 500.0,
+    # revision 7b: the moment buys, one boosted base spin each
+    "soul_fall_spin": 25.0,
+    "rift_spin": 50.0,
+    "scales_spin": 100.0,
 }
 MODES = list(MODE_COST)
 WINCAP = 100000.0

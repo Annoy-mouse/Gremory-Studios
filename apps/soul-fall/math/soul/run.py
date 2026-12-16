@@ -164,6 +164,24 @@ SCALES_WAVES = ((2, 0.75), (3, 0.25))                    # planted chain for bas
 RIFT_RUN = ((2, 0.30), (3, 0.30), (4, 0.20), (5, 0.12), (6, 0.08))
 RIFT_SYMBOL_W = {**{s: 2 for s in ("J", "Q", "K", "A")},
                  **{s: 3 for s in ("L1", "L2", "M1", "M2")}, "H1": 1, "H2": 1}
+# revision 7b: the three moments as one-spin buys (Jessica, 2026-12-15: "feature buys for soul fall,
+# scales and rift", round prices with stronger moments). Each buy is one base spin where its moment
+# always happens and always pays; the optimizer sets how often each outcome comes.
+MOMENT_BUYS = {"soul_fall_spin": 25.0, "rift_spin": 50.0, "scales_spin": 100.0}
+# the bought Soul Fall: two souls fall, in two columns; bigger Claims, longer Mercies
+SOUL_FALL_BUY_FALLS = 2
+SOUL_FALL_BUY_CLAIM_MULTS = ((2, 0.45), (3, 0.35), (5, 0.15), (10, 0.05))
+SOUL_FALL_BUY_MERCY_RUN = 3
+# the bought Rift: a longer run, mostly mid and high symbols, copied two rows up and two down
+RIFT_BUY_RUN = ((3, 0.25), (4, 0.30), (5, 0.25), (6, 0.20))
+RIFT_BUY_SYMBOL_W = {**{s: 1 for s in ("J", "Q", "K", "A")},
+                     **{s: 3 for s in ("L1", "L2", "M1", "M2")}, "H1": 2, "H2": 2}
+RIFT_BUY_REACH = 2
+# the bought Scales: always tips; Heaven's Blessing drops 3-6 wilds at x3 / x5 / x10, Hell burns twice
+SCALES_BUY_WAVES = ((3, 0.5), (4, 0.5))
+SCALES_BUY_WILDS = ((3, 0.35), (4, 0.30), (5, 0.20), (6, 0.15))
+SCALES_BUY_MULTS = ((2, 0.30), (3, 0.40), (5, 0.22), (10, 0.08))
+SCALES_BUY_BURNS = 2
 ZERO_TEASE_SOULFALL = 0.075   # dead spins that show a Soul Fall that wins nothing (about 1 spin in 18)
 
 BASE_SOUL = "BS"               # a base-game Blue Soul on the board (fixed, never clusters)
@@ -346,6 +364,7 @@ BUY_COSTS = {
     "souls_choice_125": 125.0,
     "souls_choice_250": 250.0,
     "souls_choice_500": 500.0,
+    **MOMENT_BUYS,
 }
 
 # BONUS ENHANCERS: the base game with every feature (and the max win) exactly k times as likely,
@@ -660,6 +679,20 @@ class GameConfig(Config):
                                 "force_wincap": True}),
             ]),
             *[choice_mode(n) for n in CHOICE_TIERS],
+            # revision 7b: the moment buys, one boosted base spin each
+            buy_mode("soul_fall_spin", [SoulDistribution(
+                criteria="buy_soul_fall", quota=1.0,
+                conditions={"soul_fall": True, "boost": True, "exclude_features": True})]),
+            buy_mode("rift_spin", [SoulDistribution(
+                criteria="buy_rift", quota=1.0,
+                conditions={"rift": True, "boost": True, "exclude_features": True})]),
+            buy_mode("scales_spin", [SoulDistribution(
+                criteria="buy_scales", quota=1.0,
+                conditions={"tier": "low", "force_tier": "low",
+                            "tier_symbols": sorted(LOW_SYMBOLS),
+                            "min_cluster": 6, "max_cluster": 7,
+                            "chain": SCALES_BUY_WAVES, "scales_plant": True,
+                            "boost": True, "exclude_features": True})]),
         ]
 
     def tier_spec(self):
@@ -1510,6 +1543,7 @@ class GameState(BaseGameState):
         cond = getattr(sim, "conditions", {}) or {}
 
         book = Book(book_id=getattr(sim, "id", 0), criteria=crit)
+        boost = bool(cond.get("boost"))   # a bought moment (MOMENT_BUYS): the stronger version
         if cond.get("scales_plant"):     # base_scales: one side's symbols (and royals) chain up
             side = sorted((HEAVEN_SYMBOLS | HELL_SYMBOLS) & MID_SYMBOLS
                           & (HEAVEN_SYMBOLS if rng.random() < 0.5 else HELL_SYMBOLS))
@@ -1612,11 +1646,16 @@ class GameState(BaseGameState):
             seq += 1
 
         if cond.get("rift"):
-            self._plant_rift_run(board, mask, rng)
-        fall_plan = None
+            self._plant_rift_run(board, mask, rng, boost)
+        fall_plans = []
         if cond.get("soul_fall") or tease == "soulfall":
-            # a winning Soul Fall sets up a near-cluster beside its column; a tease does not
-            fall_plan = self._plan_soul_fall(board, mask, rng, setup=bool(cond.get("soul_fall")))
+            # a winning Soul Fall sets up a near-cluster beside its column; a tease does not.
+            # Bought: two souls, in two different columns
+            used = set()
+            for _ in range(SOUL_FALL_BUY_FALLS if boost else 1):
+                fall_plans.append(self._plan_soul_fall(board, mask, rng, setup=bool(cond.get("soul_fall")),
+                                                       boost=boost, avoid=used))
+                used.add(fall_plans[-1]["column"])
 
         scatter_pos = self._scatter_cells(board, mask)
         book.add_event({"index": seq, "type": "reveal",
@@ -1627,11 +1666,12 @@ class GameState(BaseGameState):
         for pos in deal_souls:
             total, seq = self._base_soul(rng, board, mask, pos, book, seq, total)
         if cond.get("rift"):
-            seq = self._rift(board, mask, book, seq)
-        if fall_plan:
-            seq = self._soul_fall(board, mask, fall_plan, book, seq)
+            seq = self._rift(board, mask, book, seq, RIFT_BUY_REACH if boost else 1)
+        for plan in fall_plans:
+            seq = self._soul_fall(board, mask, plan, book, seq)
         # the Scales weigh every base-game spin's wins (never a bought feature's opening board)
-        scales_on = not (cond.get("mystery_buy") or crit.startswith(("buy_", "eternal")))
+        scales_on = (not (cond.get("mystery_buy") or crit.startswith(("buy_", "eternal")))
+                     or bool(cond.get("scales_plant")))
         pans = {"heaven": 0, "hell": 0}
         judged = False
 
@@ -1737,7 +1777,7 @@ class GameState(BaseGameState):
                 side = max(("heaven", "hell"), key=lambda k: (pans[k], k == "heaven"))
                 if pans[side] >= SCALES_TIP:
                     judged = True
-                    seq = self._judge_scales(board, mask, rng, book, seq, side, pans, wave)
+                    seq = self._judge_scales(board, mask, rng, book, seq, side, pans, wave, boost)
             if total >= WINCAP:
                 total = WINCAP
                 break
@@ -1876,18 +1916,19 @@ class GameState(BaseGameState):
             return None
         return "heaven" if up > down else "hell"
 
-    def _plan_soul_fall(self, board, mask, rng, setup):
+    def _plan_soul_fall(self, board, mask, rng, setup, boost=False, avoid=()):
         """Choose the Soul Fall's column, outcome and symbol before the deal is shown. With setup,
-        the cells beside the column are dealt so the Mercy or the Claim can complete a cluster."""
+        the cells beside the column are dealt so the Mercy or the Claim can complete a cluster.
+        boost (the bought Soul Fall): bigger Claim multipliers, a longer Mercy."""
         cols = [c for c in range(OPEN_COLS) if any(mask[r][c] for r in range(MAX_ROWS))]
-        c = rng.choice(cols)
+        c = rng.choice([x for x in cols if x not in avoid] or cols)
         rows = [r for r in range(MAX_ROWS) if mask[r][c]]
         claim = rng.random() < SOUL_FALL_CLAIM
         near = [board[r][cc] for r in rows for cc in (c - 1, c + 1)
                 if 0 <= cc < MAX_COLS and mask[r][cc]]
         if claim:
-            mult = rng.choices([m for m, _ in SOUL_FALL_CLAIM_MULTS],
-                               weights=[w for _, w in SOUL_FALL_CLAIM_MULTS], k=1)[0]
+            mults = SOUL_FALL_BUY_CLAIM_MULTS if boost else SOUL_FALL_CLAIM_MULTS
+            mult = rng.choices([m for m, _ in mults], weights=[w for _, w in mults], k=1)[0]
             target = [r for r in rows if r > EARTH_ROW]
             sym = rng.choice(sorted(ALL_PAYING))
         else:
@@ -1897,7 +1938,7 @@ class GameState(BaseGameState):
             cands = sorted(MID_SYMBOLS | HIGH_SYMBOLS)
             w = [(near.count(x) * 2 + 0.5) * (0.5 if x in HIGH_SYMBOLS else 1.0) for x in cands]
             sym = rng.choices(cands, weights=w, k=1)[0]
-            k = min(3, len(rows))
+            k = min(SOUL_FALL_BUY_MERCY_RUN if boost else 3, len(rows))
             start = rng.randint(0, len(rows) - k)
             target = rows[start:start + k]
         if setup:
@@ -1941,53 +1982,62 @@ class GameState(BaseGameState):
                         "board": self._snapshot(board, mask)})
         return seq + 1
 
-    def _judge_scales(self, board, mask, rng, book, seq, side, pans, wave):
-        """Judgement on the Scales: Heaven blesses the board with wilds, Hell burns the royals."""
+    def _judge_scales(self, board, mask, rng, book, seq, side, pans, wave, boost=False):
+        """Judgement on the Scales: Heaven blesses the board with wilds, Hell burns the royals.
+        boost (the bought Scales): more wilds at bigger multipliers; Hell burns twice."""
         event = {"index": seq, "type": "scales", "side": side,
                  "heaven": pans["heaven"], "hell": pans["hell"], "cascadeIndex": wave}
         if side == "heaven":
             cells = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
                      if mask[r][c] and board[r][c] in ALL_PAYING]
-            n = rng.choices([k for k, _ in SCALES_BLESSING],
-                            weights=[w for _, w in SCALES_BLESSING], k=1)[0]
+            counts = SCALES_BUY_WILDS if boost else SCALES_BLESSING
+            n = rng.choices([k for k, _ in counts], weights=[w for _, w in counts], k=1)[0]
+            mult = (rng.choices([m for m, _ in SCALES_BUY_MULTS],
+                                weights=[w for _, w in SCALES_BUY_MULTS], k=1)[0] if boost else 2)
             chosen = sorted(rng.sample(cells, min(n, len(cells))))
             for r, c in chosen:
-                board[r][c] = "W2"
-            event.update({"effect": "blessing", "multiplier": 2,
+                board[r][c] = "W%d" % mult
+            event.update({"effect": "blessing", "multiplier": mult,
                           "positions": [[r, c] for r, c in chosen]})
         else:
-            burned = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
-                      if mask[r][c] and board[r][c] in LOW_SYMBOLS]
-            for r, c in burned:
-                board[r][c] = None
-            self._cascade(board, mask, rng, MAIN_WEIGHTS)
+            burned = []
+            for _ in range(SCALES_BUY_BURNS if boost else 1):
+                now = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
+                       if mask[r][c] and board[r][c] in LOW_SYMBOLS]
+                for r, c in now:
+                    board[r][c] = None
+                self._cascade(board, mask, rng, MAIN_WEIGHTS)
+                burned += now
             event.update({"effect": "burning",
                           "removed": [[r, c] for r, c in burned]})
         event["board"] = self._snapshot(board, mask)
         book.add_event(event)
         return seq + 1
 
-    def _plant_rift_run(self, board, mask, rng):
-        """base_rift: a run of one symbol on the Earth row, so the copied rows connect."""
+    def _plant_rift_run(self, board, mask, rng, boost=False):
+        """base_rift: a run of one symbol on the Earth row, so the copied rows connect.
+        boost (the bought Rift): a longer run, mostly mid and high symbols."""
         cols = [c for c in range(MAX_COLS) if mask[EARTH_ROW][c]]
-        k = rng.choices([n for n, _ in RIFT_RUN], weights=[w for _, w in RIFT_RUN], k=1)[0]
+        runs = RIFT_BUY_RUN if boost else RIFT_RUN
+        k = rng.choices([n for n, _ in runs], weights=[w for _, w in runs], k=1)[0]
         k = min(k, len(cols))
         start = rng.randint(0, len(cols) - k)
-        sym = rng.choices(sorted(RIFT_SYMBOL_W), weights=[RIFT_SYMBOL_W[x] for x in sorted(RIFT_SYMBOL_W)], k=1)[0]
+        sw = RIFT_BUY_SYMBOL_W if boost else RIFT_SYMBOL_W
+        sym = rng.choices(sorted(sw), weights=[sw[x] for x in sorted(sw)], k=1)[0]
         for c in cols[start:start + k]:
             if board[EARTH_ROW][c] not in FIXED:
                 board[EARTH_ROW][c] = sym
 
-    def _rift(self, board, mask, book, seq):
+    def _rift(self, board, mask, book, seq, reach=1):
         """The Earth row tears open: each paying symbol on it is copied into the open cells
-        directly above and below (never over a Scatter or a soul)."""
+        directly above and below (never over a Scatter or a soul); reach rows each way."""
         copied = []
         for c in range(MAX_COLS):
             src = board[EARTH_ROW][c] if mask[EARTH_ROW][c] else None
             if src not in ALL_PAYING:
                 continue
-            for r in (EARTH_ROW - 1, EARTH_ROW + 1):
-                if mask[r][c] and board[r][c] not in FIXED:
+            for r in [EARTH_ROW - d for d in range(1, reach + 1)] + [EARTH_ROW + d for d in range(1, reach + 1)]:
+                if 0 <= r < MAX_ROWS and mask[r][c] and board[r][c] not in FIXED:
                     board[r][c] = src
                     copied.append((r, c))
         book.add_event({"index": seq, "type": "rift", "row": EARTH_ROW,
@@ -2113,6 +2163,15 @@ class GameState(BaseGameState):
             return feature == "ETERNAL_SOUL_COLLECT" and self._wincap_ok(book)
 
         judged = bool(_events(book, "scales"))
+        # the moment buys: one spin, the moment always happens, always pays, never a feature
+        if crit == "buy_soul_fall":
+            return (feature is None and len(_events(book, "soulFall")) == SOUL_FALL_BUY_FALLS
+                    and 0 < book.payout_multiplier < capped)
+        if crit == "buy_rift":
+            return (feature is None and bool(_events(book, "rift"))
+                    and 0 < book.payout_multiplier < capped)
+        if crit == "buy_scales":
+            return feature is None and judged and 0 < book.payout_multiplier < capped
         if crit == "base_soulfall":
             return (feature is None and bool(_events(book, "soulFall"))
                     and book.payout_multiplier > 0)
@@ -2174,6 +2233,9 @@ SIMS = {                                   # trial bytes/book -> file size at th
     "souls_choice_125": 80000,              # ~605 B  -> ~48 MB
     "souls_choice_250": 60000,              # ~910 B  -> ~55 MB
     "souls_choice_500": 50000,              # ~1.1 kB -> ~55 MB
+    "soul_fall_spin": 60000,
+    "rift_spin": 60000,
+    "scales_spin": 60000,
 }
 
 

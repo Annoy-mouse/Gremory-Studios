@@ -150,6 +150,9 @@ BUY_TARGETS = {
     "soul_link": {"criterion": "buy_soul_link", "cost": 20.0, "bands": _BANDS},
     "soul_tied": {"criterion": "buy_soul_tied", "cost": 80.0, "bands": _BANDS},
     "eternal_soul_collect": {"criterion": "eternal_soul_collect", "cost": 500.0, "bands": _BANDS},
+    "soul_fall_spin": {"criterion": "buy_soul_fall", "cost": 25.0, "bands": _BANDS},
+    "rift_spin": {"criterion": "buy_rift", "cost": 50.0, "bands": _BANDS},
+    "scales_spin": {"criterion": "buy_scales", "cost": 100.0, "bands": _BANDS},
 }
 
 
@@ -317,6 +320,9 @@ def build_opt_params():
         **{n: enhancer_mode(n, k, c) for n, (k, c) in _enhancers().items()},
         "soul_link": buy_mode("soul_link"),
         "soul_tied": buy_mode("soul_tied"),
+        "soul_fall_spin": buy_mode("soul_fall_spin"),
+        "rift_spin": buy_mode("rift_spin"),
+        "scales_spin": buy_mode("scales_spin"),
         "eternal_soul_collect": eternal_mode(),
         **{m: souls_choice_mode(m) for m in CHOICE_ODDS},
     }

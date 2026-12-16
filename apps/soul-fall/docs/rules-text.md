@@ -110,9 +110,9 @@ described above.
 ## Moment spins
 Each of these is one base game spin in which its moment always happens. No feature can start in it.
 
-- **Soul Fall:** 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win.
-- **The Rift:** 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win.
-- **The Scales:** 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win.
+- **Soul Fall:** 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win. Max win 788.8× bet.
+- **The Rift:** 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win. Max win 880× bet.
+- **The Scales:** 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win. Max win 5,622.6× bet.
 
 ## Soul's Choice
 Soul's Choice turns over one card, and the card decides the feature. The features on its cards land richer

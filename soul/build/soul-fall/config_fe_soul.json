@@ -4,7 +4,7 @@
         "Source of truth: soul/games/soul-fall.json (inherits base)",
         "To change it, edit the game file and run: node soul/cli.mjs build soul-fall",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: fead31cbbe13785a5cf831bc58fba40b1d708912e2cd27483ff9b8d83145b061"
+        "soul-body-sha256: b2a5fdc1c9cd1372c05a46c2a03b4ce257918d8b23ce0dd0fbd7d1dd6dbf21c1"
     ],
     "providerName": "gremory_studios",
     "gameName": "Soul Fall",
@@ -115,6 +115,30 @@
             "rtp": 0.964,
             "max_win": 100000,
             "description": "Soul's Choice tier 3: Earth Bound, five Scatters, five Scatters with Judgement or Six to Heaven"
+        },
+        "soul_fall_spin": {
+            "cost": 25,
+            "feature": false,
+            "buyBonus": true,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "Soul Fall: one spin with two Soul Falls, always a win"
+        },
+        "rift_spin": {
+            "cost": 50,
+            "feature": false,
+            "buyBonus": true,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "The Rift: one spin where the Earth row tears open, always a win"
+        },
+        "scales_spin": {
+            "cost": 100,
+            "feature": false,
+            "buyBonus": true,
+            "rtp": 0.964,
+            "max_win": 100000,
+            "description": "The Scales: one spin where Judgement always falls, always a win"
         }
     },
     "symbols": [

@@ -154,7 +154,13 @@ const anticipate = (count: number) => {
 // (SymbolSprite 'drop'), with the usual landing burst, ping and jolt. The Angel and the Demon start up at
 // the first, the second is the anticipation moment, the last gets the gold showpiece. The result is the
 // book's own board: only the order of the reveal changes.
-const bought = () => stateBetDerived.activeBetMode()?.type === 'buy';
+// a bought FEATURE (its Scatters drop in); the moment spins (soul_fall_spin, rift_spin, scales_spin)
+// are bought too but play as a normal base spin
+const MOMENT_SPINS = new Set(['soul_fall_spin', 'rift_spin', 'scales_spin']);
+const bought = () => {
+	const mode = stateBetDerived.activeBetMode();
+	return mode?.type === 'buy' && !MOMENT_SPINS.has(mode.mode);
+};
 const ROYALS = ['J', 'Q', 'K', 'A'];
 const withoutScatters = (board: (string | null)[][]) =>
 	board.map((row, r) => row.map((s, c) => (s === 'S' ? ROYALS[(r + c) % ROYALS.length] : s)));
