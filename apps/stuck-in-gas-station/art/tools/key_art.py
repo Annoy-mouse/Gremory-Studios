@@ -29,7 +29,7 @@ ART = {
     "sym_L4": ("c75e826e-image.jpg", "sym", 384),   # Keys
     "sym_S":  ("e3a97ef3-image.jpg", "sym", 384),   # Emergency Broadcast radio
     "sym_Z":  ("cdcc53ec-image.jpg", "sym", 384),   # Zombee Swarm
-    "sym_W":  ("ec3ba2dc-image.jpg", "sym", 384),   # Beeswax Wild (wax drip)
+    "sym_W":  ("ec3ba2dc-image.jpg", "sym", 384),   # Beeswax Wild: replaced below by the v3 honeycomb (Jessica, Dec 16)
     # bee flight frames (screaming bee): down, level, up
     "bee_down":  ("2690ef62-image.jpg", "key", 512),
     "bee_level": ("36deaf13-image.jpg", "key", 512),
@@ -142,6 +142,12 @@ def bee_frames(raw, names):
     return out
 
 
+def wax_v3_symbol():
+    """The reel's Beeswax Wild is frame 1 of Jessica's v3 honeycomb wax win strip, so it doesn't change on a win."""
+    from key_symanim import cut
+    return trim(cut('W', 'wax', 'v3')[0], square=True)
+
+
 def main():
     os.makedirs(os.path.join(OUT, "png"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "webp"), exist_ok=True)
@@ -149,6 +155,7 @@ def main():
     special = bee_frames(RAW, ["bee_down", "bee_level", "bee_up"])
     special["sym_F"] = bloom_symbol(RAW)
     ART["sym_F"] = ("130c8cde-image.jpg", "sym", 384)
+    special["sym_W"] = wax_v3_symbol()
     for name, (fn, kind, side) in ART.items():
         im = Image.open(os.path.join(RAW, fn))
         if name in special:
