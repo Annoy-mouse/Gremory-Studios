@@ -1,5 +1,6 @@
-// Every sound in the game is made here with Web Audio (no sound files to load), and every sound goes through
-// this module, so the Sound toggle mutes all of it.
+// Every sound in the game goes through this module, so the Sound toggle mutes all of it.
+// Jessica's sound effects (assets/audio/sfx, trimmed and levelled by art/tools/make_sfx.py) play where they exist;
+// everything else, and any file that fails to load, is made here with Web Audio as before.
 import { music } from './music.js';
 let ctx = null, master = null, muted = false, turbo = false;
 const loops = {};
@@ -12,6 +13,7 @@ export function unlock() {
     master = ctx.createGain();
     master.gain.value = muted ? 0 : 0.55;
     master.connect(ctx.destination);
+    loadSamples();
   }
   if (ctx.state === 'suspended') ctx.resume();
 }
@@ -26,6 +28,34 @@ export function setTurbo(t) { turbo = t; }
 try { muted = localStorage.getItem('sitgs-muted') === '1'; } catch (e) { /* no storage */ }
 
 function now() { return ctx.currentTime; }
+
+// Her files are levelled to about the music's loudness; SFX_VOL plays them a little under the music bus (0.45).
+const SFX_VOL = 0.4;
+const SAMPLE_FILES = {
+  spin: 'spin_start', reelStop: 'reel_stop', scatter: 'scatter_radio', anticipation: 'anticipation',
+  win: 'small_win_plucks', zombee: 'zombee_hit', click: 'button_click', bonusBuzz: 'loud_quick_buzzing',
+  bonusSting: 'horror_ambient',
+};
+const samples = {};
+function loadSamples() {
+  if (typeof fetch !== 'function') return;
+  for (const [k, f] of Object.entries(SAMPLE_FILES)) {
+    fetch(`assets/audio/sfx/${f}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+      .then(buf => { samples[k] = buf; })
+      .catch(() => { /* keep the synth sound */ });
+  }
+}
+// play one of her files; false if it isn't loaded, so the caller falls back to the synth sound
+function playS(k, { v = 1, rate = 1, t = 0 } = {}) {
+  const buf = samples[k];
+  if (!buf) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buf; s.playbackRate.value = rate; g.gain.value = SFX_VOL * v;
+  s.connect(g).connect(master); s.start(now() + t);
+  s.onended = () => { try { s.disconnect(); g.disconnect(); } catch (e) { /* */ } };
+  return true;
+}
 function ok() { return ctx && !muted; }
 
 function tone({ f = 440, f2 = null, type = 'sine', t = 0, d = 0.15, v = 0.3, a = 0.005 }) {
@@ -73,16 +103,20 @@ function buzz(d, v) {
 }
 
 export const sfx = {
-  click() { if (!ok()) return; tone({ f: 900, f2: 600, type: 'square', d: 0.05, v: 0.08 }); },
-  spin() { if (!ok()) return; noise({ d: 0.35, v: 0.12, bp: 900, q: 0.7 }); tone({ f: 180, f2: 420, type: 'sawtooth', d: 0.25, v: 0.06 }); },
-  reelStop(i) { if (!ok()) return; tone({ f: 140 - i * 6, f2: 60, type: 'triangle', d: 0.12, v: 0.25 }); noise({ d: 0.06, v: 0.08, lp: 1500 }); },
-  scatter(n) { if (!ok()) return; const f = [523, 659, 784, 988, 1175][Math.min(n, 5) - 1] || 523; tone({ f, type: 'square', d: 0.25, v: 0.12 }); tone({ f: f * 2, d: 0.3, v: 0.08, t: 0.02 }); noise({ d: 0.3, v: 0.05, bp: 3000, q: 4 }); },
+  click() { if (!ok()) return; if (playS('click', { v: 0.7 })) return; tone({ f: 900, f2: 600, type: 'square', d: 0.05, v: 0.08 }); },
+  spin() { if (!ok()) return; if (playS('spin')) return; noise({ d: 0.35, v: 0.12, bp: 900, q: 0.7 }); tone({ f: 180, f2: 420, type: 'sawtooth', d: 0.25, v: 0.06 }); },
+  reelStop(i) { if (!ok()) return; if (playS('reelStop', { v: 0.85, rate: 1 - i * 0.025 })) return; tone({ f: 140 - i * 6, f2: 60, type: 'triangle', d: 0.12, v: 0.25 }); noise({ d: 0.06, v: 0.08, lp: 1500 }); },
+  // each Broadcast that lands plays her radio sound a little higher than the last
+  scatter(n) { if (!ok()) return; if (playS('scatter', { rate: 1 + (Math.min(n, 6) - 1) * 0.06 })) return; sfx.rung(n); },
+  // the bonus ladder's rungs (quick steps, too close together for the radio sound)
+  rung(n) { if (!ok()) return; const f = [523, 659, 784, 988, 1175][Math.min(n, 5) - 1] || 523; tone({ f, type: 'square', d: 0.25, v: 0.12 }); tone({ f: f * 2, d: 0.3, v: 0.08, t: 0.02 }); noise({ d: 0.3, v: 0.05, bp: 3000, q: 4 }); },
   bloomLand() { if (!ok()) return; tone({ f: 220, f2: 110, type: 'sawtooth', d: 0.3, v: 0.08 }); noise({ d: 0.2, v: 0.06, lp: 600 }); },
-  swarmLand() { if (!ok()) return; buzz(0.5, 0.12); tone({ f: 70, f2: 50, d: 0.3, v: 0.3 }); },
-  anticRise(n = 1) { if (!ok()) return; const d = 0.9 * Math.min(n, 2) + 0.6; tone({ f: 180, f2: 720, type: 'sawtooth', d, v: 0.05, a: 0.3 }); tone({ f: 90, f2: 360, type: 'triangle', d, v: 0.08, a: 0.3 }); noise({ d, v: 0.05, bp: 1800, q: 4, a: 0.4 }); },
+  swarmLand() { if (!ok()) return; if (playS('zombee')) return; buzz(0.5, 0.12); tone({ f: 70, f2: 50, d: 0.3, v: 0.3 }); },
+  anticRise(n = 1) { if (!ok()) return; if (playS('anticipation', { v: 0.9 })) return; const d = 0.9 * Math.min(n, 2) + 0.6; tone({ f: 180, f2: 720, type: 'sawtooth', d, v: 0.05, a: 0.3 }); tone({ f: 90, f2: 360, type: 'triangle', d, v: 0.08, a: 0.3 }); noise({ d, v: 0.05, bp: 1800, q: 4, a: 0.4 }); },
   anticipation() { if (!ok()) return; for (let i = 0; i < 8; i++) tone({ f: 300 + i * 40, type: 'triangle', d: 0.1, v: 0.06, t: i * 0.09 }); },
   win(level = 1) {
     if (!ok()) return;
+    if (playS('win', { v: 0.8, rate: 1 + Math.min(level, 4) * 0.03 })) return;
     const notes = [523, 659, 784, 1047, 1319];
     const n = Math.min(2 + level, notes.length);
     for (let i = 0; i < n; i++) tone({ f: notes[i], type: 'triangle', d: 0.18, v: 0.12, t: i * (turbo ? 0.04 : 0.07) });
@@ -122,6 +156,10 @@ export const sfx = {
   day() { if (!ok()) return; tone({ f: 70, f2: 45, d: 0.6, v: 0.5 }); noise({ d: 0.3, v: 0.12, lp: 500 }); tone({ f: 220, type: 'sawtooth', d: 0.5, v: 0.04, t: 0.1 }); },
   heli() { if (!ok()) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
   overrun() { if (!ok()) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
+  // a bonus is triggered: her buzzing swarm (falls back to the alarm)
+  bonusTrigger() { if (!ok()) return; if (!playS('bonusBuzz')) sfx.alarm(); },
+  // the bonus intro banner: her horror sting, with the music dipped under it
+  bonusIntro() { if (!ok()) return; if (playS('bonusSting', { v: 0.9 })) music.duck(2.6); },
   wincap() { if (!ok()) return; if (!music.stinger(8)) { music.duck(8); sfx.bigWin(); } sfx.heli(); },
 };
 

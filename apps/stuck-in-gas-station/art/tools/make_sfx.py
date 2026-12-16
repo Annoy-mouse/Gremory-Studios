@@ -1,0 +1,45 @@
+"""Trim and level Jessica's sound effects for the game.
+
+Usage: python3 art/tools/make_sfx.py <folder with her sfx mp3s> web/assets/audio/sfx
+
+For each file: cut leading and trailing silence (below -50 dBFS), level it so its loud part sits at about -19 dBFS RMS
+(the same loudness as the music files, which js/audio.js then plays a little under the music), cap peaks at -3 dBFS,
+add a 30 ms fade at the end, and save as mono mp3, 44.1 kHz, 80 kb/s to keep the download small.
+Needs ffmpeg and numpy.
+"""
+import subprocess, sys, os, tempfile
+import numpy as np
+
+SR, TARGET_RMS, PEAK, TH = 44100, -19.0, -3.0, -50.0
+NAMES = ['spin_start', 'reel_stop', 'scatter_radio', 'anticipation', 'small_win_plucks', 'zombee_hit',
+         'button_click', 'loud_quick_buzzing', 'horror_ambient']
+
+def db(a): return 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-12)
+
+def one(src, dst):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-ar', str(SR), '-ac', '1', '-f', 'f32le', '-'],
+                         check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, np.float32).copy()
+    th = 10 ** (TH / 20)
+    loud = np.nonzero(np.abs(x) > th)[0]
+    x = x[max(0, loud[0] - int(0.005 * SR)):loud[-1] + int(0.02 * SR)]
+    w = int(0.05 * SR)
+    frames = [x[i:i + w] for i in range(0, len(x) - w + 1, w // 2)] or [x]
+    lv = np.array([db(f) for f in frames])
+    active = lv[lv > lv.max() - 15]
+    rms = 10 * np.log10(np.mean(10 ** (active / 10)))
+    g = 10 ** ((TARGET_RMS - rms) / 20)
+    pk = np.abs(x).max() * g
+    if pk > 10 ** (PEAK / 20): g *= 10 ** (PEAK / 20) / pk
+    x = x * g
+    n = min(len(x), int(0.03 * SR)); x[-n:] *= np.linspace(1, 0, n)
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, 'a.raw'); x.astype(np.float32).tofile(p)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', p,
+                        '-c:a', 'libmp3lame', '-b:a', '80k', dst], check=True)
+    print(f'{os.path.basename(dst)}: {len(x) / SR:.2f} s, gain {20 * np.log10(g):+.1f} dB, active rms was {rms:.1f} dBFS')
+
+if __name__ == '__main__':
+    src, out = sys.argv[1], sys.argv[2]
+    os.makedirs(out, exist_ok=True)
+    for n in NAMES: one(os.path.join(src, n + '.mp3'), os.path.join(out, n + '.mp3'))

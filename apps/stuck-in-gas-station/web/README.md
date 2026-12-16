@@ -24,7 +24,7 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 - `js/board.js` reels, seals (Wild, Wax Spill, Sticky Wax), lines
 - `js/ui.js` HUD, buy menu, autoplay, menu, rules
 - `js/fx.js` particles, banners, bee, shake
-- `js/audio.js` synthesized sound (Web Audio, no files), one sound per paying symbol
+- `js/audio.js` all sound: Jessica's sound effects where she made one, synthesized Web Audio for the rest (one sound per paying symbol)
 - `js/music.js` Jessica's base and bonus songs as seamless loops with crossfades, her big win stinger, a synth fallback; Music on/off in the menu
 - `js/burst.js` coin and ooze bursts on the win screens (canvas, Jessica's spinning coin)
 - `js/winfx.js` win-screen sprites: sparkle bursts, ooze and honey splats, the swarm
@@ -70,4 +70,13 @@ quieter break that best matches the opening). Base and bonus crossfade over 1.6 
 Big/Mega/Epic win screens, the bonus total screen (Big win or more) and the max win play her stinger
 (`assets/audio/bigwin_stinger.mp3`, trimmed to 5.8 s and turned down 2.6 dB) once, with the music ducked under it;
 with music off they keep the synth fanfare. If a song file can't load, the old step sequencer plays in its place.
+
+**Sound effects.** Jessica's files, trimmed and levelled by `art/tools/make_sfx.py` into `assets/audio/sfx/` (mono,
+80 kb/s, 140 KB in all), play a little under the music. Spin start, reel stop (pitched down slightly reel by reel),
+Broadcast land (`scatter_radio`, a step higher for each one), anticipation, small win (`small_win_plucks`), Zombee
+land and "a Zombee gets in" (`zombee_hit`), button click, bonus trigger (`loud_quick_buzzing`, in place of the alarm)
+and the bonus intro banner (`horror_ambient`, with the music dipped). The last two placements are guesses. Still
+synthesized: Wild land, the win count-up tick, symbol win sounds, the bonus ladder rungs, tier reveals and the rest.
+Any file that fails to load falls back to its synth sound.
+
 None of the audio has been checked by ear in a browser.

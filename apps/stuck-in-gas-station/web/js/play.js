@@ -244,7 +244,7 @@ export class Round {
     for (const el of rungEls) {
       if (+el.dataset.n > e.scatters) break;
       el.classList.add('lit');
-      sfx.scatter(Math.min(5, +el.dataset.n - 2));
+      sfx.rung(Math.min(5, +el.dataset.n - 2));
       await wait(state.turbo ? 120 : 260);
     }
     const c = centerOf(wrap);
@@ -279,7 +279,7 @@ export class Round {
       const c = centerOf(el);
       sprite('glow_burst', c.x, c.y, { size: c.w * 2.2, cls: 'pulseburst' }).animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 900, fill: 'forwards' });
     }
-    sfx.alarm();
+    sfx.bonusTrigger();
     await wait(900);
     flash('#fff', 400);
     this.inBonus = true;
@@ -288,6 +288,7 @@ export class Round {
     b.setBonus(true);
     b.clearWins();
     ambience('bonus');
+    sfx.bonusIntro();
     const bb = BONUS_BANNER[this.bonusKind] || { title: 'SURVIVE THE WEEK', img: CARD[this.mode] || 'card_bonus', sub: 'up to 7 Days' };
     await banner(`${bmHTML(bb.title, 'detailed')}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { img: bb.img, cls: bb.cls || '', hold: 1500 });
   }
