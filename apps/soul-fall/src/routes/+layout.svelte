@@ -15,7 +15,7 @@
 
 	let showYourLoader = $state(false);
 
-	const loaderUrlStakeEngine = new URL('../../stake-engine-loader.gif', import.meta.url).href;
+	const loaderUrlStakeEngine = new URL(/* @vite-ignore */ '../../stake-engine-loader.gif', import.meta.url).href;
 
 	// dev builds only: local Stake RGS over http (scripts/local_rgs.py); does nothing in production
 	enableDevLocalRgs();
