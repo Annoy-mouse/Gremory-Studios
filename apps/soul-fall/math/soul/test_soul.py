@@ -2077,5 +2077,103 @@ class TestRev6(unittest.TestCase):
         self.assertTrue(seen)
 
 
+# ===========================================================================
+# REVISION 7: the Soul Fall, the Scales, the Rift
+# ===========================================================================
+class TestRev7Moments(unittest.TestCase):
+    def setUp(self):
+        self.gs = fresh()
+
+    def _books(self, crit, n, seed):
+        d = _dist("base", crit)
+        rng = random.Random(seed)
+        out = []
+        for i in range(n):
+            b = self.gs.validated_round(_spec(crit, d.conditions, i), rng=rng)
+            self.assertFalse(getattr(b, "criterion_unsatisfied", False), crit)
+            self.assertIsNone(b.triggered_feature)
+            out.append(b)
+        return out
+
+    def test_soul_fall_mercy_and_claim(self):
+        seen = set()
+        for b in self._books("base_soulfall", 200, 81):
+            self.assertGreater(b.payout_multiplier, 0)
+            ev = [e for e in b.events if e["type"] == "soulFall"]
+            self.assertEqual(len(ev), 1)
+            e = ev[0]
+            order = [x["type"] for x in b.events]
+            self.assertLess(order.index("reveal"), order.index("soulFall"))
+            self.assertLess(order.index("soulFall"), order.index("winInfo"))
+            self.assertEqual([p[1] for p in e["path"]], [e["column"]] * len(e["path"]))
+            self.assertEqual(e["path"][-1][0], e["stopRow"])
+            seen.add(e["outcome"])
+            for r, c in e["positions"]:
+                self.assertEqual(c, e["column"])
+                if e["outcome"] == "mercy":
+                    self.assertLess(e["stopRow"], R.EARTH_ROW)
+                    self.assertEqual(e["board"][r][c], e["upgradeTo"])
+                    self.assertIn(e["upgradeTo"], R.MID_SYMBOLS | R.HIGH_SYMBOLS)
+                else:
+                    self.assertGreater(e["stopRow"], R.EARTH_ROW)
+                    self.assertGreater(r, R.EARTH_ROW)
+                    self.assertEqual(e["board"][r][c], "W%d" % e["multiplier"])
+        self.assertEqual(seen, {"mercy", "claim"})
+
+    def test_dud_soul_falls_pay_nothing(self):
+        d = _dist("base", "zero")
+        self.assertGreater(d.conditions["tease_mix"]["soulfall"], 0)
+        rng, duds = random.Random(82), 0
+        for i in range(800):
+            b = self.gs.validated_round(_spec("zero", d.conditions, i), rng=rng)
+            self.assertEqual(b.payout_multiplier, 0)
+            duds += any(e["type"] == "soulFall" for e in b.events)
+        self.assertGreater(duds, 10)
+
+    def test_scales_tip_both_ways(self):
+        sides = set()
+        for b in self._books("base_scales", 200, 83):
+            ev = [e for e in b.events if e["type"] == "scales"]
+            self.assertEqual(len(ev), 1)                   # Judgement falls once a spin
+            e = ev[0]
+            self.assertGreaterEqual(e[e["side"]], R.SCALES_TIP)
+            sides.add((e["side"], e["effect"]))
+            if e["effect"] == "blessing":
+                for r, c in e["positions"]:
+                    self.assertEqual(e["board"][r][c], "W2")
+            else:
+                for r, c in e["removed"]:
+                    self.assertNotIn(e["board"][r][c], R.FIXED)
+        self.assertEqual(sides, {("heaven", "blessing"), ("hell", "burning")})
+
+    def test_other_base_tiers_never_judge(self):
+        for crit in ("base_chain", "base_low", "base_mid"):
+            for b in self._books(crit, 120, 84):
+                self.assertFalse(any(e["type"] == "scales" for e in b.events), crit)
+
+    def test_win_sides(self):
+        self.assertEqual(R.GameState._side_of([(1, 0)], "L1"), "heaven")
+        self.assertEqual(R.GameState._side_of([(1, 0)], "M1"), "hell")
+        self.assertEqual(R.GameState._side_of([(5, 0), (6, 0), (8, 0)], "J"), "heaven")
+        self.assertEqual(R.GameState._side_of([(6, 0), (8, 0)], "J"), None)
+        self.assertEqual(R.HEAVEN_SYMBOLS & R.HELL_SYMBOLS, set())
+
+    def test_rift_copies_the_earth_row(self):
+        for b in self._books("base_rift", 150, 85):
+            self.assertGreater(b.payout_multiplier, 0)
+            e = [x for x in b.events if x["type"] == "rift"][0]
+            board = e["board"]
+            for r, c in e["positions"]:
+                self.assertIn(r, (R.EARTH_ROW - 1, R.EARTH_ROW + 1))
+                self.assertEqual(board[r][c], board[R.EARTH_ROW][c])
+
+    def test_bought_features_never_judge(self):
+        d = _dist("soul_link", "buy_soul_link")
+        rng = random.Random(86)
+        for i in range(60):
+            b = self.gs.validated_round(_spec("buy_soul_link", d.conditions, i), rng=rng)
+            self.assertFalse(any(e["type"] in ("scales", "soulFall", "rift") for e in b.events))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

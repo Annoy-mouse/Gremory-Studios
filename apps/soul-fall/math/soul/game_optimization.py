@@ -51,20 +51,24 @@ MODE_RTP = Decimal("0.964")      # 0.4% above Stake's 96.0% minimum, as a safety
 # create_ancestors nudge boosts wins between the smallest win and half the target, and an empty
 # range there never converges (seen at 1.84x). It averages about 2.4x.
 BASE_FENCES = {
-    "base_tiny":      (14,      0.60),     # sub-1x partial refunds
-    "base_mid":       (100,     5.0),      # mid symbols, small clusters
-    "base_large":     (400,     13.0),
+    "base_tiny":      (20,      0.60),     # sub-1x partial refunds (rev 7: was 1 in 14)
+    "base_mid":       (140,     5.0),      # mid symbols, small clusters (rev 7: was 1 in 100)
+    "base_large":     (600,     13.0),     # (rev 7: was 1 in 400)
     "base_high":      (1000,    26.0),
     "base_wild":      (140,     8.0),      # a wild multiplied a winning cluster
-    "base_chain":     (70,      8.0),      # a win cascades into more: the multiplier climbs
-    "base_blue":      (17,      0.8),      # base Blue Souls
+    "base_chain":     (120,     8.0),      # a win cascades into more (rev 7: was 1 in 70)
+    "base_blue":      (24,      0.8),      # base Blue Souls (rev 7: was 1 in 17)
+    # revision 7: the three base-game moments (PLAN-rev7.md)
+    "base_soulfall":  (90,      6.0),      # a soul falls: Angel's Mercy or Demon's Claim
+    "base_scales":    (350,     20.0),     # a chain tips the Scales: Blessing or Burning
+    "base_rift":      (400,     9.0),      # the Earth row tears open
     "soul_link":      (60,      11.0),
     "soul_tied":      (300,     32.0),
     "pearly_gates":   (1800,    115.0),
     "river_styx":     (1800,    104.0),
     "six_to_heaven":  (120000,  750.0),
 }
-BASE_LOW_HR = 16.0                    # base_low RTP is the residual to MODE_RTP
+BASE_LOW_HR = 23.0                    # base_low RTP is the residual to MODE_RTP (rev 7: was 16)
 BASE_WINCAP_RTP = Decimal("0.025")    # exact 100000x -> 1 in 4,000,000
 
 # ----------------------------------------------------------------------------
