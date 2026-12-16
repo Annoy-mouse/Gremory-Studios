@@ -98,3 +98,19 @@
 		</StoryPixiApp>
 	{/snippet}
 </Story>
+
+<Story name="win particles">
+	{#snippet template()}
+		<StoryPixiApp {assets}>
+			<!-- the wins that throw particles, large and replayed every 2 s: the books' sparkles and embers,
+			     the Angel's feathers and the Demon's embers -->
+			{#each ['L1', 'L2', 'H1', 'H2'] as name, i (name)}
+				<Container x={170 + i * 280} y={300} scale={2.2}>
+					{#key landTick}
+						<Symbol x={0} y={0} rawSymbol={{ name: name as SymbolName }} state="win" />
+					{/key}
+				</Container>
+			{/each}
+		</StoryPixiApp>
+	{/snippet}
+</Story>
