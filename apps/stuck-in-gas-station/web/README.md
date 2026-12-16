@@ -26,9 +26,13 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 - `js/fx.js` particles, banners, bee, shake
 - `js/audio.js` synthesized sound (Web Audio, no files), one sound per paying symbol
 - `js/music.js` synthesized base and bonus music loops (placeholder-grade), Music on/off in the menu
-- `js/burst.js` coin and ooze bursts on the win screens (canvas)
-- `js/scene.js` moving scenery over the backgrounds (lights, neon sign, ooze, clouds, distant zombees, dust, lantern, swinging bulb)
-- `js/logo.js` SVG title logo, a placeholder until the hand-lettered logo replaces it
+- `js/burst.js` coin and ooze bursts on the win screens (canvas, Jessica's spinning coin)
+- `js/winfx.js` win-screen sprites: sparkle bursts, ooze and honey splats, the swarm
+- `js/scene.js` moving scenery from Jessica's Set 2 art (neon bee sign, shop light, moths, OPEN sign, tumbleweed, clouds, distant zombees, pollen; bonus hive, honey drips, light, bulb)
+- `js/logo.js` title logo: Jessica's painted backing with **placeholder** lettering until her hand lettering replaces it
+- `assets/img/fx/` keyed sprite strips from `art/tools/key_polish.py` (rerun it after replacing any source in /mnt/project-files/zombees/polish)
+
+**A background per bonus:** add `bg_<name>_land.webp` (1920x1080) and `bg_<name>_port.webp` (1080x1920) to `assets/img`, then add the name to `BG_READY` in `js/ui.js`. Names: `bg_day4`, `bg_beekeeper`, `bg_bloom`, `bg_queen`, `bg_laststand` (Get Bonus keeps `bg_bonus`; Swarm Spin plays on the base background). Until then every bonus uses `bg_bonus`.
 - `js/text.js` normal and social-mode strings
 - `assets/img/*.webp` keyed art (masters in `../art/png/`), `assets/fonts/Bangers.ttf` (SIL OFL, `OFL.txt`)
 - `demo/*.json.gz` demo rounds, rebuilt with `math/stuck_in_gas/make_demo_books.py` after every math run

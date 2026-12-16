@@ -1,6 +1,11 @@
 // Coin, honey and ooze bursts for the big win screens, drawn on one canvas so hundreds of pieces stay smooth.
 // burst.start(host, level) begins a fountain; burst.boost(level) makes it heavier; burst.stop() lets it fall out.
-import { state } from './util.js';
+import { state, IMG } from './util.js';
+
+// Jessica's 6-frame coin (skull face, edge, honeycomb back); drawn coins stand in until it loads.
+const coinImg = typeof Image !== 'undefined' ? new Image() : null;
+if (coinImg) coinImg.src = IMG('fx/coin_spin');
+const COIN_SEQ = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1];
 
 let cv = null, cx = null, parts = [], raf = 0, rate = 0, running = false, W = 1920, H = 1080, last = 0;
 const GOLD = ['#ffd84a', '#ffe98a', '#ffb627'];
@@ -25,7 +30,11 @@ function emit(dt) {
 }
 function draw(p) {
   cx.save(); cx.translate(p.x, p.y);
-  if (p.kind === 'coin') {
+  if (p.kind === 'coin' && coinImg && coinImg.complete && coinImg.naturalWidth) {
+    const f = COIN_SEQ[Math.floor(((p.spin % 6.283) + 6.283) % 6.283 / 6.283 * 10) % 10];
+    const cw = coinImg.naturalWidth / 6, ch = coinImg.naturalHeight, d = p.r * 2.4;
+    cx.drawImage(coinImg, f * cw, 0, cw, ch, -d / 2, -d / 2, d, d * ch / cw);
+  } else if (p.kind === 'coin') {
     const sx = Math.max(0.12, Math.abs(Math.cos(p.spin)));
     cx.scale(sx, 1);
     cx.fillStyle = '#7a4a00'; cx.beginPath(); cx.arc(0, 3, p.r, 0, 6.28); cx.fill();

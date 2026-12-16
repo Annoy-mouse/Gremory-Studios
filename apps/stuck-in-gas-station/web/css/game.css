@@ -261,8 +261,24 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 
 /* ---- big win ---- */
 #bigwin { background: radial-gradient(circle, rgba(60, 20, 0, .55), rgba(5, 0, 10, .9)); flex-direction: column; }
-#bigwin .bwtitle { font-size: 150px; color: var(--gold); line-height: 1; transform: rotate(-4deg); }
-#bigwin .bwamount { font-size: 130px; color: var(--toxic); margin-top: 30px; }
+#bigwin .bwtitle { font-size: var(--fit, 18cqw); color: var(--gold); line-height: 1; transform: rotate(-4deg); text-align: center; }
+#bigwin .bwamount { font-size: var(--fit, 15cqw); color: var(--toxic); margin-top: 3cqh; white-space: nowrap; }
+/* plaques: the panel box is where each painted plaque is blank (percent of the plaque image) */
+#bigwin .bwplaque { position: relative; z-index: 2; width: 1150px; max-width: 94%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .65)); }
+.port #bigwin .bwplaque { width: 1000px; }
+#bigwin .bwpimg { display: block; width: 100%; }
+#bigwin .bwpanel { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; container-type: size; }
+#bigwin .p-big .bwpanel { left: 11%; top: 22%; width: 78%; height: 46%; }
+#bigwin .p-mega .bwpanel { left: 26%; top: 24%; width: 49%; height: 42%; }
+#bigwin .p-epic .bwpanel { left: 26%; top: 30%; width: 46%; height: 39%; }
+#bigwin .bwcrown { position: absolute; left: 50%; top: -26%; width: 34%; transform: translateX(-50%) rotate(-6deg); display: none; filter: drop-shadow(0 0 20px rgba(255, 210, 80, .6)); }
+#bigwin.l10 .bwcrown { display: block; animation: crownbob 2.4s ease-in-out infinite; }
+@keyframes crownbob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+#bigwin .bwhex { position: absolute; width: 1000px; z-index: 1; opacity: 0; pointer-events: none; transition: opacity .4s; }
+.port #bigwin .bwhex { width: 900px; }
+#bigwin.l9 .bwhex, #bigwin.l10 .bwhex { opacity: .9; animation: spinr 40s linear infinite; }
+#bigwin .wfx { position: absolute; z-index: 3; transform: translate(-50%, -50%); background-repeat: no-repeat; background-position: 0 0; pointer-events: none; }
+#bigwin .wswarm { z-index: 3; transform: none; }
 #bigwin .bwglow { position: absolute; width: 1200px; animation: spinr 8s linear infinite; opacity: .55; pointer-events: none; }
 #bigwin canvas.burst { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #bigwin .bwtitle, #bigwin .bwamount { position: relative; z-index: 2; }

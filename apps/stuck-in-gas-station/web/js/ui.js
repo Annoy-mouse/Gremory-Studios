@@ -5,6 +5,7 @@ import { T, money, mult, MODE_NAMES, MODE_BLURB, SYMBOL_NAMES, social } from './
 import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee } from './fx.js';
 import { burst } from './burst.js';
+import { sparkles, splats, swarmPass } from './winfx.js';
 import { music } from './music.js';
 
 // Big win steps, in multiples of the bet (same thresholds as tierOf in play.js)
@@ -160,14 +161,41 @@ export class UI {
 
   // ---- big win & bonus summary ----
   // The win screen starts at BIG WIN and climbs to MEGA, EPIC and beyond as the counter passes each step.
+  // Win plaques (Jessica's art): BIG on the wooden sign, MEGA on the winged panel, EPIC and up on the riveted
+  // metal panel; APOCALYPSE adds the honeycomb frame behind it, MAX adds the Hive Queen crown.
+  plaqueBox() { const p = $('#bwPlaque'); return { x: p.offsetLeft, y: p.offsetTop, w: p.offsetWidth, h: p.offsetHeight }; }
+  fitText(el, text, maxCqw, per = 0.52) {
+    el.style.setProperty('--fit', `${Math.min(maxCqw, 100 / (Math.max(4, text.length) * per)).toFixed(2)}cqw`);
+  }
+  setPlaque(level, first) {
+    const kind = level >= 8 ? 'epic' : level === 7 ? 'mega' : 'big';
+    const pl = $('#bwPlaque');
+    if (!first && pl.dataset.kind === kind) return;
+    pl.dataset.kind = kind;
+    pl.className = `bwplaque p-${kind}`;
+    $('#bwPImg').src = IMG(`fx/plaque_${kind}`);
+    const host = $('#bigwin'), box = this.plaqueBox();
+    if (first) {
+      anim(pl, [{ transform: 'translateY(-120%) rotate(-10deg)' }, { transform: 'translateY(4%) rotate(3deg)', offset: 0.7 }, { transform: 'translateY(0) rotate(0)' }], { duration: 520, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+      setTimeout(() => splats(host, box), 380);
+    } else {
+      anim(pl, [{ transform: 'scale(.86)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    }
+    sparkles(host, box, level >= 8 ? 4 : 3);
+    if (level >= 8) swarmPass(host, host.offsetWidth || 1920, host.offsetHeight || 1080);
+  }
   async bigWin(tier, amount, x = 0) {
     const o = $('#bigwin');
+    $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
+    this.fitText($('#bwAmount'), money(amount), 17, 0.5);
     const bet = x > 0 ? amount / x : 0;
     const steps = WIN_STEPS.filter(s => s.x <= Math.max(x, 15) && s.level <= tier.level);
     let at = 0;
     const show = (s, pop) => {
       o.className = `overlay on l${s.level}`;
       $('#bwTitle').textContent = s.name;
+      this.fitText($('#bwTitle'), s.name, 20);
+      this.setPlaque(s.level, !pop);
       anim($('#bwTitle'), [{ transform: 'rotate(-4deg) scale(.2)' }, { transform: 'rotate(-4deg) scale(1.2)' }, { transform: 'rotate(-4deg) scale(1)' }], { duration: pop ? 420 : 500, easing: 'cubic-bezier(.3,1.5,.5,1)' });
     };
     show(steps[0] || tier, false);
@@ -197,8 +225,13 @@ export class UI {
   async bonusSummary(amount, tier) {
     const lbl = social ? T.totalPaid : T.totalPaid;
     const o = $('#bigwin');
-    o.className = `overlay on l${Math.max(tier.level, 6)}`;
+    const lv = Math.max(tier.level, 6);
+    o.className = `overlay on l${lv}`;
+    $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
     $('#bwTitle').innerHTML = `SURVIVE THE WEEK<br><span style="font-size:.5em;color:var(--paper)">${lbl}</span>`;
+    this.fitText($('#bwTitle'), 'SURVIVE THE WEEK', 18);
+    this.fitText($('#bwAmount'), money(amount), 17, 0.5);
+    this.setPlaque(lv, true);
     this.bigOpen = true; state.skipCount = false;
     sfx.bigWin();
     if (amount > 0) burst.start(o, Math.max(tier.level, 6));
