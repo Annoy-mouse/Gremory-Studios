@@ -50,21 +50,29 @@ export let T = en;
 export let social = false;
 export function setSocial(on) { social = !!on; T = on ? sweeps_en : en; }
 
-// One currency formatter for every amount the player sees.
-const SYMBOLS = { USD: '$', EUR: '€', GBP: '£', CAD: 'CA$', MXN: 'MX$', AUD: 'A$', BRL: 'R$', JPY: '¥', INR: '₹', KRW: '₩', TRY: '₺' };
-const DECIMALS = { JPY: 0, KRW: 0, BTC: 8, ETH: 6, LTC: 6, DOGE: 2, USDT: 2 };
-const SOCIAL_CODES = { XSC: 'SC', XGC: 'GC', SC: 'SC', GC: 'GC' };
+// One currency formatter for every amount the player sees, from Engine's supported-currency table
+// (docs/rgs#supported-currencies): symbol, decimals and whether the symbol goes before or after the amount.
+// Unknown codes fall back to "10.00 CODE". Never Intl currency style: codes can be 4-5 letters.
+const PRE = { USD: '$', CAD: 'CA$', JPY: '¥', EUR: '€', RUB: '₽', CNY: 'CN¥', PHP: '₱', INR: '₹', IDR: 'Rp', KRW: '₩',
+  BRL: 'R$', MXN: 'MX$', TRY: '₺', PEN: 'S/', NGN: '₦', ILS: '₪', TWD: 'NT$', KWD: 'KD', JOD: 'JD', CRC: '₡', SGD: 'SG$',
+  MYR: 'RM', BHD: 'BD', PKR: '₨', NZD: 'NZ$', BOB: 'Bs', GHS: 'GH₵', KES: 'KSh', BAM: 'KM', TZS: 'TSh', UGX: 'USh',
+  AUD: 'A$', BWP: 'P', GEL: '₾', HNL: 'L', JMD: 'J$', PGK: 'K', TTD: 'TT$', UAH: '₴', XCD: 'EC$', GBP: '£' };
+const POST = { DKK: 'kr', PLN: 'zł', VND: '₫', NOK: 'kr', ISK: 'kr', XOF: 'CFA', XGC: 'GC', XSC: 'SC', GC: 'GC', SC: 'SC' };
+const DECIMALS = { JPY: 0, IDR: 0, KRW: 0, VND: 0, CLP: 0, ISK: 0, UGX: 0, XOF: 0, SHIB: 0,
+  KWD: 3, JOD: 3, TND: 3, OMR: 3, BHD: 3,
+  APE: 4, CRO: 4, DOGE: 4, EOS: 4, LINK: 4, POL: 4, SAND: 4, TRUMP: 4, TRX: 4, UNI: 4, XRP: 4,
+  BCH: 6, BNB: 6, BTC: 6, ETH: 6, LTC: 6, SOL: 6 };
 export let currency = 'XGC';
-export function setCurrency(c) { currency = (c || 'XGC').toUpperCase(); }
+export function setCurrency(c) { currency = String(c || 'XGC').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6) || 'XGC'; }
 export function money(amount) {
   const code = currency;
   let dec = DECIMALS[code] ?? 2;
   // show extra decimals for sub-cent wins instead of rounding them to 0.00
   if (dec === 2 && amount > 0 && amount < 0.01) dec = 4;
   const num = Number(amount).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-  if (SOCIAL_CODES[code]) return `${num} ${SOCIAL_CODES[code]}`;
+  if (POST[code]) return `${num} ${POST[code]}`;
   if (social) return `${num} ${code}`; // never a "$" in social mode
-  if (SYMBOLS[code]) return `${SYMBOLS[code]}${num}`;
+  if (PRE[code]) return `${PRE[code]}${num}`;
   return `${num} ${code}`;
 }
 export const mult = x => `${Number(x).toLocaleString('en-US', { maximumFractionDigits: 2 })}x`;

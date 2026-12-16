@@ -404,8 +404,10 @@ img.tp, .port img.tl { display: none; } .port img.tp { display: block; }   /* bu
 
 /* replay */
 #replaybar { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; display: none; align-items: center; justify-content: center; gap: 40px; z-index: 30; background: rgba(8, 4, 14, .92); box-shadow: 0 -5px 0 var(--ink); }
-.port #replaybar { height: 260px; flex-direction: column; gap: 16px; }
+.port #replaybar { height: 320px; flex-direction: column; gap: 14px; }
 #replaybar .rh { font-size: 44px; color: var(--gold); }
+#replaybar .rw { font-size: 44px; color: var(--paper); }
+#replaybar .rw b { color: var(--gold); }
 #stage.replay #replaybar { display: flex; }
 #stage.replay #bar, #stage.replay #buyBtn { display: none; }
 

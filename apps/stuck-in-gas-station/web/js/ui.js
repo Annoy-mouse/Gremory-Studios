@@ -108,7 +108,7 @@ export class UI {
   // ---- readouts ----
   setBalance(v) { $('#balV').textContent = money(v); }
   setBet(v, canDown, canUp) { $('#betV').textContent = money(v); $('#betDown').disabled = !canDown; $('#betUp').disabled = !canUp; }
-  setWin(v) { $('#winV').textContent = money(v); }
+  setWin(v) { $('#winV').textContent = money(v); const r = $('#replayWin'); if (r) r.innerHTML = `${T.win} <b>${money(v)}</b>`; }
   winMsg(html) { $('#winMsg').innerHTML = html; }
   popWin() { const w = $('#winbar'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
   setBusy(busy) {
@@ -357,7 +357,7 @@ export class UI {
 <p><b>Sticky Wax (Survive the Week).</b> A sealed reel stays sealed for the rest of that Day and keeps its multiplier; a higher Wild landing on it later raises it. Sticky Wax keeps blocking Swarms. All Wax melts when a new Day starts.</p>
 <h3>Blighted Bloom</h3>
 <img class="ruleimg" src="${IMG('sym_F')}" alt="">
-<p>Lands on any reel and has no win of its own. Each Bloom carries a multiplier: x2, x3, x5, x10 or x25 in the base game; up to x100 in Survive the Week. If the spin has a line win, all Blooms on screen are added together and multiply the spin's total line win. With no line win, Blooms do nothing.</p>
+<p>Lands on any reel and has no win of its own. Each Bloom carries a multiplier: x2, x3, x5, x10 or x25 in the base game; x2, x3, x5, x10, x25, x50 or x100 in Survive the Week and every bonus mode. If the spin has a line win, all Blooms on screen are added together and multiply the spin's total line win. With no line win, Blooms do nothing.</p>
 <h3>Swarm Breach</h3>
 <p>On any base-game spin, zombees can smash through the glass and turn 3 to 6 random symbols into Beeswax Wilds, each with its own multiplier, for that spin only. Breach Wilds don't expand. Emergency Broadcasts and Blooms are never turned.</p>
 <h3>How a spin's win is worked out</h3>
