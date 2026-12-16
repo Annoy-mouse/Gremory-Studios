@@ -1,4 +1,4 @@
-# Stuck In: The Gas Station: playable front end
+# Zombee (Stuck In: The Gas Station): playable front end
 
 A standalone page: open `index.html` from any static web server (it uses ES modules and `fetch`, so `file://` won't work).
 
@@ -24,7 +24,11 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 - `js/board.js` reels, seals (Wild, Wax Spill, Sticky Wax), lines
 - `js/ui.js` HUD, buy menu, autoplay, menu, rules
 - `js/fx.js` particles, banners, bee, shake
-- `js/audio.js` synthesized sound (Web Audio, no files)
+- `js/audio.js` synthesized sound (Web Audio, no files), one sound per paying symbol
+- `js/music.js` synthesized base and bonus music loops (placeholder-grade), Music on/off in the menu
+- `js/burst.js` coin and ooze bursts on the win screens (canvas)
+- `js/scene.js` moving scenery over the backgrounds (lights, neon sign, ooze, clouds, distant zombees, dust, lantern, swinging bulb)
+- `js/logo.js` SVG title logo, a placeholder until the hand-lettered logo replaces it
 - `js/text.js` normal and social-mode strings
 - `assets/img/*.webp` keyed art (masters in `../art/png/`), `assets/fonts/Bangers.ttf` (SIL OFL, `OFL.txt`)
 - `demo/*.json.gz` demo rounds, rebuilt with `math/stuck_in_gas/make_demo_books.py` after every math run

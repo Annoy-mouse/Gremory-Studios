@@ -222,7 +222,7 @@ PYTHONPATH=. ../venv/bin/python games/stuck_in_gas/run.py --reweight            
 PYTHONPATH=. ../venv/bin/python games/stuck_in_gas/tune.py bloom 50000                  # quick natural estimate of one mode
 
 # demo rounds for the front end's offline mode (stratified sample of the published books)
-../venv/bin/python games/stuck_in_gas/make_demo_books.py games/stuck_in_gas/library/publish_files "$REPO/apps/stuck-in-gas-station/web/demo" 300 100
+../venv/bin/python games/stuck_in_gas/make_demo_books.py games/stuck_in_gas/library/publish_files "$REPO/apps/stuck-in-gas-station/web/demo" 120 40
 ```
 
 Seeds are fixed, so a full run reproduces the same books and hashes.

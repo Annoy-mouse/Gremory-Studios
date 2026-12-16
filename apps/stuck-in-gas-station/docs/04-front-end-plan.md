@@ -4,7 +4,7 @@ Built like the other Gremory games: a SvelteKit app at `apps/stuck-in-gas-statio
 
 ## As built (16 December 2026): `web/`
 
-The playable front end that exists today is **not** the SvelteKit app planned below. It is a standalone page in `web/` (plain JavaScript modules, DOM and CSS, Web Audio synth sounds, no build step), written so the game could be played, tested against real books and previewed straight away. The SvelteKit plan below stays the route if Stake requires its Web SDK; whether Stake accepts a non-SDK front end is **not verified**. Everything the page does follows the same RGS contract the SDK uses, so the book handling (`web/js/play.js`) ports over one event at a time.
+The playable front end that exists today is **not** the SvelteKit app planned below. It is a standalone page in `web/` (plain JavaScript modules, DOM and CSS, Web Audio synth sounds, no build step), written so the game could be played, tested against real books and previewed straight away. The SvelteKit plan below stays the route if Stake requires its Web SDK. The SDK's own README says it isn't required: "It is an optional way to build and launch your games on with Stake Engine" and "You can use anything as long as it compiles to a static website" (repo `README.md` lines 52 and 238). That is the SDK's upstream text, not a check of Stake's current review rules, so confirm it with Stake before submitting. Everything the page does follows the same RGS contract the SDK uses, so the book handling (`web/js/play.js`) ports over one event at a time.
 
 | Area | What's there |
 |---|---|
@@ -14,10 +14,11 @@ The playable front end that exists today is **not** the SvelteKit app planned be
 | Animation | Reel spin with stagger, anticipation and slam stop; Wild seal as a honey column with wax drip; Wax Spill blob between reels; Sticky Wax pulse and tag; Swarm Breach glass cracks; Bloom burst; line walk-through; Day banners; Knock at the Door scene; Swarm meter, Shields, Overrun, Rescue helicopter; big-win tiers (BIG ≥15x, HUGE ≥30x, MONSTER ≥50x, APOCALYPSE ≥100x, MAX WIN 15,000x); flapping bee |
 | UI | Bet ±, balance, win, spin (space bar), autoplay (10–500, stop on bonus / win over x), turbo, sound, rules with paytable at the current bet, a collapsed BONUS button in the bottom bar that opens the bonus menu, with a confirm step for every mode over 1x (no "buy" wording anywhere, normal or social mode), insufficient-funds check, error messages |
 | Social mode | `social=true` swaps every restricted word (`web/js/text.js`); GC/SC currency shown with no "$" |
+| Polish (Dec 16) | **Logo:** SVG title (`js/logo.js`) on the title bar and loader with dripping ooze and a flying bee, a **placeholder** until Jessica's hand lettering replaces it. **Intro:** a **placeholder** Gremory Studios splash (the studio's opening art isn't in this repo), then logo, four feature tiles and PLAY. **Win screens:** BIG (15x), MEGA (30x), EPIC (50x), APOCALYPSE (100x) and MAX (15,000x); the title climbs as the counter passes each step, with a canvas burst of coins and ooze (`js/burst.js`). **Anticipation:** with 2 Scatters down, each remaining reel glows and gets a pulsing frame as soon as the reel before it stops, landed Scatters pulse, the board dims and a riser plays, on top of the existing slowdown. **Symbol wins:** each paying symbol has its own animation and sound (Fuel Can sloshes, Crowbar swings, Flashlight flickers, Bug Spray puffs, Canned Food hops, Snacks crinkle, Batteries spark, Keys jingle, Wild throbs, Bloom turns). **Music:** synthesized base and bonus loops (`js/music.js`), placeholder-grade, ducked under win screens, Music on/off in the menu. **Scenery:** `js/scene.js` adds flickering lights, a neon GAS sign, glowing ooze, clouds, distant zombees and dust to the base background, and pulsing windows, a lantern, a swinging bulb and dust to the bonus one. Everything stops under reduced motion. |
 
 **Tested:** `node --check` on every module; a headless run (jsdom) that plays every demo book through the real event handlers and checks the shown total against the book's `payoutMultiplier` (0 errors, all totals match; see `web/README.md`).
 
-**Not tested:** how it looks and runs in a real browser or on a phone (no browser could be installed in the build environment), sound in a browser, the RGS calls against a live Stake session, and replay against a real Stake event.
+**Not tested:** the polish pass above was checked only headlessly and by rendering the logo and scenery positions to still images, so none of the motion has been seen in a browser. Also not tested: how it looks and runs in a real browser or on a phone (no browser could be installed in the build environment), sound in a browser, the RGS calls against a live Stake session, and replay against a real Stake event.
 
 Numbers in brackets are Engine's guideline IDs from its published review prompt (the same checklist the reviewers use).
 
@@ -136,3 +137,16 @@ Before review, prepare event IDs per mode for: a loss, a normal win, a big win, 
 - Storybook: one story per book event, using real books from `math/stuck_in_gas/library/publish_files`.
 - Local RGS with the publish files, then Engine's AI review prompt (`prompt.md` in the game folder) until it comes back clean.
 - Social mode: Studio's Social Mode toggle, `currency=XSC` and `XGC`, and a scan of every visible string against the restricted list.
+
+
+## Porting to Stake's Web SDK (estimate, not started)
+
+Closest sample: `apps/lines` (5 reels, lines, free spins); Zombee needs 4 rows. A port keeps the math, books and soul config as they are and rebuilds only the page.
+
+- **Reused from the SDK:** RGS, auth, wallet and replay (`rgs-requests`, `components-shared/Authenticate.svelte`, `state-shared`), the bet bar (`components-ui-pixi`), bonus menu, confirm, settings, rules and autoplay modals (`components-ui-html`), sound (`utils-sound`), reels (`utils-slots`), book playback (`utils-book`).
+- **Copied from the sample with small changes:** reveal, winInfo, setWin, setTotalWin, free spin start, counter and end, final win, the big win levels.
+- **New Svelte/Pixi components:** wax seal with Wax Spill and Sticky Wax, Swarm Breach, Bloom multipliers, Day counter, Swarm meter, Shields, Knock at the Door, Overrun, Rescue Helicopter, the flying bee, and the six-mode bonus menu. Today's logic for these is in `web/js/play.js`, so each ports one event at a time.
+- **Art:** the current webp images load as plain sprites (`type: 'sprite'`); Spine isn't needed.
+- **Social wording:** the shared UI says "PAYTABLE" and "PLAY BONUS" in social mode; it needs a per-game override (see doc 07).
+
+Rough size for one experienced Svelte/Pixi developer, a judgement and not measured: **15 to 25 working days** (scaffold and board 2 to 3, standard events and shared UI 2 to 3, custom events and scenes 6 to 10, layouts at the review sizes plus social overrides, rules and replay 3 to 5, stories and QA 2 to 4). The biggest risks are moving the DOM/CSS animations (Knock, Overrun, Rescue, the bee) into Pixi, the six-mode bonus menu inside the shared modals, and the portrait layout.

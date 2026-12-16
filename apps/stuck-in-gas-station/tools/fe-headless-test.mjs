@@ -1,6 +1,6 @@
 // Usage: (once) npm i jsdom@24 in any folder, then: NODE_PATH=<that folder>/node_modules is not used by ESM,
 // so run this file from that folder:  cp tools/fe-headless-test.mjs <folder>/ && node <folder>/fe-headless-test.mjs <path to web/> [mode]
-// Env: LIMIT=n (books per mode), SOCIAL=1 (social-mode strings).
+// Env: LIMIT=n (books per mode), STRIDE=n (every nth book), TIER=name (one bonus tier), SOCIAL=1 (social-mode strings).
 // Headless smoke test: loads the game's modules against a jsdom page and plays every demo round through
 // the real event handlers (animations stubbed, timers sped up). Reports any handler error.
 import { JSDOM } from 'jsdom';
@@ -48,11 +48,13 @@ await app.play('bonus');
 console.log('after plays balance', app.balance, w.document.querySelector('#balV').textContent, 'errors', T.errors.length);
 // 2) every demo book through the handlers
 let n = 0, start = Date.now();
-for (const mode of ['base', 'bonus', 'day4', 'shield', 'bloom', 'breach']) {
+for (const mode of ['base', 'bonus', 'day4', 'shield', 'bloom', 'maxwin', 'breach']) {
   if (MODE_FILTER && mode !== MODE_FILTER) continue;
   const books = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(WEB, 'demo', mode + '.json.gz'))));
   const lim = Number(process.env.LIMIT || 1e9);
-  for (const b of books.slice(0, lim)) {
+  const stride = Number(process.env.STRIDE || 1);
+  const TIER = process.env.TIER; const pool = TIER ? books.filter(b => b.events.some(e => e.type === 'bonusTier' && e.tier === TIER)) : books;
+  for (const b of pool.filter((_, i) => i % stride === 0).slice(0, lim)) {
     const before = T.errors.length;
     const r = new (await import(path.join(WEB, 'js/play.js'))).Round({ board: app.board, ui: app.ui, bet: 1, mode });
     let total;
