@@ -5,6 +5,7 @@ import { T, money, mult, MODE_NAMES, MODE_BLURB, SYMBOL_NAMES, social } from './
 import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee } from './fx.js';
 import { burst } from './burst.js';
+import { music } from './music.js';
 
 // Big win steps, in multiples of the bet (same thresholds as tierOf in play.js)
 const WIN_STEPS = [
@@ -259,11 +260,13 @@ export class UI {
     const d = this.open(`<h2 class="ink">${T.menu}</h2>
       <div class="btnrow" style="flex-direction:column;align-items:center;gap:22px">
         <button class="cta alt" id="mSound">${T.sound}: ${isMuted() ? 'OFF' : 'ON'}</button>
+        <button class="cta alt" id="mMusic">MUSIC: ${music.enabled ? 'ON' : 'OFF'}</button>
         <button class="cta alt" id="mTurbo">${T.turbo}: ${state.turbo ? 'ON' : 'OFF'}</button>
         <button class="cta alt" id="mRules">${T.rules}</button>
         ${A.client?.kind === 'demo' ? '<button class="cta alt" id="mReset">Reset demo balance</button>' : ''}
       </div>`, 'msgbox');
     d.querySelector('#mSound').onclick = () => { $('#soundBtn').click(); this.openMenu(); };
+    d.querySelector('#mMusic').onclick = () => { music.setEnabled(!music.enabled); sfx.click(); this.openMenu(); };
     d.querySelector('#mTurbo').onclick = () => { $('#turboBtn').click(); this.openMenu(); };
     d.querySelector('#mRules').onclick = () => this.openRules();
     const r = d.querySelector('#mReset');
@@ -334,6 +337,7 @@ export class UI {
 <tr><td>Turbo</td><td>Plays animations faster. Wins and multipliers are still shown.</td></tr>
 <tr><td>${T.buyTitle}</td><td>Opens the bonus menu with every bonus mode and its ${social ? 'amount' : 'cost'}; each asks you to confirm.</td></tr>
 <tr><td>Sound</td><td>Turns all sound on or off.</td></tr>
+<tr><td>Music</td><td>Turns the background music on or off (in the menu).</td></tr>
 <tr><td>ⓘ / Menu</td><td>These rules; sound, turbo and rules.</td></tr>
 </table>
 <p style="font-size:22px;color:#a99bbb">Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser. © 2026 Gremory Studios.</p>`;

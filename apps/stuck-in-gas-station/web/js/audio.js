@@ -1,5 +1,6 @@
 // Every sound in the game is made here with Web Audio (no sound files to load), and every sound goes through
 // this module, so the Sound toggle mutes all of it.
+import { music } from './music.js';
 let ctx = null, master = null, muted = false, turbo = false;
 const loops = {};
 
@@ -20,6 +21,7 @@ export function setMuted(m) {
   try { localStorage.setItem('sitgs-muted', muted ? '1' : '0'); } catch (e) { /* no storage */ }
 }
 export function isMuted() { return muted; }
+export function audioOut() { return ctx ? { ctx, master } : null; }
 export function setTurbo(t) { turbo = t; }
 try { muted = localStorage.getItem('sitgs-muted') === '1'; } catch (e) { /* no storage */ }
 
@@ -105,7 +107,7 @@ export const sfx = {
     (S[name] || S.L1)();
   },
   coins() { if (!ok()) return; for (let i = 0; i < 6; i++) tone({ f: 1800 + Math.random() * 900, type: 'square', d: 0.05, v: 0.03, t: i * 0.05 }); },
-  bigWin() { if (!ok()) return; [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
+  bigWin() { if (!ok()) return; music.duck(4); [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
   wax() { if (!ok()) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },
   slam() { if (!ok()) return; tone({ f: 90, f2: 40, d: 0.35, v: 0.5 }); noise({ d: 0.15, v: 0.2, lp: 900 }); },
   glass() { if (!ok()) return; noise({ d: 0.5, v: 0.25, hp: 2500 }); for (let i = 0; i < 6; i++) tone({ f: 2500 + Math.random() * 3000, d: 0.15, v: 0.05, t: 0.05 + i * 0.05 }); },
@@ -120,12 +122,14 @@ export const sfx = {
   day() { if (!ok()) return; tone({ f: 70, f2: 45, d: 0.6, v: 0.5 }); noise({ d: 0.3, v: 0.12, lp: 500 }); tone({ f: 220, type: 'sawtooth', d: 0.5, v: 0.04, t: 0.1 }); },
   heli() { if (!ok()) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
   overrun() { if (!ok()) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
-  wincap() { if (!ok()) return; sfx.bigWin(); sfx.heli(); },
+  wincap() { if (!ok()) return; music.duck(8); sfx.bigWin(); sfx.heli(); },
 };
 
 // Quiet background drone: base game = a fluorescent hum, bonus = a low pad. heartbeat() follows the Swarm meter.
 export function ambience(kind) {
   if (!ctx) return;
+  music.attach({ ctx, master });
+  music.play(kind);
   stopLoop('amb');
   if (kind === 'none') return;
   const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
