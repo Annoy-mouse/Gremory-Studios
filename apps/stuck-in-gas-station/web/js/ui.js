@@ -190,6 +190,15 @@ export class UI {
     sparkles(host, box, level >= 8 ? 4 : 3);
     if (level >= 8) swarmPass(host, host.offsetWidth || 1920, host.offsetHeight || 1080);
   }
+  // Keep the final amount on the plaque. A tap closes it early, but not in the first 800ms after the count lands:
+  // a quick double tap (the first skips the count) would otherwise close it before the total could be read.
+  holdResult(o, ms) {
+    return new Promise(res => {
+      const t0 = performance.now();
+      const t = setTimeout(res, Math.max(ms, 800));
+      o.onclick = () => { if (performance.now() - t0 < 800) return; clearTimeout(t); res(); };
+    });
+  }
   async bigWin(tier, amount, x = 0) {
     const o = $('#bigwin');
     $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
@@ -222,7 +231,7 @@ export class UI {
     buzz?.();
     if (at < steps.length - 1) { at = steps.length - 1; show(steps[at], true); burst.boost(steps[at].level); }
     sfx.coins();
-    await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2000); o.onclick = () => { clearTimeout(t); res(); }; });
+    await this.holdResult(o, state.turbo ? 900 : 2000);
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
     burst.stop();
@@ -247,7 +256,7 @@ export class UI {
     const buzz = amount > 0 ? sfx.countStart() : null;
     await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
     buzz?.();
-    await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2200); o.onclick = () => { clearTimeout(t); res(); }; });
+    await this.holdResult(o, state.turbo ? 900 : 2200);
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
     burst.stop();
