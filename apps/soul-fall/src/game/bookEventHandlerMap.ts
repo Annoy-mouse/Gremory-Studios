@@ -18,6 +18,7 @@ import { winLevelFor, winSceneFor } from './winTiers';
 import { stateGame, stateGameDerived } from './stateGame.svelte';
 import { SYMBOL_SIZE, SCATTER_LAND_SOUND_MAP } from './constants';
 import { cascadeMoves } from './soulCascade';
+import { nearMisses } from './nearMiss';
 import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
 import { featureBed, soulSfx } from './soulSfx';
@@ -426,6 +427,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			multiplier: bookEvent.cascadeMultiplier,
 		});
 		cheerForPositions(bookEvent.wins.flatMap((win) => win.positions));
+		// cascades that build: each later win in the chain rings higher and hits harder
+		const step = bookEvent.cascadeIndex;
+		if (step >= 1) {
+			soulSfx('win_small', Math.min(0.9, 0.45 + 0.1 * step), 1 + 0.07 * Math.min(step, 6));
+			shakeBoard(Math.min(9, 1.5 + 1.5 * step), 220 + 50 * Math.min(step, 5));
+		}
 		// a cascade win only clicks once the round has reached 1x the bet; below that it is quiet
 		if (bookEvent.runningRoundPayout >= 100)
 			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_winlevel_small' });
@@ -518,6 +525,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		flushUnlock();
 		// two Scatters and no third: the Angel and the Demon react to the near miss (BaseCharacters)
 		if (stateGame.anticipation === 2 && !stateGame.featureActive) eventEmitter.broadcast({ type: 'nearMiss' });
+		// a dead spin: matching symbols one or two short of a win glow softly (display only)
+		if (bookEvent.amount === 0 && !stateGame.featureActive && stateGame.mathBoard) {
+			const groups = nearMisses(stateGame.mathBoard).map((g) => g.cells);
+			if (groups.length) eventEmitter.broadcast({ type: 'nearMissGlow', groups });
+		}
 		await presentWin(bookEvent.amount);
 	},
 

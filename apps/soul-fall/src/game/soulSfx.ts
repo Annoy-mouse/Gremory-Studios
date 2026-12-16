@@ -86,7 +86,8 @@ export const preloadSoulSfx = () => {
 	READY.forEach(get);
 };
 
-export const soulSfx = (name: SoulSfxName, volume = 1) => {
+/** rate: playback speed, which also shifts the pitch (1.2 is higher and quicker, 0.8 deeper) */
+export const soulSfx = (name: SoulSfxName, volume = 1, rate = 1) => {
 	const file = PLAYS[name] ?? name;
 	if (!READY.has(file)) return;
 	const now = performance.now();
@@ -96,6 +97,7 @@ export const soulSfx = (name: SoulSfxName, volume = 1) => {
 		const howl = get(file);
 		const id = howl.play();
 		howl.volume(volume * stateSoundDerived.volumeSoundEffect(), id);
+		if (rate !== 1) howl.rate(rate, id);
 	} catch {
 		// sound is never worth breaking a round over
 	}
