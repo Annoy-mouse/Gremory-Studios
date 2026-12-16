@@ -34,7 +34,7 @@ const SFX_VOL = 0.4;
 const SAMPLE_FILES = {
   spin: 'spin_start', reelStop: 'reel_stop', scatter: 'scatter_radio', anticipation: 'anticipation',
   win: 'small_win_plucks', zombee: 'zombee_hit', click: 'button_click', countUp: 'loud_quick_buzzing',
-  bonusSting: 'horror_ambient',
+  bonusSting: 'horror_ambient', wildLand: 'honey_drip_landing', tally: 'quick_win_tally',
 };
 const samples = {};
 function loadSamples() {
@@ -140,9 +140,12 @@ export const sfx = {
     };
     (S[name] || S.L1)();
   },
+  // the bottom bar's quick win tally: her tally file, else synth coins
+  tally() { if (!ok()) return; if (!playS('tally', { v: 0.9 })) sfx.coins(); },
   coins() { if (!ok()) return; for (let i = 0; i < 6; i++) tone({ f: 1800 + Math.random() * 900, type: 'square', d: 0.05, v: 0.03, t: i * 0.05 }); },
   bigWin() { if (!ok()) return; music.duck(4); [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
-  wax() { if (!ok()) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },
+  // a wild landing (Swarm Breach wild, Wax Spill, Sticky Wax): her honey drip, else the synth splat
+  wax() { if (!ok()) return; if (playS('wildLand')) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },
   slam() { if (!ok()) return; tone({ f: 90, f2: 40, d: 0.35, v: 0.5 }); noise({ d: 0.15, v: 0.2, lp: 900 }); },
   glass() { if (!ok()) return; noise({ d: 0.5, v: 0.25, hp: 2500 }); for (let i = 0; i < 6; i++) tone({ f: 2500 + Math.random() * 3000, d: 0.15, v: 0.05, t: 0.05 + i * 0.05 }); },
   bloom() { if (!ok()) return; [330, 440, 554, 660].forEach((f, i) => tone({ f, f2: f * 1.5, d: 0.25, v: 0.1, t: i * 0.06 })); },

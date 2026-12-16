@@ -12,7 +12,7 @@ import numpy as np
 
 SR, TARGET_RMS, PEAK, TH = 44100, -19.0, -3.0, -50.0
 NAMES = ['spin_start', 'reel_stop', 'scatter_radio', 'anticipation', 'small_win_plucks', 'zombee_hit',
-         'button_click', 'loud_quick_buzzing', 'horror_ambient']
+         'button_click', 'loud_quick_buzzing', 'horror_ambient', 'honey_drip_landing', 'quick_win_tally']
 
 def db(a): return 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-12)
 
@@ -42,4 +42,5 @@ def one(src, dst):
 if __name__ == '__main__':
     src, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    for n in NAMES: one(os.path.join(src, n + '.mp3'), os.path.join(out, n + '.mp3'))
+    only = sys.argv[3:]   # optional: just these names
+    for n in (only or NAMES): one(os.path.join(src, n + '.mp3'), os.path.join(out, n + '.mp3'))

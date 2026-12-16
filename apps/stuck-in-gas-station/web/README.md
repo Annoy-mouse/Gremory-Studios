@@ -76,9 +76,10 @@ with music off they keep the synth fanfare. If a song file can't load, the old s
 Broadcast land (`scatter_radio`, a step higher for each one), anticipation, small win (`small_win_plucks`), Zombee
 land and "a Zombee gets in" (`zombee_hit`), button click, the win count-up (`loud_quick_buzzing`: big win and bonus
 summary screens, the Bloom multiplier count and the Rescue count; it loops its middle on a long count and fades out
-when the count ends) and the bonus intro banner (`horror_ambient`, with the music dipped; a guess). Still
-synthesized: the bonus trigger (the alarm, until a sound comes for it), the quick win tally in the bar (coins), Wild
-land, symbol win sounds, the bonus ladder rungs, tier reveals and the rest.
+when the count ends), the bonus intro banner (`horror_ambient`, with the music dipped; a guess), every Wild landing
+(`honey_drip_landing`: Swarm Breach wilds, Wax Spill and Sticky Wax seals) and the quick win tally in the bar
+(`quick_win_tally`). Still synthesized: the bonus trigger (the alarm, until a sound comes for it), symbol win sounds,
+the bonus ladder rungs, tier reveals and the rest. `satisfying_ding` is in her folder but not used yet.
 Any file that fails to load falls back to its synth sound.
 
 None of the audio has been checked by ear in a browser.

@@ -213,7 +213,7 @@ export class Round {
     this.total = e.amount;
     if (this.inBonus) this.ui.bonusWin(this.amt(e.amount - this.bonusStart));
     if (e.amount > from) {
-      sfx.coins();
+      sfx.tally();
       await countUp(this.amt(from), this.amt(e.amount), 400, v => this.ui.setWin(v));
     } else this.ui.setWin(this.amt(e.amount));
   }
