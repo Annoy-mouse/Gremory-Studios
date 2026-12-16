@@ -21,6 +21,7 @@
 
 	import { getSymbolInfo } from '../game/utils';
 	import { SYMBOL_SIZE } from '../game/constants';
+	import ShardMesh from './ShardMesh.svelte';
 	import { isSkipping } from '../game/skip';
 	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS, bookFrameKey, whipFrameKey } from '../game/symbolFx';
 	import { WHIP_FRAMES, WHIP_CRACK_FRAME, WHIP_TIP } from '../game/whipFrames';
@@ -98,41 +99,79 @@
 	const swing = new Tween(0, { duration: 0 });
 	const crack = new Tween(0, { duration: 0 });
 
-	// the burst: the picture cut into a 3 x 3 of shards (sub-textures of the same picture) that fly apart
+	// the burst: the picture broken into irregular shards (a jittered fan of wedges from an off-centre
+	// break point, each wedge split into an inner and an outer piece), cut as meshes from the symbol's
+	// own picture, so it shatters as itself (animation audit, Dec 16 2026: the 3 x 3 grid read as tiles)
 	const app = getContextApp();
 	const shatter = new Tween(0, { duration: 0 });
-	type Shard = { tex: PIXI.Texture; x: number; y: number; w: number; h: number; dx: number; dy: number; spin: number };
+	type Shard = {
+		tex: PIXI.Texture;
+		points: [number, number][];
+		x: number;
+		y: number;
+		dx: number;
+		dy: number;
+		spin: number;
+		outer: boolean;
+	};
 	let shards = $state<Shard[]>([]);
+	let shardSize = $state<[number, number]>([1, 1]);
+	// where a ray from (cx, cy) at angle a leaves the 0..1 square
+	const edgeHit = (cx: number, cy: number, a: number): [number, number] => {
+		const dx = Math.cos(a);
+		const dy = Math.sin(a);
+		const tx = dx > 0 ? (1 - cx) / dx : dx < 0 ? -cx / dx : Infinity;
+		const ty = dy > 0 ? (1 - cy) / dy : dy < 0 ? -cy / dy : Infinity;
+		const t = Math.min(tx, ty);
+		return [cx + dx * t, cy + dy * t];
+	};
 	const makeShards = (): Shard[] => {
 		const key = face ?? props.symbolInfo.assetKey;
 		const base = app.stateApp.loadedAssets?.[key] as PIXI.Texture | undefined;
 		if (!base || base === PIXI.Texture.EMPTY || !base.source) return [];
-		const N = 3;
-		const f = base.frame;
 		const SW = W * faceSize * symbolScale(symbol);
 		const SH = H * faceSize * symbolScale(symbol);
+		shardSize = [SW, SH];
+		const cx = 0.5 + (Math.random() - 0.5) * 0.2;
+		const cy = 0.5 + (Math.random() - 0.5) * 0.2;
+		const WEDGES = 9;
+		const a0 = Math.random() * Math.PI * 2;
+		// corners of the square are always rays too, so no wedge skips past a corner
+		const angles = Array.from({ length: WEDGES }, (_, i) => a0 + ((i + 0.25 + Math.random() * 0.5) / WEDGES) * Math.PI * 2);
+		for (const [qx, qy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) angles.push(Math.atan2(qy - cy, qx - cx));
+		const around = (a: number) => (((a - a0) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+		angles.sort((p, q) => around(p) - around(q));
+		const edge = angles.map((a) => edgeHit(cx, cy, a));
+		const mid = (p: [number, number], k: number): [number, number] => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k];
 		const out: Shard[] = [];
-		for (let i = 0; i < N; i++)
-			for (let j = 0; j < N; j++) {
-				const tex = new PIXI.Texture({
-					source: base.source,
-					frame: new PIXI.Rectangle(f.x + (f.width * i) / N, f.y + (f.height * j) / N, f.width / N, f.height / N),
-				});
-				const x = ((i + 0.5) / N - 0.5) * SW;
-				const y = ((j + 0.5) / N - 0.5) * SH;
-				const len = Math.hypot(x, y) || 1;
-				const push = 0.55 + Math.random() * 0.5;
-				out.push({
-					tex,
-					x,
-					y,
-					w: SW / N,
-					h: SH / N,
-					dx: (x / len) * push + (Math.random() - 0.5) * 0.35,
-					dy: (y / len) * push + (Math.random() - 0.5) * 0.35 - 0.15,
-					spin: (Math.random() - 0.5) * 4,
-				});
-			}
+		const add = (points: [number, number][], outer: boolean) => {
+			const ux = points.reduce((a, p) => a + p[0], 0) / points.length;
+			const uy = points.reduce((a, p) => a + p[1], 0) / points.length;
+			const x = (ux - 0.5) * SW;
+			const y = (uy - 0.5) * SH;
+			const len = Math.hypot(ux - cx, uy - cy) || 0.01;
+			const push = (outer ? 0.75 : 0.45) + Math.random() * 0.45;
+			out.push({
+				tex: base,
+				points,
+				x,
+				y,
+				dx: ((ux - cx) / len) * push + (Math.random() - 0.5) * 0.25,
+				dy: ((uy - cy) / len) * push + (Math.random() - 0.5) * 0.25 - 0.2,
+				spin: (Math.random() - 0.5) * (outer ? 5 : 3),
+				outer,
+			});
+		};
+		for (let i = 0; i < edge.length; i++) {
+			const p = edge[i];
+			const q = edge[(i + 1) % edge.length];
+			const k1 = 0.38 + Math.random() * 0.2;
+			const k2 = 0.38 + Math.random() * 0.2;
+			const m1 = mid(p, k1);
+			const m2 = mid(q, k2);
+			add([[cx, cy], m1, m2], false);
+			add([m1, p, q, m2], true);
+		}
 		return out;
 	};
 	const burstApart = async () => {
@@ -141,7 +180,6 @@
 		void glow.set(0, { duration: ms(320), easing: cubicOut });
 		shatter.set(0, { duration: 0 });
 		await shatter.set(1, { duration: ms(360), easing: cubicOut });
-		for (const s of shards) s.tex.destroy(false);
 		shards = [];
 	};
 
@@ -662,15 +700,15 @@
 	<Container x={props.x} y={props.y}>
 		{#each shards as s}
 			{@const t = shatter.current}
-			<BaseSprite
+			<ShardMesh
 				texture={s.tex}
-				anchor={0.5}
+				points={s.points}
+				size={shardSize}
 				x={s.x + s.dx * SYMBOL_SIZE * 0.9 * t}
-				y={s.y + s.dy * SYMBOL_SIZE * 0.9 * t + SYMBOL_SIZE * 0.35 * t * t}
+				y={s.y + s.dy * SYMBOL_SIZE * 0.9 * t + SYMBOL_SIZE * 0.45 * t * t}
 				rotation={s.spin * t}
-				width={s.w * (1 - 0.35 * t)}
-				height={s.h * (1 - 0.35 * t)}
-				alpha={t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55}
+				scale={1 - 0.3 * t}
+				alpha={t < 0.5 ? 1 : 1 - (t - 0.5) / 0.5}
 			/>
 		{/each}
 	</Container>

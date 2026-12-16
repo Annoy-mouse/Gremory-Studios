@@ -83,3 +83,18 @@
 		</StoryPixiApp>
 	{/snippet}
 </Story>
+
+<Story name="shatter">
+	{#snippet template()}
+		<StoryPixiApp {assets}>
+			<!-- a win's burst, large and replayed every 2 s: the picture breaks into irregular shards -->
+			{#each ['K', 'L1', 'H1'] as name, i (name)}
+				<Container x={220 + i * 360} y={260} scale={2.6}>
+					{#key landTick}
+						<Symbol x={0} y={0} rawSymbol={{ name: name as SymbolName }} state="explosion" />
+					{/key}
+				</Container>
+			{/each}
+		</StoryPixiApp>
+	{/snippet}
+</Story>
