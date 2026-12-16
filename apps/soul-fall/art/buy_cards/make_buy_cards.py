@@ -81,11 +81,12 @@ def card(name):
     c = Image.new('RGBA', FRAME.size, (0, 0, 0, 0))
     c.paste(picture(name), (WX0, WY0)); c.alpha_composite(FRAME); return c
 
-for name, file in BUY.items():
-    im = card(name); im.thumbnail((419, 654), Image.LANCZOS); im.save(A(f'src/assets/buycards/{file}.webp'), quality=90, alpha_quality=100, method=6)
-for name in CHOICE:
-    im = card(name); im.thumbnail((640, 998), Image.LANCZOS); im.save(A(f'src/assets/soulchoice/front_{name}.png'), optimize=True)
-print('cards built')
+def build():
+    for name, file in BUY.items():
+        im = card(name); im.thumbnail((419, 654), Image.LANCZOS); im.save(A(f'src/assets/buycards/{file}.webp'), quality=90, alpha_quality=100, method=6)
+    for name in CHOICE:
+        im = card(name); im.thumbnail((640, 998), Image.LANCZOS); im.save(A(f'src/assets/soulchoice/front_{name}.png'), optimize=True)
+    print('cards built')
 
 # The back (Soul's Choice): Jessica's plain navy card (art/buy_cards/card_back_source.jpg) with its gold
 # lines left out, a soft edge vignette and the Scatter in the centre, in the same frame as the fronts.
@@ -106,4 +107,4 @@ def back():
     c.thumbnail((640, 998), Image.LANCZOS); c.save(A('src/assets/soulchoice/card_yinyang.png'), optimize=True)
 
 if __name__ == '__main__':
-    back(); print('back built')
+    build(); back(); print('back built')

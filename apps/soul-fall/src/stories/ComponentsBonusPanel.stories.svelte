@@ -24,6 +24,8 @@
 		card('soul_fall_spin', 'SOUL FALL', 'One spin: two souls fall, always a win.', 25),
 		card('scales_spin', 'THE SCALES', 'One spin: Judgement always falls.', 100),
 		card('rift_spin', 'THE RIFT', 'One spin: the Rift tears open, always a win.', 50),
+		card('enhancer_3', 'ENHANCER', 'Features more often.', 3),
+		card('max_or_nothing', 'MAX OR NOTHING', 'Heaven or hell.', 2000),
 		card('soul_link', 'SOUL COLLECT 3', 'Bonus spins.', 100),
 	];
 	const adapter = createDemoHudAdapter({ bonuses });
