@@ -251,6 +251,13 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 #bigwin .bwtitle { font-size: 150px; color: var(--gold); line-height: 1; transform: rotate(-4deg); }
 #bigwin .bwamount { font-size: 130px; color: var(--toxic); margin-top: 30px; }
 #bigwin .bwglow { position: absolute; width: 1200px; animation: spinr 8s linear infinite; opacity: .55; pointer-events: none; }
+#bigwin canvas.burst { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#bigwin .bwtitle, #bigwin .bwamount { position: relative; z-index: 2; }
+#bigwin.l8 .bwtitle, #bigwin.l9 .bwtitle, #bigwin.l10 .bwtitle { animation: bwshake .12s linear infinite alternate; }
+@keyframes bwshake { from { translate: -3px 1px; } to { translate: 3px -1px; } }
+#bigwin.l7 { background: radial-gradient(circle, rgba(90, 30, 0, .6), rgba(5, 0, 10, .9)); }
+#bigwin.l8 { background: radial-gradient(circle, rgba(110, 10, 10, .6), rgba(5, 0, 10, .92)); }
+#bigwin.l9, #bigwin.l10 { background: radial-gradient(circle, rgba(40, 90, 0, .55), rgba(5, 0, 10, .92)); }
 #bigwin.l7 .bwtitle { color: #ff9a3a; } #bigwin.l8 .bwtitle { color: #ff4d4d; } #bigwin.l9 .bwtitle, #bigwin.l10 .bwtitle { color: var(--toxic); }
 @keyframes spinr { to { transform: rotate(360deg); } }
 #bigwin .bwtap { position: absolute; bottom: 8%; font-size: 34px; color: #cdb8e6; }

@@ -4,6 +4,13 @@ import { $, h, IMG, state, countUp, anim, wait } from './util.js';
 import { T, money, mult, MODE_NAMES, MODE_BLURB, SYMBOL_NAMES, social } from './text.js';
 import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee } from './fx.js';
+import { burst } from './burst.js';
+
+// Big win steps, in multiples of the bet (same thresholds as tierOf in play.js)
+const WIN_STEPS = [
+  { x: 15, level: 6, name: 'BIG WIN' }, { x: 30, level: 7, name: 'MEGA WIN' }, { x: 50, level: 8, name: 'EPIC WIN' },
+  { x: 100, level: 9, name: 'APOCALYPSE WIN' }, { x: 15000, level: 10, name: 'MAX WIN' },
+];
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'maxwin', 'breach'];
@@ -133,20 +140,37 @@ export class UI {
   bonusWin(v) { $('#bonusWin').textContent = money(v); }
 
   // ---- big win & bonus summary ----
-  async bigWin(tier, amount) {
+  // The win screen starts at BIG WIN and climbs to MEGA, EPIC and beyond as the counter passes each step.
+  async bigWin(tier, amount, x = 0) {
     const o = $('#bigwin');
-    o.className = `overlay on l${tier.level}`;
-    $('#bwTitle').textContent = tier.name;
+    const bet = x > 0 ? amount / x : 0;
+    const steps = WIN_STEPS.filter(s => s.x <= Math.max(x, 15) && s.level <= tier.level);
+    let at = 0;
+    const show = (s, pop) => {
+      o.className = `overlay on l${s.level}`;
+      $('#bwTitle').textContent = s.name;
+      anim($('#bwTitle'), [{ transform: 'rotate(-4deg) scale(.2)' }, { transform: 'rotate(-4deg) scale(1.2)' }, { transform: 'rotate(-4deg) scale(1)' }], { duration: pop ? 420 : 500, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    };
+    show(steps[0] || tier, false);
     this.bigOpen = true;
     state.skipCount = false;
     sfx.bigWin();
-    anim($('#bwTitle'), [{ transform: 'rotate(-4deg) scale(.2)' }, { transform: 'rotate(-4deg) scale(1.15)' }, { transform: 'rotate(-4deg) scale(1)' }], { duration: 500, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    burst.start(o, (steps[0] || tier).level);
+    o.onclick = () => { state.skipCount = true; };
     let last = 0;
-    await countUp(0, amount, 1600 + tier.level * 250, (v, k) => { $('#bwAmount').textContent = money(v); if (k - last > 0.06) { sfx.tick(); last = k; } });
+    await countUp(0, amount, 1800 + (steps.length - 1) * 1100, (v, k) => {
+      $('#bwAmount').textContent = money(v);
+      if (k - last > 0.06) { sfx.tick(); last = k; }
+      while (bet > 0 && at + 1 < steps.length && v >= steps[at + 1].x * bet) {
+        at++; show(steps[at], true); sfx.tierUp(at); burst.boost(steps[at].level);
+      }
+    });
+    if (at < steps.length - 1) { at = steps.length - 1; show(steps[at], true); burst.boost(steps[at].level); }
     sfx.coins();
-    await new Promise(res => { const t = setTimeout(res, state.turbo ? 700 : 1500); o.onclick = () => { clearTimeout(t); res(); }; });
+    await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2000); o.onclick = () => { clearTimeout(t); res(); }; });
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
+    burst.stop();
     await anim(o, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'none' });
     o.className = 'overlay';
     this.bigOpen = false;
@@ -158,10 +182,12 @@ export class UI {
     $('#bwTitle').innerHTML = `SURVIVE THE WEEK<br><span style="font-size:.5em;color:var(--paper)">${lbl}</span>`;
     this.bigOpen = true; state.skipCount = false;
     sfx.bigWin();
+    if (amount > 0) burst.start(o, Math.max(tier.level, 6));
     await countUp(0, amount, amount > 0 ? 1800 : 10, v => { $('#bwAmount').textContent = money(v); });
     await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2200); o.onclick = () => { clearTimeout(t); res(); }; });
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
+    burst.stop();
     await anim(o, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'none' });
     o.className = 'overlay'; this.bigOpen = false;
   }

@@ -23,8 +23,8 @@ const BONUS_BANNER = {
 export function tierOf(x) {
   if (x >= 15000) return { level: 10, name: 'MAX WIN' };
   if (x >= 100) return { level: 9, name: 'APOCALYPSE WIN' };
-  if (x >= 50) return { level: 8, name: 'MONSTER WIN' };
-  if (x >= 30) return { level: 7, name: 'HUGE WIN' };
+  if (x >= 50) return { level: 8, name: 'EPIC WIN' };
+  if (x >= 30) return { level: 7, name: 'MEGA WIN' };
   if (x >= 15) return { level: 6, name: 'BIG WIN' };
   return { level: 0, name: '' };
 }
@@ -196,7 +196,7 @@ export class Round {
     const x = e.amount / 100;
     const t = tierOf(x);
     if (t.level < 6) return;
-    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount)); return; }
+    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount), x); return; }
     // in the bonus, a short call-out instead of the full splash on every big spin
     const bc = centerOf(this.board.win);
     sfx.bigWin();

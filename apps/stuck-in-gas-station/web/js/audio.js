@@ -85,6 +85,7 @@ export const sfx = {
     for (let i = 0; i < n; i++) tone({ f: notes[i], type: 'triangle', d: 0.18, v: 0.12, t: i * (turbo ? 0.04 : 0.07) });
   },
   tick() { if (!ok()) return; tone({ f: 1400, type: 'square', d: 0.025, v: 0.03 }); },
+  tierUp(n) { if (!ok()) return; const b = 392 * Math.pow(1.26, n); [1, 1.26, 1.5, 2].forEach((m, i) => tone({ f: b * m, type: 'square', d: 0.22, v: 0.07, t: i * 0.06 })); tone({ f: 80, f2: 40, d: 0.4, v: 0.4 }); noise({ d: 0.3, v: 0.12, hp: 3000 }); },
   coins() { if (!ok()) return; for (let i = 0; i < 6; i++) tone({ f: 1800 + Math.random() * 900, type: 'square', d: 0.05, v: 0.03, t: i * 0.05 }); },
   bigWin() { if (!ok()) return; [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
   wax() { if (!ok()) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },
