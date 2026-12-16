@@ -47,7 +47,9 @@
 				verdict: 'mercy' | 'damnation';
 				addedSpins?: number;
 				multiplier?: number;
-		  };
+		  }
+		// math rev 7: a base-game cascade chain tipped the Scales
+		| { type: 'scalesJudgement'; side: 'heaven' | 'hell'; effect: 'blessing' | 'burning' };
 </script>
 
 <script lang="ts">
@@ -294,6 +296,18 @@
 					? { kind: 'upgrade', title: 'MERCY', line: `+${e.addedSpins} SPINS` }
 					: { kind: 'upgrade', title: 'DAMNATION', line: `BLUE SOULS ×${e.multiplier}` },
 				1500,
+			);
+			await hide();
+		},
+		scalesJudgement: async (e) => {
+			alpha.set(1);
+			await show({ kind: 'upgrade', title: 'JUDGEMENT', line: 'THE SCALES TIP' }, turbo() ? 300 : 700);
+			await weigh(e.side);
+			await show(
+				e.effect === 'blessing'
+					? { kind: 'upgrade', title: 'BLESSING', line: 'WILDS FALL FROM HEAVEN' }
+					: { kind: 'upgrade', title: 'BURNING', line: 'THE ROYALS BURN' },
+				turbo() ? 500 : 1200,
 			);
 			await hide();
 		},

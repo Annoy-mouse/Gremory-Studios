@@ -49,6 +49,9 @@ const BOOK_EVENT_TYPES_TO_RESERVE_FOR_SNAPSHOT: string[] = [
 	'prism_resolution',
 	'baseSoul',
 	'judgement',
+	'soulFall',
+	'scales',
+	'rift',
 	'setTotalWin',
 ];
 

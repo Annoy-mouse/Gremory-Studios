@@ -22,6 +22,7 @@
 	import BoardBase from './BoardBase.svelte';
 	import BoardZones from './BoardZones.svelte';
 	import SoulLayer from './SoulLayer.svelte';
+	import BaseMoments from './BaseMoments.svelte';
 	import BoardAnticipation from './BoardAnticipation.svelte';
 	import CellBacking from './CellBacking.svelte';
 	import { symbolFilters } from '../game/symbolLook';
@@ -77,6 +78,7 @@
 		</BoardContainer>
 		<BoardContainer>
 			<SoulLayer />
+			<BaseMoments />
 			<BoardAnticipation />
 		</BoardContainer>
 	</BoardContext>

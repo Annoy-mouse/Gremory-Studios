@@ -89,6 +89,9 @@ export const step = (s: SoulRound, e: AnyEvent): SoulRound => {
 			open(s, e.positions);
 			break;
 		case 'cascade':
+		case 'soulFall':
+		case 'scales':
+		case 'rift':
 			s.board = e.board;
 			break;
 		case 'scatterLanding':

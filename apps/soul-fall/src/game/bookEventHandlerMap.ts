@@ -832,6 +832,61 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		}
 	},
 
+	// math rev 7: the Soul Fall. A soul drops down one column and hangs over the Earth row: it stops in
+	// Heaven (the Angel's Mercy upgrades the column's royals) or falls through (the Demon's Claim makes
+	// the column's Hell cells wilds)
+	soulFall: async (bookEvent: BookEventOfType<'soulFall'>) => {
+		const e = bookEvent;
+		const who = e.outcome === 'mercy' ? 'angel' : 'demon';
+		await eventEmitter.broadcastAsync({
+			type: 'soulFallDrop',
+			path: e.path,
+			outcome: e.outcome,
+			changed: e.positions,
+		});
+		eventEmitter.broadcast({ type: 'characterCheer', who, big: e.outcome === 'claim' });
+		stateGame.mathBoard = e.board;
+		stateGameDerived.enhancedBoard.settle(toEngineBoard(e.board));
+		await eventEmitter.broadcastAsync({
+			type: 'cellBursts',
+			positions: e.positions,
+			side: e.outcome === 'mercy' ? 'heaven' : 'hell',
+		});
+		await beat(e.positions.length ? 300 : 250);
+	},
+
+	// math rev 7: the chain tipped the Scales. Judgement: Heaven's Blessing drops wilds, Hell's Burning
+	// burns the royals away and new symbols fall in
+	scales: async (bookEvent: BookEventOfType<'scales'>) => {
+		const e = bookEvent;
+		eventEmitter.broadcast({ type: 'characterCheer', who: e.side === 'heaven' ? 'angel' : 'demon', big: true });
+		await eventEmitter.broadcastAsync({ type: 'scalesJudgement', side: e.side, effect: e.effect });
+		if (e.effect === 'blessing') {
+			stateGame.mathBoard = e.board;
+			stateGameDerived.enhancedBoard.settle(toEngineBoard(e.board));
+			await eventEmitter.broadcastAsync({ type: 'cellBursts', positions: e.positions, side: 'heaven' });
+		} else {
+			eventEmitter.broadcast({ type: 'cellBursts', positions: e.removed, side: 'hell' });
+			shakeBoard(6, 400);
+			await explode(e.removed);
+			await fall(e.board, e.removed);
+		}
+		await beat(300);
+	},
+
+	// math rev 7: the Rift. The Earth row tears open and its symbols spill into the rows beside it
+	rift: async (bookEvent: BookEventOfType<'rift'>) => {
+		const e = bookEvent;
+		const columns = [...new Set(e.positions.map((p) => p[1]))].sort((a, b) => a - b);
+		eventEmitter.broadcast({ type: 'characterCheer', who: 'both' });
+		shakeBoard(5, 350);
+		await eventEmitter.broadcastAsync({ type: 'riftTear', row: e.row, columns, copied: e.positions });
+		stateGame.mathBoard = e.board;
+		stateGameDerived.enhancedBoard.settle(toEngineBoard(e.board));
+		await eventEmitter.broadcastAsync({ type: 'cellBursts', positions: e.positions, side: 'heaven' });
+		await beat(300);
+	},
+
 	mystery_selection: async (
 		bookEvent: BookEventOfType<'mystery_selection'>,
 		{ bookEvents }: BookEventContext,

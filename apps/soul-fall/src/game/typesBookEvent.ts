@@ -195,6 +195,46 @@ type BookEventJudgement = {
 	  }
 );
 
+// math rev 7: the base game's three moments (math/PLAN-rev7.md)
+// The Soul Fall: a soul falls down one column. Mercy (it stops in Heaven): the column's royals become
+// upgradeTo. Claim (it falls into Hell): the column's Hell cells become wilds of one multiplier.
+type BookEventSoulFall = {
+	index: number;
+	type: 'soulFall';
+	column: number;
+	path: MathPosition[];
+	stopRow: number;
+	outcome: 'mercy' | 'claim';
+	upgradeTo: string | null;
+	multiplier: number | null;
+	positions: MathPosition[];
+	board: MathBoard;
+};
+
+// The Scales tipped (once a spin): Heaven's Blessing drops x2 wilds, Hell's Burning burns the royals
+// away and new symbols fall in. heaven / hell: the wins on each side when it tipped.
+type BookEventScales = {
+	index: number;
+	type: 'scales';
+	side: 'heaven' | 'hell';
+	heaven: number;
+	hell: number;
+	cascadeIndex: number;
+	board: MathBoard;
+} & (
+	| { effect: 'blessing'; multiplier: number; positions: MathPosition[] }
+	| { effect: 'burning'; removed: MathPosition[] }
+);
+
+// The Rift: the Earth row's symbols are copied into the open cells above and below (positions).
+type BookEventRift = {
+	index: number;
+	type: 'rift';
+	row: number;
+	positions: MathPosition[];
+	board: MathBoard;
+};
+
 type BookEventSetTotalWin = { index: number; type: 'setTotalWin'; amount: number };
 type BookEventFinalWin = { index: number; type: 'finalWin'; amount: number };
 
@@ -219,6 +259,9 @@ export type BookEvent =
 	| BookEventPrismResolution
 	| BookEventBaseSoul
 	| BookEventJudgement
+	| BookEventSoulFall
+	| BookEventScales
+	| BookEventRift
 	| BookEventSetTotalWin
 	| BookEventFinalWin
 	| BookEventCreateBonusSnapshot;
