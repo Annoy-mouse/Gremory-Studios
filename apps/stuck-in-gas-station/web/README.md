@@ -78,8 +78,11 @@ land and "a Zombee gets in" (`zombee_hit`), button click, the win count-up (`lou
 summary screens, the Bloom multiplier count and the Rescue count; it loops its middle on a long count and fades out
 when the count ends), the bonus intro banner (`horror_ambient`, with the music dipped; a guess), every Wild landing
 (`honey_drip_landing`: Swarm Breach wilds, Wax Spill and Sticky Wax seals) and the quick win tally in the bar
-(`quick_win_tally`). Still synthesized: the bonus trigger (the alarm, until a sound comes for it), symbol win sounds,
-the bonus ladder rungs, tier reveals and the rest. `satisfying_ding` is in her folder but not used yet.
+(`quick_win_tally`), the bonus trigger (`bonus_trigger_creepy`, 3 s: the round holds 2 s for its rise so the bonus
+screen flashes on the slam, and the intro sting fades out whatever tail is left so the two don't stack) and the ding
+when a count-up lands on its final total (`satisfying_ding`: big win and bonus summary plaques, Bloom and Rescue
+counts, also when a double tap skips the count). Still synthesized: symbol win sounds, the bonus ladder rungs and
+tier reveals (the ladder still uses the alarm) and the rest.
 Any file that fails to load falls back to its synth sound.
 
 None of the audio has been checked by ear in a browser.

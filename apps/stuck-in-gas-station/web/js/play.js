@@ -193,6 +193,7 @@ export class Round {
     const buzz = sfx.countStart();
     await countUp(from, to, 900, v => this.ui.winMsg(`${T.win} <b>${money(v)}</b>`));
     buzz?.();
+    sfx.ding();
     this.lastSpinWin = e.totalWin;
     this.ui.popWin();
   }
@@ -281,8 +282,9 @@ export class Round {
       const c = centerOf(el);
       sprite('glow_burst', c.x, c.y, { size: c.w * 2.2, cls: 'pulseburst' }).animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 900, fill: 'forwards' });
     }
-    sfx.bonusTrigger();
-    await wait(900);
+    // with her trigger sound, hold for its rise so the bonus screen flashes on the slam (about 2 s in)
+    const hers = sfx.bonusTrigger();
+    await wait(hers && !state.turbo ? 2000 : 900);
     flash('#fff', 400);
     this.inBonus = true;
     this.bonusStart = this.total;
@@ -403,6 +405,7 @@ export class Round {
     const buzz = sfx.countStart();
     await countUp(before, after, 1200, v => this.ui.bonusWin(v));
     buzz?.();
+    sfx.ding();
   }
 
   async on_freeSpinEnd(e) {

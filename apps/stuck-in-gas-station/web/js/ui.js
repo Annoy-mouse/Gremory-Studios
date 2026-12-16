@@ -230,7 +230,7 @@ export class UI {
     });
     buzz?.();
     if (at < steps.length - 1) { at = steps.length - 1; show(steps[at], true); burst.boost(steps[at].level); }
-    sfx.coins();
+    sfx.ding();
     await this.holdResult(o, state.turbo ? 900 : 2000);
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
@@ -256,6 +256,7 @@ export class UI {
     const buzz = amount > 0 ? sfx.countStart() : null;
     await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
     buzz?.();
+    if (amount > 0) sfx.ding();
     await this.holdResult(o, state.turbo ? 900 : 2200);
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;

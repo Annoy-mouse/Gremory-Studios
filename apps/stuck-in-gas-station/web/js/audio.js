@@ -31,10 +31,12 @@ function now() { return ctx.currentTime; }
 
 // Her files are levelled to about the music's loudness; SFX_VOL plays them a little under the music bus (0.45).
 const SFX_VOL = 0.4;
+let triggerTail = null;   // fades the bonus trigger's tail when the banner sting starts
 const SAMPLE_FILES = {
   spin: 'spin_start', reelStop: 'reel_stop', scatter: 'scatter_radio', anticipation: 'anticipation',
   win: 'small_win_plucks', zombee: 'zombee_hit', click: 'button_click', countUp: 'loud_quick_buzzing',
   bonusSting: 'horror_ambient', wildLand: 'honey_drip_landing', tally: 'quick_win_tally',
+  trigger: 'bonus_trigger_creepy', ding: 'satisfying_ding',
 };
 const samples = {};
 function loadSamples() {
@@ -160,7 +162,23 @@ export const sfx = {
   heli() { if (!ok()) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
   overrun() { if (!ok()) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
   // a bonus is triggered: her buzzing swarm (falls back to the alarm)
-  bonusTrigger() { sfx.alarm(); },   // stand-in until a bonus trigger sound comes (her buzz is the count-up)
+  // A bonus is triggered: her creepy rising drone with the zap and door slam (3 s), the music dipped under it.
+  // Returns true when her sound played, so the round can hold the bonus screen until the slam. The bonus
+  // banner's horror sting fades out whatever tail is left (bonusIntro), so the two never stack.
+  bonusTrigger() {
+    if (!ok()) return false;
+    const buf = samples.trigger;
+    if (!buf) { sfx.alarm(); return false; }
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buf; g.gain.value = SFX_VOL * 0.95;
+    s.connect(g).connect(master); s.start();
+    music.duck(3.2);
+    triggerTail = () => { g.gain.setTargetAtTime(0, now(), 0.08); try { s.stop(now() + 0.5); } catch (e) { /* */ } };
+    s.onended = () => { triggerTail = null; try { s.disconnect(); g.disconnect(); } catch (e) { /* */ } };
+    return true;
+  },
+  // A count-up lands on its final total (big win plaque, bonus summary, Bloom multiplier, Rescue): her ding.
+  ding() { if (!ok()) return; if (!playS('ding', { v: 0.9 })) sfx.coins(); },
   // Win count-up: her 2 s buzz runs for as long as a count runs. It plays from its start; a longer count holds by
   // looping its louder middle (0.8-1.9 s); stop() fades it out when the count ends. null when muted or not loaded,
   // so the caller can keep its own ticks.
@@ -179,7 +197,7 @@ export const sfx = {
     };
   },
   // the bonus intro banner: her horror sting, with the music dipped under it
-  bonusIntro() { if (!ok()) return; if (playS('bonusSting', { v: 0.9 })) music.duck(2.6); },
+  bonusIntro() { if (!ok()) return; triggerTail?.(); if (playS('bonusSting', { v: 0.9 })) music.duck(2.6); },
   wincap() { if (!ok()) return; if (!music.stinger(8)) { music.duck(8); sfx.bigWin(); } sfx.heli(); },
 };
 

@@ -12,7 +12,8 @@ import numpy as np
 
 SR, TARGET_RMS, PEAK, TH = 44100, -19.0, -3.0, -50.0
 NAMES = ['spin_start', 'reel_stop', 'scatter_radio', 'anticipation', 'small_win_plucks', 'zombee_hit',
-         'button_click', 'loud_quick_buzzing', 'horror_ambient', 'honey_drip_landing', 'quick_win_tally']
+         'button_click', 'loud_quick_buzzing', 'horror_ambient', 'honey_drip_landing', 'quick_win_tally',
+         'bonus_trigger_creepy', 'satisfying_ding']
 
 def db(a): return 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-12)
 
