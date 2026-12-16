@@ -5,7 +5,7 @@ Sources: art/fx/source/*.jpg (Gemini, on flat #00FF00). Run from apps/soul-fall:
 
 The green is unmixed, not just cut: each pixel is treated as the art over the key colour, so the soft
 edges of glows and mist keep their own colour (white mist stays white, not green-grey) and fade out.
-Writes src/assets/momentfx/<name>.webp and src/assets/buycards/enhancer.png.
+Writes src/assets/momentfx/<name>.webp and src/assets/buycards/<card>.png (card_<card> sources).
 """
 import os
 
@@ -27,10 +27,17 @@ OUT = {
     "title_blessing": ((1536, 576), "fx"),
     "title_burning": ((1536, 576), "fx"),
     "card_enhancer": ((838, 1306), "card"),  # twice the other buy cards (419x653), same shape
+    # rev 7b: the three moment spins' cards (2026-12-15)
+    "card_soul_fall_spin": ((838, 1306), "card"),
+    "card_rift_spin": ((838, 1306), "card"),
+    "card_scales_spin": ((838, 1306), "card"),
+    # the background's weather events (BackgroundDrift.svelte)
+    "sunbeam": ((384, 1536), "fx"),
+    "lava_flare": ((1536, 768), "fx"),
 }
 
 
-FIERY = {"ring_hell", "title_burning", "rift"}
+FIERY = {"ring_hell", "title_burning", "rift", "lava_flare"}
 
 
 def key_colour(a):
@@ -80,7 +87,7 @@ def main():
         im = unmix(Image.open(os.path.join(SRC, name + ".jpg")), fiery=name in FIERY)
         if where == "card":                                       # trim to the card itself
             im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
-            path = os.path.join(APP, "src", "assets", "buycards", "enhancer.png")
+            path = os.path.join(APP, "src", "assets", "buycards", name[len("card_"):] + ".png")
             fit(im, size).save(path, optimize=True)
         else:
             path = os.path.join(FX, name + ".webp")
