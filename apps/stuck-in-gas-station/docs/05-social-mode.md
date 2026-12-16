@@ -9,11 +9,11 @@ Engine: "Game mode names must not contain restricted terms such as 'buy', 'bet' 
 | Math mode | Shown on stake.com | Shown on stake.us |
 |---|---|---|
 | `base` | Base game | Base game |
-| `bonus` | Get Bonus | Get Bonus |
-| `day4` | Day 4 Start | Day 4 Start |
-| `shield` | Beekeeper Bonus | Beekeeper Bonus |
-| `bloom` | Bloom Season | Bloom Season |
-| `breach` | Swarm Spin | Swarm Spin |
+| `get_bonus` | Get Bonus | Get Bonus |
+| `day_4_start` | Day 4 Start | Day 4 Start |
+| `beekeeper_bonus` | Beekeeper Bonus | Beekeeper Bonus |
+| `bloom_season` | Bloom Season | Bloom Season |
+| `swarm_spin` | Swarm Spin | Swarm Spin |
 
 The soul game file sets `"socialSafe": true`, so soul's validator refuses a mode name or description with a restricted term (`E_SOCIAL_NAME`, `E_SOCIAL_DESCRIPTION`).
 

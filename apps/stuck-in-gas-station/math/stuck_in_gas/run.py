@@ -23,8 +23,12 @@ from src.write_data.write_configs import generate_configs  # noqa: E402
 import weights  # noqa: E402
 import report  # noqa: E402
 
-FULL = {"base": 1_000_000, "bonus": 300_000, "day4": 300_000, "shield": 300_000, "bloom": 300_000, "maxwin": 300_000, "breach": 200_000}
-QUICK = {k: (20_000 if k in ("base", "breach") else 4_000) for k in FULL}
+# Mode names match the names players see (Get Bonus, Day 4 Start, ...), as Stake asks; renamed Dec 16 from
+# bonus/day4/shield/bloom/maxwin/breach. The library built before then was renamed with rename_modes.py, without
+# a rerun: its books and lookup tables are byte-for-byte the same, only the mode names and file names changed.
+FULL = {"base": 1_000_000, "get_bonus": 300_000, "day_4_start": 300_000, "beekeeper_bonus": 300_000,
+        "bloom_season": 300_000, "last_stand": 300_000, "swarm_spin": 200_000}
+QUICK = {k: (20_000 if k in ("base", "swarm_spin") else 4_000) for k in FULL}
 
 if __name__ == "__main__":
     quick = "--quick" in sys.argv

@@ -2,7 +2,7 @@
 
     PYTHONPATH=<sdk> python games/stuck_in_gas/tune.py base 200000
     PYTHONPATH=<sdk> python games/stuck_in_gas/tune.py bonus 20000
-    PYTHONPATH=<sdk> python games/stuck_in_gas/tune.py day4 20000
+    PYTHONPATH=<sdk> python games/stuck_in_gas/tune.py day_4_start 20000
 
 Base: every spin is drawn from BR0, so the trigger rate is the real one. Prints RTP split, hit rate,
 trigger rate, Breach rate, and for the bonus: average payout, days reached and Knock outcomes.
@@ -22,7 +22,7 @@ class Natural(GameState):
     """Same rules, but the base game is not forced either way: whatever the reels show is played."""
 
     def draw_board(self, emit_event=True, trigger_symbol="scatter"):
-        if self.betmode in ("base", "breach"):
+        if self.betmode in ("base", "swarm_spin"):
             self.create_board_reelstrips()
             from src.events.events import reveal_event
 
@@ -43,7 +43,7 @@ def main():
     config = GameConfig()
     gs = Natural(config)
     gs.betmode = mode
-    gs.criteria = "basegame" if mode in ("base", "breach") else "freegame"
+    gs.criteria = "basegame" if mode in ("base", "swarm_spin") else "freegame"
     cost = {bm.get_name(): bm.get_cost() for bm in config.bet_modes}[mode]
 
     wins, base_part, free_part = [], 0.0, 0.0
@@ -57,8 +57,8 @@ def main():
         gs.reset_book()
         conditions = GameState.get_current_distribution_conditions(gs)
         gs.draw_board(emit_event=True)
-        trig = gs.count_special_symbols("scatter") >= 3 if mode in ("base", "breach") else True
-        if mode in ("base", "breach"):
+        trig = gs.count_special_symbols("scatter") >= 3 if mode in ("base", "swarm_spin") else True
+        if mode in ("base", "swarm_spin"):
             gs.try_breach(conditions)
             if gs.breached:
                 breaches += 1
@@ -69,8 +69,8 @@ def main():
             gs.pay_scatters()
             from game_config import TIERS
             keys = ('tier', 'bonus', 'start_shields', 'bloom_every_spin', 'bloom_chance', 'bloom_mults')
-            gs.bonus = dict(TIERS[gs.count_special_symbols('scatter')]) if mode in ('base', 'breach') else {k: conditions[k] for k in keys if k in conditions}
-            start = conditions.get("start_day", 1) if mode not in ("base", "breach") else 1
+            gs.bonus = dict(TIERS[gs.count_special_symbols('scatter')]) if mode in ('base', 'swarm_spin') else {k: conditions[k] for k in keys if k in conditions}
+            start = conditions.get("start_day", 1) if mode not in ("base", "swarm_spin") else 1
             gs.tot_fs = 3 * (8 - start)
             gs._start = start
             gs.run_freespin_natural(start)
@@ -92,7 +92,7 @@ def main():
     for lvl in (5000, 10000):
         print(f"P(>= {lvl:,}x) {sum(w >= lvl for w in wins) / n:.4%}", end="   ")
     print(f"max win hits {sum(w >= config.wincap for w in wins)} (1 in {n / max(sum(w >= config.wincap for w in wins), 1):,.0f})")
-    if mode in ("base", "breach"):
+    if mode in ("base", "swarm_spin"):
         print(f"bonus 1 in {n / max(triggers, 1):.1f}   breach 1 in {n / max(breaches, 1):.1f}")
     if bonus_wins:
         print(f"average bonus win {statistics.mean(bonus_wins):.2f}x   median {statistics.median(bonus_wins):.2f}x")

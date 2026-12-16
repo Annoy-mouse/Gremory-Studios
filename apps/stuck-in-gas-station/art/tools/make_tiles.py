@@ -11,12 +11,12 @@ from key_polish import APP
 IMG = os.path.join(APP, 'web', 'assets', 'img')
 # mode: (background, tall crop top 0..1, wide crop left 0..1)
 TILES = {
-    'bonus': ('bg_getbonus', .5, .5),
-    'day4': ('bg_day4', 0, .5),           # the storm and the hive on the roof
-    'shield': ('bg_beekeeper', 1, 0),     # the beekeeper's smoking truck
-    'bloom': ('bg_bloom', .5, .5),
-    'maxwin': ('bg_laststand', .5, .5),
-    'breach': ('bg_base', .5, .5),        # Swarm Spin plays on the base game background
+    'get_bonus': ('bg_getbonus', .5, .5),
+    'day_4_start': ('bg_day4', 0, .5),           # the storm and the hive on the roof
+    'beekeeper_bonus': ('bg_beekeeper', 1, 0),     # the beekeeper's smoking truck
+    'bloom_season': ('bg_bloom', .5, .5),
+    'last_stand': ('bg_laststand', .5, .5),
+    'swarm_spin': ('bg_base', .5, .5),        # Swarm Spin plays on the base game background
 }
 
 for mode, (bg, ty, wx) in TILES.items():

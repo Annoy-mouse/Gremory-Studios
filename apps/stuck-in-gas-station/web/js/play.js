@@ -6,7 +6,7 @@ import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
-const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_laststand', breach: 'card_breach', base: 'card_bonus' };
+const CARD = { get_bonus: 'card_bonus', day_4_start: 'card_day4', beekeeper_bonus: 'card_shield', bloom_season: 'card_bloom', last_stand: 'card_laststand', swarm_spin: 'card_breach', base: 'card_bonus' };
 // Scatter tiers (from the math's bonusTier event): which bonus a trigger opens, and how its banner reads.
 const TIER_LADDER = [
   { n: 3, tier: 'basic', name: 'BASIC' }, { n: 4, tier: 'super', name: 'SUPER' },
@@ -232,7 +232,7 @@ export class Round {
   // tier's own reveal. Bought bonuses skip the ladder (the player already chose).
   async on_bonusTier(e) {
     this.bonusKind = e.bonus;
-    if (this.mode !== 'base' && this.mode !== 'breach') return;
+    if (this.mode !== 'base' && this.mode !== 'swarm_spin') return;
     const stage = $('#stage .fx');
     const wrap = h('div', `tierreveal t-${e.tier}`);
     const rungs = TIER_LADDER.map(r => `<div class="rung" data-n="${r.n}"><b>${r.n}</b><span>${r.secret && r.tier !== e.tier ? r.secret : r.name}</span></div>`).join('');

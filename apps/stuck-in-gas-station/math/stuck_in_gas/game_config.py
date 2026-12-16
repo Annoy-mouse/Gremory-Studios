@@ -51,7 +51,7 @@ KNOCK_ODDS = {"stay": 50, "survivor": 35, "zombie": 15}
 BREACH_CHANCE = 1 / 25
 BREACH_COUNT = {3: 50, 4: 30, 5: 15, 6: 5}
 
-# Swarm Spin (mode "breach"): one base spin that always breaches, with more Wilds.
+# Swarm Spin (mode "swarm_spin"): one base spin that always breaches, with more Wilds.
 SWARM_SPIN_COUNT = {5: 30, 6: 30, 7: 25, 8: 15}
 
 # Bloom Season (mode "bloom"): a Bloom on every bonus spin, drawn from this richer table.
@@ -63,11 +63,11 @@ BLOOM_SEASON_MULTS = {2: 45, 3: 28, 5: 14, 10: 8, 25: 3.5, 50: 1.2, 100: 0.3}
 TIER_ODDS = {3: 890, 4: 82, 5: 22, 6: 6}
 # The Hidden bonus, Hive Queen: Bloom on every spin from an even richer table, and two Shields.
 QUEEN_BLOOM_MULTS = {2: 40, 3: 28, 5: 16, 10: 9, 25: 4.5, 50: 1.8, 100: 0.6}
-# Last Stand (mode "maxwin", Dec 16): the max-win bonus, priced at 1000x and built for the best shot at the
+# Last Stand (mode "last_stand", Dec 16): the max-win bonus, priced at 1000x and built for the best shot at the
 # 15,000x cap. Three Shields from the start and a Bloom on every free spin from the richest table of all.
 LAST_STAND_MULTS = {2: 35, 3: 27, 5: 17, 10: 11, 25: 6, 50: 2.4, 100: 0.9}
 LAST_STAND = {"tier": "laststand", "bonus": "laststand", "start_shields": 3, "bloom_every_spin": True, "bloom_mults": LAST_STAND_MULTS}
-# Day 4 Start (mode "day4"): from Day 4, with a Bloom planted on some free spins (from the usual bonus table).
+# Day 4 Start (mode "day_4_start"): from Day 4, with a Bloom planted on some free spins (from the usual bonus table).
 DAY4_START = {"tier": "basic", "bonus": "day4", "bloom_chance": 0.33}
 TIERS = {
     3: {"tier": "basic", "bonus": "week"},
@@ -207,19 +207,19 @@ class GameConfig(Config):
                 ],
             ),
             # Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1.
-            buy("bonus", 100.0, 3, wincap_quota=0.001, **TIERS[3]),
+            buy("get_bonus", 100.0, 3, wincap_quota=0.001, **TIERS[3]),
             # Day 4 Start: from Day 4 (x4), the Knock at the Door first (3 Scatters on the trigger board).
-            buy("day4", 125.0, 3, start_day=4, **DAY4_START),
+            buy("day_4_start", 125.0, 3, start_day=4, **DAY4_START),
             # Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with one Shield (stops one Overrun).
-            buy("shield", 250.0, 4, **TIERS[4]),
+            buy("beekeeper_bonus", 250.0, 4, **TIERS[4]),
             # Bloom Season: the Epic bonus (5 Scatters), a Blighted Bloom on every bonus spin, richer Bloom values.
-            buy("bloom", 500.0, 5, **TIERS[5]),
+            buy("bloom_season", 500.0, 5, **TIERS[5]),
             # The Hidden bonus (6 Scatters, Hive Queen) is never for sale: it can only be spun into.
             # Last Stand: the max-win bonus (6 Scatters on the trigger board), 3 Shields, richest Blooms every spin.
-            buy("maxwin", 1000.0, 6, wincap_quota=0.004, **LAST_STAND),
+            buy("last_stand", 1000.0, 6, wincap_quota=0.004, **LAST_STAND),
             # Swarm Spin: one base-game spin with a guaranteed 4-7 Wild Swarm Breach (Scatters can still trigger).
             BetMode(
-                name="breach",
+                name="swarm_spin",
                 cost=20.0,
                 rtp=self.rtp,
                 max_win=self.wincap,

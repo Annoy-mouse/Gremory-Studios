@@ -16,14 +16,14 @@ const WIN_STEPS = [
 ];
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
-const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'maxwin', 'breach'];
+const BUY_ORDER = ['get_bonus', 'day_4_start', 'beekeeper_bonus', 'bloom_season', 'last_stand', 'swarm_spin'];
 // Buy tiles show the background each feature plays on (tile_<mode>_land|port, art/tools/make_tiles.py);
 // the card art (card_*) still backs the bonus button and the feature banners in play.js.
 
 // One background per bonus: <name>_land (1920x1080) and <name>_port (1080x1920) in assets/img. A layout uses a
 // bonus's own picture once that file is listed in BG_READY, otherwise the shared bg_bonus.
 const BONUS_BG = { week: 'bg_getbonus', day4: 'bg_day4', shield: 'bg_beekeeper', bloom: 'bg_bloom', queen: 'bg_queen', laststand: 'bg_laststand' };
-const MODE_KIND = { bonus: 'week', day4: 'day4', shield: 'shield', bloom: 'bloom', maxwin: 'laststand', breach: 'week', base: 'week' };
+const MODE_KIND = { get_bonus: 'week', day_4_start: 'day4', beekeeper_bonus: 'shield', bloom_season: 'bloom', last_stand: 'laststand', swarm_spin: 'week', base: 'week' };
 const BG_READY = new Set(['bg_bonus', 'bg_getbonus', 'bg_day4', 'bg_beekeeper', 'bg_bloom', 'bg_laststand', 'bg_queen']
   .flatMap((n) => [`${n}_land`, `${n}_port`]));
 

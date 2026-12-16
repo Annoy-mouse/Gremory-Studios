@@ -452,7 +452,7 @@ img.tp, .port img.tl { display: none; } .port img.tp { display: block; }   /* bu
 .banner.queen .bannerimg { filter: hue-rotate(-60deg) saturate(1.5) brightness(1.1); }
 .banner.queen .bannertext { color: #ffd23a; }
 /* Last Stand: placeholder art, the Bloom Season card in red until its own card is drawn. */
-.buycard.m-maxwin .bn, .banner.laststand .bannertext { color: #ff5a3a; }
+.buycard.m-last_stand .bn, .banner.laststand .bannertext { color: #ff5a3a; }
 @keyframes tierPop { from { opacity: 0; transform: scale(.4) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes hiddenGlow { from { box-shadow: 0 0 30px #ffd23a, 0 0 60px #ff4f9a; } to { box-shadow: 0 0 60px #3affd2, 0 0 110px #8a5cff; } }
 @keyframes hiddenShift { from { background-position: 0% 0; } to { background-position: 300% 0; } }

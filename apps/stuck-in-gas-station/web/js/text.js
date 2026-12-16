@@ -30,16 +30,16 @@ const sweeps_en = {
 };
 
 export const MODE_NAMES = {
-  base: 'Base game', bonus: 'Get Bonus', day4: 'Day 4 Start', shield: 'Beekeeper Bonus',
-  bloom: 'Bloom Season', maxwin: 'Last Stand', breach: 'Swarm Spin',
+  base: 'Base', get_bonus: 'Get Bonus', day_4_start: 'Day 4 Start', beekeeper_bonus: 'Beekeeper Bonus',
+  bloom_season: 'Bloom Season', last_stand: 'Last Stand', swarm_spin: 'Swarm Spin',
 };
 export const MODE_BLURB = {
-  bonus: 'The Basic bonus: Survive the Week from Day 1.',
-  day4: 'Start on Day 4 at x4, Knock at the Door first, with a Bloom on about a third of the spins. Up to 4 Days.',
-  shield: 'The Super bonus (4 Broadcasts): one Shield from the start and a Bloom on about half the spins.',
-  bloom: 'The Epic bonus (5 Broadcasts): one Shield and a Blighted Bloom on every free spin, bigger Bloom values.',
-  maxwin: 'The max-win bonus: 3 Shields and a Bloom on every free spin, from a table weighted toward the 15,000x top prize.',
-  breach: 'One spin with a guaranteed Swarm Breach of 5 to 8 Wilds.',
+  get_bonus: 'The Basic bonus: Survive the Week from Day 1.',
+  day_4_start: 'Start on Day 4 at x4, Knock at the Door first, with a Bloom on about a third of the spins. Up to 4 Days.',
+  beekeeper_bonus: 'The Super bonus (4 Broadcasts): one Shield from the start and a Bloom on about half the spins.',
+  bloom_season: 'The Epic bonus (5 Broadcasts): one Shield and a Blighted Bloom on every free spin, bigger Bloom values.',
+  last_stand: 'The max-win bonus: 3 Shields and a Bloom on every free spin, from a table weighted toward the 15,000x top prize.',
+  swarm_spin: 'One spin with a guaranteed Swarm Breach of 5 to 8 Wilds.',
 };
 export const SYMBOL_NAMES = {
   H1: 'Fuel Can', H2: 'Crowbar', H3: 'Flashlight', H4: 'Bug Spray', L1: 'Canned Food', L2: 'Snacks',

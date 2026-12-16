@@ -19,7 +19,7 @@
    "2500-5000": 729
   }
  },
- "bonus": {
+ "get_bonus": {
   "books": 484,
   "demo_rtp": 0.9630000000021801,
   "bands": {
@@ -37,7 +37,7 @@
    "cap": 684
   }
  },
- "day4": {
+ "day_4_start": {
   "books": 484,
   "demo_rtp": 0.962999999994132,
   "bands": {
@@ -55,7 +55,7 @@
    "cap": 1250
   }
  },
- "shield": {
+ "beekeeper_bonus": {
   "books": 404,
   "demo_rtp": 0.9629999999976265,
   "bands": {
@@ -71,7 +71,7 @@
    "cap": 1882
   }
  },
- "bloom": {
+ "bloom_season": {
   "books": 324,
   "demo_rtp": 0.962999999999763,
   "bands": {
@@ -85,7 +85,7 @@
    "cap": 5025
   }
  },
- "maxwin": {
+ "last_stand": {
   "books": 284,
   "demo_rtp": 0.962999999996446,
   "bands": {
@@ -98,7 +98,7 @@
    "2500-5000": 15201
   }
  },
- "breach": {
+ "swarm_spin": {
   "books": 571,
   "demo_rtp": 0.9630112508267897,
   "bands": {

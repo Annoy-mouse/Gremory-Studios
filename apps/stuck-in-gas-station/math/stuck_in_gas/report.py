@@ -146,7 +146,7 @@ def to_markdown(stats):
         lines.append(f"| {s['mode']} | {s['cost']:g}x | {s['rtp']:.4%} | {fmt_odds(s['hit_rate'])} | {s['std_dev']:.2f} | {s['max_win']:,.0f}x | {fmt_odds(s['p_max_win'])} | {s['books']:,} |")
     for s in stats:
         lines += ["", f"## {s['mode']}", ""]
-        if s["mode"] in ("base", "breach"):
+        if s["mode"] in ("base", "swarm_spin"):
             lines.append(f"- Bonus triggers: {fmt_odds(s.get('p_bonus', 0))} rounds; Swarm Breach: {fmt_odds(s['p_breach'])} rounds")
         lines.append(f"- Pays at least its cost: {s['p_win_at_least_cost']:.2%} of rounds; distinct payouts: {s['distinct_payouts']:,}; most likely payout {s['most_likely_payout']['payout']:g}x at {s['most_likely_payout']['probability']:.2%}")
         if "average_bonus_round_payout" in s:

@@ -76,7 +76,7 @@ class GameState(GameStateOverride):
 
     def try_breach(self, conditions):
         """Swarm Breach: zombees smash through the glass and turn 3-6 symbols into Wilds (with their own
-        multipliers) for this spin only. Swarm Spin (mode "breach") always breaches, with 4-7 Wilds."""
+        multipliers) for this spin only. Swarm Spin (mode "swarm_spin") always breaches, with 4-7 Wilds."""
         if random.random() >= conditions["breach_chance"]:
             return
         count = get_random_outcome(conditions["breach_count"])

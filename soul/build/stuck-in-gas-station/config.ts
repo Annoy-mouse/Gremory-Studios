@@ -2,7 +2,7 @@
 // Source of truth: soul/games/stuck-in-gas-station.json (inherits lines → base)
 // To change it, edit the game file and run: node soul/cli.mjs build stuck-in-gas-station
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: 9bb91d6fdd7d5d877a6391a52b3a587d901ca261c0ecdbecd1db4436ce37e60e
+// soul-body-sha256: 7d35925ca1ef64bb53b315aa726d629bf455106b7750e30811a84bd592ff2746
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Zombee: Stuck In: The Gas Station',
@@ -11,15 +11,8 @@ export default {
 	numReels: 5,
 	numRows: [4, 4, 4, 4, 4],
 	betModes: {
-		base: {
-			cost: 1,
-			feature: true,
-			buyBonus: false,
-			rtp: 0.963,
-			max_win: 15000,
-			description: 'Base game',
-		},
-		bonus: {
+		base: { cost: 1, feature: true, buyBonus: false, rtp: 0.963, max_win: 15000, description: 'Base' },
+		get_bonus: {
 			cost: 100,
 			feature: false,
 			buyBonus: true,
@@ -27,7 +20,7 @@ export default {
 			max_win: 15000,
 			description: 'Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1',
 		},
-		day4: {
+		day_4_start: {
 			cost: 125,
 			feature: false,
 			buyBonus: true,
@@ -35,7 +28,7 @@ export default {
 			max_win: 15000,
 			description: 'Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first, a Bloom on about a third of the bonus spins',
 		},
-		shield: {
+		beekeeper_bonus: {
 			cost: 250,
 			feature: false,
 			buyBonus: true,
@@ -43,7 +36,7 @@ export default {
 			max_win: 15000,
 			description: 'Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun and a Bloom on about half the bonus spins',
 		},
-		bloom: {
+		bloom_season: {
 			cost: 500,
 			feature: false,
 			buyBonus: true,
@@ -51,7 +44,7 @@ export default {
 			max_win: 15000,
 			description: 'Bloom Season: the Epic bonus (5 Scatters), 1 Shield and a Blighted Bloom on every bonus spin, richer Bloom values',
 		},
-		maxwin: {
+		last_stand: {
 			cost: 1000,
 			feature: false,
 			buyBonus: true,
@@ -59,7 +52,7 @@ export default {
 			max_win: 15000,
 			description: 'Last Stand: the max-win bonus (6 Scatters shown), 3 Shields and a Blighted Bloom on every bonus spin from its own table, weighted toward the 15,000x cap',
 		},
-		breach: {
+		swarm_spin: {
 			cost: 20,
 			feature: false,
 			buyBonus: true,
