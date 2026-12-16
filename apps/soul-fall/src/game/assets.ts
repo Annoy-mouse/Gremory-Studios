@@ -46,36 +46,37 @@ const soulFigures = Object.fromEntries([
 		[`soul.${o}.f`, fig(`${o}_f`)],
 	]),
 ]);
-// The Scales of Judgement (SoulScales.svelte): Jessica's painted parts and the verdict's bursts
+// The Scales of Judgement (SoulScales.svelte): Jessica's painted parts and the verdict's bursts. `file` has
+// its extension: the repainted parts are WebP (art/hires/build_hires.py), the rest PNG
 const scaleFile = (file: string) => ({
 	type: 'sprite' as const,
-	src: new URL(`../assets/scale/${file}.png`, import.meta.url).href,
+	src: new URL(`../assets/scale/${file}`, import.meta.url).href,
 });
 const scaleArt = {
-	'scale.pillar': scaleFile('scale_pillar'),
-	'scale.cap': scaleFile('scale_cap'),
-	'scale.beamL': scaleFile('scale_beamL'),
-	'scale.beamR': scaleFile('scale_beamR'),
-	'scale.panGold': scaleFile('scale_pan_gold'),
-	'scale.panIron': scaleFile('scale_pan_iron'),
-	'scale.glowHeaven': scaleFile('pan_glow_heaven'),
-	'scale.glowHell': scaleFile('pan_glow_hell'),
-	'scale.mercy': scaleFile('burst_mercy'),
-	'scale.damnation': scaleFile('burst_damnation'),
+	'scale.pillar': scaleFile('scale_pillar.webp'),
+	'scale.cap': scaleFile('scale_cap.webp'),
+	'scale.beamL': scaleFile('scale_beamL.webp'),
+	'scale.beamR': scaleFile('scale_beamR.webp'),
+	'scale.panGold': scaleFile('scale_pan_gold.webp'),
+	'scale.panIron': scaleFile('scale_pan_iron.webp'),
+	'scale.glowHeaven': scaleFile('pan_glow_heaven.png'),
+	'scale.glowHell': scaleFile('pan_glow_hell.png'),
+	'scale.mercy': scaleFile('burst_mercy.webp'),
+	'scale.damnation': scaleFile('burst_damnation.webp'),
 };
 // The win plaques (Win.svelte, SoulWin.svelte)
 const winFile = (file: string) => ({
 	type: 'sprite' as const,
-	src: new URL(`../assets/wins/${file}.png`, import.meta.url).href,
+	src: new URL(`../assets/wins/${file}`, import.meta.url).href,
 });
 const winArt = {
-	'win.plaque.win': winFile('plaque_win'),
-	'win.plaque.big': winFile('plaque_big_win'),
-	'win.plaque.mega': winFile('plaque_mega_win'),
-	'win.plaque.epic': winFile('plaque_epic_win'),
-	'win.plaque.super': winFile('plaque_super_win'),
-	'win.plaque.eternal': winFile('plaque_eternal_fortune'),
-	'win.plaque.max': winFile('plaque_max_win'),
+	'win.plaque.win': winFile('plaque_win.webp'),
+	'win.plaque.big': winFile('plaque_big_win.webp'),
+	'win.plaque.mega': winFile('plaque_mega_win.webp'),
+	'win.plaque.epic': winFile('plaque_epic_win.webp'),
+	'win.plaque.super': winFile('plaque_super_win.png'),
+	'win.plaque.eternal': winFile('plaque_eternal_fortune.png'),
+	'win.plaque.max': winFile('plaque_max_win.png'),
 };
 const soulArt = {
 	'soul.BLUE.glow': soulGlow('BLUE'),

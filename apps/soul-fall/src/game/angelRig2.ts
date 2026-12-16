@@ -123,8 +123,8 @@ export const ANGEL2_PIECES = {
 	"burst": {
 		"x": 0,
 		"y": 0,
-		"w": 341,
-		"h": 512
+		"w": 1536,
+		"h": 1536
 	},
 	"feather": {
 		"x": 0,
