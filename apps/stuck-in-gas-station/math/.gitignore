@@ -1,0 +1,4 @@
+# Simulation outputs (books, lookup tables, configs) are generated: rebuild with run.py.
+library/
+__pycache__/
+*.pyc
