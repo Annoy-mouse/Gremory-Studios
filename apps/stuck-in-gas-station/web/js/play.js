@@ -235,7 +235,7 @@ export class Round {
   // tier's own reveal. Bought bonuses skip the ladder (the player already chose).
   async on_bonusTier(e) {
     this.bonusKind = e.bonus;
-    if (this.mode !== 'base' && this.mode !== 'swarm_spin') return;
+    if (this.mode !== 'base' && this.mode !== 'swarm_spin' && !this.mode.startsWith('bonus_hunt')) return;   // spun into, not bought
     const stage = $('#stage .fx');
     const wrap = h('div', `tierreveal t-${e.tier}`);
     const rungs = TIER_LADDER.map(r => `<div class="rung" data-n="${r.n}"><b>${r.n}</b><span>${r.secret && r.tier !== e.tier ? r.secret : r.name}</span></div>`).join('');

@@ -2,6 +2,7 @@
 
 The SDK's own optimizer is not used. Weights keep every outcome at its NATURAL probability:
 
+  * Bonus Hunt modes (Dec 16): exactly the base game's probabilities with the trigger chance times N (5, 10, 20, 40).
   * Base game and Swarm Spin: the bonus trigger chance is computed exactly from the BR0 strips (one Scatter
     per reel at most, reels independent). Books from the "basegame" criterion (non-trigger spins, drawn
     as they land) share 1 - P(trigger) evenly; trigger books share P(trigger).
@@ -59,7 +60,9 @@ def natural_probs(config, mode, books, cap_fraction_fallback=None):
     cap_fraction = sum(1 for p in free if p >= cap) / max(len(free), 1)
     if cap_fraction == 0 and cap_fraction_fallback:
         cap_fraction = cap_fraction_fallback
-    p_trigger = trigger_probability(config) if crit_count.get("basegame") else 1.0
+    # Bonus Hunt modes: the same base game with the trigger chance multiplied (game_config.BONUS_HUNT)
+    from game_config import BONUS_HUNT
+    p_trigger = trigger_probability(config) * BONUS_HUNT.get(mode, 1) if crit_count.get("basegame") else 1.0
     n_cap = sum(1 for _, p, _ in books if p >= cap)
     n_free = sum(1 for _, p, c in books if c == "freegame" and p < cap)
     probs = []

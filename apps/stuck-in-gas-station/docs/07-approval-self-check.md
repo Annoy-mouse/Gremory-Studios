@@ -11,10 +11,10 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 | RTP 96.0–96.7% in every mode | ✅ | 96.30% in all seven modes (`library/report.md`) |
 | Max win ≤ 1,000,000x; realistically obtainable (more often than 1 in 10M) | ✅ | 15,000x; rarest is the base game at 1 in 1,302,676 |
 | Mode cost 1x–50,000x (advisory ≤ 5,000x) | ✅ | 1x to 1000x. The 1000x mode lowers the SDK's max base bet to $500 |
-| ≤ 20 modes; names ≤ 32 chars, letters/digits/-/_, unique | ✅ | 7: base, get_bonus, day_4_start, beekeeper_bonus, bloom_season, last_stand, swarm_spin (the names players see; renamed Dec 16 without a math rerun, see math/stuck_in_gas/rename_modes.py) |
+| ≤ 20 modes; names ≤ 32 chars, letters/digits/-/_, unique | ✅ | 11: base, bonus_hunt_5, bonus_hunt_10, bonus_hunt_20, bonus_hunt_40, get_bonus, day_4_start, beekeeper_bonus, bloom_season, last_stand, swarm_spin (the names players see; renamed Dec 16 without a math rerun, see math/stuck_in_gas/rename_modes.py) |
 | Base std dev ≥ 0.6 (advisory ≤ 60) | ✅ | 31.09 |
 | Hit rate no rarer than 1 in 50 | ✅ | base 1 in 2.76; buys 100% |
-| 100k–1M simulations per mode | ✅ | 1M base, 200k Swarm Spin, 300k each other mode |
+| 100k–1M simulations per mode | ✅ | 1M base, 500k each Bonus Hunt step, 200k Swarm Spin, 300k each other mode |
 | Lookup payouts integer hundredths, ≤ 2 decimals | ✅ | 0.1x steps (stricter, for the SDK verifier) |
 | Risk metrics (CVaR, tail probability, ETL) | ✅ | SDK: 6 of 6 risk checks pass (`03-math-report.md` §3.7) |
 | Every round self-contained; no jackpots, gamble, continuation or early cash-out | ✅ | One book = one round; Day 4 Knock is a pre-drawn reveal (below) |

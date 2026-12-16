@@ -27,8 +27,9 @@ import report  # noqa: E402
 # bonus/day4/shield/bloom/maxwin/breach. The library built before then was renamed with rename_modes.py, without
 # a rerun: its books and lookup tables are byte-for-byte the same, only the mode names and file names changed.
 FULL = {"base": 1_000_000, "get_bonus": 300_000, "day_4_start": 300_000, "beekeeper_bonus": 300_000,
-        "bloom_season": 300_000, "last_stand": 300_000, "swarm_spin": 200_000}
-QUICK = {k: (20_000 if k in ("base", "swarm_spin") else 4_000) for k in FULL}
+        "bloom_season": 300_000, "last_stand": 300_000, "swarm_spin": 200_000,
+        "bonus_hunt_5": 500_000, "bonus_hunt_10": 500_000, "bonus_hunt_20": 500_000, "bonus_hunt_40": 500_000}
+QUICK = {k: (20_000 if k in ("base", "swarm_spin") or k.startswith("bonus_hunt") else 4_000) for k in FULL}
 
 if __name__ == "__main__":
     quick = "--quick" in sys.argv

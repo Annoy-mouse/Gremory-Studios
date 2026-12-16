@@ -9,6 +9,10 @@ Engine: "Game mode names must not contain restricted terms such as 'buy', 'bet' 
 | Math mode | Shown on stake.com | Shown on stake.us |
 |---|---|---|
 | `base` | Base game | Base game |
+| `bonus_hunt_5` | Bonus Hunt 5x | Bonus Hunt 5x |
+| `bonus_hunt_10` | Bonus Hunt 10x | Bonus Hunt 10x |
+| `bonus_hunt_20` | Bonus Hunt 20x | Bonus Hunt 20x |
+| `bonus_hunt_40` | Bonus Hunt 40x | Bonus Hunt 40x |
 | `get_bonus` | Get Bonus | Get Bonus |
 | `day_4_start` | Day 4 Start | Day 4 Start |
 | `beekeeper_bonus` | Beekeeper Bonus | Beekeeper Bonus |

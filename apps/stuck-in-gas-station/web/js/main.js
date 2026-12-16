@@ -29,7 +29,10 @@ $('#loaderFeat').innerHTML = [
 
 // From the math (game_config.py / the published index.json). Costs are multiples of the bet.
 // Bet mode ids are the math's mode names (publish_files/index.json), the same names players see.
-const COSTS = { base: 1, get_bonus: 100, day_4_start: 125, beekeeper_bonus: 250, bloom_season: 500, last_stand: 1000, swarm_spin: 20 };
+const COSTS = { base: 1, get_bonus: 100, day_4_start: 125, beekeeper_bonus: 250, bloom_season: 500, last_stand: 1000, swarm_spin: 20,
+  bonus_hunt_5: 2.7, bonus_hunt_10: 4.7, bonus_hunt_20: 8.8, bonus_hunt_40: 17 };
+// Bonus Hunt steps (the slider): the published chance of a bonus per spin, as "about 1 in N" (math report, Dec 16)
+const HUNT = { bonus_hunt_5: { x: 5, every: 61 }, bonus_hunt_10: { x: 10, every: 31 }, bonus_hunt_20: { x: 20, every: 15 }, bonus_hunt_40: { x: 40, every: 8 } };
 const RTP = '96.30';
 const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of the bet
   H1: [0.5, 2, 7.5], H2: [0.4, 1.5, 5], H3: [0.3, 1, 4], H4: [0.3, 0.8, 3],
@@ -39,13 +42,21 @@ const PRELOAD = [
   'sym_H1', 'sym_H2', 'sym_H3', 'sym_H4', 'sym_L1', 'sym_L2', 'sym_L3', 'sym_L4', 'sym_W', 'sym_F', 'sym_S', 'sym_Z',
   'bee_up', 'bee_level', 'bee_down', 'bee_body_up', 'bee_body_level', 'bee_body_down', 'bee_belly', 'bee_jaw', 'bee_head', 'bee_leg_fa', 'bee_leg_fb', 'bee_leg_mid', 'bee_leg_hind', 'ooze_drip', 'fx_wax', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
   'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand',
-  ...Object.keys(COSTS).filter(m => m !== 'base').flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]), 'fx/logo_backing',
+  ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]), 'fx/logo_backing',
   ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),
   ...['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
 ];
 
 const app = {
-  costs: COSTS, rtp: RTP, paytable: PAYTABLE,
+  costs: COSTS, hunt: HUNT, rtp: RTP, paytable: PAYTABLE,
+  feature: null,   // the Bonus Hunt step that is on (every spin plays that mode), or null
+  get spinMode() { return this.feature || 'base'; },
+  setFeature(m) {
+    if (this.busy || this.auto) return;
+    this.feature = m && HUNT[m] ? m : null;
+    this.ui.setFeature(this.feature);
+    this.ui.setBet(this.bet, this.canDown(), this.canUp());
+  },
   client: null, balance: 0, levels: [1], betIdx: 0, busy: false, auto: null, ui: null, board: null,
   get bet() { return this.levels[this.betIdx]; },
   canUp() { return this.betIdx < this.levels.length - 1; },
@@ -61,7 +72,7 @@ const app = {
     if (this.auto) { this.stopAuto(); return; }
     if (this.busy) { state.quick = true; state.skipCount = true; return; } // slam stop
     if (this.ui.modalOpen) return;
-    this.play('base');
+    this.play(this.spinMode);
   },
   startAuto(cfg) { this.auto = cfg; this.ui.setBusy(this.busy); this.autoNext(); },
   stopAuto() { this.auto = null; this.ui.setBusy(this.busy); },
@@ -70,7 +81,7 @@ const app = {
     if (this.auto.left <= 0) { this.stopAuto(); return; }
     this.auto.left--;
     this.ui.setBusy(true);
-    const r = await this.play('base', true);
+    const r = await this.play(this.spinMode, true);
     if (!this.auto) return;
     if (!r || r.error) { this.stopAuto(); return; }
     if (this.auto.stopOnBonus && r.bonus) { this.stopAuto(); return; }

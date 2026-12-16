@@ -11,6 +11,10 @@
 	"numRows": 4,
 	"betModes": {
 		"base": { "description": "Base" },
+		"bonus_hunt_5": { "cost": 2.7, "feature": true, "buyBonus": false, "description": "Bonus Hunt 5x: normal spins with the bonus 5x as likely (about 1 in 61), stays on until switched off" },
+		"bonus_hunt_10": { "cost": 4.7, "feature": true, "buyBonus": false, "description": "Bonus Hunt 10x: normal spins with the bonus 10x as likely (about 1 in 31), stays on until switched off" },
+		"bonus_hunt_20": { "cost": 8.8, "feature": true, "buyBonus": false, "description": "Bonus Hunt 20x: normal spins with the bonus 20x as likely (about 1 in 15), stays on until switched off" },
+		"bonus_hunt_40": { "cost": 17, "feature": true, "buyBonus": false, "description": "Bonus Hunt 40x: normal spins with the bonus 40x as likely (about 1 in 8), stays on until switched off" },
 		"get_bonus": { "cost": 100, "feature": false, "buyBonus": true, "description": "Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1" },
 		"day_4_start": { "cost": 125, "feature": false, "buyBonus": true, "description": "Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first, a Bloom on about a third of the bonus spins" },
 		"beekeeper_bonus": { "cost": 250, "feature": false, "buyBonus": true, "description": "Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun and a Bloom on about half the bonus spins" },

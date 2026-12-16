@@ -16,6 +16,13 @@ const en = {
   genericError: 'Something went wrong. Reload the game to finish any open round.',
   demo: 'DEMO · real books from the math, fun credits only',
   maxBetLabel: 'BET',
+  // Bonus Hunt (the slider in the bonus menu): base-game spins with the bonus more likely, on until switched off
+  huntTitle: 'BONUS HUNT', huntBlurb: 'Normal spins with every bonus more likely. Stays on until you switch it off.',
+  huntStep: n => `${n}x`, huntLikely: n => `Every bonus ${n}x as likely`, huntOdds: k => `A bonus about every ${k} spins`,
+  huntPrice: (x, amt) => `${amt} per spin (${x}x bet)`, huntActivate: 'Turn on', huntSwitch: s => `Switch to ${s}`,
+  huntOff: 'Turn off', huntIsOn: 'On now',
+  huntConfirm: (name, amt) => `Turn on ${name}? Every spin costs ${amt} until you switch it off.`,
+  totalBet: 'TOTAL BET', offTag: 'OFF',
 };
 const sweeps_en = {
   ...en,
@@ -27,11 +34,15 @@ const sweeps_en = {
   replayHead: (mode, bet, cost) => `${mode}: PLAY ${bet}` + (cost ? ` · REAL COST ${cost}` : ''),
   demo: 'DEMO · real rounds from the math, fun coins only',
   maxBetLabel: 'PLAY',
+  huntPrice: (x, amt) => `${amt} per spin (${x}x play amount)`,
+  huntConfirm: (name, amt) => `Turn on ${name}? Every spin plays for ${amt} until you switch it off.`,
+  totalBet: 'TOTAL PLAY',
 };
 
 export const MODE_NAMES = {
   base: 'Base', get_bonus: 'Get Bonus', day_4_start: 'Day 4 Start', beekeeper_bonus: 'Beekeeper Bonus',
   bloom_season: 'Bloom Season', last_stand: 'Last Stand', swarm_spin: 'Swarm Spin',
+  bonus_hunt_5: 'Bonus Hunt 5x', bonus_hunt_10: 'Bonus Hunt 10x', bonus_hunt_20: 'Bonus Hunt 20x', bonus_hunt_40: 'Bonus Hunt 40x',
 };
 export const MODE_BLURB = {
   get_bonus: 'The Basic bonus: Survive the Week from Day 1.',

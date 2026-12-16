@@ -2,7 +2,7 @@
 // Source of truth: soul/games/stuck-in-gas-station.json (inherits lines → base)
 // To change it, edit the game file and run: node soul/cli.mjs build stuck-in-gas-station
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: 7d35925ca1ef64bb53b315aa726d629bf455106b7750e30811a84bd592ff2746
+// soul-body-sha256: 0d4d5ca8bf5d61818e24881a0fb70a1ca58986ee02b37007194d5da4b2fc747c
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Zombee: Stuck In: The Gas Station',
@@ -12,6 +12,38 @@ export default {
 	numRows: [4, 4, 4, 4, 4],
 	betModes: {
 		base: { cost: 1, feature: true, buyBonus: false, rtp: 0.963, max_win: 15000, description: 'Base' },
+		bonus_hunt_5: {
+			cost: 2.7,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.963,
+			max_win: 15000,
+			description: 'Bonus Hunt 5x: normal spins with the bonus 5x as likely (about 1 in 61), stays on until switched off',
+		},
+		bonus_hunt_10: {
+			cost: 4.7,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.963,
+			max_win: 15000,
+			description: 'Bonus Hunt 10x: normal spins with the bonus 10x as likely (about 1 in 31), stays on until switched off',
+		},
+		bonus_hunt_20: {
+			cost: 8.8,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.963,
+			max_win: 15000,
+			description: 'Bonus Hunt 20x: normal spins with the bonus 20x as likely (about 1 in 15), stays on until switched off',
+		},
+		bonus_hunt_40: {
+			cost: 17,
+			feature: true,
+			buyBonus: false,
+			rtp: 0.963,
+			max_win: 15000,
+			description: 'Bonus Hunt 40x: normal spins with the bonus 40x as likely (about 1 in 8), stays on until switched off',
+		},
 		get_bonus: {
 			cost: 100,
 			feature: false,

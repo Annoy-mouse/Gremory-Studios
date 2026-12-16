@@ -1,6 +1,7 @@
 """Picks a small, weighted sample of the published books for the front end's demo mode (no RGS).
 
     python make_demo_books.py <library/publish_files> <out dir> [per_bucket_base] [per_bucket_buy]
+    DEMO_MODES=a,b python make_demo_books.py ...   (just those modes; Bonus Hunt modes sample like base)
 
 Books are grouped by payout band (0x, under 1x, 1-2x, ... 5,000x, as multiples of the mode's cost). Each band
 keeps its exact published probability; inside a band, the sampled books share it evenly. So the demo plays
@@ -24,8 +25,10 @@ def main():
     index = json.load(open(os.path.join(pub, "index.json")))
     os.makedirs(out, exist_ok=True)
     summary = {}
+    only = [x for x in os.environ.get("DEMO_MODES", "").split(",") if x]   # optional: just these modes
     for m in index["modes"]:
         mode, cost = m["name"], m["cost"]
+        if only and mode not in only: continue
         rows = [(int(a), int(b), int(c)) for a, b, c in csv.reader(open(os.path.join(pub, f"lookUpTable_{mode}_0.csv")))]
         tot = sum(w for _, w, _ in rows)
         cap = 5000 * 100
@@ -41,7 +44,7 @@ def main():
                 g = next(f"{lo}-{hi}" for lo, hi in zip(BANDS[1:-1], BANDS[2:]) if m_ < hi)
             groups.setdefault(g, []).append((bid, w, pay))
         rng = random.Random(f"demo-{mode}")
-        k = k_base if mode == "base" else k_buy
+        k = k_base if mode == "base" or mode.startswith("bonus_hunt") else k_buy
         # bonus tiers (3 Basic, 4 Super, 5 Epic, 6 Hidden): make sure a few books of each are in the sample,
         # even the rare ones, so the demo can show every tier's reveal. They still share their band's chance.
         must = set()

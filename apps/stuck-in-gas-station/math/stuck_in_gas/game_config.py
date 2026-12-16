@@ -61,6 +61,14 @@ BLOOM_SEASON_MULTS = {2: 45, 3: 28, 5: 14, 10: 8, 25: 3.5, 50: 1.2, 100: 0.3}
 # Six Scatters can land because reel 3 carries one pair of Scatters two stops apart (see make_reels.py).
 # The tier split among triggers is set by design (the reels only decide WHETHER the bonus triggers):
 TIER_ODDS = {3: 890, 4: 82, 5: 22, 6: 6}
+# Bonus Hunt (Dec 16, Jessica chose these steps): the base game with every bonus N times as likely, on one slider
+# in the Bonus menu, on until switched off (like Fun-Guy's Bonus Hunt). Same reels and same bonuses as the base
+# game; only the trigger chance changes (weights.py multiplies the exact BR0 trigger chance by N). Each mode's
+# cost is set so its natural return is about 96.3%; weights.py's small tilt makes it exact.
+BONUS_HUNT = {"bonus_hunt_5": 5, "bonus_hunt_10": 10, "bonus_hunt_20": 20, "bonus_hunt_40": 40}
+# Natural cost from the base books (base natural return 98.7% at 1x): 2.669x, 4.724x, 8.833x, 17.052x; rounded.
+BONUS_HUNT_COST = {"bonus_hunt_5": 2.7, "bonus_hunt_10": 4.7, "bonus_hunt_20": 8.8, "bonus_hunt_40": 17.0}
+
 # The Hidden bonus, Hive Queen: Bloom on every spin from an even richer table, and two Shields.
 QUEEN_BLOOM_MULTS = {2: 40, 3: 28, 5: 16, 10: 9, 25: 4.5, 50: 1.8, 100: 0.6}
 # Last Stand (mode "last_stand", Dec 16): the max-win bonus, priced at 1000x and built for the best shot at the
@@ -206,6 +214,25 @@ class GameConfig(Config):
                     Distribution(criteria="basegame", quota=0.799, conditions=base_conditions(base_breach)),
                 ],
             ),
+            # Bonus Hunt 5x / 10x / 20x / 40x: the base game, every bonus N times as likely (see BONUS_HUNT).
+            # More of the books are bonus rounds (40%) so the bonus is well sampled at the higher trigger chance.
+            *[
+                BetMode(
+                    name=hunt,
+                    cost=BONUS_HUNT_COST[hunt],
+                    rtp=self.rtp,
+                    max_win=self.wincap,
+                    auto_close_disabled=False,
+                    is_feature=True,
+                    is_buybonus=False,
+                    distributions=[
+                        Distribution(criteria="wincap", quota=0.001, win_criteria=self.wincap, conditions=bonus_conditions(1, wincap=True, breach=base_breach)),
+                        Distribution(criteria="freegame", quota=0.4, conditions=bonus_conditions(1, breach=base_breach)),
+                        Distribution(criteria="basegame", quota=0.599, conditions=base_conditions(base_breach)),
+                    ],
+                )
+                for hunt in BONUS_HUNT
+            ],
             # Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1.
             buy("get_bonus", 100.0, 3, wincap_quota=0.001, **TIERS[3]),
             # Day 4 Start: from Day 4 (x4), the Knock at the Door first (3 Scatters on the trigger board).

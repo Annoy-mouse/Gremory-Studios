@@ -24,12 +24,18 @@ Original 5×4, 20-line slot for Engine. Zombee outbreak, gas station at night, "
 | Mode | Name | Cost | RTP | Max win |
 |---|---|---|---|---|
 | `base` | Base | 1x | 96.30% | 15,000x |
+| `bonus_hunt_5` | Bonus Hunt 5x (slider) | 2.7x | 96.30% | 15,000x |
+| `bonus_hunt_10` | Bonus Hunt 10x (slider) | 4.7x | 96.30% | 15,000x |
+| `bonus_hunt_20` | Bonus Hunt 20x (slider) | 8.8x | 96.30% | 15,000x |
+| `bonus_hunt_40` | Bonus Hunt 40x (slider) | 17x | 96.30% | 15,000x |
 | `get_bonus` | Get Bonus | 100x | 96.30% | 15,000x |
 | `day_4_start` | Day 4 Start | 125x | 96.30% | 15,000x |
 | `beekeeper_bonus` | Beekeeper Bonus | 250x | 96.30% | 15,000x |
 | `bloom_season` | Bloom Season | 500x | 96.30% | 15,000x |
 | `last_stand` | Last Stand (max-win bonus) | 1000x | 96.30% | 15,000x |
 | `swarm_spin` | Swarm Spin | 20x | 96.30% | 15,000x |
+
+The four Bonus Hunt modes are one slider in the bonus menu: normal spins with the bonus 5, 10, 20 or 40 times as likely (about 1 in 61, 31, 15 or 8 spins), on until the player switches it off. They are `feature: true` modes (not buys), like Fun-Guy's Bonus Hunt.
 
 The mode ids are the names players see in the bonus menu, rules and replay window, as Stake asks. They were renamed on Dec 16 from bonus/day4/shield/bloom/maxwin/breach without rerunning the math: if your `library/` was built before then, run `python3 games/stuck_in_gas/rename_modes.py` from the math SDK once. It renames the files and the names in index.json and the configs, and prints the SHA-256 of every book and lookup table to show they are unchanged.
 

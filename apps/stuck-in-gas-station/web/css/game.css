@@ -284,6 +284,34 @@ img.tp, .port img.tl { display: none; } .port img.tp { display: block; }   /* bu
 .buycard .bp { font-size: 44px; color: var(--toxic); }
 .buycard .bx { font-size: 24px; color: #cdb8e6; }
 .buycard:disabled { filter: grayscale(.9) brightness(.5); }
+/* Bonus Hunt: one bar across the top of the bonus menu, a slider over its four steps (her coin is the handle) */
+.huntbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 26px; padding: 18px 26px; border-radius: 22px; background: rgba(0, 0, 0, .3); box-shadow: 0 0 0 4px var(--ink); }
+.huntbar .hicon { width: 150px; flex: none; filter: drop-shadow(0 6px 0 rgba(18, 10, 20, .6)); }
+.huntbar .hmain { flex: 1; min-width: 0; }
+.huntbar .hhead { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; }
+.huntbar .bn { font-size: 44px; color: var(--gold); line-height: 1; }
+.huntbar .hblurb { font-size: 24px; color: var(--paper); line-height: 1.15; letter-spacing: .02em; }
+.hslider { position: relative; height: 130px; margin: 6px 40px 0; --at: 0; }
+.hslider .hrail { position: absolute; left: 0; right: 0; top: 40px; height: 22px; border-radius: 11px; background: #1b1226; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .7), 0 0 0 4px var(--ink); overflow: hidden; }
+.hslider .hfill { height: 100%; width: calc(var(--at) * 100%); background: linear-gradient(#ffe58a, var(--wax) 55%, #c97a12); box-shadow: 0 0 16px var(--wax); transition: width .18s; }
+.hslider .hknob { position: absolute; top: 0; left: calc(var(--at) * 100%); width: 100px; height: 100px; margin-left: -50px; background-size: 600% 100%; background-repeat: no-repeat; background-position: 0% 0; transition: left .18s cubic-bezier(.3, 1.4, .5, 1); filter: drop-shadow(0 5px 0 rgba(18, 10, 20, .7)); pointer-events: none; }
+.hslider input[type=range] { position: absolute; left: -50px; right: -50px; top: 0; width: calc(100% + 100px); height: 100px; margin: 0; opacity: 0; cursor: pointer; }
+.hslider .hticks { position: absolute; left: 0; right: 0; top: 96px; height: 34px; }
+.hslider .htick { position: absolute; left: calc(var(--k) / (var(--n) - 1) * 100%); transform: translateX(-50%); font-size: 30px; color: #cdb8e6; padding: 2px 10px 0; border-radius: 10px; }
+.hslider .htick.sel { color: var(--ink); background: var(--gold); }
+.huntbar .hside { flex: none; width: 400px; text-align: center; }
+.huntbar .hlikely { font-size: 34px; color: var(--gold); line-height: 1; }
+.huntbar .hodds { font-size: 24px; color: var(--paper); margin: 6px 0; min-height: 28px; }
+.huntbar .bp { font-size: 36px; color: var(--toxic); }
+.huntbar .hbtns { display: flex; gap: 16px; justify-content: center; margin-top: 10px; }
+.huntbar .cta { font-size: 34px; padding: 12px 26px 6px; }
+.port .huntbar { flex-wrap: wrap; }
+.port .huntbar .hicon { width: 120px; }
+.port .huntbar .hside { width: 100%; }
+.confirm img.hconf { width: 220px; box-shadow: none; filter: drop-shadow(0 6px 0 rgba(18, 10, 20, .6)); }
+#betStat.boosted .k, #betStat.boosted .v { color: var(--gold); }
+#buyBtn.off .tag-text { fill: #ff8a3d; }   /* OFF: switches the Bonus Hunt off */
+
 .confirm { width: 900px; text-align: center; }
 .confirm p { font-size: 48px; line-height: 1.15; margin: 10px 0; }
 .confirm img { width: 260px; border-radius: 16px; box-shadow: 0 0 0 4px var(--ink); }

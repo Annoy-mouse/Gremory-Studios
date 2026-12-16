@@ -15,6 +15,10 @@ This is the text of the in-game rules screen (stake.com wording). The stake.us w
 | Mode | Cost | RTP | Maximum win |
 |---|---|---|---|
 | Base game | 1x bet | 96.30% | 15,000x bet |
+| Bonus Hunt 5x | 2.7x bet per spin | 96.30% | 15,000x bet |
+| Bonus Hunt 10x | 4.7x bet per spin | 96.30% | 15,000x bet |
+| Bonus Hunt 20x | 8.8x bet per spin | 96.30% | 15,000x bet |
+| Bonus Hunt 40x | 17x bet per spin | 96.30% | 15,000x bet |
 | Get Bonus | 100x bet | 96.30% | 15,000x bet |
 | Day 4 Start | 125x bet | 96.30% | 15,000x bet |
 | Beekeeper Bonus | 250x bet | 96.30% | 15,000x bet |
@@ -114,6 +118,17 @@ Every bonus mode is a single round that costs the amount shown and plays out com
 | **Bloom Season** | 500x bet | Survive the Week from Day 1 with one Shield and a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
 | **Last Stand** | 1000x bet | The max-win bonus. Survive the Week from Day 1 with three Shields and a Blighted Bloom on every free spin, from a table weighted toward the 15,000x maximum win (x2 to x100) |
 | **Swarm Spin** | 20x bet | One base-game spin with a guaranteed Swarm Breach of 5 to 8 Wilds. Emergency Broadcasts can still land and start Survive the Week |
+
+**Bonus Hunt** (the slider at the top of the bonus menu): normal base-game spins where every bonus is more likely. Each step costs more per spin and stays on until you switch it off.
+
+| Step | Cost per spin | Bonus chance |
+|---|---|---|
+| 5x as likely | 2.7x bet | about 1 in 61 spins |
+| 10x as likely | 4.7x bet | about 1 in 31 spins |
+| 20x as likely | 8.8x bet | about 1 in 15 spins |
+| 40x as likely | 17x bet | about 1 in 8 spins |
+
+With Bonus Hunt off, a bonus starts about 1 in 312 spins.
 
 Each bonus mode starts with a board showing the Emergency Broadcasts for its tier: 3 for Get Bonus and Day 4 Start, 4 for Beekeeper Bonus, 5 for Bloom Season, 6 for Last Stand. Their Scatter pay is paid as normal. The Hidden tier is not offered as a bonus mode.
 

@@ -23,7 +23,8 @@ const BUY_ORDER = ['get_bonus', 'day_4_start', 'beekeeper_bonus', 'bloom_season'
 // One background per bonus: <name>_land (1920x1080) and <name>_port (1080x1920) in assets/img. A layout uses a
 // bonus's own picture once that file is listed in BG_READY, otherwise the shared bg_bonus.
 const BONUS_BG = { week: 'bg_getbonus', day4: 'bg_day4', shield: 'bg_beekeeper', bloom: 'bg_bloom', queen: 'bg_queen', laststand: 'bg_laststand' };
-const MODE_KIND = { get_bonus: 'week', day_4_start: 'day4', beekeeper_bonus: 'shield', bloom_season: 'bloom', last_stand: 'laststand', swarm_spin: 'week', base: 'week' };
+const HUNT_ORDER = ['bonus_hunt_5', 'bonus_hunt_10', 'bonus_hunt_20', 'bonus_hunt_40'];
+const MODE_KIND = { bonus_hunt_5: 'week', bonus_hunt_10: 'week', bonus_hunt_20: 'week', bonus_hunt_40: 'week', get_bonus: 'week', day_4_start: 'day4', beekeeper_bonus: 'shield', bloom_season: 'bloom', last_stand: 'laststand', swarm_spin: 'week', base: 'week' };
 const BG_READY = new Set(['bg_bonus', 'bg_getbonus', 'bg_day4', 'bg_beekeeper', 'bg_bloom', 'bg_laststand', 'bg_queen']
   .flatMap((n) => [`${n}_land`, `${n}_port`]));
 
@@ -77,7 +78,8 @@ export class UI {
     $('#spinBtn').onclick = () => { sfx.click(); A.spinPressed(); };
     $('#betUp').onclick = () => { sfx.click(); A.changeBet(1); };
     $('#betDown').onclick = () => { sfx.click(); A.changeBet(-1); };
-    $('#buyBtn').onclick = () => { sfx.click(); if (A.canStart()) this.openBuy(); };
+    // with a Bonus Hunt step on, the tag reads OFF and a tap switches it off (as in the house HUD)
+    $('#buyBtn').onclick = () => { sfx.click(); if (!A.canStart()) return; if (A.feature) A.setFeature(null); else this.openBuy(); };
     $('#autoBtn').onclick = () => { sfx.click(); if (A.auto) A.stopAuto(); else if (A.canStart()) this.openAuto(); };
     $('#turboBtn').onclick = () => { sfx.click(); state.turbo = !state.turbo; setTurbo(state.turbo); $('#turboBtn').classList.toggle('on', state.turbo); try { localStorage.setItem('sitgs-turbo', state.turbo ? '1' : '0'); } catch (e) { /* */ } };
     $('#soundBtn').onclick = () => { setMuted(!isMuted()); this.refreshSound(); sfx.click(); };
@@ -107,7 +109,22 @@ export class UI {
 
   // ---- readouts ----
   setBalance(v) { $('#balV').textContent = money(v); }
-  setBet(v, canDown, canUp) { $('#betV').textContent = money(v); $('#betDown').disabled = !canDown; $('#betUp').disabled = !canUp; }
+  // the bet shown is the price of one spin: with a Bonus Hunt step on, the base bet times its cost (TOTAL BET, in gold)
+  setBet(v, canDown, canUp) {
+    const A = this.app, f = A.feature;
+    $('#betV').textContent = money(f ? v * A.costs[f] : v);
+    $('#betK').textContent = f ? T.totalBet : T.bet;
+    $('#betStat').classList.toggle('boosted', !!f);
+    $('#betDown').disabled = !canDown; $('#betUp').disabled = !canUp;
+  }
+  setFeature(f) {
+    const word = f ? T.offTag : T.bonusBtn;
+    const rot = f ? '-8 6 -6' : '-9 6 -5 8 -6', dy = f ? '0 -3 4' : '0 -3 4 -4 3';
+    document.querySelectorAll('#buyBtn .tag text').forEach(t => { t.textContent = word; t.setAttribute('rotate', rot); t.setAttribute('dy', dy); });
+    $('#buyBtn').classList.toggle('off', !!f);
+    $('#buyBtn').setAttribute('aria-label', f ? `${T.huntOff}: ${MODE_NAMES[f]}` : T.buyTitle);
+    $('#buyLbl').textContent = word;
+  }
   setWin(v) { $('#winV').textContent = money(v); const r = $('#replayWin'); if (r) r.innerHTML = `${T.win} <b>${money(v)}</b>`; }
   winMsg(html) { $('#winMsg').innerHTML = html; }
   popWin() { const w = $('#winbar'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
@@ -295,8 +312,78 @@ export class UI {
         <div class="bp">${money(price)}</div>
         <div class="bx">${T.buyCard(cost)}</div></button>`;
     }).join('');
-    const d = this.open(`<h2 class="ink">${T.buyTitle}</h2><div class="buygrid">${cards}</div>`, 'buy');
+    const d = this.open(`<h2 class="ink">${T.buyTitle}</h2><div class="buygrid">${this.huntBar()}${cards}</div>`, 'buy');
     d.querySelectorAll('.buycard').forEach(b => (b.onclick = () => { sfx.click(); this.confirmBuy(b.dataset.mode); }));
+    this.wireHunt(d);
+  }
+
+  // ---- Bonus Hunt: one bar with a slider over its four steps (5x, 10x, 20x, 40x as likely); the price and the
+  // chance follow the slider; Turn on asks to confirm (each step costs more than 2x the bet), Turn off ends it.
+  huntBar() {
+    const A = this.app;
+    const i = Math.max(0, HUNT_ORDER.indexOf(A.feature));
+    const ticks = HUNT_ORDER.map((m, k) => `<button class="htick" data-k="${k}" style="--k:${k}">${T.huntStep(A.hunt[m].x)}</button>`).join('');
+    return `<div class="huntbar" style="--n:${HUNT_ORDER.length}">
+      <img class="hicon" src="${IMG('hunt_icon')}" alt="" onerror="this.remove()">
+      <div class="hmain">
+        <div class="hhead"><span class="bn ink">${T.huntTitle}</span><span class="hblurb">${T.huntBlurb}</span></div>
+        <div class="hslider" style="--at:${i / (HUNT_ORDER.length - 1)}">
+          <div class="hrail"><div class="hfill"></div></div>
+          <div class="hknob" style="background-image:url(${IMG('hunt_knob')})"></div>
+          <input type="range" id="huntRange" min="0" max="${HUNT_ORDER.length - 1}" step="1" value="${i}" aria-label="${T.huntTitle}">
+          <div class="hticks">${ticks}</div>
+        </div>
+      </div>
+      <div class="hside">
+        <div class="hlikely" id="huntLikely"></div>
+        <div class="hodds" id="huntOdds"></div>
+        <div class="bp" id="huntPrice"></div>
+        <div class="hbtns"><button class="cta alt" id="huntOffBtn" hidden>${T.huntOff}</button><button class="cta" id="huntGo"></button></div>
+      </div>
+    </div>`;
+  }
+  wireHunt(d) {
+    const A = this.app, r = d.querySelector('#huntRange');
+    if (!r) return;
+    const sl = d.querySelector('.hslider');
+    const show = () => {
+      const m = HUNT_ORDER[+r.value], h = A.hunt[m], cost = A.costs[m], price = A.bet * cost;
+      sl.style.setProperty('--at', (+r.value) / (HUNT_ORDER.length - 1));
+      d.querySelectorAll('.htick').forEach(t => t.classList.toggle('sel', +t.dataset.k === +r.value));
+      d.querySelector('#huntLikely').textContent = T.huntLikely(h.x);
+      d.querySelector('#huntOdds').textContent = h.every ? T.huntOdds(h.every) : '';
+      d.querySelector('#huntPrice').textContent = T.huntPrice(cost, money(price));
+      const go = d.querySelector('#huntGo'), on = A.feature === m;
+      go.textContent = on ? T.huntIsOn : A.feature ? T.huntSwitch(MODE_NAMES[m]) : T.huntActivate;
+      go.disabled = on || A.balance + 1e-9 < price;
+      d.querySelector('#huntOffBtn').hidden = !A.feature;
+    };
+    // the coin handle turns over once (her six frames) each time it moves a step, the way it rolls along
+    const knob = d.querySelector('.hknob');
+    let last = +r.value, roll = null;
+    const turn = dir => {
+      clearInterval(roll);
+      let f = 0;
+      roll = setInterval(() => {
+        f++;
+        const k = dir > 0 ? f % 6 : (6 - f % 6) % 6;
+        knob.style.backgroundPositionX = `${k * 20}%`;
+        if (f >= 6) { clearInterval(roll); knob.style.backgroundPositionX = '0%'; }
+      }, 45);
+    };
+    r.oninput = () => { if (+r.value !== last) { turn(+r.value - last); last = +r.value; sfx.click(); } show(); };
+    d.querySelectorAll('.htick').forEach(t => (t.onclick = () => { r.value = t.dataset.k; r.oninput(); }));
+    d.querySelector('#huntGo').onclick = () => { sfx.click(); this.confirmHunt(HUNT_ORDER[+r.value]); };
+    d.querySelector('#huntOffBtn').onclick = () => { sfx.click(); A.setFeature(null); this.close(); };
+    show();
+  }
+  confirmHunt(mode) {
+    const A = this.app;
+    const price = money(A.bet * A.costs[mode]);
+    const d = this.open(`<img class="hconf" src="${IMG('hunt_icon')}" alt="" onerror="this.remove()"><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.huntConfirm(MODE_NAMES[mode], price)}</p>
+      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes}</button></div>`, 'confirm');
+    d.querySelector('#cNo').onclick = () => { sfx.click(); this.openBuy(); };
+    d.querySelector('#cYes').onclick = () => { sfx.click(); this.close(); A.setFeature(mode); };
   }
 
   confirmBuy(mode) {
@@ -355,7 +442,7 @@ export class UI {
       const vals = p ? p.map((v, i) => `${i + 3} × ${money(v * bet)}`).join('<br>') : '';
       return `<div class="payitem"><img src="${IMG(`sym_${s}`)}" alt=""><div><div class="pn">${SYMBOL_NAMES[s]}</div><div class="pv">${vals}</div></div></div>`;
     };
-    const costRows = ['base', ...BUY_ORDER].map(m => `<tr><td>${MODE_NAMES[m]}</td><td>${A.costs[m]}x</td><td>${money(A.costs[m] * bet)}</td><td>${A.rtp}%</td><td>15,000x</td></tr>`).join('');
+    const costRows = ['base', ...HUNT_ORDER, ...BUY_ORDER].map(m => `<tr><td>${MODE_NAMES[m]}</td><td>${A.costs[m]}x</td><td>${money(A.costs[m] * bet)}</td><td>${A.rtp}%</td><td>15,000x</td></tr>`).join('');
     const betW = social ? 'play amount' : 'bet';
     const html = `<h2 class="ink">${T.rules} · ${T.paytable}</h2>
 <p><b>Zombee: Stuck In: The Gas Station.</b> Day 1. You're stuck in a gas station. The bees have turned. Survive the week.</p>
@@ -397,6 +484,7 @@ export class UI {
 <li>Survive the Week cannot be retriggered. Nothing carries over between rounds.</li>
 </ul>
 <h3>${T.buyTitle}</h3>
+<p><b>${T.huntTitle}:</b> the slider at the top of the bonus menu. Each step plays normal spins with every bonus more likely: ${HUNT_ORDER.map(m => `${MODE_NAMES[m]} at ${A.costs[m]}x the ${social ? 'play amount' : 'bet'} per spin${A.hunt[m].every ? ` (a bonus about every ${A.hunt[m].every} spins)` : ''}`).join(', ')}. It stays on, autoplay included, until you switch it off with the OFF tag or Turn off; while it is on the ${social ? 'play amount' : 'bet'} shows the full amount of each spin. Each step asks you to confirm first.</p>
 <p>Every bonus mode is a single round that plays out completely. A confirmation showing its ${social ? 'amount' : 'cost'} appears first. Get Bonus and Day 4 Start show 3 Emergency Broadcasts, Beekeeper Bonus shows 4 and Bloom Season shows 5 and Last Stand shows 6; their Scatter win counts as normal. Last Stand is the max-win bonus: 3 Shields from the start and a Blighted Bloom on every free spin from its own table (x2 to x100). Hive Queen can only be reached with 6 Broadcasts on a spin.</p>
 <table><tr><th>Mode</th><th>${social ? 'Play amount' : 'Cost'}</th><th>At ${money(bet)}</th><th>RTP</th><th>Max win</th></tr>${costRows}</table>
 <p>${BUY_ORDER.map(m => `<b>${MODE_NAMES[m]}:</b> ${MODE_BLURB[m]}`).join('<br>')}</p>

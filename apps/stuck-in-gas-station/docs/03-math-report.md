@@ -7,6 +7,10 @@ Game ID `stuck_in_gas`. Built with the Stake Engine Math SDK (`github.com/StakeE
 | Mode | Cost | RTP | Hit rate | Std dev (per cost) | Max win | Max win odds | Books simulated |
 |---|---|---|---|---|---|---|---|
 | Base game (`base`) | 1x | 96.30% | 36.41% | 31.09 | 15,000x | 1 in 1,302,676 | 1,000,000 |
+| Bonus Hunt 5x (`bonus_hunt_5`) | 2.7x | 96.30% | 37.12% | 25.56 | 15,000x | 1 in 255,233 | 500,000 |
+| Bonus Hunt 10x (`bonus_hunt_10`) | 4.7x | 96.30% | 38.15% | 20.29 | 15,000x | 1 in 127,589 | 500,000 |
+| Bonus Hunt 20x (`bonus_hunt_20`) | 8.8x | 96.30% | 40.24% | 15.21 | 15,000x | 1 in 63,793 | 500,000 |
+| Bonus Hunt 40x (`bonus_hunt_40`) | 17x | 96.30% | 44.41% | 11.07 | 15,000x | 1 in 31,894 | 500,000 |
 | Get Bonus (`bonus`) | 100x | 96.30% | 100.00% | 4.11 | 15,000x | 1 in 6,652 | 300,000 |
 | Day 4 Start (`day4`) | 125x | 96.30% | 100.00% | 4.16 | 15,000x | 1 in 3,602 | 300,000 |
 | Beekeeper Bonus (`shield`) | 250x | 96.30% | 100.00% | 2.82 | 15,000x | 1 in 2,028 | 300,000 |
@@ -17,6 +21,7 @@ Game ID `stuck_in_gas`. Built with the Stake Engine Math SDK (`github.com/StakeE
 - **Target RTP 96.30%** in every mode: the middle of the 96.0–96.7% band, leaving room either way.
 - **Max win 15,000x** in every mode (raised from 5,000x on 16 Dec 2026), reachable in every mode at far better than the 1 in 10,000,000 floor.
 - **Bonus prices are fixed by design** (Get Bonus 100x, Day 4 Start 125x, Beekeeper 250x, Bloom Season 500x, Last Stand 1000x, Swarm Spin 20x). Each mode's contents were tuned to sit near 96.3% at its price, then weighted to exactly 96.30%.
+- **Bonus Hunt (Dec 16):** four base-game modes where the trigger chance is 5, 10, 20 or 40 times the natural one (`BONUS_HUNT` in game_config.py; weights.py multiplies the trigger probability). Bonus about 1 in 61, 31, 15 and 7.7 spins. Costs 2.7x, 4.7x, 8.8x and 17x were set from the natural cost of each step (2.669, 4.724, 8.833, 17.052x) and tilted to 96.30%; largest weight change about 2%. Share of rounds at 10,000x+ (of the base bet): 0.0009%, 0.0019%, 0.0037%, 0.0074%; at 5,000x+: 0.004%, 0.007%, 0.014%, 0.027%. All far under the 1% and 5% limits. The four modes share one book set (same conditions and seed); only their lookup tables differ.
 - **Max base bet:** the SDK's bet-template check gives $500 (was $1,000), because the 1000x mode caps a single round's cost.
 - **Volatility:** base std dev 31.1 → medium-high (well above the 0.6 minimum, well below the 60 advisory ceiling).
 - SDK `execute_all_tests`: all seven modes pass the SHA-256 and payout hash checks and **6 of 6 risk checks** (CVaR, tail probabilities, expected tail loss).
