@@ -44,6 +44,7 @@
 	import { isDoubleTap, requestSkip } from '../game/skip';
 	import { OnPressFullScreen } from 'components-layout';
 	import Camera from './Camera.svelte';
+	import TextSharpness from './TextSharpness.svelte';
 	import BoardContainer from './BoardContainer.svelte';
 	import BoardSpotlight from './BoardSpotlight.svelte';
 	import FogGust from './FogGust.svelte';
@@ -78,6 +79,8 @@
 		<EnableHotkey />
 		<EnableGameActor />
 		<EnablePixiExtension />
+		<!-- every Text drawn at its real on-screen size, so zoomed text stays crisp -->
+		<TextSharpness />
 
 		<Background />
 
