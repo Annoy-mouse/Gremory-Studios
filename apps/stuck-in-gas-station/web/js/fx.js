@@ -85,23 +85,25 @@ const FRAMES = ['bee_up', 'bee_level', 'bee_down', 'bee_level'];
 export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig = false } = {}) {
   const wrap = h('div', `bee ${cls}`);
   wrap.style.width = `${size}px`; wrap.style.height = `${size * 0.957}px`;
-  // rig: frames sit inside two extra layers (twitch, body sway) plus a clipped copy of the abdomen
-  // that pulses on its own, and a toxic glow at the mouth. All from the same three frames.
-  let host = wrap, abdo = null;
+  // rig: the mascot is built from Jessica's separate parts (Dec 16): the belly on its own layer behind
+  // the body, swinging from the waist, and the wing-flap frames drawn without a belly. A pulsing glow sits
+  // at the mouth and an ooze drip hangs from the jaw. All layers share the wing frames' canvas, so they line up.
+  let host = wrap;
   if (rig) {
     const tw = h('div', 'tw'), body = h('div', 'rig');
     tw.appendChild(body); wrap.appendChild(tw); host = body;
+    const belly = h('img', 'belly'); belly.src = IMG('bee_belly'); belly.alt = ''; belly.draggable = false;
+    host.appendChild(belly);
   }
-  const make = (into) => FRAMES.slice(0, 3).map((f, i) => {
+  const names = rig ? ['bee_body_up', 'bee_body_level', 'bee_body_down'] : FRAMES.slice(0, 3);
+  const imgs = names.map((f, i) => {
     const im = h('img'); im.src = IMG(f); im.alt = ''; im.draggable = false;
     if (i) im.style.opacity = 0;
-    into.appendChild(im); return im;
+    host.appendChild(im); return im;
   });
-  const imgs = make(host);
   if (rig) {
-    abdo = h('div', 'abdo'); host.appendChild(abdo);
-    imgs.push(...make(abdo));
     host.appendChild(h('div', 'mouthglow'));
+    host.appendChild(h('div', 'drip'));
   }
   if (flip) wrap.style.transform = 'scaleX(-1)';
   let i = 0;
@@ -109,7 +111,7 @@ export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig 
   const t = setInterval(() => {
     if (!wrap.isConnected) { clearInterval(t); return; }
     i = (i + 1) % 4;
-    imgs.forEach((im, k) => (im.style.opacity = k % 3 === order[i] ? 1 : 0));
+    imgs.forEach((im, k) => (im.style.opacity = k === order[i] ? 1 : 0));
   }, 1000 / fps);
   parent.appendChild(wrap);
   return wrap;
@@ -161,6 +163,8 @@ export function roamingBee(parent, zone) {
   const z0 = zone();
   const b = bee(parent, { size: z0.size, fps: 16, cls: 'roam', rig: true });
   const tw = b.querySelector('.tw');
+  // each time the jaw drip lets go (end of its 5 frames), the drop falls on through the stage
+  b.querySelector('.drip').addEventListener('animationiteration', () => drip(0.29, 0.79, true));
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x = (z0.x0 + z0.x1) / 2, y = (z0.y0 + z0.y1) / 2, vx = 0, vy = 0, tx = x, ty = y, face = -1, size = z0.size;
   let last = performance.now(), nextPick = 0, t = 0, nextTwitch = rand(1.5, 4), nextDrip = 0.6, tilt = 0, bob = 0;
@@ -188,20 +192,20 @@ export function roamingBee(parent, zone) {
       tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch');
       nextTwitch = t + rand(1.8, 5);
     }
-    if (!still && t > nextDrip) { drip(); nextDrip = t + rand(0.16, 0.42); }
+    if (!still && t > nextDrip) { drip(); nextDrip = t + rand(0.5, 1.3); }
     b.style.left = `${x - size / 2}px`; b.style.top = `${y + bob - size * 0.48}px`;
     b.style.transform = `rotate(${tilt}deg) scaleX(${face > 0 ? -1 : 1})`;
     requestAnimationFrame(step);
   };
   // green ooze falling from the jaws: placed in the stage, at the mouth as the bee is drawn right now
-  const drip = () => {
+  const drip = (fx = 0.27, fy = 0.56, big = false) => {
     if (!b.offsetParent && b.isConnected && getComputedStyle(b).display === 'none') return;
-    const fx = 0.27, fy = 0.56; // mouth, as a share of the frame (art faces left)
+    // fx, fy: where on the frame (share of width and height; the art faces left). Small specks by default.
     let dx = (fx - 0.5) * size, dy = (fy - 0.5) * size * 0.957;
     if (face > 0) dx = -dx;
     const r = tilt * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r);
     const mx = x + dx * cos - dy * sin, my = y + bob + dx * sin + dy * cos;
-    const d = h('div', 'ooze'), s0 = size * rand(0.028, 0.05);
+    const d = h('div', 'ooze'), s0 = size * (big ? rand(0.045, 0.055) : rand(0.018, 0.03));
     d.style.width = `${s0}px`; d.style.height = `${s0 * 1.25}px`;
     d.style.left = `${mx - s0 / 2 + rand(-size * 0.03, size * 0.03)}px`; d.style.top = `${my}px`;
     if (!d.animate) return;
