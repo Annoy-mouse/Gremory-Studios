@@ -39,13 +39,13 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 | Original concept; no real brands, people, songs, films or games | ✅ concept; ⬜ art to check on delivery |
 | No Stake/Engine branding | ✅ |
 | Nothing appealing to minors; adult characters only | 🟡 rules in `READMEART.md` |
-| Unique name, not confusingly similar; no restricted title terms [213]; no &, apostrophes, accents | ⚠️ "Zombee", subtitle "Stuck In: The Gas Station" (see risk 2) |
+| Unique name, not confusingly similar; no restricted title terms [213]; no &, apostrophes, accents | ⚠️ Listed as "Zombee: Stuck In: The Gas Station", full name everywhere (see risk 2) |
 | Tiles 3:4 and 16:9, bright, no text | ⬜ brief written |
 
 ## 7.2 Rule risks
 
 1. **Day 4 "Knock at the Door" could read as a gamble.** Resolved by design: there is no player input. The outcome (shut 50 / survivor 35 / zombee 15) is drawn in the math, stored in the book as a `knock` event, and the front end only plays the reveal. No Open/Stay buttons, no "risk" wording; replay shows the same outcome. A real Open/Stay choice would need two outcomes per book and a player decision after the bet, which is exactly the gamble/continuation the rules forbid, so the brief's choice was turned into a reveal.
-2. **Title.** Renamed **Zombee** on 16 Dec 2026. Check before submitting: Yggdrasil and Bulletproof Games have a slot called *Attack of the Zombees WildEnergy*, also about zombie bees. "Zombee" alone could be read as confusingly similar if that game is on Stake; keeping the subtitle in the listing helps. Earlier: "Day One: Outbreak" was dropped: *Day Zero Outbreak* (Donut Gaming) is already on Stake and the names are confusingly similar. "Graveyard Shift" is also taken. "Stuck In: The Gas Station" found no match on Stake or in a general search, but the colon is a punctuation edge case; a fallback without it is "Stuck In The Gas Station". Names can't change after release.
+2. **Title.** Renamed **Zombee** on 16 Dec 2026; on 16 Dec Jessica chose to keep the full name, so the listing, game config name and rules title all read **Zombee: Stuck In: The Gas Station**. Check before submitting: Yggdrasil and Bulletproof Games have a slot called *Attack of the Zombees WildEnergy*, also about zombie bees. "Zombee" alone could be read as confusingly similar if that game is on Stake; keeping the subtitle in the listing helps. Earlier: "Day One: Outbreak" was dropped: *Day Zero Outbreak* (Donut Gaming) is already on Stake and the names are confusingly similar. "Graveyard Shift" is also taken. "Stuck In: The Gas Station" found no match on Stake or in a general search, but the colon is a punctuation edge case; a fallback without it is "Stuck In The Gas Station". Names can't change after release.
 3. **Bees and minors.** Bee themes skew cute easily. The art rules require grotesque-comic zombees; review every piece of art against [child appeal] before submission.
 4. **Night palette vs bright tile.** The game is dark by design; the tile uses the dawn scene to meet the brightness guideline.
 5. **Weighting disclosure.** RTP is set with an exponential tilt; the largest single-book weight change is about 17–20% in Beekeeper, Bloom Season and Swarm Spin. Last Stand also has its 10,000x+ books trimmed (factor 0.569, natural 1.58% → 0.95%) to pass the SDK's 1% limit; its largest change is 43%. Disclosed in §3.6; trimming the bonus contents further would reduce both.
@@ -66,6 +66,6 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 ## 7.4 Promo blurb
 
 > Day 1. You're stuck in a gas station and the bees have turned: board up with expanding multiplier Beeswax Wilds, pray for Blighted Blooms up to x100, and survive the Swarm Breach.
-> Last all 7 days of Survive the Week as the multiplier climbs to x10, dodge the Overrun, and the Rescue Helicopter doubles everything, up to 5,000x.
+> Last all 7 days of Survive the Week as the multiplier climbs to x10, dodge the Overrun, and the Rescue Helicopter doubles everything, up to 15,000x.
 
 Social version: replace nothing (no restricted terms in it).

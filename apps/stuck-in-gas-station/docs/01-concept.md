@@ -1,4 +1,4 @@
-# 1. Concept: Zombee (Stuck In: The Gas Station)
+# 1. Concept: Zombee: Stuck In: The Gas Station
 
 **Name (16 Dec 2026): Zombee**, with *Stuck In: The Gas Station* as the subtitle under it.
 

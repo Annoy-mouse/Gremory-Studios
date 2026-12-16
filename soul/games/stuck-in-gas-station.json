@@ -3,7 +3,7 @@
 	"$comment": "Zombee outbreak at a gas station. Values from the math: apps/stuck-in-gas-station/math/stuck_in_gas/game_config.py. Working title was \"Day One: Outbreak\" (too close to Donut Gaming's \"Day Zero Outbreak\" on Stake). No app yet: don't --install until apps/stuck-in-gas-station exists on game/stuck-in-gas-station.",
 	"extends": "lines",
 	"app": "stuck-in-gas-station",
-	"gameName": "Zombee",
+	"gameName": "Zombee: Stuck In: The Gas Station",
 	"gameID": "stuck_in_gas",
 	"rtp": 0.963,
 	"wincap": 15000,

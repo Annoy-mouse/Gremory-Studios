@@ -2,10 +2,10 @@
 // Source of truth: soul/games/stuck-in-gas-station.json (inherits lines → base)
 // To change it, edit the game file and run: node soul/cli.mjs build stuck-in-gas-station
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: e98f62f24e9302a81efeb8c5299e647024da6cba1e3cfd74d91871e25c5b52c9
+// soul-body-sha256: 9bb91d6fdd7d5d877a6391a52b3a587d901ca261c0ecdbecd1db4436ce37e60e
 export default {
 	providerName: 'gremory_studios',
-	gameName: 'Zombee',
+	gameName: 'Zombee: Stuck In: The Gas Station',
 	gameID: 'stuck_in_gas',
 	rtp: 0.963,
 	numReels: 5,

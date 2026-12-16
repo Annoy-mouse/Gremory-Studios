@@ -4,9 +4,7 @@ This is the text of the in-game rules screen (stake.com wording). The stake.us w
 
 ---
 
-## Zombee
-
-*Stuck In: The Gas Station*
+## Zombee: Stuck In: The Gas Station
 
 *Day 1. You're stuck in a gas station. The bees have turned. Survive the week.*
 

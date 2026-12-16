@@ -286,7 +286,7 @@ export class UI {
     const costRows = ['base', ...BUY_ORDER].map(m => `<tr><td>${MODE_NAMES[m]}</td><td>${A.costs[m]}x</td><td>${money(A.costs[m] * bet)}</td><td>${A.rtp}%</td><td>15,000x</td></tr>`).join('');
     const betW = social ? 'play amount' : 'bet';
     const html = `<h2 class="ink">${T.rules} · ${T.paytable}</h2>
-<p><b>Zombee (Stuck In: The Gas Station).</b> Day 1. You're stuck in a gas station. The bees have turned. Survive the week.</p>
+<p><b>Zombee: Stuck In: The Gas Station.</b> Day 1. You're stuck in a gas station. The bees have turned. Survive the week.</p>
 <p>5 reels, 4 rows, 20 fixed lines. Wins ${P} left to right on adjacent reels, starting from the leftmost reel. Only the highest win on each line is counted; wins on different lines are added together. Values below are at the current ${betW} of ${money(bet)}.</p>
 <h3>${T.paytable}</h3>
 <div class="paygrid">${['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'].map(item).join('')}</div>

@@ -35,7 +35,7 @@ Restricted words are matched as whole words, case-insensitive, anywhere a player
 | Rules: pays | "Symbols pay left to right" | "Symbols win left to right" |
 | Rules: pay table rows | "5 Fuel Cans pay 7.50" | "5 Fuel Cans win 7.50" |
 | Rules: payouts | "Scatter pays 1x, 5x, 25x the total bet" | "Scatter wins 1x, 5x, 25x the total play" |
-| Rules: max win | "Maximum win 5,000x the bet" | "Maximum win 5,000x the play amount" |
+| Rules: max win | "Maximum win 15,000x the bet" | "Maximum win 15,000x the play amount" |
 | Rules: RTP | "Return to player 96.30%" | "Return to player 96.30%" (no restricted word) |
 | Rules: modes | "Day 4 Start costs 109x the bet" | "Day 4 Start can be played for 109x the play amount" |
 | Bonus summary | "Total paid: 154.30" | "Total won: 154.30" |

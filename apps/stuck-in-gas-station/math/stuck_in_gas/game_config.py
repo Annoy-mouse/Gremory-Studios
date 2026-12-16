@@ -85,7 +85,7 @@ class GameConfig(Config):
         self.provider_number = 0
         self.provider_name = "gremory_studios"
         self.working_name = "Zombee: Stuck In: The Gas Station"
-        self.game_name = "Zombee"
+        self.game_name = "Zombee: Stuck In: The Gas Station"
         self.wincap = 15000
         self.win_type = "lines"
         self.rtp = 0.963

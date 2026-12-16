@@ -1,6 +1,6 @@
 # Zombee: Stuck In: The Gas Station (`stuck_in_gas`)
 
-The game's name is **Zombee**; *Stuck In: The Gas Station* is the subtitle shown under it (renamed 16 Dec 2026). The folder, game ID `stuck_in_gas` and branch keep the old name.
+The game's full name is **Zombee: Stuck In: The Gas Station**, used for the listing, the game config and the rules; the logo shows *Stuck In: The Gas Station* under Zombee (renamed 16 Dec 2026). The folder, game ID `stuck_in_gas` and branch keep the old name.
 
 Original 5×4, 20-line slot for Engine. Zombee outbreak, gas station at night, "Survive the Week" day-by-day bonus. Gremory Studios.
 

@@ -1,4 +1,4 @@
-# Zombee (Stuck In: The Gas Station): playable front end
+# Zombee: Stuck In: The Gas Station: playable front end
 
 A standalone page: open `index.html` from any static web server (it uses ES modules and `fetch`, so `file://` won't work).
 
