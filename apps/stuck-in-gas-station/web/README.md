@@ -28,6 +28,7 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 - `js/music.js` synthesized base and bonus music loops (placeholder-grade), Music on/off in the menu
 - `js/burst.js` coin and ooze bursts on the win screens (canvas, Jessica's spinning coin)
 - `js/winfx.js` win-screen sprites: sparkle bursts, ooze and honey splats, the swarm
+- `js/bmfont.js` Jessica's bitmap lettering: `detailed` for display words (ZOMBEE, win titles, bonus and Day banners, SWARM BREACH), `simple` for numbers that count up (win amounts, multipliers). Metrics in `js/fontmetrics.js`, atlases in `assets/img/font/`, cut by `art/tools/key_font.py`. Small UI text stays in Bangers.
 - `js/scene.js` moving scenery from Jessica's Set 2 art (neon bee sign, shop light, moths, OPEN sign, tumbleweed, clouds, distant zombees, pollen; bonus hive, honey drips, light, bulb)
 - `js/logo.js` title logo: Jessica's painted backing with **placeholder** lettering until her hand lettering replaces it
 - `assets/img/fx/` keyed sprite strips from `art/tools/key_polish.py` (rerun it after replacing any source in /mnt/project-files/zombees/polish)

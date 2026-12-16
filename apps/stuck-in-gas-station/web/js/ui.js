@@ -6,6 +6,7 @@ import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee } from './fx.js';
 import { burst } from './burst.js';
 import { sparkles, splats, swarmPass } from './winfx.js';
+import { bmText, bmWidth, bmHTML } from './bmfont.js';
 import { music } from './music.js';
 
 // Big win steps, in multiples of the bet (same thresholds as tierOf in play.js)
@@ -139,7 +140,7 @@ export class UI {
   }
   exitBonus() { this.stage.classList.remove('inbonus'); }
   setDay(day, m) {
-    $('#dayNow').textContent = day; $('#dayMult').textContent = `x${m}`;
+    $('#dayNow').textContent = day; bmText($('#dayMult'), `X${m}`, 'simple');
     [...$('#days').children].forEach((c, i) => { c.classList.toggle('now', i === day - 1); if (i < day - 1 && !c.classList.contains('lost')) c.classList.add('done'); });
   }
   surviveDay(day) { const c = $('#days').children[day - 1]; c?.classList.remove('now'); c?.classList.add('done'); }
@@ -159,15 +160,17 @@ export class UI {
     if (gained && el.lastChild) el.lastChild.animate([{ transform: 'scale(2.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.3,1.5,.5,1)' });
   }
   setSpins(a, t) { $('#fsLeft').textContent = `${a} / ${t}`; }
-  bonusWin(v) { $('#bonusWin').textContent = money(v); }
+  bonusWin(v) { bmText($('#bonusWin'), money(v), 'simple'); }
 
   // ---- big win & bonus summary ----
   // The win screen starts at BIG WIN and climbs to MEGA, EPIC and beyond as the counter passes each step.
   // Win plaques (Jessica's art): BIG on the wooden sign, MEGA on the winged panel, EPIC and up on the riveted
   // metal panel; APOCALYPSE adds the honeycomb frame behind it, MAX adds the Hive Queen crown.
   plaqueBox() { const p = $('#bwPlaque'); return { x: p.offsetLeft, y: p.offsetTop, w: p.offsetWidth, h: p.offsetHeight }; }
-  fitText(el, text, maxCqw, per = 0.52) {
-    el.style.setProperty('--fit', `${Math.min(maxCqw, 100 / (Math.max(4, text.length) * per)).toFixed(2)}cqw`);
+  // Size lettering (Jessica's bitmap fonts) to fill about 90% of the plaque's panel, capped at maxCqw.
+  // .bm draws its cap at .78em, so the em size is the width budget over .78 x the text's width in caps.
+  fitText(el, text, maxCqw, font = 'detailed') {
+    el.style.setProperty('--fit', `${Math.min(maxCqw, 90 / (0.78 * bmWidth(text, font))).toFixed(2)}cqw`);
   }
   setPlaque(level, first) {
     const kind = level >= 8 ? 'epic' : level === 7 ? 'mega' : 'big';
@@ -189,13 +192,13 @@ export class UI {
   async bigWin(tier, amount, x = 0) {
     const o = $('#bigwin');
     $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
-    this.fitText($('#bwAmount'), money(amount), 17, 0.5);
+    this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     const bet = x > 0 ? amount / x : 0;
     const steps = WIN_STEPS.filter(s => s.x <= Math.max(x, 15) && s.level <= tier.level);
     let at = 0;
     const show = (s, pop) => {
       o.className = `overlay on l${s.level}`;
-      $('#bwTitle').textContent = s.name;
+      bmText($('#bwTitle'), s.name, 'detailed');
       this.fitText($('#bwTitle'), s.name, 20);
       this.setPlaque(s.level, !pop);
       anim($('#bwTitle'), [{ transform: 'rotate(-4deg) scale(.2)' }, { transform: 'rotate(-4deg) scale(1.2)' }, { transform: 'rotate(-4deg) scale(1)' }], { duration: pop ? 420 : 500, easing: 'cubic-bezier(.3,1.5,.5,1)' });
@@ -208,7 +211,7 @@ export class UI {
     o.onclick = () => { state.skipCount = true; };
     let last = 0;
     await countUp(0, amount, 1800 + (steps.length - 1) * 1100, (v, k) => {
-      $('#bwAmount').textContent = money(v);
+      bmText($('#bwAmount'), money(v), 'simple');
       if (k - last > 0.06) { sfx.tick(); last = k; }
       while (bet > 0 && at + 1 < steps.length && v >= steps[at + 1].x * bet) {
         at++; show(steps[at], true); sfx.tierUp(at); burst.boost(steps[at].level);
@@ -230,14 +233,15 @@ export class UI {
     const lv = Math.max(tier.level, 6);
     o.className = `overlay on l${lv}`;
     $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
-    $('#bwTitle').innerHTML = `SURVIVE THE WEEK<br><span style="font-size:.5em;color:var(--paper)">${lbl}</span>`;
-    this.fitText($('#bwTitle'), 'SURVIVE THE WEEK', 18);
-    this.fitText($('#bwAmount'), money(amount), 17, 0.5);
+    const t = $('#bwTitle'); delete t.dataset.bm;
+    t.innerHTML = `${bmHTML('SURVIVE THE WEEK', 'detailed')}<br><span style="font-size:.5em;color:var(--paper)">${lbl}</span>`;
+    this.fitText(t, 'SURVIVE THE WEEK', 18);
+    this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     this.setPlaque(lv, true);
     this.bigOpen = true; state.skipCount = false;
     sfx.bigWin();
     if (amount > 0) burst.start(o, Math.max(tier.level, 6));
-    await countUp(0, amount, amount > 0 ? 1800 : 10, v => { $('#bwAmount').textContent = money(v); });
+    await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
     await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2200); o.onclick = () => { clearTimeout(t); res(); }; });
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;

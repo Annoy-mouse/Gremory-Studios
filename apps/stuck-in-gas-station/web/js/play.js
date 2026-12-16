@@ -3,6 +3,7 @@ import { state, wait, waitRaw, h, IMG, anim, countUp, $ } from './util.js';
 import { sfx, ambience, heartbeat } from './audio.js';
 import { centerOf, splat, burst, shake, flyText, popText, banner, flash, beeFlight, bee, sprite, clearFx } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
+import { bmHTML } from './bmfont.js';
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_laststand', breach: 'card_breach', base: 'card_bonus' };
@@ -88,7 +89,7 @@ export class Round {
     cr.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.1 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0 }], { duration: 1800 / (state.turbo ? 2 : 1), fill: 'forwards' }).finished.then(() => cr.remove());
     shake(undefined, 14, 420);
     burst(bc.x, bc.y - 100, { n: 16, imgs: ['fx_glass', 'fx_splinters'], size: [40, 110], dist: [200, 520] });
-    popText('SWARM BREACH!', bc.x, bc.y - bc.h / 2 + 40, 'poptext', 500);
+    popText(bmHTML('SWARM BREACH!', 'detailed'), bc.x, bc.y - bc.h / 2 + 40, 'poptext', 500);
     const fly = [];
     for (let i = 0; i < Math.min(3, e.positions.length); i++) fly.push(beeFlight({ x: bc.x - 900 + i * 60, y: bc.y - 300 + i * 80 }, { x: bc.x + 900, y: bc.y + 200 - i * 120 }, { size: 150, ms: 1100 }));
     await wait(350);
@@ -116,7 +117,7 @@ export class Round {
       if (spills.has(r)) {
         const from = spills.get(r);
         const a = centerOf(b.sealEl(from)), z = centerOf(b.sealEl(r));
-        popText('WAX SPILL!', z.x, z.y - z.h / 2 + 30, 'poptext small', 300);
+        popText(bmHTML('WAX SPILL!', 'detailed'), z.x, z.y - z.h / 2 + 30, 'poptext small', 300);
         const blob = sprite('fx_wax', a.x, a.y, { size: a.w * 0.9 });
         await anim(blob, [
           { transform: 'translate(0,0) scale(.6) rotate(0)' },
@@ -139,7 +140,7 @@ export class Round {
       const el = b.cell(p.reel, p.row);
       el?.classList.add('blocked');
       const c = el ? centerOf(el) : null;
-      if (c) popText('BLOCKED', c.x, c.y, 'poptext small', 400);
+      if (c) popText(bmHTML('BLOCKED', 'detailed'), c.x, c.y, 'poptext small', 400);
     }
     if ((e.blockedHorde || []).length) await wait(500);
   }
@@ -157,7 +158,7 @@ export class Round {
     const bc = centerOf(b.win);
     this.lastSpinWin = e.totalWin;
     this.ui.winMsg(`${T.win} <b>${money(this.amt(e.totalWin))}</b>`);
-    popText(`<b>${money(this.amt(e.totalWin))}</b>`, bc.x, bc.y, 'poptext win', 500);
+    popText(bmHTML(money(this.amt(e.totalWin)), 'simple'), bc.x, bc.y, 'poptext win', 500);
     await wait(state.quick ? 300 : 700);
     // walk through a few lines one by one so the player can read them
     if (!state.turbo && !state.quick && wins.length > 1 && wins.length <= 5) {
@@ -182,12 +183,12 @@ export class Round {
       if (!el) return null;
       el.classList.add('hit');
       const c = centerOf(el);
-      return wait(i * 120).then(() => flyText(`x${bl.multiplier}`, c, bc, 'flytext mult', 650));
+      return wait(i * 120).then(() => flyText(bmHTML(`X${bl.multiplier}`, 'simple'), c, bc, 'flytext mult', 650));
     });
     await Promise.all(flights);
     sfx.mult();
     flash('rgba(166,255,58,.35)', 300);
-    popText(`x${e.multiplier}`, bc.x, bc.y - 60, 'poptext mult', 500);
+    popText(bmHTML(`X${e.multiplier}`, 'simple'), bc.x, bc.y - 60, 'poptext mult', 500);
     const from = this.amt(e.lineWin), to = this.amt(e.totalWin);
     await countUp(from, to, 900, v => this.ui.winMsg(`${T.win} <b>${money(v)}</b>`));
     this.lastSpinWin = e.totalWin;
@@ -202,7 +203,7 @@ export class Round {
     // in the bonus, a short call-out instead of the full splash on every big spin
     const bc = centerOf(this.board.win);
     sfx.bigWin();
-    await popText(t.name, bc.x, bc.y - 140, 'poptext', 600);
+    await popText(bmHTML(t.name, 'detailed'), bc.x, bc.y - 140, 'poptext', 600);
   }
 
   async on_setTotalWin(e) {
@@ -288,7 +289,7 @@ export class Round {
     b.clearWins();
     ambience('bonus');
     const bb = BONUS_BANNER[this.bonusKind] || { title: 'SURVIVE THE WEEK', img: CARD[this.mode] || 'card_bonus', sub: 'up to 7 Days' };
-    await banner(`${bb.title}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { img: bb.img, cls: bb.cls || '', hold: 1500 });
+    await banner(`${bmHTML(bb.title, 'detailed')}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { img: bb.img, cls: bb.cls || '', hold: 1500 });
   }
 
   async on_dayStart(e) {
@@ -299,7 +300,7 @@ export class Round {
     heartbeat(0);
     sfx.day();
     const extra = e.day === 4 ? '<small>The swarm grows</small>' : e.day === 6 ? '<small>The swarm grows again</small>' : `<small>x${e.multiplier} on every win · ${e.spins} spins</small>`;
-    await banner(`DAY ${e.day} · x${e.multiplier}${extra}`, { hold: 900 });
+    await banner(`${bmHTML(`DAY ${e.day}  X${e.multiplier}`, 'detailed')}${extra}`, { hold: 900 });
   }
 
   async on_knock(e) {

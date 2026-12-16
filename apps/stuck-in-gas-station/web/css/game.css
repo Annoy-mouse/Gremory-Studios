@@ -518,3 +518,12 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .bulb .cone { position: absolute; left: -220px; top: calc(100% + 6px); width: 440px; height: 620px; background: radial-gradient(ellipse at 50% 0%, rgba(255, 214, 120, .35), rgba(255, 214, 120, 0) 70%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); mix-blend-mode: screen; }
 @keyframes bswing { 0%, 100% { transform: rotate(9deg); } 50% { transform: rotate(-9deg); } }
 @media (prefers-reduced-motion: reduce) { .scene * { animation: none !important; } }
+
+/* ---- bitmap lettering from Jessica's letter sheets (js/bmfont.js) ---- */
+.bm { display: inline-flex; align-items: flex-start; font-size: .78em; height: 1em; line-height: 1; white-space: nowrap; vertical-align: middle; filter: drop-shadow(0 .06em 0 rgba(18, 10, 20, .75)); }
+.bm > i { display: block; flex: none; background-repeat: no-repeat; }
+.bm > .bmx { font-size: 1.28em; line-height: .78; margin-right: .04em; }
+#bigwin .bwtitle .bm { margin-bottom: .1em; }
+#bigwin.l8 .bwtitle .bm, #bigwin.l9 .bwtitle .bm { filter: drop-shadow(0 .06em 0 rgba(18, 10, 20, .75)) drop-shadow(0 0 .12em rgba(255, 70, 50, .7)); }
+#bigwin.l10 .bwtitle .bm { filter: drop-shadow(0 .06em 0 rgba(18, 10, 20, .75)) drop-shadow(0 0 .14em rgba(166, 255, 58, .8)); }
+.bannertext > .bm { margin-bottom: .12em; }
