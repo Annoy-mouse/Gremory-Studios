@@ -11,15 +11,15 @@ import { symbolFxArt } from './symbolFx';
 // assets/ beside index.html: they resolve at runtime, so each carries /* @vite-ignore */ to say so
 // (otherwise every one is a "doesn't exist at build time" warning that hides real ones).
 
-// Sharp at any size: every picture gets mipmaps (smaller copies made once on load), so art painted
-// at 512 px stays crisp and free of jagged edges when it is drawn much smaller, on a phone or a
-// zoomed-out board. Soul Fall only; set before anything loads.
-TextureSource.defaultOptions.autoGenerateMipmaps = true;
+// Sharp at the sizes the game is drawn: no mipmaps (smaller copies made on load). Symbols are painted at
+// 512 px and drawn at about 150-380 device px; there plain linear filtering of the full picture is the
+// closest to an ideal (Lanczos) shrink. Measured on K, H1 and L1 (art/symbols, Dec 16 2026): at 300 px
+// the mean error is 3-11 against 6-20 with 'nearest' mipmaps, which drew from the half-size copy
+// and stretched it back up (the blur Jessica saw, "everything looks so blurry"); trilinear was
+// softer still. Mipmaps only win below about 110 px, which the board never draws. Soul Fall only;
+// set before anything loads.
+TextureSource.defaultOptions.autoGenerateMipmaps = false;
 TextureSource.defaultOptions.scaleMode = 'linear';
-// ...but each picture is drawn from the one smaller copy nearest its size on screen, not a blend of two
-// (Jessica, 2026-12-15: "why does everything look so blurry?"). 'linear' here mixed every symbol with
-// the copy half its size, which softened the whole board.
-TextureSource.defaultOptions.mipmapFilter = 'nearest';
 
 // Jessica's soul art, two layers each (SoulOrb.svelte animates them apart): `soul.<ORB>` is the soul
 // itself (the figure, the hourglass) and `soul.<ORB>.glow` the flame behind it. Not symbols in the
