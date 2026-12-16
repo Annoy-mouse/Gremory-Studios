@@ -12,7 +12,7 @@ IMG = os.path.join(APP, 'web', 'assets', 'img')
 # mode: (background, tall crop top 0..1, wide crop left 0..1)
 TILES = {
     'get_bonus': ('bg_getbonus', .5, .5),
-    'day_4_start': ('bg_day4', 0, .5),           # the storm and the hive on the roof
+    'day_4_start': ('bg_day4', .5, .5),          # tall: the storm above, the station below (Dec 16 redraw)
     'beekeeper_bonus': ('bg_beekeeper', 1, 0),     # the beekeeper's smoking truck
     'bloom_season': ('bg_bloom', .5, .5),
     'last_stand': ('bg_laststand', .5, .5),
