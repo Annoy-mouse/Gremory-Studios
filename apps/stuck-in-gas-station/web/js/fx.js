@@ -1,0 +1,143 @@
+// Stage-level effects: splats, particles, screen shake, flying numbers, banners and the flapping zombees.
+import { h, IMG, sp, rand, anim, wait } from './util.js';
+
+let layer = null, stage = null;
+export function initFx(stageEl) {
+  stage = stageEl;
+  layer = h('div', 'fx');
+  stage.appendChild(layer);
+}
+
+// Centre of an element in stage (logical) coordinates.
+export function centerOf(el) {
+  const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const k = s.width / stage.offsetWidth;
+  return { x: (r.left - s.left + r.width / 2) / k, y: (r.top - s.top + r.height / 2) / k, w: r.width / k, h: r.height / k };
+}
+
+export function sprite(name, x, y, { size = 200, rot = 0, cls = '' } = {}) {
+  const e = h('img', `fxs ${cls}`);
+  e.src = IMG(name); e.alt = '';
+  e.style.width = `${size}px`; e.style.left = `${x - size / 2}px`; e.style.top = `${y - size / 2}px`;
+  e.style.transform = `rotate(${rot}deg)`;
+  layer.appendChild(e);
+  return e;
+}
+
+// A splat that pops in and fades.
+export async function splat(name, x, y, size = 220, hold = 350) {
+  const e = sprite(name, x, y, { size, rot: rand(-30, 30) });
+  await anim(e, [
+    { transform: `scale(0.2) rotate(${rand(-40, 40)}deg)`, opacity: 0 },
+    { transform: 'scale(1.15)', opacity: 1, offset: 0.35 },
+    { transform: 'scale(1)', opacity: 1, offset: 0.75 },
+    { transform: 'scale(1.05)', opacity: 0 },
+  ], { duration: 500 + hold, easing: 'ease-out' });
+  e.remove();
+}
+
+export function burst(x, y, { n = 14, imgs = ['fx_splinters'], size = [40, 90], dist = [120, 320], dur = 800 } = {}) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), d = rand(...dist), s = rand(...size);
+    const e = sprite(imgs[i % imgs.length], x, y, { size: s, rot: rand(0, 360) });
+    anim(e, [
+      { transform: `translate(0,0) rotate(0deg) scale(0.5)`, opacity: 1 },
+      { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d + 80}px) rotate(${rand(-360, 360)}deg) scale(1)`, opacity: 0 },
+    ], { duration: dur * rand(0.7, 1.2), easing: 'cubic-bezier(.2,.7,.4,1)' }).then(() => e.remove());
+  }
+}
+
+export function shake(el = stage, power = 12, ms = 380) {
+  const k = [];
+  for (let i = 0; i < 8; i++) k.push({ transform: `translate(${rand(-power, power)}px, ${rand(-power, power)}px)` });
+  k.push({ transform: 'translate(0,0)' });
+  const tgt = el === stage ? stage.querySelector('.world') || stage : el;
+  return anim(tgt, k, { duration: ms, fill: 'none' });
+}
+
+export async function flyText(text, from, to, cls = 'flytext', ms = 650) {
+  const e = h('div', cls, text);
+  e.style.left = `${from.x}px`; e.style.top = `${from.y}px`;
+  layer.appendChild(e);
+  await anim(e, [
+    { transform: 'translate(-50%,-50%) scale(0.6)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(1.3)', opacity: 1, offset: 0.25 },
+    { transform: `translate(calc(-50% + ${to.x - from.x}px), calc(-50% + ${to.y - from.y}px)) scale(0.9)`, opacity: 1 },
+  ], { duration: ms, easing: 'cubic-bezier(.5,0,.3,1)' });
+  e.remove();
+}
+
+export async function popText(text, x, y, cls = 'poptext', hold = 700) {
+  const e = h('div', cls, text);
+  e.style.left = `${x}px`; e.style.top = `${y}px`;
+  layer.appendChild(e);
+  await anim(e, [
+    { transform: 'translate(-50%,-50%) scale(0.3)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(1.2)', opacity: 1, offset: 0.2 },
+    { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.8 },
+    { transform: 'translate(-50%,-60%) scale(1)', opacity: 0 },
+  ], { duration: 450 + hold });
+  e.remove();
+}
+
+// A flapping zombee: three registered frames (wings up, level, down) swapped on a timer.
+const FRAMES = ['bee_up', 'bee_level', 'bee_down', 'bee_level'];
+export function bee(parent, { size = 200, fps = 18, flip = false, cls = '' } = {}) {
+  const wrap = h('div', `bee ${cls}`);
+  wrap.style.width = `${size}px`; wrap.style.height = `${size * 0.957}px`;
+  const imgs = FRAMES.slice(0, 3).map((f, i) => {
+    const im = h('img'); im.src = IMG(f); im.alt = ''; im.draggable = false;
+    if (i) im.style.opacity = 0;
+    wrap.appendChild(im); return im;
+  });
+  if (flip) wrap.style.transform = 'scaleX(-1)';
+  let i = 0;
+  const order = [0, 1, 2, 1];
+  const t = setInterval(() => {
+    if (!wrap.isConnected) { clearInterval(t); return; }
+    i = (i + 1) % 4;
+    imgs.forEach((im, k) => (im.style.opacity = k === order[i] ? 1 : 0));
+  }, 1000 / fps);
+  parent.appendChild(wrap);
+  return wrap;
+}
+
+// A bee that flies across the stage along a wobbly path (decoration for breaches, overrun and the knock).
+export async function beeFlight(from, to, { size = 160, ms = 1200, wobble = 60 } = {}) {
+  const b = bee(layer, { size, flip: to.x < from.x, fps: 22 });
+  b.style.left = `${from.x - size / 2}px`; b.style.top = `${from.y - size / 2}px`;
+  const dx = to.x - from.x, dy = to.y - from.y, flip = to.x < from.x ? ' scaleX(-1)' : '';
+  const k = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    k.push({ transform: `translate(${dx * t}px, ${dy * t + Math.sin(t * Math.PI * 3) * wobble}px)${flip}` });
+  }
+  await anim(b, k, { duration: ms, easing: 'linear' });
+  b.remove();
+}
+
+// Big centred banner (Day cards, Overrun, Rescue). Resolves when it has gone.
+export async function banner(html, { cls = '', hold = 1100, img = null } = {}) {
+  const e = h('div', `banner ${cls}`);
+  if (img) { const im = h('img', 'bannerimg'); im.src = IMG(img); im.alt = ''; e.appendChild(im); }
+  e.appendChild(h('div', 'bannertext', html));
+  layer.appendChild(e);
+  await anim(e, [
+    { transform: 'translate(-50%,-50%) scale(1.6) rotate(-4deg)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(0.95) rotate(1deg)', opacity: 1, offset: 0.55 },
+    { transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1 },
+  ], { duration: 420, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+  await wait(hold);
+  await anim(e, [{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(0.9)' }], { duration: 260 });
+  e.remove();
+}
+
+export function flash(color = '#fff', ms = 250) {
+  const e = h('div', 'flash');
+  e.style.background = color;
+  layer.appendChild(e);
+  anim(e, [{ opacity: 0.85 }, { opacity: 0 }], { duration: ms }).then(() => e.remove());
+}
+
+export function clearFx() { if (layer) layer.innerHTML = ''; }
+export { sp };

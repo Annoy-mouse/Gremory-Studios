@@ -1,0 +1,138 @@
+// Every sound in the game is made here with Web Audio (no sound files to load), and every sound goes through
+// this module, so the Sound toggle mutes all of it.
+let ctx = null, master = null, muted = false, turbo = false;
+const loops = {};
+
+export function unlock() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = muted ? 0 : 0.55;
+    master.connect(ctx.destination);
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+}
+export function setMuted(m) {
+  muted = !!m;
+  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.55, ctx.currentTime, 0.02);
+  try { localStorage.setItem('sitgs-muted', muted ? '1' : '0'); } catch (e) { /* no storage */ }
+}
+export function isMuted() { return muted; }
+export function setTurbo(t) { turbo = t; }
+try { muted = localStorage.getItem('sitgs-muted') === '1'; } catch (e) { /* no storage */ }
+
+function now() { return ctx.currentTime; }
+function ok() { return ctx && !muted; }
+
+function tone({ f = 440, f2 = null, type = 'sine', t = 0, d = 0.15, v = 0.3, a = 0.005 }) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type;
+  const s = now() + t;
+  o.frequency.setValueAtTime(f, s);
+  if (f2) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), s + d);
+  g.gain.setValueAtTime(0.0001, s);
+  g.gain.exponentialRampToValueAtTime(v, s + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+  o.connect(g).connect(master);
+  o.start(s); o.stop(s + d + 0.05);
+}
+let noiseBuf = null;
+function noise({ t = 0, d = 0.2, v = 0.3, hp = 0, lp = 0, bp = 0, q = 1, a = 0.003 }) {
+  if (!noiseBuf) {
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const ch = noiseBuf.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  }
+  const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+  let node = src;
+  const add = (type, freq) => { const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; node.connect(f); node = f; };
+  if (hp) add('highpass', hp);
+  if (lp) add('lowpass', lp);
+  if (bp) add('bandpass', bp);
+  const g = ctx.createGain(); const s = now() + t;
+  g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(v, s + a); g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+  node.connect(g).connect(master);
+  src.start(s, Math.random()); src.stop(s + d + 0.05);
+}
+
+function buzz(d, v) {
+  // a swarm: a few detuned saws with a wobble
+  for (let i = 0; i < 4; i++) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 180 + i * 23 + Math.random() * 10;
+    lfo.frequency.value = 9 + i * 3; lg.gain.value = 12; lfo.connect(lg).connect(o.frequency);
+    const s = now();
+    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(v / 4, s + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, s + d);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400;
+    o.connect(f).connect(g).connect(master); o.start(s); lfo.start(s); o.stop(s + d + 0.1); lfo.stop(s + d + 0.1);
+  }
+}
+
+export const sfx = {
+  click() { if (!ok()) return; tone({ f: 900, f2: 600, type: 'square', d: 0.05, v: 0.08 }); },
+  spin() { if (!ok()) return; noise({ d: 0.35, v: 0.12, bp: 900, q: 0.7 }); tone({ f: 180, f2: 420, type: 'sawtooth', d: 0.25, v: 0.06 }); },
+  reelStop(i) { if (!ok()) return; tone({ f: 140 - i * 6, f2: 60, type: 'triangle', d: 0.12, v: 0.25 }); noise({ d: 0.06, v: 0.08, lp: 1500 }); },
+  scatter(n) { if (!ok()) return; const f = [523, 659, 784, 988, 1175][Math.min(n, 5) - 1] || 523; tone({ f, type: 'square', d: 0.25, v: 0.12 }); tone({ f: f * 2, d: 0.3, v: 0.08, t: 0.02 }); noise({ d: 0.3, v: 0.05, bp: 3000, q: 4 }); },
+  bloomLand() { if (!ok()) return; tone({ f: 220, f2: 110, type: 'sawtooth', d: 0.3, v: 0.08 }); noise({ d: 0.2, v: 0.06, lp: 600 }); },
+  swarmLand() { if (!ok()) return; buzz(0.5, 0.12); tone({ f: 70, f2: 50, d: 0.3, v: 0.3 }); },
+  anticipation() { if (!ok()) return; for (let i = 0; i < 8; i++) tone({ f: 300 + i * 40, type: 'triangle', d: 0.1, v: 0.06, t: i * 0.09 }); },
+  win(level = 1) {
+    if (!ok()) return;
+    const notes = [523, 659, 784, 1047, 1319];
+    const n = Math.min(2 + level, notes.length);
+    for (let i = 0; i < n; i++) tone({ f: notes[i], type: 'triangle', d: 0.18, v: 0.12, t: i * (turbo ? 0.04 : 0.07) });
+  },
+  tick() { if (!ok()) return; tone({ f: 1400, type: 'square', d: 0.025, v: 0.03 }); },
+  coins() { if (!ok()) return; for (let i = 0; i < 6; i++) tone({ f: 1800 + Math.random() * 900, type: 'square', d: 0.05, v: 0.03, t: i * 0.05 }); },
+  bigWin() { if (!ok()) return; [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
+  wax() { if (!ok()) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },
+  slam() { if (!ok()) return; tone({ f: 90, f2: 40, d: 0.35, v: 0.5 }); noise({ d: 0.15, v: 0.2, lp: 900 }); },
+  glass() { if (!ok()) return; noise({ d: 0.5, v: 0.25, hp: 2500 }); for (let i = 0; i < 6; i++) tone({ f: 2500 + Math.random() * 3000, d: 0.15, v: 0.05, t: 0.05 + i * 0.05 }); },
+  bloom() { if (!ok()) return; [330, 440, 554, 660].forEach((f, i) => tone({ f, f2: f * 1.5, d: 0.25, v: 0.1, t: i * 0.06 })); },
+  mult() { if (!ok()) return; tone({ f: 600, f2: 1200, type: 'square', d: 0.2, v: 0.08 }); },
+  knock() { if (!ok()) return; for (let i = 0; i < 3; i++) { tone({ f: 85, f2: 50, d: 0.18, v: 0.6, t: i * 0.42 }); noise({ d: 0.08, v: 0.25, lp: 400, t: i * 0.42 }); } },
+  door() { if (!ok()) return; tone({ f: 200, f2: 120, type: 'sawtooth', d: 0.9, v: 0.05 }); noise({ d: 0.6, v: 0.08, bp: 400, q: 3 }); },
+  alarm() { if (!ok()) return; for (let i = 0; i < 4; i++) { tone({ f: 880, type: 'square', d: 0.18, v: 0.07, t: i * 0.36 }); tone({ f: 660, type: 'square', d: 0.18, v: 0.07, t: i * 0.36 + 0.18 }); } },
+  shield() { if (!ok()) return; tone({ f: 440, f2: 880, d: 0.4, v: 0.15 }); tone({ f: 660, f2: 1320, d: 0.4, v: 0.1, t: 0.05 }); },
+  meter() { if (!ok()) return; tone({ f: 110, type: 'square', d: 0.15, v: 0.12 }); tone({ f: 104, type: 'square', d: 0.15, v: 0.12, t: 0.18 }); },
+  dawn() { if (!ok()) return; [262, 330, 392, 523].forEach((f, i) => tone({ f, d: 1.2, v: 0.06, t: i * 0.15 })); },
+  day() { if (!ok()) return; tone({ f: 70, f2: 45, d: 0.6, v: 0.5 }); noise({ d: 0.3, v: 0.12, lp: 500 }); tone({ f: 220, type: 'sawtooth', d: 0.5, v: 0.04, t: 0.1 }); },
+  heli() { if (!ok()) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
+  overrun() { if (!ok()) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
+  wincap() { if (!ok()) return; sfx.bigWin(); sfx.heli(); },
+};
+
+// Quiet background drone: base game = a fluorescent hum, bonus = a low pad. heartbeat() follows the Swarm meter.
+export function ambience(kind) {
+  if (!ctx) return;
+  stopLoop('amb');
+  if (kind === 'none') return;
+  const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
+  const nodes = [];
+  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.connect(g);
+  if (kind === 'base') {
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60; f.frequency.value = 240;
+    o.connect(f); o.start(); nodes.push(o);
+    g.gain.setTargetAtTime(0.03, now(), 0.5);
+  } else {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 55;
+    const o2 = ctx.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 82.4; f.frequency.value = 300;
+    o.connect(f); o2.connect(f); o.start(); o2.start(); nodes.push(o, o2);
+    g.gain.setTargetAtTime(0.05, now(), 0.8);
+  }
+  loops.amb = { g, nodes };
+}
+let beatTimer = null;
+export function heartbeat(level) {
+  clearInterval(beatTimer); beatTimer = null;
+  if (!level || !ctx) return;
+  const ms = [0, 900, 620, 420][Math.min(level, 3)];
+  beatTimer = setInterval(() => { if (ok()) { tone({ f: 60, f2: 40, d: 0.15, v: 0.35 }); tone({ f: 55, f2: 38, d: 0.15, v: 0.25, t: 0.18 }); } }, ms);
+}
+function stopLoop(k) {
+  const l = loops[k]; if (!l) return;
+  try { l.g.gain.setTargetAtTime(0.0001, now(), 0.2); l.nodes.forEach(n => n.stop(now() + 0.6)); } catch (e) { /* already stopped */ }
+  delete loops[k];
+}

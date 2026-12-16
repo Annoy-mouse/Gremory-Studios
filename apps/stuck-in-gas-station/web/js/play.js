@@ -1,0 +1,369 @@
+// Plays one round's book events in order: one handler per event type, each awaiting its animation.
+import { state, wait, waitRaw, h, IMG, anim, countUp, $ } from './util.js';
+import { sfx, ambience, heartbeat } from './audio.js';
+import { centerOf, splat, burst, shake, flyText, popText, banner, flash, beeFlight, bee, sprite, clearFx } from './fx.js';
+import { T, money, MODE_NAMES } from './text.js';
+
+const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
+const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', breach: 'card_breach', base: 'card_bonus' };
+
+export function tierOf(x) {
+  if (x >= 5000) return { level: 10, name: 'MAX WIN' };
+  if (x >= 100) return { level: 9, name: 'APOCALYPSE WIN' };
+  if (x >= 50) return { level: 8, name: 'MONSTER WIN' };
+  if (x >= 30) return { level: 7, name: 'HUGE WIN' };
+  if (x >= 15) return { level: 6, name: 'BIG WIN' };
+  return { level: 0, name: '' };
+}
+
+export class Round {
+  constructor({ board, ui, bet, mode, preSpun = false }) {
+    this.board = board; this.ui = ui; this.bet = bet; this.mode = mode;
+    this.preSpun = preSpun; // reels already spinning (we started them before the server answered)
+    this.total = 0; this.bonusStart = 0; this.inBonus = false;
+    this.day = 0; this.shields = 0; this.swarm = 0; this.limit = 3;
+    this.lastSpinWin = 0;
+  }
+  amt(hundredths) { return (hundredths / 100) * this.bet; }
+
+  async run(events) {
+    for (const e of events) {
+      const fn = this[`on_${e.type}`];
+      if (fn) await fn.call(this, e);
+    }
+    return this.total;
+  }
+
+  // ---- spin ------------------------------------------------------------------------------------------------
+  async on_reveal(e) {
+    const b = this.board;
+    state.quick = false;
+    b.clearWins();
+    const free = e.gameType === 'freegame';
+    if (!free) b.clearSealsNow();
+    if (!this.preSpun) {
+      b.spinStart();
+      sfx.spin();
+      await waitRaw(state.turbo ? 120 : 380);
+    }
+    this.preSpun = false;
+    this.ui.setSpinning(true);
+    let scat = 0;
+    const antic = e.anticipation || [];
+    if (antic.some(a => a > 0) && !state.turbo) sfx.anticipation();
+    await b.stop(e.board, {
+      anticipation: antic,
+      onLand: (r, vis) => {
+        vis.forEach((c, i) => {
+          const el = b.cell(r, i + 1);
+          if (c.name === 'S') { scat++; sfx.scatter(scat); el?.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300 }); }
+          if (c.name === 'F') { sfx.bloomLand(); el?.animate([{ transform: 'scale(0.6) rotate(-20deg)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+          if (c.name === 'Z') { sfx.swarmLand(); el?.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 200, iterations: 2 }); }
+          if (c.name === 'W') el?.animate([{ transform: 'scale(1.25)', filter: 'brightness(1.8)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 320 });
+        });
+      },
+    });
+    this.ui.setSpinning(false);
+    this.lastSpinWin = 0;
+  }
+
+  async on_breach(e) {
+    const b = this.board;
+    const bc = centerOf(b.win);
+    sfx.glass();
+    const cr = h('div', 'cracks');
+    b.fx.appendChild(cr);
+    cr.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.1 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0 }], { duration: 1800 / (state.turbo ? 2 : 1), fill: 'forwards' }).finished.then(() => cr.remove());
+    shake(undefined, 14, 420);
+    burst(bc.x, bc.y - 100, { n: 16, imgs: ['fx_glass', 'fx_splinters'], size: [40, 110], dist: [200, 520] });
+    popText('SWARM BREACH!', bc.x, bc.y - bc.h / 2 + 40, 'poptext', 500);
+    const fly = [];
+    for (let i = 0; i < Math.min(3, e.positions.length); i++) fly.push(beeFlight({ x: bc.x - 900 + i * 60, y: bc.y - 300 + i * 80 }, { x: bc.x + 900, y: bc.y + 200 - i * 120 }, { size: 150, ms: 1100 }));
+    await wait(350);
+    for (let i = 0; i < e.positions.length; i++) {
+      const p = e.positions[i];
+      const el = b.cell(p.reel, p.row);
+      if (!el) continue;
+      const c = centerOf(el);
+      splat('fx_wax', c.x, c.y, c.w * 1.4, 120);
+      sfx.wax();
+      await wait(140);
+      const m = (e.multipliers && e.multipliers[i]) || 1;
+      const ne = b.replaceCell(p.reel, p.row, { name: 'W', multiplier: m, wild: true });
+      ne?.animate([{ transform: 'scale(0.3)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 300 });
+    }
+    await Promise.race([Promise.all(fly), wait(500)]);
+  }
+
+  async on_expandWild(e) {
+    const b = this.board;
+    const sticky = new Set(e.sticky || []);
+    const spills = new Map((e.spills || []).map(s => [s.to, s.from]));
+    const order = e.reels.map((r, i) => ({ r, m: e.multipliers[i] })).sort((a, z) => (spills.has(a.r) ? 1 : 0) - (spills.has(z.r) ? 1 : 0));
+    for (const { r, m } of order) {
+      if (spills.has(r)) {
+        const from = spills.get(r);
+        const a = centerOf(b.sealEl(from)), z = centerOf(b.sealEl(r));
+        popText('WAX SPILL!', z.x, z.y - z.h / 2 + 30, 'poptext small', 300);
+        const blob = sprite('fx_wax', a.x, a.y, { size: a.w * 0.9 });
+        await anim(blob, [
+          { transform: 'translate(0,0) scale(.6) rotate(0)' },
+          { transform: `translate(${(z.x - a.x) / 2}px, -120px) scale(1) rotate(90deg)`, offset: 0.5 },
+          { transform: `translate(${z.x - a.x}px, 0) scale(.8) rotate(180deg)` },
+        ], { duration: 420, easing: 'ease-in-out' });
+        blob.remove();
+        await b.seal(r, m, { sticky: false, spillFrom: from });
+      } else if (sticky.has(r) && b.sealed(r)) {
+        await b.seal(r, m, { sticky: true });
+      } else {
+        await b.seal(r, m, { sticky: this.inBonus });
+        const c = centerOf(b.sealEl(r));
+        burst(c.x, c.y - c.h * 0.3, { n: 6, imgs: ['fx_wax'], size: [30, 60], dist: [60, 160], dur: 600 });
+      }
+      if (!state.quick) await wait(120);
+    }
+    shake(undefined, 6, 220);
+    for (const p of e.blockedHorde || []) {
+      const el = b.cell(p.reel, p.row);
+      el?.classList.add('blocked');
+      const c = el ? centerOf(el) : null;
+      if (c) popText('BLOCKED', c.x, c.y, 'poptext small', 400);
+    }
+    if ((e.blockedHorde || []).length) await wait(500);
+  }
+
+  async on_winInfo(e) {
+    const b = this.board;
+    const wins = e.wins || [];
+    if (!wins.length) return;
+    sfx.win(Math.min(4, Math.ceil(wins.length / 3)));
+    const all = wins.flatMap(w => w.positions);
+    b.highlight(all);
+    wins.forEach(w => w.meta?.lineIndex && b.drawLine(w.meta.lineIndex));
+    const bc = centerOf(b.win);
+    this.lastSpinWin = e.totalWin;
+    this.ui.winMsg(`${T.win} <b>${money(this.amt(e.totalWin))}</b>`);
+    popText(`<b>${money(this.amt(e.totalWin))}</b>`, bc.x, bc.y, 'poptext win', 500);
+    await wait(state.quick ? 300 : 700);
+    // walk through a few lines one by one so the player can read them
+    if (!state.turbo && !state.quick && wins.length > 1 && wins.length <= 5) {
+      for (const w of wins) {
+        b.clearWins(); b.highlight(w.positions); if (w.meta?.lineIndex) b.drawLine(w.meta.lineIndex);
+        const m = w.meta?.multiplier > 1 ? ` x${w.meta.multiplier}` : '';
+        this.ui.winMsg(`${w.kind} × ${symName(w.symbol)}${m} = <b>${money(this.amt(w.win))}</b>`);
+        await wait(520);
+      }
+      b.clearWins(); b.highlight(all); wins.forEach(w => w.meta?.lineIndex && b.drawLine(w.meta.lineIndex));
+      this.ui.winMsg(`${T.win} <b>${money(this.amt(e.totalWin))}</b>`);
+    }
+  }
+
+  async on_bloomMultiplier(e) {
+    const b = this.board;
+    const bc = centerOf(b.win);
+    sfx.bloom();
+    const flights = e.blooms.map((bl, i) => {
+      const el = b.cell(bl.reel, bl.row);
+      if (!el) return null;
+      el.classList.add('hit');
+      const c = centerOf(el);
+      return wait(i * 120).then(() => flyText(`x${bl.multiplier}`, c, bc, 'flytext mult', 650));
+    });
+    await Promise.all(flights);
+    sfx.mult();
+    flash('rgba(166,255,58,.35)', 300);
+    popText(`x${e.multiplier}`, bc.x, bc.y - 60, 'poptext mult', 500);
+    const from = this.amt(e.lineWin), to = this.amt(e.totalWin);
+    await countUp(from, to, 900, v => this.ui.winMsg(`${T.win} <b>${money(v)}</b>`));
+    this.lastSpinWin = e.totalWin;
+    this.ui.popWin();
+  }
+
+  async on_setWin(e) {
+    const x = e.amount / 100;
+    const t = tierOf(x);
+    if (t.level < 6) return;
+    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount)); return; }
+    // in the bonus, a short call-out instead of the full splash on every big spin
+    const bc = centerOf(this.board.win);
+    sfx.bigWin();
+    await popText(t.name, bc.x, bc.y - 140, 'poptext', 600);
+  }
+
+  async on_setTotalWin(e) {
+    const from = this.total;
+    this.total = e.amount;
+    if (this.inBonus) this.ui.bonusWin(this.amt(e.amount - this.bonusStart));
+    if (e.amount > from) {
+      sfx.coins();
+      await countUp(this.amt(from), this.amt(e.amount), 400, v => this.ui.setWin(v));
+    } else this.ui.setWin(this.amt(e.amount));
+  }
+
+  async on_scatterWin(e) {
+    const b = this.board;
+    b.win.classList.add('dim');
+    let n = 0;
+    b.current.forEach((col, r) => col.slice(1, 5).forEach((c, i) => { if (c.name === 'S') { b.cell(r, i + 1)?.classList.add('scat'); n++; } }));
+    sfx.scatter(Math.min(5, n));
+    const bc = centerOf(b.win);
+    popText(`${e.count} BROADCASTS · <b>${money(this.amt(e.amount))}</b>`, bc.x, bc.y, 'poptext win', 700);
+    this.ui.winMsg(`${T.win} <b>${money(this.amt(e.amount))}</b>`);
+    await wait(900);
+  }
+
+  async on_freeSpinTrigger(e) {
+    const b = this.board;
+    for (const p of e.positions) {
+      const el = b.cell(p.reel, p.row);
+      if (!el) continue;
+      const c = centerOf(el);
+      sprite('glow_burst', c.x, c.y, { size: c.w * 2.2, cls: 'pulseburst' }).animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 900, fill: 'forwards' });
+    }
+    sfx.alarm();
+    await wait(900);
+    flash('#fff', 400);
+    this.inBonus = true;
+    this.bonusStart = this.total;
+    this.ui.enterBonus(e.totalFs, this.mode);
+    b.setBonus(true);
+    b.clearWins();
+    ambience('bonus');
+    await banner(`SURVIVE THE WEEK<small>${e.totalFs} free spins · up to 7 Days</small>`, { img: CARD[this.mode] || 'card_bonus', hold: 1500 });
+  }
+
+  async on_dayStart(e) {
+    this.board.unsealAll();
+    this.day = e.day; this.swarm = 0;
+    this.ui.setDay(e.day, e.multiplier);
+    this.ui.setMeter(0, this.limit);
+    heartbeat(0);
+    sfx.day();
+    const extra = e.day === 4 ? '<small>The swarm grows</small>' : e.day === 6 ? '<small>The swarm grows again</small>' : `<small>x${e.multiplier} on every win · ${e.spins} spins</small>`;
+    await banner(`DAY ${e.day} · x${e.multiplier}${extra}`, { hold: 900 });
+  }
+
+  async on_knock(e) {
+    const stage = $('#stage .fx');
+    const scene = h('div', 'knock');
+    scene.innerHTML = `<div class="door"><img src="${IMG('card_day4')}" alt=""><div class="ktext bannertext" style="font-size:70px">KNOCK KNOCK…</div></div>`;
+    stage.appendChild(scene);
+    await anim(scene, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    const door = scene.querySelector('.door');
+    sfx.knock();
+    for (let i = 0; i < 3; i++) { shake(door, 10, 200); await waitRaw(state.turbo ? 200 : 420); }
+    sfx.door();
+    const txt = scene.querySelector('.ktext');
+    const c = centerOf(door);
+    if (e.outcome === 'survivor') {
+      txt.innerHTML = 'A SURVIVOR GETS IN!<small>+1 Shield</small>'; txt.style.color = 'var(--toxic)';
+      sprite('glow_shield', c.x, c.y, { size: 360 }).animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 1400, fill: 'forwards' });
+      this.shields++; this.ui.setShields(this.shields, true);
+      sfx.shield();
+    } else if (e.outcome === 'zombie') {
+      txt.innerHTML = 'A ZOMBEE GETS IN!<small>The Swarm meter starts at 1</small>'; txt.style.color = 'var(--blood)';
+      splat('fx_splat', c.x, c.y, 420, 500);
+      beeFlight({ x: c.x, y: c.y }, { x: c.x + 1100, y: c.y - 400 }, { size: 220, ms: 1000 });
+      sfx.swarmLand();
+      this.swarm = 1; this.ui.setMeter(1, this.limit); heartbeat(1);
+    } else {
+      txt.innerHTML = 'THE DOOR STAYS SHUT<small>Nothing gets in</small>';
+    }
+    await wait(1500);
+    await anim(scene, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+    scene.remove();
+  }
+
+  on_updateFreeSpin(e) { this.ui.setSpins(e.amount, e.total); }
+
+  async on_hordeUpdate(e) {
+    const b = this.board;
+    const flights = [];
+    for (const p of e.landed || []) {
+      const el = b.cell(p.reel, p.row);
+      if (!el) continue;
+      el.classList.add('scat');
+      b.win.classList.add('dim');
+      const c = centerOf(el);
+      flights.push(flyText('+1', c, this.ui.meterPos(), 'flytext', 600));
+    }
+    sfx.meter();
+    await Promise.all(flights);
+    this.swarm = e.count; this.limit = e.limit;
+    this.ui.setMeter(Math.min(e.count, e.limit), e.limit);
+    heartbeat(Math.min(e.count, 3));
+    if (e.count >= e.limit - 1 && e.count < e.limit) popText('ONE MORE AND THEY’RE IN!', centerOf(b.win).x, centerOf(b.win).y, 'poptext small', 500);
+    await wait(300);
+  }
+
+  async on_shieldGained() { this.shields++; this.ui.setShields(this.shields, true); sfx.shield(); await wait(500); }
+
+  async on_shieldUsed(e) {
+    sfx.shield();
+    const bc = centerOf(this.board.win);
+    sprite('glow_shield', bc.x, bc.y, { size: 700 }).animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 1300, fill: 'forwards' });
+    this.shields = e.shields; this.ui.setShields(this.shields);
+    this.swarm = 0; this.ui.setMeter(0, this.limit); heartbeat(0);
+    await banner('THE SHIELD HOLDS!<small>Swarm meter emptied</small>', { cls: 'green', hold: 900 });
+  }
+
+  async on_overrun(e) {
+    const bc = centerOf(this.board.win);
+    sfx.overrun();
+    shake(undefined, 18, 700);
+    const fl = [];
+    for (let i = 0; i < 6; i++) fl.push(beeFlight({ x: -200, y: bc.y - 400 + i * 150 }, { x: 2200, y: bc.y - 300 + i * 120 }, { size: 180 + i * 10, ms: 1300 + i * 80 }));
+    splat('fx_splat', bc.x - 200, bc.y, 500, 900);
+    splat('fx_slime', bc.x + 220, bc.y + 60, 420, 900);
+    this.ui.loseDay(e.day);
+    await banner(`OVERRUN!<small>The swarm broke in on Day ${e.day}</small>`, { cls: 'red', hold: 1300 });
+    heartbeat(0);
+  }
+
+  async on_daySurvived(e) {
+    const d = h('div', 'dawn');
+    $('#stage .fx').appendChild(d);
+    sfx.dawn();
+    anim(d, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 1600 }).then(() => d.remove());
+    this.ui.surviveDay(e.day);
+    heartbeat(0);
+    await banner(`DAY ${e.day} SURVIVED<small>You made it through the night.</small>`, { cls: 'green', hold: 700 });
+  }
+
+  async on_rescue(e) {
+    const bc = centerOf(this.board.win);
+    sfx.heli();
+    const s = sprite('glow_search', bc.x, bc.y - 200, { size: 900 });
+    s.animate([{ transform: 'translateX(-600px) rotate(-20deg)', opacity: 0 }, { transform: 'translateX(0) rotate(0)', opacity: 0.9, offset: 0.5 }, { transform: 'translateX(500px) rotate(15deg)', opacity: 0 }], { duration: 2400, fill: 'forwards' }).finished.then(() => s.remove());
+    await banner(`RESCUE!<small>The helicopter doubles your bonus win</small>`, { cls: 'green', hold: 900 });
+    const before = this.amt(e.bonusWin), after = this.amt(e.bonusWin + e.rescueWin);
+    await countUp(before, after, 1200, v => this.ui.bonusWin(v));
+  }
+
+  async on_freeSpinEnd(e) {
+    const x = e.amount / 100;
+    await this.ui.bonusSummary(this.amt(e.amount), tierOf(x));
+    this.inBonus = false;
+    this.board.unsealAll();
+    this.board.setBonus(false);
+    this.ui.exitBonus();
+    ambience('base');
+    heartbeat(0);
+  }
+
+  async on_wincap(e) {
+    sfx.wincap();
+    flash('#ffd84a', 500);
+    await banner(`MAX WIN!<small>${(e.amount / 100).toLocaleString('en-US')}x reached, the round ends here</small>`, { cls: 'green', hold: 1600 });
+  }
+
+  async on_finalWin(e) {
+    this.total = e.amount;
+    this.ui.setWin(this.amt(e.amount));
+    if (e.amount > 0) this.ui.winMsg(`${T.totalWin} <b>${money(this.amt(e.amount))}</b>`);
+  }
+}
+
+import { SYMBOL_NAMES } from './text.js';
+function symName(s) { return SYMBOL_NAMES[s] || s; }
+export { DAY_MULTS, CARD, clearFx, bee, MODE_NAMES };

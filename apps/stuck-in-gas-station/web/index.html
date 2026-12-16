@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stuck In: The Gas Station</title>
+<meta name="claude:search" content="Stuck In: The Gas Station is a playable zombee slot game set in a gas station at night. Spin 5x4 reels with 20 lines, land Beeswax Wilds that seal reels, and survive a week of zombee swarms in the bonus. Comic-book art with flapping zombee bees, a buy menu and demo play money. A video slot or casino-style reel game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preload" href="assets/fonts/Bangers.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="loader">
+  <div class="lt ink">STUCK IN:<span>THE GAS STATION</span></div>
+  <div class="lbar"><i></i></div>
+  <button class="lgo" id="goBtn">PLAY</button>
+  <div class="lmsg" id="loaderMsg"></div>
+  <div class="lnote">Gremory Studios</div>
+</div>
+
+<div id="app">
+  <div id="stage" class="land">
+    <div class="world">
+      <img class="bg basebg" id="bgBase" alt="">
+      <img class="bg bonusbg" id="bgBonus" alt="">
+      <div class="vignette"></div>
+      <div id="title" class="ink"><span class="t1">STUCK IN:</span><span class="t2">THE GAS STATION</span></div>
+
+      <div id="side" class="panel">
+        <div id="teaser">
+          <div id="teaserBee"></div>
+          <div>
+            <div class="tline ink">3 BROADCASTS START<br>SURVIVE THE WEEK</div>
+            <div class="tsub">Wax Wilds seal whole reels. Blooms multiply the win.</div>
+          </div>
+        </div>
+        <div id="hud">
+          <div class="hudblock">
+            <div class="hudlabel">DAY <span id="dayNow">1</span> OF 7 · <span class="daymult" id="dayMult">x1</span></div>
+            <div class="days" id="days"></div>
+          </div>
+          <div class="hudblock">
+            <div class="hudlabel">SWARM METER</div>
+            <div class="hudrow"><div class="meter" id="meter"></div></div>
+          </div>
+          <div class="hudblock">
+            <div class="hudlabel">SHIELDS</div>
+            <div class="shields" id="shields"></div>
+          </div>
+          <div class="hudblock">
+            <div class="spinsleft">FREE SPINS <b id="fsLeft">0 / 21</b></div>
+            <div class="bonuswin">BONUS WIN<b id="bonusWin">0.00</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="board"></div>
+      <div id="winbar"><div class="msg ink" id="winMsg"></div></div>
+      <button id="buyBtn" aria-label="Get Bonus"><img id="buyImg" alt=""><span class="lbl" id="buyLbl">GET BONUS</span></button>
+      <div id="sidecap">Five ways to jump straight into the action</div>
+    </div>
+
+    <div id="bar">
+      <div class="stat" id="balStat"><span class="k" id="balK">BALANCE</span><span class="v" id="balV">0.00</span></div>
+      <button class="rbtn betbtn" id="betDown" aria-label="Decrease bet">−</button>
+      <div class="stat" id="betStat"><span class="k" id="betK">BET</span><span class="v" id="betV">1.00</span></div>
+      <button class="rbtn betbtn" id="betUp" aria-label="Increase bet">+</button>
+      <div class="stat" id="winStat"><span class="k" id="winK">WIN</span><span class="v" id="winV">0.00</span></div>
+      <button class="rbtn" id="autoBtn" aria-label="Autoplay"><svg viewBox="0 0 48 48"><path d="M38 18a15 15 0 1 0 2 10"/><path d="M40 8v10H30"/><path d="M20 17l11 7-11 7z"/></svg></button>
+      <button id="spinBtn" aria-label="Spin"><span id="spinLbl">SPIN</span><span class="autoN" id="autoN"></span></button>
+      <button class="rbtn" id="turboBtn" aria-label="Turbo"><svg viewBox="0 0 48 48"><path d="M27 4L10 27h12l-3 17 19-25H25z"/></svg></button>
+    </div>
+
+    <div id="topbtns">
+      <button class="rbtn small" id="soundBtn" aria-label="Sound"><svg viewBox="0 0 48 48"><path d="M8 18h8l10-8v28l-10-8H8z"/><path class="w1" d="M32 17a9 9 0 0 1 0 14"/><path class="w2" d="M36 11a17 17 0 0 1 0 26"/><path class="mx" d="M32 18l10 12M42 18L32 30" style="display:none"/></svg></button>
+      <button class="rbtn small" id="infoBtn" aria-label="Rules"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 22v12"/><path d="M24 14v1"/></svg></button>
+      <button class="rbtn small" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 48 48"><path d="M10 14h28M10 24h28M10 34h28"/></svg></button>
+    </div>
+    <div id="demoTag" style="display:none"></div>
+
+    <div id="replaybar"><div class="rh ink" id="replayHead"></div><button class="cta" id="replayBtn">PLAY</button></div>
+
+    <div class="overlay" id="modal"><div class="dialog" id="dialog"></div></div>
+    <div class="overlay" id="bigwin"><img class="bwglow" alt=""><div class="bwtitle ink" id="bwTitle"></div><div class="bwamount ink" id="bwAmount"></div><div class="bwtap">Tap to continue</div></div>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+// Small helpers shared by every module.
+export const state = { turbo: false, quick: false };
+// Speed factor: turbo plays animations ~2x faster; "quick" (slam-stop) skips the rest of the current reveal.
+export const sp = ms => (state.turbo ? ms * 0.45 : ms);
+export const wait = ms => new Promise(r => setTimeout(r, sp(ms)));
+export const waitRaw = ms => new Promise(r => setTimeout(r, ms));
+export function h(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+export const $ = (s, root = document) => root.querySelector(s);
+export const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+export const IMG = n => `assets/img/${n}.webp`;
+export const rand = (a, b) => a + Math.random() * (b - a);
+export const pick = arr => arr[(Math.random() * arr.length) | 0];
+export function anim(el, frames, opts) {
+  const a = el.animate(frames, { fill: 'forwards', ...opts, duration: sp(opts.duration ?? 300), delay: sp(opts.delay ?? 0) });
+  return a.finished.catch(() => {});
+}
+// Count a number up on screen (used by the win counter and big-win splash).
+export function countUp(from, to, ms, onStep) {
+  return new Promise(res => {
+    const t0 = performance.now(), d = Math.max(1, sp(ms));
+    const step = t => {
+      const k = Math.min(1, (t - t0) / d);
+      const e = 1 - Math.pow(1 - k, 3);
+      onStep(from + (to - from) * e, k);
+      if (k < 1 && !state.skipCount) requestAnimationFrame(step); else { onStep(to, 1); res(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
