@@ -4,7 +4,9 @@ This is the text of the in-game rules screen (stake.com wording). The stake.us w
 
 ---
 
-## Stuck In: The Gas Station
+## Zombee
+
+*Stuck In: The Gas Station*
 
 *Day 1. You're stuck in a gas station. The bees have turned. Survive the week.*
 
@@ -14,14 +16,15 @@ This is the text of the in-game rules screen (stake.com wording). The stake.us w
 
 | Mode | Cost | RTP | Maximum win |
 |---|---|---|---|
-| Base game | 1x bet | 96.30% | 5,000x bet |
-| Get Bonus | 100x bet | 96.30% | 5,000x bet |
-| Day 4 Start | 109x bet | 96.30% | 5,000x bet |
-| Beekeeper Bonus | 208x bet | 96.30% | 5,000x bet |
-| Bloom Season | 255x bet | 96.30% | 5,000x bet |
-| Swarm Spin | 12x bet | 96.30% | 5,000x bet |
+| Base game | 1x bet | 96.30% | 15,000x bet |
+| Get Bonus | 100x bet | 96.30% | 15,000x bet |
+| Day 4 Start | 125x bet | 96.30% | 15,000x bet |
+| Beekeeper Bonus | 250x bet | 96.30% | 15,000x bet |
+| Bloom Season | 500x bet | 96.30% | 15,000x bet |
+| Last Stand | 1000x bet | 96.30% | 15,000x bet |
+| Swarm Spin | 20x bet | 96.30% | 15,000x bet |
 
-The maximum win is 5,000x the bet in every mode. If a round reaches it, the round ends at once and pays 5,000x the bet.
+The maximum win is 15,000x the bet in every mode. If a round reaches it, the round ends at once and pays 15,000x the bet.
 
 ### Paytable
 
@@ -64,8 +67,8 @@ If the spin has a line win, all Blooms on screen are **added together** and mult
 | Emergency Broadcasts | Bonus tier | Bonus |
 |---|---|---|
 | 3 | Basic | Survive the Week |
-| 4 | Super | Beekeeper Bonus: Survive the Week with one Shield from the start |
-| 5 | Epic | Bloom Season: Survive the Week with a Blighted Bloom on every free spin |
+| 4 | Super | Beekeeper Bonus: Survive the Week with one Shield from the start and a Blighted Bloom on about half the free spins |
+| 5 | Epic | Bloom Season: Survive the Week with one Shield from the start and a Blighted Bloom on every free spin |
 | 6 | Hidden | Hive Queen: Survive the Week with two Shields from the start and a Blighted Bloom on every free spin, with the highest Bloom values most often. Only 6 Emergency Broadcasts can start it |
 
 **Zombee Swarm.** Appears only in Survive the Week. It doesn't pay and blocks lines (see below).
@@ -108,12 +111,13 @@ Every bonus mode is a single round that costs the amount shown and plays out com
 | Mode | Cost | What you get |
 |---|---|---|
 | **Get Bonus** | 100x bet | Survive the Week from Day 1 (x1) |
-| **Day 4 Start** | 109x bet | Survive the Week from Day 4 (x4), starting with the Knock at the Door. Up to 4 Days (12 free spins) |
-| **Beekeeper Bonus** | 208x bet | Survive the Week from Day 1 with a beekeeper on watch: one Shield from the start |
-| **Bloom Season** | 255x bet | Survive the Week from Day 1 with a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
-| **Swarm Spin** | 12x bet | One base-game spin with a guaranteed Swarm Breach of 4 to 7 Wilds. Emergency Broadcasts can still land and start Survive the Week |
+| **Day 4 Start** | 125x bet | Survive the Week from Day 4 (x4), starting with the Knock at the Door, with a Blighted Bloom on about a third of the free spins. Up to 4 Days (12 free spins) |
+| **Beekeeper Bonus** | 250x bet | Survive the Week from Day 1 with a beekeeper on watch: one Shield from the start and a Blighted Bloom on about half the free spins |
+| **Bloom Season** | 500x bet | Survive the Week from Day 1 with one Shield and a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
+| **Last Stand** | 1000x bet | The max-win bonus. Survive the Week from Day 1 with three Shields and a Blighted Bloom on every free spin, from a table weighted toward the 15,000x maximum win (x2 to x100) |
+| **Swarm Spin** | 20x bet | One base-game spin with a guaranteed Swarm Breach of 5 to 8 Wilds. Emergency Broadcasts can still land and start Survive the Week |
 
-Each bonus mode starts with a board showing the Emergency Broadcasts for its tier: 3 for Get Bonus and Day 4 Start, 4 for Beekeeper Bonus, 5 for Bloom Season. Their Scatter pay is paid as normal. The Hidden tier is not offered as a bonus mode.
+Each bonus mode starts with a board showing the Emergency Broadcasts for its tier: 3 for Get Bonus and Day 4 Start, 4 for Beekeeper Bonus, 5 for Bloom Season, 6 for Last Stand. Their Scatter pay is paid as normal. The Hidden tier is not offered as a bonus mode.
 
 ### How to play (interface guide)
 

@@ -68,7 +68,7 @@ def main():
             triggers += 1
             gs.pay_scatters()
             from game_config import TIERS
-            keys = ('tier', 'bonus', 'start_shields', 'bloom_every_spin', 'bloom_mults')
+            keys = ('tier', 'bonus', 'start_shields', 'bloom_every_spin', 'bloom_chance', 'bloom_mults')
             gs.bonus = dict(TIERS[gs.count_special_symbols('scatter')]) if mode in ('base', 'breach') else {k: conditions[k] for k in keys if k in conditions}
             start = conditions.get("start_day", 1) if mode not in ("base", "breach") else 1
             gs.tot_fs = 3 * (8 - start)
@@ -89,6 +89,9 @@ def main():
     print(f"mode {mode}  rounds {n}  cost {cost}x")
     print(f"RTP {rtp:.4%}  (base game {base_part / n / cost:.4%}, bonus {free_part / n / cost:.4%})")
     print(f"hit rate 1 in {n / max(hits, 1):.2f}   std dev {statistics.pstdev(wins) / cost:.2f}   max {max(wins):.2f}x")
+    for lvl in (5000, 10000):
+        print(f"P(>= {lvl:,}x) {sum(w >= lvl for w in wins) / n:.4%}", end="   ")
+    print(f"max win hits {sum(w >= config.wincap for w in wins)} (1 in {n / max(sum(w >= config.wincap for w in wins), 1):,.0f})")
     if mode in ("base", "breach"):
         print(f"bonus 1 in {n / max(triggers, 1):.1f}   breach 1 in {n / max(breaches, 1):.1f}")
     if bonus_wins:

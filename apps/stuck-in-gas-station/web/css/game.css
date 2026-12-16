@@ -25,12 +25,11 @@ button:disabled { cursor: default; }
 
 /* ---- title ---- */
 #title { position: absolute; left: 0; right: 0; text-align: center; color: var(--gold); line-height: 0.9; pointer-events: none; }
-#title .t1 { display: block; color: var(--toxic); }
-#title .t2 { display: block; }
-.land #title { top: 26px; font-size: 76px; } .land #title .t1 { font-size: 46px; }
-.land #title { display: flex; justify-content: center; align-items: baseline; gap: 20px; } .land #title .t1, .land #title .t2 { display: inline; }
-.port #title { top: 40px; font-size: 92px; } .port #title .t1 { font-size: 60px; }
-#title .t2 { animation: neon 6s infinite; }
+/* Name: ZOMBEE, with the subtitle under it (Dec 16). */
+#title .t1 { display: block; letter-spacing: .06em; animation: neon 6s infinite; }
+#title .t2 { display: block; color: var(--toxic); letter-spacing: .04em; margin-top: 4px; }
+.land #title { top: 12px; } .land #title .t1 { font-size: 80px; } .land #title .t2 { font-size: 30px; }
+.port #title { top: 34px; } .port #title .t1 { font-size: 100px; } .port #title .t2 { font-size: 40px; }
 @keyframes neon { 0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: 0.35; } }
 
 /* ---- board ---- */
@@ -198,7 +197,9 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .btnrow { display: flex; gap: 30px; justify-content: center; margin-top: 30px; }
 
 .buygrid { display: grid; gap: 26px; }
-.land .buygrid { grid-template-columns: repeat(5, 300px); }
+.land .buygrid { grid-template-columns: repeat(6, 262px); gap: 20px; }
+.land .buycard .bn { font-size: 34px; }
+.land .buycard .bb { font-size: 21px; min-height: 96px; }
 .port .buygrid { grid-template-columns: repeat(2, 430px); }
 .buycard { position: relative; text-align: center; border-radius: 22px; background: rgba(0, 0, 0, .3); box-shadow: 0 0 0 4px var(--ink); padding: 14px 14px 18px; transition: transform .15s; }
 .buycard:hover:not(:disabled) { transform: translateY(-6px) rotate(-1deg); }
@@ -313,8 +314,8 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 
 /* loader */
 #loader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0b0610; color: var(--gold); text-align: center; }
-#loader .lt { font-size: 9vmin; line-height: .9; }
-#loader .lt span { display: block; color: var(--toxic); font-size: 5vmin; }
+#loader .lt { font-size: 13vmin; line-height: .9; letter-spacing: .06em; }
+#loader .lt span { display: block; color: var(--toxic); font-size: 4.5vmin; letter-spacing: .04em; margin-top: 1vmin; }
 #loader .lbar { width: 50vmin; height: 2.4vmin; margin-top: 4vmin; border-radius: 2vmin; background: #2a1d3a; box-shadow: 0 0 0 .5vmin #000; overflow: hidden; }
 #loader .lbar i { display: block; height: 100%; width: 0; background: var(--toxic); transition: width .2s; }
 #loader .lgo { margin-top: 4vmin; font-size: 6vmin; padding: 1.4vmin 5vmin .6vmin; border-radius: 2vmin; background: var(--toxic); color: var(--ink); display: none; box-shadow: 0 0 0 .6vmin #000; }
@@ -345,6 +346,9 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .port .tierreveal .tiertitle { font-size: 104px; text-align: center; }
 .banner.queen .bannerimg { filter: hue-rotate(-60deg) saturate(1.5) brightness(1.1); }
 .banner.queen .bannertext { color: #ffd23a; }
+/* Last Stand: placeholder art, the Bloom Season card in red until its own card is drawn. */
+.buycard.m-maxwin img, img.m-maxwin, .banner.laststand .bannerimg { filter: hue-rotate(-110deg) saturate(1.7) brightness(1.05); }
+.buycard.m-maxwin .bn, .banner.laststand .bannertext { color: #ff5a3a; }
 @keyframes tierPop { from { opacity: 0; transform: scale(.4) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes hiddenGlow { from { box-shadow: 0 0 30px #ffd23a, 0 0 60px #ff4f9a; } to { box-shadow: 0 0 60px #3affd2, 0 0 110px #8a5cff; } }
 @keyframes hiddenShift { from { background-position: 0% 0; } to { background-position: 300% 0; } }

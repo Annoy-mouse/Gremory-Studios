@@ -1,4 +1,6 @@
-# Stuck In: The Gas Station (`stuck_in_gas`)
+# Zombee: Stuck In: The Gas Station (`stuck_in_gas`)
+
+The game's name is **Zombee**; *Stuck In: The Gas Station* is the subtitle shown under it (renamed 16 Dec 2026). The folder, game ID `stuck_in_gas` and branch keep the old name.
 
 Original 5×4, 20-line slot for Engine. Zombee outbreak, gas station at night, "Survive the Week" day-by-day bonus. Gremory Studios.
 
@@ -21,12 +23,15 @@ Original 5×4, 20-line slot for Engine. Zombee outbreak, gas station at night, "
 
 | Mode | Name | Cost | RTP | Max win |
 |---|---|---|---|---|
-| `base` | Base game | 1x | 96.30% | 5,000x |
-| `bonus` | Get Bonus | 100x | 96.30% | 5,000x |
-| `day4` | Day 4 Start | 109x | 96.30% | 5,000x |
-| `shield` | Beekeeper Bonus | 208x | 96.30% | 5,000x |
-| `bloom` | Bloom Season | 255x | 96.30% | 5,000x |
-| `breach` | Swarm Spin | 12x | 96.30% | 5,000x |
+| `base` | Base game | 1x | 96.30% | 15,000x |
+| `bonus` | Get Bonus | 100x | 96.30% | 15,000x |
+| `day4` | Day 4 Start | 125x | 96.30% | 15,000x |
+| `shield` | Beekeeper Bonus | 250x | 96.30% | 15,000x |
+| `bloom` | Bloom Season | 500x | 96.30% | 15,000x |
+| `maxwin` | Last Stand (max-win bonus) | 1000x | 96.30% | 15,000x |
+| `breach` | Swarm Spin | 20x | 96.30% | 15,000x |
+
+Because of the 1000x mode, the SDK's bet-template check gives a max base bet of $500.
 
 ## Layout
 

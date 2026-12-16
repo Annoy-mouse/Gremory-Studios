@@ -58,7 +58,7 @@ class GameState(GameStateOverride):
             if conditions["force_freegame"]:
                 count = self.count_special_symbols("scatter")
                 # The Scatter count picks the bonus when spun into; a bought bonus is fixed by its mode.
-                keys = ("tier", "bonus", "start_shields", "bloom_every_spin", "bloom_mults")
+                keys = ("tier", "bonus", "start_shields", "bloom_every_spin", "bloom_chance", "bloom_mults")
                 self.bonus = dict(TIERS[count]) if conditions.get("use_tiers") else {k: conditions[k] for k in keys if k in conditions}
                 self.pay_scatters()
                 tier_event(self, self.bonus["tier"], self.bonus["bonus"], count)
@@ -219,7 +219,8 @@ class GameState(GameStateOverride):
                 update_freespin_event(self)
                 self.win_manager.reset_spin_win()
                 self.draw_day_board(conditions, day)
-                if self.bonus.get("bloom_every_spin"):
+                # a Bloom planted on every spin (Bloom Season, Hive Queen, Last Stand) or on some spins (bloom_chance)
+                if self.bonus.get("bloom_every_spin") or random.random() < self.bonus.get("bloom_chance", 0):
                     self.plant_bloom()
                 reveal_event(self)
                 self.expand_barricades()

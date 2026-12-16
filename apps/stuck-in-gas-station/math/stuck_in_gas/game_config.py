@@ -1,4 +1,4 @@
-"""Stuck In: The Gas Station (working title "Day One: Outbreak"), the Zombee outbreak.
+"""Zombee (subtitle "Stuck In: The Gas Station"; working title "Day One: Outbreak"), the Zombee outbreak.
 Game configuration for the Engine Math SDK.
 
 5x4 lines game, 20 fixed lines. Beeswax Wild (W) carries x1-x10 and expands (reels 2-4 in the base game,
@@ -36,7 +36,7 @@ STICKY_WAX = True
 # Multiplier values (value: weight), per game type. Wilds: an expanded reel keeps the highest landed value.
 WILD_MULTS = {
     "basegame": {1: 66, 2: 22, 3: 8, 5: 4},
-    "freegame": {1: 68, 2: 21, 3: 7.5, 5: 3, 10: 0.5},
+    "freegame": {1: 70.5, 2: 20.5, 3: 6.8, 5: 2.3, 10: 0.32},
 }
 BLOOM_MULTS = {
     "basegame": {2: 60, 3: 25, 5: 10, 10: 4, 25: 1},
@@ -52,7 +52,7 @@ BREACH_CHANCE = 1 / 25
 BREACH_COUNT = {3: 50, 4: 30, 5: 15, 6: 5}
 
 # Swarm Spin (mode "breach"): one base spin that always breaches, with more Wilds.
-SWARM_SPIN_COUNT = {4: 40, 5: 30, 6: 20, 7: 10}
+SWARM_SPIN_COUNT = {5: 30, 6: 30, 7: 25, 8: 15}
 
 # Bloom Season (mode "bloom"): a Bloom on every bonus spin, drawn from this richer table.
 BLOOM_SEASON_MULTS = {2: 45, 3: 28, 5: 14, 10: 8, 25: 3.5, 50: 1.2, 100: 0.3}
@@ -63,24 +63,30 @@ BLOOM_SEASON_MULTS = {2: 45, 3: 28, 5: 14, 10: 8, 25: 3.5, 50: 1.2, 100: 0.3}
 TIER_ODDS = {3: 890, 4: 82, 5: 22, 6: 6}
 # The Hidden bonus, Hive Queen: Bloom on every spin from an even richer table, and two Shields.
 QUEEN_BLOOM_MULTS = {2: 40, 3: 28, 5: 16, 10: 9, 25: 4.5, 50: 1.8, 100: 0.6}
+# Last Stand (mode "maxwin", Dec 16): the max-win bonus, priced at 1000x and built for the best shot at the
+# 15,000x cap. Three Shields from the start and a Bloom on every free spin from the richest table of all.
+LAST_STAND_MULTS = {2: 35, 3: 27, 5: 17, 10: 11, 25: 6, 50: 2.4, 100: 0.9}
+LAST_STAND = {"tier": "laststand", "bonus": "laststand", "start_shields": 3, "bloom_every_spin": True, "bloom_mults": LAST_STAND_MULTS}
+# Day 4 Start (mode "day4"): from Day 4, with a Bloom planted on some free spins (from the usual bonus table).
+DAY4_START = {"tier": "basic", "bonus": "day4", "bloom_chance": 0.33}
 TIERS = {
     3: {"tier": "basic", "bonus": "week"},
-    4: {"tier": "super", "bonus": "shield", "start_shields": 1},
-    5: {"tier": "epic", "bonus": "bloom", "bloom_every_spin": True, "bloom_mults": BLOOM_SEASON_MULTS},
+    4: {"tier": "super", "bonus": "shield", "start_shields": 1, "bloom_chance": 0.5},
+    5: {"tier": "epic", "bonus": "bloom", "start_shields": 1, "bloom_every_spin": True, "bloom_mults": BLOOM_SEASON_MULTS},
     6: {"tier": "hidden", "bonus": "queen", "start_shields": 2, "bloom_every_spin": True, "bloom_mults": QUEEN_BLOOM_MULTS},
 }
 
 class GameConfig(Config):
-    """Stuck In: The Gas Station."""
+    """Zombee: Stuck In: The Gas Station."""
 
     def __init__(self):
         super().__init__()
         self.game_id = "stuck_in_gas"
         self.provider_number = 0
         self.provider_name = "gremory_studios"
-        self.working_name = "Stuck In: The Gas Station"
-        self.game_name = "Stuck In: The Gas Station"
-        self.wincap = 5000
+        self.working_name = "Zombee: Stuck In: The Gas Station"
+        self.game_name = "Zombee"
+        self.wincap = 15000
         self.win_type = "lines"
         self.rtp = 0.963
         self.construct_paths()
@@ -203,16 +209,18 @@ class GameConfig(Config):
             # Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1.
             buy("bonus", 100.0, 3, wincap_quota=0.001, **TIERS[3]),
             # Day 4 Start: from Day 4 (x4), the Knock at the Door first (3 Scatters on the trigger board).
-            buy("day4", 109.0, 3, start_day=4, tier="basic", bonus="day4"),
+            buy("day4", 125.0, 3, start_day=4, **DAY4_START),
             # Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with one Shield (stops one Overrun).
-            buy("shield", 208.0, 4, **TIERS[4]),
+            buy("shield", 250.0, 4, **TIERS[4]),
             # Bloom Season: the Epic bonus (5 Scatters), a Blighted Bloom on every bonus spin, richer Bloom values.
-            buy("bloom", 255.0, 5, **TIERS[5]),
+            buy("bloom", 500.0, 5, **TIERS[5]),
             # The Hidden bonus (6 Scatters, Hive Queen) is never for sale: it can only be spun into.
+            # Last Stand: the max-win bonus (6 Scatters on the trigger board), 3 Shields, richest Blooms every spin.
+            buy("maxwin", 1000.0, 6, wincap_quota=0.004, **LAST_STAND),
             # Swarm Spin: one base-game spin with a guaranteed 4-7 Wild Swarm Breach (Scatters can still trigger).
             BetMode(
                 name="breach",
-                cost=12.0,
+                cost=20.0,
                 rtp=self.rtp,
                 max_win=self.wincap,
                 auto_close_disabled=False,

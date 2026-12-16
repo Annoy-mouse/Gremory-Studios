@@ -12,6 +12,11 @@ The SDK's own optimizer is not used. Weights keep every outcome at its NATURAL p
     w * exp(lambda * min(x, 50 * cost)) on the non-max-win books (x = payout). lambda is near zero; the
     report prints it and the largest weight change it caused.
 
+  * Big-win frequency (Dec 16, for the 15,000x cap): the SDK's risk checks allow at most 5% of rounds at
+    5,000x or more and 1% at 10,000x or more. Where a mode's natural odds go over (Last Stand, the 1000x
+    max-win bonus, is the only one), those books are scaled down together to just under the limit (4.75% /
+    0.95%) before the tilt, and the two steps are repeated until both hold. The report prints the factor.
+
 Weights are integers summing to about 2^52.
 """
 
@@ -92,6 +97,30 @@ def tilt(probs, pays, cost, cap):
     return lam, r, w
 
 
+TAIL_LIMITS = ((10_000, 0.0095), (5_000, 0.0475))  # (win in base bets, highest share of rounds)
+
+
+def tail_shares(w, pays):
+    tot = sum(w)
+    return {lvl: sum(wi for wi, x in zip(w, pays) if x >= lvl * 100) / tot for lvl, _ in TAIL_LIMITS}
+
+
+def fit(probs, pays, cost, cap):
+    """Tilt to the target RTP, trimming the big-win tail where a risk limit would be broken."""
+    trim = {lvl: 1.0 for lvl, _ in TAIL_LIMITS}
+    for _ in range(40):
+        q = [p * math.prod(trim[lvl] for lvl, _ in TAIL_LIMITS if x >= lvl * 100) for p, x in zip(probs, pays)]
+        lam, r, w = tilt(q, pays, cost, cap)
+        sh = tail_shares(w, pays)
+        over = [(lvl, lim) for lvl, lim in TAIL_LIMITS if sh[lvl] > lim * 1.0005]
+        if not over:
+            return lam, r, w, trim
+        lvl, lim = over[0]
+        t = sh[lvl]
+        trim[lvl] *= lim * (1 - t) / (t * (1 - lim))
+    raise RuntimeError("could not meet the big-win limits")
+
+
 def main(config):
     out = {}
     base_cap_fraction = None
@@ -106,7 +135,7 @@ def main(config):
             base_cap_fraction = info["cap_fraction"]
         pays = [p for _, p, _ in books]
         natural_rtp = sum(q * x for q, x in zip(probs, pays)) / sum(probs) / 100 / cost
-        lam, final_rtp, w = tilt(probs, pays, cost, int(config.wincap * 100))
+        lam, final_rtp, w, trim = fit(probs, pays, cost, int(config.wincap * 100))
         tot = sum(w)
         ints = [max(1, round(wi / tot * SCALE)) for wi in w]
         changes = [wi / q for wi, q in zip(w, probs)]
@@ -120,6 +149,8 @@ def main(config):
             "final_rtp": final_rtp,
             "lambda": lam,
             "largest_weight_change": max(abs(c / norm - 1) for c in changes),
+            "tail_trim": {f"{lvl}x+": round(f, 4) for lvl, f in trim.items() if f != 1.0},
+            "natural_tail": {f"{lvl}x+": s for lvl, s in tail_shares(probs, pays).items()},
             **info,
         }
         print(f"{mode}: {len(books)} books  natural RTP {natural_rtp:.4%}  ->  {final_rtp:.4%}  (lambda {lam:.3e})")

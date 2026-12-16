@@ -6,8 +6,8 @@ import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee } from './fx.js';
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
-const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'breach'];
-const BUY_CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', breach: 'card_breach' };
+const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'maxwin', 'breach'];
+const BUY_CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_bloom', breach: 'card_breach' };
 
 export class UI {
   constructor(app) {
@@ -189,7 +189,7 @@ export class UI {
       const cost = A.costs[m];
       const price = A.bet * cost;
       const afford = A.balance + 1e-9 >= price;
-      return `<button class="buycard" data-mode="${m}" ${afford ? '' : 'disabled'}>
+      return `<button class="buycard m-${m}" data-mode="${m}" ${afford ? '' : 'disabled'}>
         <img src="${IMG(BUY_CARD[m])}" alt="">
         <div class="bn ink">${MODE_NAMES[m]}</div>
         <div class="bb">${MODE_BLURB[m]}</div>
@@ -203,7 +203,7 @@ export class UI {
   confirmBuy(mode) {
     const A = this.app;
     const price = money(A.bet * A.costs[mode]);
-    const d = this.open(`<img src="${IMG(BUY_CARD[mode])}" alt=""><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.confirm(MODE_NAMES[mode], price)}</p>
+    const d = this.open(`<img class="m-${mode}" src="${IMG(BUY_CARD[mode])}" alt=""><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.confirm(MODE_NAMES[mode], price)}</p>
       <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes}</button></div>`, 'confirm');
     d.querySelector('#cNo').onclick = () => { sfx.click(); this.openBuy(); };
     d.querySelector('#cYes').onclick = () => { sfx.click(); this.close(); A.play(mode); };
@@ -254,10 +254,10 @@ export class UI {
       const vals = p ? p.map((v, i) => `${i + 3} × ${money(v * bet)}`).join('<br>') : '';
       return `<div class="payitem"><img src="${IMG(`sym_${s}`)}" alt=""><div><div class="pn">${SYMBOL_NAMES[s]}</div><div class="pv">${vals}</div></div></div>`;
     };
-    const costRows = ['base', ...BUY_ORDER].map(m => `<tr><td>${MODE_NAMES[m]}</td><td>${A.costs[m]}x</td><td>${money(A.costs[m] * bet)}</td><td>${A.rtp}%</td><td>5,000x</td></tr>`).join('');
+    const costRows = ['base', ...BUY_ORDER].map(m => `<tr><td>${MODE_NAMES[m]}</td><td>${A.costs[m]}x</td><td>${money(A.costs[m] * bet)}</td><td>${A.rtp}%</td><td>15,000x</td></tr>`).join('');
     const betW = social ? 'play amount' : 'bet';
     const html = `<h2 class="ink">${T.rules} · ${T.paytable}</h2>
-<p><b>Stuck In: The Gas Station.</b> Day 1. You're stuck in a gas station. The bees have turned. Survive the week.</p>
+<p><b>Zombee (Stuck In: The Gas Station).</b> Day 1. You're stuck in a gas station. The bees have turned. Survive the week.</p>
 <p>5 reels, 4 rows, 20 fixed lines. Wins ${P} left to right on adjacent reels, starting from the leftmost reel. Only the highest win on each line is counted; wins on different lines are added together. Values below are at the current ${betW} of ${money(bet)}.</p>
 <h3>${T.paytable}</h3>
 <div class="paygrid">${['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S'].map(item).join('')}</div>
@@ -281,8 +281,8 @@ export class UI {
 <h3>Bonus tiers</h3>
 <table><tr><th>Broadcasts</th><th>Tier</th><th>Bonus</th></tr>
 <tr><td>3</td><td>Basic</td><td>Survive the Week</td></tr>
-<tr><td>4</td><td>Super</td><td>Beekeeper Bonus: Survive the Week with 1 Shield from the start</td></tr>
-<tr><td>5</td><td>Epic</td><td>Bloom Season: a Blighted Bloom on every free spin, with bigger Bloom values</td></tr>
+<tr><td>4</td><td>Super</td><td>Beekeeper Bonus: Survive the Week with 1 Shield from the start and a Blighted Bloom on about half the free spins</td></tr>
+<tr><td>5</td><td>Epic</td><td>Bloom Season: 1 Shield from the start and a Blighted Bloom on every free spin, with bigger Bloom values</td></tr>
 <tr><td>6</td><td>Hidden</td><td>Hive Queen: 2 Shields from the start and a Blighted Bloom on every free spin, with the biggest Bloom values</td></tr></table>
 <p>Every tier is still 7 Days with the same Day multipliers, Swarm meter, Knock at the Door and Rescue Helicopter.</p>
 <table><tr><th>Day</th>${DAY_MULTS.map((m, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>Multiplier</th>${DAY_MULTS.map(m => `<td>x${m}</td>`).join('')}</tr></table>
@@ -296,10 +296,10 @@ export class UI {
 <li>Survive the Week cannot be retriggered. Nothing carries over between rounds.</li>
 </ul>
 <h3>${T.buyTitle}</h3>
-<p>Every bonus mode is a single round that plays out completely. A confirmation showing its ${social ? 'amount' : 'cost'} appears first. Get Bonus and Day 4 Start show 3 Emergency Broadcasts, Beekeeper Bonus shows 4 and Bloom Season shows 5; their Scatter win counts as normal. Hive Queen can only be reached with 6 Broadcasts on a spin.</p>
+<p>Every bonus mode is a single round that plays out completely. A confirmation showing its ${social ? 'amount' : 'cost'} appears first. Get Bonus and Day 4 Start show 3 Emergency Broadcasts, Beekeeper Bonus shows 4 and Bloom Season shows 5 and Last Stand shows 6; their Scatter win counts as normal. Last Stand is the max-win bonus: 3 Shields from the start and a Blighted Bloom on every free spin from its own table (x2 to x100). Hive Queen can only be reached with 6 Broadcasts on a spin.</p>
 <table><tr><th>Mode</th><th>${social ? 'Play amount' : 'Cost'}</th><th>At ${money(bet)}</th><th>RTP</th><th>Max win</th></tr>${costRows}</table>
 <p>${BUY_ORDER.map(m => `<b>${MODE_NAMES[m]}:</b> ${MODE_BLURB[m]}`).join('<br>')}</p>
-<p>The maximum win is 5,000x the ${betW} in every mode. A round that reaches it ends at once.</p>
+<p>The maximum win is 15,000x the ${betW} in every mode. A round that reaches it ends at once.</p>
 <h3>How to play</h3>
 <table>
 <tr><td>SPIN or the space bar</td><td>Plays one round at the current ${betW}. Press again while the reels spin to stop them faster.</td></tr>

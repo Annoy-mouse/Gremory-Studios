@@ -2,10 +2,10 @@
 // Source of truth: soul/games/stuck-in-gas-station.json (inherits lines → base)
 // To change it, edit the game file and run: node soul/cli.mjs build stuck-in-gas-station
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: b0be52a12294207f9cfeb9d8d184954eee42abdcdbd6c80648f04358335f5673
+// soul-body-sha256: e98f62f24e9302a81efeb8c5299e647024da6cba1e3cfd74d91871e25c5b52c9
 export default {
 	providerName: 'gremory_studios',
-	gameName: 'Stuck In: The Gas Station',
+	gameName: 'Zombee',
 	gameID: 'stuck_in_gas',
 	rtp: 0.963,
 	numReels: 5,
@@ -16,7 +16,7 @@ export default {
 			feature: true,
 			buyBonus: false,
 			rtp: 0.963,
-			max_win: 5000,
+			max_win: 15000,
 			description: 'Base game',
 		},
 		bonus: {
@@ -24,40 +24,48 @@ export default {
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
-			max_win: 5000,
+			max_win: 15000,
 			description: 'Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1',
 		},
 		day4: {
-			cost: 109,
+			cost: 125,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
-			max_win: 5000,
-			description: 'Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first',
+			max_win: 15000,
+			description: 'Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first, a Bloom on about a third of the bonus spins',
 		},
 		shield: {
-			cost: 208,
+			cost: 250,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
-			max_win: 5000,
-			description: 'Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun',
+			max_win: 15000,
+			description: 'Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun and a Bloom on about half the bonus spins',
 		},
 		bloom: {
-			cost: 255,
+			cost: 500,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
-			max_win: 5000,
-			description: 'Bloom Season: the Epic bonus (5 Scatters), a Blighted Bloom on every bonus spin, richer Bloom values',
+			max_win: 15000,
+			description: 'Bloom Season: the Epic bonus (5 Scatters), 1 Shield and a Blighted Bloom on every bonus spin, richer Bloom values',
+		},
+		maxwin: {
+			cost: 1000,
+			feature: false,
+			buyBonus: true,
+			rtp: 0.963,
+			max_win: 15000,
+			description: 'Last Stand: the max-win bonus (6 Scatters shown), 3 Shields and a Blighted Bloom on every bonus spin from its own table, weighted toward the 15,000x cap',
 		},
 		breach: {
-			cost: 12,
+			cost: 20,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
-			max_win: 5000,
-			description: 'Swarm Spin: one spin with a guaranteed 4-7 Wild Swarm Breach',
+			max_win: 15000,
+			description: 'Swarm Spin: one spin with a guaranteed 5-8 Wild Swarm Breach',
 		},
 	},
 	paylines: {

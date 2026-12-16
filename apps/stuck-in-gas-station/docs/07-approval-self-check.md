@@ -8,13 +8,13 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| RTP 96.0–96.7% in every mode | ✅ | 96.30% in all six modes (`library/report.md`) |
-| Max win ≤ 1,000,000x; realistically obtainable (more often than 1 in 10M) | ✅ | 5,000x; rarest is Swarm Spin at 1 in 276,591 |
-| Mode cost 1x–50,000x (advisory ≤ 5,000x) | ✅ | 1x to 255x |
-| ≤ 20 modes; names ≤ 32 chars, letters/digits/-/_, unique | ✅ | 6: base, bonus, day4, shield, bloom, breach |
-| Base std dev ≥ 0.6 (advisory ≤ 60) | ✅ | 20.21 |
+| RTP 96.0–96.7% in every mode | ✅ | 96.30% in all seven modes (`library/report.md`) |
+| Max win ≤ 1,000,000x; realistically obtainable (more often than 1 in 10M) | ✅ | 15,000x; rarest is the base game at 1 in 1,302,676 |
+| Mode cost 1x–50,000x (advisory ≤ 5,000x) | ✅ | 1x to 1000x. The 1000x mode lowers the SDK's max base bet to $500 |
+| ≤ 20 modes; names ≤ 32 chars, letters/digits/-/_, unique | ✅ | 7: base, bonus, day4, shield, bloom, maxwin, breach |
+| Base std dev ≥ 0.6 (advisory ≤ 60) | ✅ | 31.09 |
 | Hit rate no rarer than 1 in 50 | ✅ | base 1 in 2.76; buys 100% |
-| 100k–1M simulations per mode | ✅ | 1M base, 200k Swarm Spin, 100k each other buy |
+| 100k–1M simulations per mode | ✅ | 1M base, 200k Swarm Spin, 300k each other mode |
 | Lookup payouts integer hundredths, ≤ 2 decimals | ✅ | 0.1x steps (stricter, for the SDK verifier) |
 | Risk metrics (CVaR, tail probability, ETL) | ✅ | SDK: 6 of 6 risk checks pass (`03-math-report.md` §3.7) |
 | Every round self-contained; no jackpots, gamble, continuation or early cash-out | ✅ | One book = one round; Day 4 Knock is a pre-drawn reveal (below) |
@@ -39,21 +39,21 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 | Original concept; no real brands, people, songs, films or games | ✅ concept; ⬜ art to check on delivery |
 | No Stake/Engine branding | ✅ |
 | Nothing appealing to minors; adult characters only | 🟡 rules in `READMEART.md` |
-| Unique name, not confusingly similar; no restricted title terms [213]; no &, apostrophes, accents | ✅ "Stuck In: The Gas Station" (see risk 2) |
+| Unique name, not confusingly similar; no restricted title terms [213]; no &, apostrophes, accents | ⚠️ "Zombee", subtitle "Stuck In: The Gas Station" (see risk 2) |
 | Tiles 3:4 and 16:9, bright, no text | ⬜ brief written |
 
 ## 7.2 Rule risks
 
 1. **Day 4 "Knock at the Door" could read as a gamble.** Resolved by design: there is no player input. The outcome (shut 50 / survivor 35 / zombee 15) is drawn in the math, stored in the book as a `knock` event, and the front end only plays the reveal. No Open/Stay buttons, no "risk" wording; replay shows the same outcome. A real Open/Stay choice would need two outcomes per book and a player decision after the bet, which is exactly the gamble/continuation the rules forbid, so the brief's choice was turned into a reveal.
-2. **Title.** "Day One: Outbreak" was dropped: *Day Zero Outbreak* (Donut Gaming) is already on Stake and the names are confusingly similar. "Graveyard Shift" is also taken. "Stuck In: The Gas Station" found no match on Stake or in a general search, but the colon is a punctuation edge case; a fallback without it is "Stuck In The Gas Station". Names can't change after release.
+2. **Title.** Renamed **Zombee** on 16 Dec 2026. Check before submitting: Yggdrasil and Bulletproof Games have a slot called *Attack of the Zombees WildEnergy*, also about zombie bees. "Zombee" alone could be read as confusingly similar if that game is on Stake; keeping the subtitle in the listing helps. Earlier: "Day One: Outbreak" was dropped: *Day Zero Outbreak* (Donut Gaming) is already on Stake and the names are confusingly similar. "Graveyard Shift" is also taken. "Stuck In: The Gas Station" found no match on Stake or in a general search, but the colon is a punctuation edge case; a fallback without it is "Stuck In The Gas Station". Names can't change after release.
 3. **Bees and minors.** Bee themes skew cute easily. The art rules require grotesque-comic zombees; review every piece of art against [child appeal] before submission.
 4. **Night palette vs bright tile.** The game is dark by design; the tile uses the dawn scene to meet the brightness guideline.
-5. **Weighting disclosure.** RTP is set with an exponential tilt, largest single-book weight change 16–17% in Get Bonus and Swarm Spin. Within normal optimiser behaviour, but disclosed in §3.6; tuning the free-spin strips would reduce it.
-6. **Mode spread.** Base and buys are all 96.30%. soul's validator has an older 0.5% spread rule (`E_BETMODE_RTP_SPREAD`) citing an FAQ answer that is no longer in the docs; the current FAQ says modes need only sit in the band. No conflict here, but soul's rule text should be updated (separate change, affects every game).
-7. **Day 4 Start pricing.** It costs only 20% more than Get Bonus while skipping three days. Its return is the same 96.30%, so it isn't a better deal, but players may perceive one; the rules screen states the shorter run (max 12 spins).
+5. **Weighting disclosure.** RTP is set with an exponential tilt; the largest single-book weight change is about 17–20% in Beekeeper, Bloom Season and Swarm Spin. Last Stand also has its 10,000x+ books trimmed (factor 0.569, natural 1.58% → 0.95%) to pass the SDK's 1% limit; its largest change is 43%. Disclosed in §3.6; trimming the bonus contents further would reduce both.
+6. **Mode spread.** Base and all bonus modes are 96.30%. soul's validator has an older 0.5% spread rule (`E_BETMODE_RTP_SPREAD`) citing an FAQ answer that is no longer in the docs; the current FAQ says modes need only sit in the band. No conflict here, but soul's rule text should be updated (separate change, affects every game).
+7. **Day 4 Start pricing.** It costs only 25% more than Get Bonus while skipping three days. Its return is the same 96.30%, so it isn't a better deal, but players may perceive one; the rules screen states the shorter run (max 12 spins).
 8. **Social labels in shared UI.** `components-ui-pixi` shows "PLAY BONUS"/"PAYTABLE" in social mode; "PAYTABLE" is not allowed. Override in this game (as planned), or fix the package, which changes every game.
 9. **Publish file size.** Base books are 399 MB compressed (1.1 GB total). Upload is fine, but if Engine caps file size, base can drop to 500k books with little change in the stats.
-10. **Max win frequency in buys.** Bloom Season reaches 5,000x 1 in 163 buys. That is allowed, but it is the tail figure reviewers look at; P(≥5,000x) is 0.6% against the 1% advisory.
+10. **Max win frequency in bonus modes.** Last Stand reaches 15,000x 1 in 201 rounds and Bloom Season 1 in 356. Last Stand sits at the limit by design: 0.95% of its rounds reach 10,000x against the SDK's 1% ceiling, and 3.5% reach 5,000x against 5%. That is the tail figure reviewers will look at first.
 
 ## 7.3 Before submission
 

@@ -5,7 +5,7 @@ import { centerOf, splat, burst, shake, flyText, popText, banner, flash, beeFlig
 import { T, money, MODE_NAMES } from './text.js';
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
-const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', breach: 'card_breach', base: 'card_bonus' };
+const CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_bloom', breach: 'card_breach', base: 'card_bonus' };
 // Scatter tiers (from the math's bonusTier event): which bonus a trigger opens, and how its banner reads.
 const TIER_LADDER = [
   { n: 3, tier: 'basic', name: 'BASIC' }, { n: 4, tier: 'super', name: 'SUPER' },
@@ -13,14 +13,15 @@ const TIER_LADDER = [
 ];
 const BONUS_BANNER = {
   week: { title: 'SURVIVE THE WEEK', img: 'card_bonus', sub: 'up to 7 Days' },
-  day4: { title: 'SURVIVE THE WEEK', img: 'card_day4', sub: 'from Day 4' },
-  shield: { title: 'BEEKEEPER BONUS', img: 'card_shield', sub: '1 Shield from the start' },
-  bloom: { title: 'BLOOM SEASON', img: 'card_bloom', sub: 'a Bloom on every spin' },
+  day4: { title: 'SURVIVE THE WEEK', img: 'card_day4', sub: 'from Day 4 · extra Blooms' },
+  shield: { title: 'BEEKEEPER BONUS', img: 'card_shield', sub: '1 Shield · a Bloom on half the spins' },
+  bloom: { title: 'BLOOM SEASON', img: 'card_bloom', sub: '1 Shield · a Bloom on every spin' },
   queen: { title: 'HIVE QUEEN', img: 'card_bloom', sub: '2 Shields · the richest Blooms on every spin', cls: 'queen' },
+  laststand: { title: 'LAST STAND', img: 'card_bloom', sub: '3 Shields · the max-win Blooms on every spin', cls: 'laststand' },
 };
 
 export function tierOf(x) {
-  if (x >= 5000) return { level: 10, name: 'MAX WIN' };
+  if (x >= 15000) return { level: 10, name: 'MAX WIN' };
   if (x >= 100) return { level: 9, name: 'APOCALYPSE WIN' };
   if (x >= 50) return { level: 8, name: 'MONSTER WIN' };
   if (x >= 30) return { level: 7, name: 'HUGE WIN' };
@@ -352,7 +353,7 @@ export class Round {
     await wait(300);
   }
 
-  async on_shieldGained() { this.shields++; this.ui.setShields(this.shields, true); sfx.shield(); await wait(500); }
+  async on_shieldGained(e) { this.shields = Number.isFinite(e?.shields) ? e.shields : this.shields + 1; this.ui.setShields(this.shields, true); sfx.shield(); await wait(500); }
 
   async on_shieldUsed(e) {
     sfx.shield();

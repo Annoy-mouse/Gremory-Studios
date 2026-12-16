@@ -3,18 +3,20 @@
 	"$comment": "Zombee outbreak at a gas station. Values from the math: apps/stuck-in-gas-station/math/stuck_in_gas/game_config.py. Working title was \"Day One: Outbreak\" (too close to Donut Gaming's \"Day Zero Outbreak\" on Stake). No app yet: don't --install until apps/stuck-in-gas-station exists on game/stuck-in-gas-station.",
 	"extends": "lines",
 	"app": "stuck-in-gas-station",
-	"gameName": "Stuck In: The Gas Station",
+	"gameName": "Zombee",
 	"gameID": "stuck_in_gas",
 	"rtp": 0.963,
+	"wincap": 15000,
 	"socialSafe": true,
 	"numRows": 4,
 	"betModes": {
 		"base": { "description": "Base game" },
 		"bonus": { "cost": 100, "feature": false, "buyBonus": true, "description": "Get Bonus: the Basic bonus (3 Scatters), Survive the Week from Day 1" },
-		"day4": { "cost": 109, "feature": false, "buyBonus": true, "description": "Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first" },
-		"shield": { "cost": 208, "feature": false, "buyBonus": true, "description": "Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun" },
-		"bloom": { "cost": 255, "feature": false, "buyBonus": true, "description": "Bloom Season: the Epic bonus (5 Scatters), a Blighted Bloom on every bonus spin, richer Bloom values" },
-		"breach": { "cost": 12, "feature": false, "buyBonus": true, "description": "Swarm Spin: one spin with a guaranteed 4-7 Wild Swarm Breach" }
+		"day4": { "cost": 125, "feature": false, "buyBonus": true, "description": "Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first, a Bloom on about a third of the bonus spins" },
+		"shield": { "cost": 250, "feature": false, "buyBonus": true, "description": "Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun and a Bloom on about half the bonus spins" },
+		"bloom": { "cost": 500, "feature": false, "buyBonus": true, "description": "Bloom Season: the Epic bonus (5 Scatters), 1 Shield and a Blighted Bloom on every bonus spin, richer Bloom values" },
+		"maxwin": { "cost": 1000, "feature": false, "buyBonus": true, "description": "Last Stand: the max-win bonus (6 Scatters shown), 3 Shields and a Blighted Bloom on every bonus spin from its own table, weighted toward the 15,000x cap" },
+		"breach": { "cost": 20, "feature": false, "buyBonus": true, "description": "Swarm Spin: one spin with a guaranteed 5-8 Wild Swarm Breach" }
 	},
 	"paylines": {
 		"$comment": "Lines 1-3 are inherited from lines. 4-20 are this game's (4 rows).",

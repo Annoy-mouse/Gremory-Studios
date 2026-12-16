@@ -1,4 +1,6 @@
-# 1. Concept: Stuck In: The Gas Station
+# 1. Concept: Zombee (Stuck In: The Gas Station)
+
+**Name (16 Dec 2026): Zombee**, with *Stuck In: The Gas Station* as the subtitle under it.
 
 **Working title was "Day One: Outbreak". It has to change.** Donut Gaming's *Day Zero Outbreak* is already a zombie slot on Stake, and Engine's FAQ rejects names "confusingly similar to an existing Stake game". The series is now **Stuck In**, after the line every episode opens with. This first episode is **Stuck In: The Gas Station**. "Day 1." stays as the narration hook. The title has no restricted terms (Megaways, XWays, Enhanced, Boosted, RTP, "Gates of…", "…Bonanza", Olympus, Rush, Kraken, Waylanders) and no `&`, apostrophe or accent. Search Stake again just before submitting: titles can be renamed freely until release, never after.
 
@@ -91,7 +93,7 @@ The tier comes from the win as a multiple of the bet: Engine says "final win amo
 | Huge | 50x to 250x | "HUGE." The camera shakes and a halftone burst fills the screen; the swarm scatters off the glass |
 | Legendary | 250x to 1,000x | "LEGENDARY." A full comic page, three panels of the survivors celebrating |
 | Survivor | 1,000x and up | "YOU SURVIVED." The dawn scene floods in and the helicopter flies over the station |
-| Max Win | 5,000x | The round ends at once (the max win caps the round) with a special "MAX WIN" splash page and its own stinger |
+| Max Win | 15,000x | The round ends at once (the max win caps the round) with a special "MAX WIN" splash page and its own stinger |
 
 Fast play shortens the celebrations but never skips the final win amount, the winning symbols or the multiplier values (front-end rules on fastplay).
 
@@ -102,10 +104,11 @@ Each buy is its own way into the story, with a feature the natural bonus doesn't
 | Buy | Cost | Story hook | Special feature | Feel |
 |---|---|---|---|---|
 | **Get Bonus** | 100x | "The radio crackles. Day 1." | Survive the Week from Day 1 | The reference bonus |
-| **Day 4 Start** | 109x | "You've already lasted three days. Someone's at the door." | Starts at Day 4 on the x4 multiplier with the Knock at the Door, up to 12 spins on the denser swarm strips | Shorter and sharper: 20.6% reach the Rescue |
-| **Beekeeper Bonus** | 208x | "A beekeeper in a patched suit takes the night watch." | Starts with a Shield already held: the first Overrun is absorbed | Low variance, goes deep: 39.6% reach the Rescue (3x Get Bonus). Also the Super tier from 4 Scatters |
-| **Bloom Season** | 255x | "The blight is in full bloom." | A Blighted Bloom lands on every free spin, from a richer table (up to x100 more often) | Highest ceiling: max win 1 in 137, Rescue averages 750x. Also the Epic tier from 5 Scatters |
-| **Swarm Spin** | 12x | "They're at the glass." | One base spin with a guaranteed Swarm Breach of 4–7 multiplier Wilds; Scatters can still start the bonus | Cheap, quick hit: pays back its cost 21.6% of the time |
+| **Day 4 Start** | 125x | "You've already lasted three days. Someone's at the door." | Starts at Day 4 on the x4 multiplier with the Knock at the Door, up to 12 spins on the denser swarm strips, with a Bloom planted on about a third of the spins | Shorter and sharper: 20.6% reach the Rescue |
+| **Beekeeper Bonus** | 250x | "A beekeeper in a patched suit takes the night watch." | Starts with a Shield already held (the first Overrun is absorbed) and a Bloom on about half the spins | Goes deep: 39.7% reach the Rescue (3x Get Bonus). Also the Super tier from 4 Scatters |
+| **Bloom Season** | 500x | "The blight is in full bloom." | 1 Shield, and a Blighted Bloom lands on every free spin from a richer table (up to x100 more often) | Max win 1 in 356, Rescue averages 812x. Also the Epic tier from 5 Scatters |
+| **Last Stand** | 1000x | "Board the windows. This is the last night." | The max-win bonus: 3 Shields and a Bloom on every free spin from its own table, the richest in the game | Built for the top prize: 15,000x lands 1 in 201 rounds; 88% reach the Rescue. Placeholder card (the Bloom Season card in red) until its own art is drawn |
+| **Swarm Spin** | 20x | "They're at the glass." | One base spin with a guaranteed Swarm Breach of 5–8 multiplier Wilds; Scatters can still start the bonus | Cheap, quick hit: pays back its cost 23.6% of the time |
 
 Front-end treatment: each buy has its own card in the buy menu (art: wax-sealed radio, a door with light under it, the beekeeper's hood, a sunflower field, a cracked window) and its own intro sting before the round. The beekeeper is a clearly adult character (weathered face, patched veil), drawn in the same comic style as the survivor.
 
@@ -118,6 +121,6 @@ When the third Swarm symbol lands in one Day (and no Shield is left):
 3. Fractures spider across the glass layer, it bows inward, and it **shatters into comic shards**.
 4. The swarm pours in as a dense cloud that fills the frame left to right until the screen is solid black. Two big glowing zombee eyes blink in the darkness, a beat of comedy.
 5. A caption box slides in: **"OVERRUN."** with the narration "Day 5. They got in." in typewriter text.
-6. The screen settles onto the bonus summary: days survived, total bonus win, "Stuck In: The Gas Station · Episode 1".
+6. The screen settles onto the bonus summary: days survived, total bonus win, "Zombee · Stuck In: The Gas Station".
 
 The wins of the spin that caused the Overrun are still paid, and the summary shows them. The animation never implies the player lost money they had already won. No gore, no characters harmed: the swarm takes the screen, not a person.

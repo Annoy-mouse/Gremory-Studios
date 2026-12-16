@@ -19,7 +19,7 @@ The Gas Station already isn't the first anything: it's Gremory's own engine. Lat
 
 | # | Title | Threat | Grid / pays | Signature mechanic | Day 4 event | Finale |
 |---|---|---|---|---|---|---|
-| 1 | **Stuck In: The Gas Station** | Zombees | 5x4, 20 lines | Expanding Beeswax Wilds, Blighted Bloom multipliers, Swarm Breach | Knock at the Door | Rescue helicopter (x2) |
+| 1 | **Zombee** (Stuck In: The Gas Station) | Zombees | 5x4, 20 lines | Expanding Beeswax Wilds, Blighted Bloom multipliers, Swarm Breach | Knock at the Door | Rescue helicopter (x2) |
 | 2 | **Stuck In: The Airport Hotel** | Sleepwalkers (guests who won't wake up) | 6x5 ways | Floors: the board grows a row each day survived (5 → 8 rows) | Room service cart left in the hall | Shuttle bus to the runway |
 | 3 | **Stuck In: The Shopping Mall** | Mannequins that move when you're not looking | 7x7 cluster, cascading | "Freeze" cells: a mannequin that lands is locked until a cluster explodes next to it | The PA system turns on | Escape through the parking garage |
 | 4 | **Stuck In: The Supermarket** | Fog rolling through the aisles | 5x5 lines with stacked aisles | Shelf collect: grocery symbols fill a shopping list; a full list awards a "Supply Run" respin | The freezer door opens | Truck through the loading dock |

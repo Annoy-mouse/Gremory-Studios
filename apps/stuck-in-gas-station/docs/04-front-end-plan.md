@@ -11,7 +11,7 @@ The playable front end that exists today is **not** the SvelteKit app planned be
 | Art | 38 keyed-out pieces from the Nano Banana art as `web/assets/img/*.webp` (masters in `art/png/`, script `art/tools/key_art.py`): 12 symbols incl. Bloom, two backgrounds, mode cards, door, truck, bee in 3 wing frames |
 | Layout | Fixed logical stage, landscape 1920×1080 and portrait 1080×1920, scaled to fit; switches to portrait when the window is taller than wide |
 | Modes | **RGS** (`sessionID` + `rgs_url`: authenticate, play, end-round only when the round pays, balance), **replay** (`replay=true&game=&version=&mode=&event=`, PLAY / PLAY AGAIN, bet and real cost header), **demo** (no session: weighted sample of real books from `web/demo/<mode>.json.gz`, 10,000.00 demo balance) |
-| Animation | Reel spin with stagger, anticipation and slam stop; Wild seal as a honey column with wax drip; Wax Spill blob between reels; Sticky Wax pulse and tag; Swarm Breach glass cracks; Bloom burst; line walk-through; Day banners; Knock at the Door scene; Swarm meter, Shields, Overrun, Rescue helicopter; big-win tiers (BIG ≥15x, HUGE ≥30x, MONSTER ≥50x, APOCALYPSE ≥100x, MAX WIN 5,000x); flapping bee |
+| Animation | Reel spin with stagger, anticipation and slam stop; Wild seal as a honey column with wax drip; Wax Spill blob between reels; Sticky Wax pulse and tag; Swarm Breach glass cracks; Bloom burst; line walk-through; Day banners; Knock at the Door scene; Swarm meter, Shields, Overrun, Rescue helicopter; big-win tiers (BIG ≥15x, HUGE ≥30x, MONSTER ≥50x, APOCALYPSE ≥100x, MAX WIN 15,000x); flapping bee |
 | UI | Bet ±, balance, win, spin (space bar), autoplay (10–500, stop on bonus / win over x), turbo, sound, rules with paytable at the current bet, a collapsed BONUS button in the bottom bar that opens the bonus menu, with a confirm step for every mode over 1x (no "buy" wording anywhere, normal or social mode), insufficient-funds check, error messages |
 | Social mode | `social=true` swaps every restricted word (`web/js/text.js`); GC/SC currency shown with no "$" |
 
@@ -105,7 +105,7 @@ Portrait (mobile)                      Landscape / desktop
 | Space bar spins [228] | A `keydown` listener on `window`: Space does exactly what SPIN does when spinning is allowed, nothing in menus or mid-animation, with `preventDefault()` |
 | Sound toggle [107] | `ButtonSoundSwitch` mutes music, ambience and effects everywhere; every sound goes through `utils-sound` (nothing plays directly) |
 | Autoplay confirmation [104] | The autoplay button opens a panel (number of spins, stop on bonus, stop on single win above X); spins start only from "Start" in that panel |
-| Modes over 2x need confirmation [31] | The buy menu shows each mode's card; pressing one opens `ConfirmCost`: "Get Bonus: 100.00 for this round. Confirm / Cancel" with the real cost (bet × cost). That covers Get Bonus 100x, Day 4 Start 109x, Beekeeper Bonus 208x, Bloom Season 255x and Swarm Spin 12x. Base (1x) needs none |
+| Modes over 2x need confirmation [31] | The buy menu shows each mode's card; pressing one opens `ConfirmCost`: "Get Bonus: 100.00 for this round. Confirm / Cancel" with the real cost (bet × cost). That covers Get Bonus 100x, Day 4 Start 125x, Beekeeper Bonus 250x, Bloom Season 500x, Last Stand 1000x and Swarm Spin 20x. Base (1x) needs none |
 | Turbo | Shortens animations; never hides the win amount, winning symbols or multiplier values |
 | Bad `rgs_url` [274] | Clear "Can't connect" message, no endless spinner, no fallback host; add `https://` if the param has no scheme [181] |
 | Currency [219][273] | One formatter for USD $10.00, EUR €10.00, CAD CA$10.00, MXN MX$10.00, JPY ¥10 (0 decimals), USDT 10.00 USDT, BTC 10.000000 BTC, XSC 10.00 SC, XGC 10.00 GC. Never `Intl` currency style on a code that isn't three letters; extra decimals for sub-cent wins |
@@ -125,7 +125,7 @@ With `replay=true` the game skips authenticate and calls `GET https://{rgs_url}/
 1. Shows the loader, then a **PLAY** button [171].
 2. Plays the round from the returned `state` exactly as recorded, including the Day 4 Knock. That scene comes from the book, so replay matches the original by construction. There are no player choices to lose.
 3. Hides balance, bet controls, autoplay and the buy menu (`UIReplay`), and makes no wallet calls. There is no way into real play.
-4. Shows the bet from `amount` (or a default if missing) and, for any mode above 1x, the multiplier and real cost: "DAY 4 START: 1.00 · REAL COST: 109.00" [172][174].
+4. Shows the bet from `amount` (or a default if missing) and, for any mode above 1x, the multiplier and real cost: "DAY 4 START: 1.00 · REAL COST: 125.00" [172][174].
 5. Ends on the final result with **PLAY AGAIN** [173]. A fetch error shows "This replay can't be loaded."
 6. Works at popout S 400×225 [243] and with `social=true` (no restricted words) [188].
 
