@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-	import { BaseSprite, Container, Graphics, Text } from 'pixi-svelte';
+	import { BaseSprite, Container, Graphics, Sprite, Text } from 'pixi-svelte';
 	import { softGlow } from '../game/softGlow';
 	import { MainContainer } from 'components-layout';
 	import { stateBet } from 'state-shared';
@@ -28,6 +28,20 @@
 		heaven: { fill: 0xfff1c4, stroke: 0x6a4a10, glow: 0xffd56a },
 		hell: { fill: 0xffc2a0, stroke: 0x4a0d06, glow: 0xff5a1e },
 		both: { fill: 0xf3e2ff, stroke: 0x3a1a5a, glow: 0xc58cff },
+	};
+
+	// Jessica's painted titles (art/fx/build_moment_fx.py, 1536x576 each, the lettering centred); a title
+	// without one falls back to the game font
+	const TITLE_ART: Record<string, string> = {
+		'SOUL FALL': 'moment.titleSoulFall',
+		MERCY: 'moment.titleMercy',
+		CLAIM: 'moment.titleClaim',
+		'THE RIFT': 'moment.titleRift',
+		'MAX OR NOTHING': 'moment.titleMaxOrNothing',
+		HEAVEN: 'moment.titleHeaven',
+		HELL: 'moment.titleHell',
+		BLESSING: 'moment.titleBlessing',
+		BURNING: 'moment.titleBurning',
 	};
 
 	let shown = $state<(EmitterEventMomentBanner & { start: number; ms: number }) | null>(null);
@@ -66,9 +80,11 @@
 			<!-- a soft dark band that fades out at its ends, so the title reads over a busy board without a
 			     hard box (animation audit, Dec 16 2026), a glow of the side's colour behind the title, and
 			     gold rules above and below that draw outward from the centre as it appears -->
-			{@const w = size * Math.max(5.2, shown.title.length * 0.78, (shown.line?.length ?? 0) * 0.3 + 0.9)}
-			{@const h = size * (shown.line ? 2.05 : 1.45)}
-			{@const midY = shown.line ? size * 0.25 : 0}
+			{@const art = TITLE_ART[shown.title]}
+			{@const w = size * Math.max(art ? 6.2 : 5.2, art ? 0 : shown.title.length * 0.78, (shown.line?.length ?? 0) * 0.3 + 0.9)}
+			{@const h = size * (art ? (shown.line ? 2.7 : 2.2) : shown.line ? 2.05 : 1.45)}
+			{@const midY = shown.line ? size * (art ? 0.35 : 0.25) : 0}
+			{@const lineY = size * (art ? 1.18 : 0.85)}
 			<BaseSprite texture={softGlow()} anchor={0.5} y={midY} width={w * 1.7} height={h * 2} tint={0x000000} alpha={0.9} />
 			<BaseSprite
 				texture={softGlow()}
@@ -97,23 +113,28 @@
 					}
 				}}
 			/>
-			<Text
-				anchor={0.5}
-				text={shown.title}
-				style={{
-					fontFamily: TITLE_FONT,
-					fontWeight: '700',
-					fontSize: size,
-					fill: c.fill,
-					stroke: { color: c.stroke, width: Math.max(3, size * 0.09) },
-					dropShadow: { color: c.glow, blur: size * 0.35, distance: 0, alpha: 0.9 },
-					letterSpacing: size * 0.04,
-				}}
-			/>
+			{#if art}
+				<!-- the painted title stands a little taller than the font did, its wings past the rules -->
+				<Sprite key={art} anchor={0.5} y={-size * 0.08} width={size * 5.6} height={size * 2.1} />
+			{:else}
+				<Text
+					anchor={0.5}
+					text={shown.title}
+					style={{
+						fontFamily: TITLE_FONT,
+						fontWeight: '700',
+						fontSize: size,
+						fill: c.fill,
+						stroke: { color: c.stroke, width: Math.max(3, size * 0.09) },
+						dropShadow: { color: c.glow, blur: size * 0.35, distance: 0, alpha: 0.9 },
+						letterSpacing: size * 0.04,
+					}}
+				/>
+			{/if}
 			{#if shown.line}
 				<Text
 					anchor={0.5}
-					y={size * 0.85}
+					y={lineY}
 					text={shown.line}
 					style={{
 						fontFamily: TEXT_FONT,

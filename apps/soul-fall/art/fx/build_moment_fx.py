@@ -8,6 +8,7 @@ edges of glows and mist keep their own colour (white mist stays white, not green
 Writes src/assets/momentfx/<name>.webp and src/assets/buycards/<card>.webp (card_<card> sources).
 """
 import os
+import sys
 
 import numpy as np
 from PIL import Image
@@ -26,18 +27,22 @@ OUT = {
     "ring_hell": ((768, 768), "fx"),
     "title_blessing": ((1536, 576), "fx"),
     "title_burning": ((1536, 576), "fx"),
-    "card_enhancer": ((838, 1306), "card"),  # twice the other buy cards (419x653), same shape
-    # rev 7b: the three moment spins' cards (2026-12-15)
-    "card_soul_fall_spin": ((838, 1306), "card"),
-    "card_rift_spin": ((838, 1306), "card"),
-    "card_scales_spin": ((838, 1306), "card"),
+    # the five moment and Enhancer cards are built by art/buy_cards/make_moment_cards.py now (winged frame)
+    # the moment banners' titles (MomentBanner.svelte), Dec 16 2026: trimmed to the lettering
+    "title_soul_fall": ((1536, 576), "title"),
+    "title_mercy": ((1536, 576), "title"),
+    "title_claim": ((1536, 576), "title"),
+    "title_the_rift": ((1536, 576), "title"),
+    "title_max_or_nothing": ((1536, 576), "title"),
+    "title_heaven": ((1536, 576), "title"),
+    "title_hell": ((1536, 576), "title"),
     # the background's weather events (BackgroundDrift.svelte)
     "sunbeam": ((384, 1536), "fx"),
     "lava_flare": ((1536, 768), "fx"),
 }
 
 
-FIERY = {"ring_hell", "title_burning", "rift", "lava_flare"}
+FIERY = {"ring_hell", "title_burning", "rift", "lava_flare", "title_claim", "title_hell"}
 
 
 def key_colour(a):
@@ -83,13 +88,18 @@ def fit(im, size):
 
 def main():
     os.makedirs(FX, exist_ok=True)
+    only = set(sys.argv[1:])                                      # optional: just these names
     for name, (size, where) in OUT.items():
+        if only and name not in only:
+            continue
         im = unmix(Image.open(os.path.join(SRC, name + ".jpg")), fiery=name in FIERY)
         if where == "card":                                       # trim to the card itself
             im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
             path = os.path.join(APP, "src", "assets", "buycards", name[len("card_"):] + ".webp")
             fit(im, size).save(path, quality=90, alpha_quality=100, method=6)
         else:
+            if where == "title":                                  # trim to the lettering and its glow
+                im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 10 else 0).getbbox())
             path = os.path.join(FX, name + ".webp")
             fit(im, size).save(path, quality=90, method=6)
         print("wrote", os.path.relpath(path, APP), size)

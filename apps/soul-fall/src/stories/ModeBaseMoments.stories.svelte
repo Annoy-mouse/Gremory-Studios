@@ -23,6 +23,9 @@
 		{ type: 'momentBanner', title: 'MERCY', line: 'THE ANGEL UPGRADES THE COLUMN', side: 'heaven' },
 		{ type: 'momentBanner', title: 'CLAIM', line: "THE DEMON'S WILDS ×3", side: 'hell' },
 		{ type: 'momentBanner', title: 'THE RIFT', side: 'both' },
+		{ type: 'momentBanner', title: 'MAX OR NOTHING', line: 'HEAVEN OR HELL?', side: 'both' },
+		{ type: 'momentBanner', title: 'HEAVEN', line: 'THE MAX WIN', side: 'heaven' },
+		{ type: 'momentBanner', title: 'HELL', line: 'THE DEMON KEEPS THIS SOUL', side: 'hell' },
 	] as const;
 </script>
 

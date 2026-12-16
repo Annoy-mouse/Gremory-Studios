@@ -217,6 +217,14 @@ const momentArt = {
 	'moment.ringHell': momentFile('ring_hell'),
 	'moment.titleBlessing': momentFile('title_blessing'),
 	'moment.titleBurning': momentFile('title_burning'),
+	// the moment banners' painted titles (MomentBanner.svelte), Dec 16 2026
+	'moment.titleSoulFall': momentFile('title_soul_fall'),
+	'moment.titleMercy': momentFile('title_mercy'),
+	'moment.titleClaim': momentFile('title_claim'),
+	'moment.titleRift': momentFile('title_the_rift'),
+	'moment.titleMaxOrNothing': momentFile('title_max_or_nothing'),
+	'moment.titleHeaven': momentFile('title_heaven'),
+	'moment.titleHell': momentFile('title_hell'),
 	// the background's weather events (BackgroundDrift.svelte)
 	'moment.sunbeam': momentFile('sunbeam'),
 	'moment.lava': momentFile('lava_flare'),
