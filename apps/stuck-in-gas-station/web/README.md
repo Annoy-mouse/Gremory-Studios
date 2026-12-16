@@ -32,7 +32,7 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 - `js/logo.js` title logo: Jessica's painted backing with **placeholder** lettering until her hand lettering replaces it
 - `assets/img/fx/` keyed sprite strips from `art/tools/key_polish.py` (rerun it after replacing any source in /mnt/project-files/zombees/polish)
 
-**A background per bonus:** add `bg_<name>_land.webp` (1920x1080) and `bg_<name>_port.webp` (1080x1920) to `assets/img`, then add the name to `BG_READY` in `js/ui.js`. Names: `bg_day4`, `bg_beekeeper`, `bg_bloom`, `bg_queen`, `bg_laststand` (Get Bonus keeps `bg_bonus`; Swarm Spin plays on the base background). Until then every bonus uses `bg_bonus`.
+**A background per bonus:** each bonus has `bg_<name>_land.webp` (1920x1080) and `bg_<name>_port.webp` (1080x1920) in `assets/img`: `bg_getbonus`, `bg_day4`, `bg_beekeeper`, `bg_bloom`, `bg_queen`, `bg_laststand` (Swarm Spin plays on the base background). `BG_READY` in `js/ui.js` lists them; a missing file falls back to the shared `bg_bonus`. Day 4 adds a lightning flash, and in the tall layout a darkened, blurred band behind the reels (`.reeldim`), because its painting is busy there. Sources: `/mnt/project-files/zombees/polish/backgrounds/` (2720x1530 and 1530x2720).
 - `js/text.js` normal and social-mode strings
 - `assets/img/*.webp` keyed art (masters in `../art/png/`), `assets/fonts/Bangers.ttf` (SIL OFL, `OFL.txt`)
 - `demo/*.json.gz` demo rounds, rebuilt with `math/stuck_in_gas/make_demo_books.py` after every math run

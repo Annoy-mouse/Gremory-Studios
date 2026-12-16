@@ -459,6 +459,12 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .scene.sc-bonus { opacity: 0; }
 #stage.inbonus .scene.sc-bonus { opacity: 1; } #stage.inbonus .scene.sc-base { opacity: 0; }
 #stage.custombg .scene.sc-bonus .tied { display: none; }
+.lightning { position: absolute; inset: 0 0 55% 0; display: none; background: radial-gradient(ellipse at 62% 10%, rgba(210, 255, 200, .55), rgba(140, 255, 120, .18) 35%, rgba(140, 255, 120, 0) 70%); mix-blend-mode: screen; opacity: 0; }
+.reeldim { position: absolute; left: 0; right: 0; top: 14%; height: 50%; display: none; background: linear-gradient(rgba(12, 9, 6, 0), rgba(12, 9, 6, .6) 10%, rgba(12, 9, 6, .6) 90%, rgba(12, 9, 6, 0)); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+#stage.port[data-bonusbg="bg_day4"] .reeldim { display: block; }
+#stage.port .lightning { inset: 0 0 72% 0; background: radial-gradient(ellipse at 45% 30%, rgba(210, 255, 200, .5), rgba(140, 255, 120, .16) 40%, rgba(140, 255, 120, 0) 75%); }
+#stage[data-bonusbg="bg_day4"] .lightning { display: block; animation: lflash 8s linear infinite; }
+@keyframes lflash { 0%, 61%, 63.5%, 66%, 100% { opacity: 0; } 62% { opacity: 1; } 64.5% { opacity: .75; } 65% { opacity: .2; } }
 .scset { position: absolute; inset: 0; }
 .land .scset.port, .port .scset.land { display: none; }
 .spr { position: absolute; background-repeat: no-repeat; background-position: 0 0; }

@@ -18,11 +18,12 @@ const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'maxwin', 'breach'];
 const BUY_CARD = { bonus: 'card_bonus', day4: 'card_day4', shield: 'card_shield', bloom: 'card_bloom', maxwin: 'card_laststand', breach: 'card_breach' };
 
-// One background per bonus. Each name needs two files in assets/img: <name>_land (1920x1080) and
-// <name>_port (1080x1920). Until a bonus's own pair is added to BG_READY, it uses the shared bg_bonus.
-const BONUS_BG = { week: 'bg_bonus', day4: 'bg_day4', shield: 'bg_beekeeper', bloom: 'bg_bloom', queen: 'bg_queen', laststand: 'bg_laststand' };
+// One background per bonus: <name>_land (1920x1080) and <name>_port (1080x1920) in assets/img. A layout uses a
+// bonus's own picture once that file is listed in BG_READY, otherwise the shared bg_bonus.
+const BONUS_BG = { week: 'bg_getbonus', day4: 'bg_day4', shield: 'bg_beekeeper', bloom: 'bg_bloom', queen: 'bg_queen', laststand: 'bg_laststand' };
 const MODE_KIND = { bonus: 'week', day4: 'day4', shield: 'shield', bloom: 'bloom', maxwin: 'laststand', breach: 'week', base: 'week' };
-const BG_READY = new Set(['bg_bonus']);
+const BG_READY = new Set(['bg_bonus', 'bg_getbonus', 'bg_day4', 'bg_beekeeper', 'bg_bloom', 'bg_laststand', 'bg_queen']
+  .flatMap((n) => [`${n}_land`, `${n}_port`]));
 
 export class UI {
   constructor(app) {
@@ -58,14 +59,15 @@ export class UI {
   }
   // Which bonus background to show: the bonus's own once it exists, otherwise the shared one.
   setBonusBg(kind) {
-    const want = BONUS_BG[kind] || 'bg_bonus';
-    this.bonusBg = BG_READY.has(want) ? want : 'bg_bonus';
+    this.bonusBg = BONUS_BG[kind] || 'bg_bonus';
     this.showBonusBg();
   }
   showBonusBg() {
-    const port = this.stage.classList.contains('port');
-    $('#bgBonus').src = IMG(`${this.bonusBg}_${port ? 'port' : 'land'}`);
-    this.stage.classList.toggle('custombg', this.bonusBg !== 'bg_bonus'); // hides scenery matched to bg_bonus
+    const o = this.stage.classList.contains('port') ? 'port' : 'land';
+    const name = BG_READY.has(`${this.bonusBg}_${o}`) ? this.bonusBg : 'bg_bonus';
+    $('#bgBonus').src = IMG(`${name}_${o}`);
+    this.stage.classList.toggle('custombg', name !== 'bg_bonus'); // hides scenery matched to bg_bonus
+    this.stage.dataset.bonusbg = name;                             // per-background touches in CSS (Day 4 lightning)
   }
 
   bind() {

@@ -125,6 +125,8 @@ function buildSet(kind, orient, S) {
     lane.style.animationDelay = `${-rnd(0, 30).toFixed(0)}s`;
     lane.appendChild(spr('weed', orient === 'land' ? 74 : 92, 'weed'));
   }
+  if (kind === 'bonus') set.appendChild(h('div', 'reeldim'));     // calms a busy painting behind the reels (Day 4 tall)
+  if (kind === 'bonus') set.appendChild(h('div', 'lightning'));   // Day 4's storm: flashes over its painted bolts
   const motes = kind === 'bonus' ? 20 : 14;
   for (let i = 0; i < motes; i++) {   // drifting pollen specks (Set 2 sheet) and glowing spores
     const pollen = Math.random() < 0.6;
