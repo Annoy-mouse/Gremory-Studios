@@ -212,6 +212,9 @@ const momentArt = {
 	'moment.ringHell': momentFile('ring_hell'),
 	'moment.titleBlessing': momentFile('title_blessing'),
 	'moment.titleBurning': momentFile('title_burning'),
+	// the background's weather events (BackgroundDrift.svelte)
+	'moment.sunbeam': momentFile('sunbeam'),
+	'moment.lava': momentFile('lava_flare'),
 };
 
 export default {

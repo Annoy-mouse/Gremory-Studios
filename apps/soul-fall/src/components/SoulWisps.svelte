@@ -16,26 +16,47 @@
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getSymbolX } from '../game/utils';
+	import { sideOf } from '../game/soulBoard';
 
 	const context = getContext();
 	const FLIGHT = 1100; // ms
+	// flying to a character (display idea 5) takes a little longer: it has further to go
+	const TO_CHARACTER = 1400;
 
-	type Wisp = { x0: number; y0: number; start: number; drift: number };
+	// where the Angel and the Demon stand: beside the board on a wide screen, in the base game only
+	// (BaseCharacters.svelte). There, Heaven is up the board (the screen's left, the Angel's side) and
+	// Hell down it (the right, the Demon's).
+	const charactersOut = $derived(
+		['desktop', 'landscape'].includes(context.stateLayoutDerived.layoutType()) &&
+			!context.stateGame.featureActive &&
+			!context.stateGame.introShowing,
+	);
+
+	type Wisp = { x0: number; y0: number; start: number; drift: number; to?: 'angel' | 'demon' };
+	const flight = (w: Wisp) => (w.to ? TO_CHARACTER : FLIGHT);
 	let wisps = $state<Wisp[]>([]);
 	let now = $state(0);
 
 	// where a wisp ends up: a few rows toward Heaven (up the board, which is the screen's left on the
 	// portal board), drifting off to one side as it fades
-	const target = (w: Wisp) => ({
-		x: w.x0 + w.drift * SYMBOL_SIZE * 1.2,
-		y: w.y0 - SYMBOL_SIZE * 3.5,
-	});
+	// ... or, with the characters out, off the board's end toward the one whose side it won on, who
+	// catches it (they cheer on the same win, BaseCharacters.svelte)
+	const target = (w: Wisp) =>
+		w.to
+			? {
+					x: getSymbolX(3) + w.drift * SYMBOL_SIZE * 0.5,
+					y: w.to === 'angel' ? (4 - 7) * SYMBOL_SIZE : (10 + 7) * SYMBOL_SIZE,
+				}
+			: {
+					x: w.x0 + w.drift * SYMBOL_SIZE * 1.2,
+					y: w.y0 - SYMBOL_SIZE * 3.5,
+				};
 
 	$effect(() => {
 		if (!wisps.length) return;
 		let frame = requestAnimationFrame(function tick(t) {
 			now = t;
-			wisps = wisps.filter((w) => t - w.start < FLIGHT);
+			wisps = wisps.filter((w) => t - w.start < flight(w));
 			if (wisps.length) frame = requestAnimationFrame(tick);
 		});
 		return () => cancelAnimationFrame(frame);
@@ -46,12 +67,16 @@
 			const start = performance.now();
 			wisps = [
 				...wisps,
-				...clusters.map((cells, i) => ({
+				...clusters.map((cells, i) => {
+					const side = charactersOut ? sideOf(cells) : undefined;
+					return {
 					x0: cells.reduce((s, [, c]) => s + getSymbolX(c), 0) / cells.length,
 					y0: cells.reduce((s, [r]) => s + (r + 0.5) * SYMBOL_SIZE, 0) / cells.length,
 					start: start + i * 120,
 					drift: i % 2 ? 1 : -1,
-				})),
+					to: side === 'heaven' ? ('angel' as const) : side === 'hell' ? ('demon' as const) : undefined,
+					};
+				}),
 			];
 			now = start;
 		},
@@ -62,7 +87,7 @@
 	<Container>
 		{#each wisps as w (w.start + w.x0)}
 			{@const to = target(w)}
-			{@const k = (now - w.start) / FLIGHT}
+			{@const k = (now - w.start) / flight(w)}
 			{#if k > 0 && k < 1}
 				<!-- rise, curving off to one side -->
 				{@const e = 1 - (1 - k) ** 2}

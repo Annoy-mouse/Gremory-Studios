@@ -62,6 +62,29 @@
 			: { heaven: { x: 0, y: 0, w, h: h / 2 }, hell: { x: 0, y: h / 2, w, h: h / 2 } };
 	});
 	const fade = $derived(hidden ? 0 : 1);
+
+	// weather events (display idea 8): every half a minute or so, on top of the drift, a sunbeam sweeps
+	// slowly across Heaven's side, or lava flares up from the bottom of Hell's. They take turns.
+	const EVENT_MS = 4200;
+	let event = $state<{ kind: 'sunbeam' | 'lava'; start: number } | null>(null);
+	$effect(() => {
+		let kind: 'sunbeam' | 'lava' = 'sunbeam';
+		let timer: ReturnType<typeof setTimeout>;
+		const next = () => {
+			timer = setTimeout(() => {
+				if (!hidden) {
+					event = { kind, start: performance.now() };
+					kind = kind === 'sunbeam' ? 'lava' : 'sunbeam';
+					setTimeout(() => (event = null), EVENT_MS);
+				}
+				next();
+			}, 22000 + Math.random() * 14000);
+		};
+		next();
+		return () => clearTimeout(timer);
+	});
+	/** 0 -> 1 -> 0 over the event, eased */
+	const swell = (u: number) => Math.sin(Math.PI * Math.min(1, Math.max(0, u))) ** 2;
 </script>
 
 {#if fade > 0}
@@ -99,5 +122,38 @@
 				alpha={m.alpha * ends(p, 0.25)}
 			/>
 		{/each}
+		{#if event}
+			{@const u = (now - event.start) / EVENT_MS}
+			{#if event.kind === 'sunbeam'}
+				{@const z = zones.heaven}
+				{@const h = Math.hypot(z.w, z.h) * 1.1}
+				<!-- Jessica's sunbeam (art/fx): a slanted shaft of light sweeping slowly across Heaven -->
+				<Sprite
+					key="moment.sunbeam"
+					anchor={{ x: 0.5, y: 0 }}
+					x={z.x + z.w * (-0.1 + 1.2 * u)}
+					y={z.y - z.h * 0.08}
+					width={h * 0.25}
+					height={h}
+					rotation={0.4}
+					alpha={swell(u) * 0.75}
+					blendMode="add"
+				/>
+			{:else}
+				{@const z = zones.hell}
+				{@const w = Math.max(z.w, z.h * 1.4) * (0.75 + 0.2 * u)}
+				<!-- Jessica's lava flare (art/fx): fire welling up from the bottom of Hell, then sinking back -->
+				<Sprite
+					key="moment.lava"
+					anchor={{ x: 0.5, y: 1 }}
+					x={z.x + z.w * 0.5}
+					y={z.y + z.h + w * 0.5 * 0.35 * (1 - swell(u))}
+					width={w}
+					height={w * 0.5 * (0.6 + 0.4 * swell(u))}
+					alpha={swell(u) * (0.8 + 0.12 * Math.sin(now / 110))}
+					blendMode="add"
+				/>
+			{/if}
+		{/if}
 	</Container>
 {/if}

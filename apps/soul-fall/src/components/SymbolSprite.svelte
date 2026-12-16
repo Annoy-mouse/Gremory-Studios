@@ -16,6 +16,7 @@
 	import * as PIXI from 'pixi.js';
 	import { BaseSprite, Container, Graphics, Sprite, Text, getContextApp } from 'pixi-svelte';
 	import { TITLE_FONT } from '../game/fonts';
+	import { onFidget } from '../game/idleFidget';
 	import { stateBet } from 'state-shared';
 
 	import { getSymbolInfo } from '../game/utils';
@@ -329,6 +330,50 @@
 			t.set(0, { duration: 0 });
 		face = undefined;
 	};
+
+	// between spins, now and then (BaseMoments.svelte picks the cell): a small move of its own, per kind.
+	// Only while it rests, so it never fights a landing or a win.
+	const resting = () => props.state === 'static' || props.state === 'postWinStatic';
+	const fidget = async () => {
+		if (kind === 'book') {
+			// the cover lifts and drops back
+			lift.set(-0.04, { duration: 160, easing: cubicOut });
+			await squashX.set(0.88, { duration: 160, easing: cubicOut });
+			lift.set(0, { duration: 320, easing: backOut });
+			await squashX.set(1, { duration: 320, easing: backOut });
+		} else if (kind === 'lash') {
+			// the whip twitches
+			await tilt.set(0.09, { duration: 90, easing: cubicOut });
+			await tilt.set(-0.05, { duration: 120 });
+			await tilt.set(0, { duration: 260, easing: backOut });
+		} else if (kind === 'slash') {
+			// a glint runs off the blade
+			flash.set(0.9, { duration: 0 });
+			await flash.set(0, { duration: 650, easing: cubicOut });
+		} else if (kind === 'smile') {
+			// a wing beat and a flicker of the grin
+			smile.set(1, { duration: 80 });
+			await flap.set(0.22, { duration: 140, easing: cubicOut });
+			await flap.set(0, { duration: 260, easing: backOut });
+			await wait(260);
+			await smile.set(0, { duration: 200 });
+		} else if (kind === 'scatter') {
+			// the soul swells and turns a little in its ring
+			soulSwell.set(0.35, { duration: 200, easing: cubicOut }).then(() => soulSwell.set(0, { duration: 420 }));
+			await soulTurn.set(soulTurn.current + 0.7, { duration: 620, easing: quadInOut });
+		} else {
+			// royals and the rest: a faint light behind and a breath
+			glow.set(0.3, { duration: 160, easing: cubicOut }).then(() => glow.set(0, { duration: 500 }));
+			await scale.set(1.05, { duration: 160, easing: cubicOut });
+			await scale.set(1, { duration: 360, easing: backOut });
+		}
+	};
+	$effect(() =>
+		onFidget((reel, row) => {
+			if (props.boardY === undefined || reel !== props.reel || !resting()) return;
+			if (Math.floor(props.boardY / SYMBOL_SIZE) === row) void fidget();
+		}),
+	);
 
 	// each new state plays its moment, then says it is done
 	$effect(() => {

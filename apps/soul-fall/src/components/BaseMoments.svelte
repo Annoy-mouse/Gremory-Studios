@@ -26,9 +26,12 @@
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getSymbolX } from '../game/utils';
-	import { EARTH_ROW } from '../game/soulBoard';
+	import { EARTH_ROW, openingMask } from '../game/soulBoard';
 	import { isSkipping } from '../game/skip';
 	import { soulSfx } from '../game/soulSfx';
+	import { stateXstateDerived } from '../game/stateXstate';
+	import { fidget } from '../game/idleFidget';
+	import { FEATHERS, emberAt } from '../game/particles';
 
 	const context = getContext();
 	const S = SYMBOL_SIZE;
@@ -97,6 +100,88 @@
 		];
 		return run(BURST_MS + positions.length * stagger);
 	};
+
+	// --- between spins (display ideas 6 and 7) ---------------------------------------------------------
+	// While the board rests in the base game: every few seconds one symbol does a small move of its own
+	// (idleFidget.ts), and now and then the Angel lets a few feathers drift down over Heaven's edge of the
+	// board, or the Demon flicks embers up from Hell's. Pure decoration: never on a result, never mid-spin.
+	const resting = () =>
+		!stateXstateDerived.isPlaying() &&
+		!context.stateGame.featureActive &&
+		!context.stateGame.introShowing &&
+		context.stateGame.gameType !== 'freegame';
+	/** the open board's rows and columns, from the current math board */
+	const openCells = () => {
+		const board = context.stateGame.mathBoard;
+		const cells: { row: number; col: number }[] = [];
+		if (!board) {
+			// before the first spin: the round's opening cells
+			openingMask().forEach((rows, col) => rows.forEach((open, row) => open && cells.push({ row, col })));
+			return cells;
+		}
+		board.forEach((r, row) =>
+			r.forEach((name, col) => {
+				if (name && name !== 'BS') cells.push({ row, col });
+			}),
+		);
+		return cells;
+	};
+	type Bit = { x: number; y0: number; y1: number; start: number; ms: number; sway: number; spin: number; size: number };
+	let visit = $state<{ who: 'angel' | 'demon'; bits: Bit[]; key: string[] } | null>(null);
+	let visitTurn: 'angel' | 'demon' = 'angel';
+	const pay = () => {
+		const cells = openCells();
+		if (!cells.length) return;
+		const rows = cells.map((c) => c.row);
+		const cols = cells.map((c) => c.col);
+		const top = Math.min(...rows);
+		const bottom = Math.max(...rows);
+		const c0 = Math.min(...cols);
+		const c1 = Math.max(...cols);
+		const who = visitTurn;
+		visitTurn = who === 'angel' ? 'demon' : 'angel';
+		const t0 = performance.now();
+		const n = who === 'angel' ? 3 : 9;
+		const bits: Bit[] = Array.from({ length: n }, (_, i) => {
+			const col = c0 + Math.random() * (c1 - c0 + 1) - 0.5;
+			const x = cx(0) + (col) * S;
+			return who === 'angel'
+				? // feathers float down from above the open board, rocking as they go
+					{ x, y0: cy(top - 1.2), y1: cy(top + 2.6), start: t0 + i * 700, ms: 4200 + Math.random() * 1200,
+					  sway: 0.4 + Math.random() * 0.3, spin: Math.random() * 6, size: 0.55 + Math.random() * 0.2 }
+				: // embers flick up from below it and cool to ash
+					{ x, y0: cy(bottom + 1), y1: cy(bottom - 2.2 - Math.random()), start: t0 + i * 110,
+					  ms: 2200 + Math.random() * 900, sway: 0.15 + Math.random() * 0.2, spin: Math.random() * 6,
+					  size: 0.22 + Math.random() * 0.14 };
+		});
+		visit = { who, bits, key: bits.map((_, i) => FEATHERS[i % FEATHERS.length]) };
+		const last = Math.max(...bits.map((b) => b.start - t0 + b.ms));
+		void run(last).then(() => (visit = null));
+	};
+	$effect(() => {
+		let timer: ReturnType<typeof setTimeout>;
+		let sinceVisit = 0;
+		const next = () => {
+			timer = setTimeout(() => {
+				if (resting() && !fall && !rift && !glow) {
+					const cells = openCells();
+					if (cells.length) {
+						const c = cells[Math.floor(Math.random() * cells.length)];
+						fidget(c.col, c.row);
+					}
+					sinceVisit++;
+					// about every fifth tick (20-25 s), a visit
+					if (!visit && sinceVisit >= 5 && Math.random() < 0.5) {
+						sinceVisit = 0;
+						pay();
+					}
+				}
+				next();
+			}, 3500 + Math.random() * 2000);
+		};
+		next();
+		return () => clearTimeout(timer);
+	});
 
 	context.eventEmitter.subscribeOnMount({
 		soulFallDrop: async (e) => {
@@ -232,3 +317,38 @@
 		/>
 	{/if}
 {/each}
+
+{#if visit}
+	{#each visit.bits as b, i (i)}
+		{@const t = (now - b.start) / b.ms}
+		{#if t > 0 && t < 1}
+			{@const y = b.y0 + (b.y1 - b.y0) * t}
+			{@const edge = Math.min(1, t / 0.15, (1 - t) / 0.2)}
+			{#if visit.who === 'angel'}
+				<Sprite
+					key={visit.key[i]}
+					anchor={0.5}
+					x={b.x + Math.sin(t * Math.PI * 3 + b.spin) * S * b.sway}
+					y={y}
+					width={S * b.size}
+					height={S * b.size}
+					rotation={Math.sin(t * Math.PI * 3 + b.spin) * 0.6}
+					alpha={0.85 * edge}
+				/>
+			{:else}
+				{@const e = emberAt(t)}
+				<Sprite
+					key={e.key}
+					anchor={0.5}
+					x={b.x + Math.sin(t * Math.PI * 2 + b.spin) * S * b.sway}
+					y={y}
+					width={S * b.size}
+					height={S * b.size}
+					rotation={b.spin + t * 2}
+					alpha={edge}
+					blendMode={e.glowing ? 'add' : 'normal'}
+				/>
+			{/if}
+		{/if}
+	{/each}
+{/if}

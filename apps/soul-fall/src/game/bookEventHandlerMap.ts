@@ -413,6 +413,15 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateGame.scatterCount = bookEvent.scatterPositions.length;
 		scatterSpots = [...bookEvent.scatterPositions];
 		anticipate(stateGame.scatterCount);
+		// the characters notice their own symbols (display idea 3): three or more Angels on the deal and
+		// he nods, three or more Demons and she smirks. The Scatters' moment comes first.
+		if (stateGame.scatterCount < 2) {
+			const count = (name: string) => bookEvent.board.flat().filter((c) => c === name).length;
+			const angel = count('H1') >= 3;
+			const demon = count('H2') >= 3;
+			if (angel || demon)
+				eventEmitter.broadcast({ type: 'characterCheer', who: angel && demon ? 'both' : angel ? 'angel' : 'demon' });
+		}
 	},
 
 	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
