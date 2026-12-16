@@ -264,7 +264,9 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 .flash { position: absolute; inset: 0; }
 .bee { position: absolute; pointer-events: none; }
 .bee img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-#teaser .bee { position: relative; }
+/* Mascot bee: dark outline plus a faint toxic glow so it reads against the dusk sky */
+.bee.roam { z-index: 6; will-change: left, top, transform; filter: drop-shadow(0 0 2px #0b0612) drop-shadow(0 0 2px #0b0612) drop-shadow(0 0 3px #0b0612) drop-shadow(0 0 16px rgba(166, 255, 58, .5)); }
+#stage.port.inbonus .bee.roam { display: none; }
 .dawn { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 170, 80, .55), rgba(255, 220, 160, 0) 70%); mix-blend-mode: screen; }
 .cracks { position: absolute; inset: 0; background-image: url('../assets/img/fx_glass.webp'); background-size: cover; background-position: center; mix-blend-mode: screen; }
 

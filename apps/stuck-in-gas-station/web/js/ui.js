@@ -3,7 +3,7 @@
 import { $, h, IMG, state, countUp, anim, wait } from './util.js';
 import { T, money, mult, MODE_NAMES, MODE_BLURB, SYMBOL_NAMES, social } from './text.js';
 import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
-import { bee } from './fx.js';
+import { roamingBee } from './fx.js';
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const BUY_ORDER = ['bonus', 'day4', 'shield', 'bloom', 'breach'];
@@ -22,7 +22,10 @@ export class UI {
     $('#bgBase').src = IMG(this.stage.classList.contains('port') ? 'bg_base_port' : 'bg_base_land');
     $('#bgBonus').src = IMG(this.stage.classList.contains('port') ? 'bg_bonus_port' : 'bg_bonus_land');
     $('#bigwin .bwglow').src = IMG('glow_ring');
-    this.teaserBee = bee($('#teaserBee'), { size: 240, fps: 16 });
+    // Mascot bee: wanders beside the reels (right of the board in landscape, the strip above it in portrait).
+    this.roamBee = roamingBee($('.world'), () => this.stage.classList.contains('port')
+      ? { x0: 110, x1: 970, y0: 245, y1: 258, size: 140 }
+      : { x0: 1545, x1: 1770, y0: 250, y1: 700, size: 260 });
     this.refreshSound();
   }
 
@@ -37,7 +40,6 @@ export class UI {
     this.stage.classList.toggle('port', port); this.stage.classList.toggle('land', !port);
     $('#bgBase').src = IMG(port ? 'bg_base_port' : 'bg_base_land');
     $('#bgBonus').src = IMG(port ? 'bg_bonus_port' : 'bg_bonus_land');
-    if (this.teaserBee) { this.teaserBee.style.width = `${port ? 130 : 340}px`; this.teaserBee.style.height = `${(port ? 130 : 340) * 0.957}px`; }
   }
 
   bind() {

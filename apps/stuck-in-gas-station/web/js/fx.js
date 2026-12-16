@@ -104,9 +104,9 @@ export function bee(parent, { size = 200, fps = 18, flip = false, cls = '' } = {
 
 // A bee that flies across the stage along a wobbly path (decoration for breaches, overrun and the knock).
 export async function beeFlight(from, to, { size = 160, ms = 1200, wobble = 60 } = {}) {
-  const b = bee(layer, { size, flip: to.x < from.x, fps: 22 });
+  const b = bee(layer, { size, flip: to.x > from.x, fps: 22 });
   b.style.left = `${from.x - size / 2}px`; b.style.top = `${from.y - size / 2}px`;
-  const dx = to.x - from.x, dy = to.y - from.y, flip = to.x < from.x ? ' scaleX(-1)' : '';
+  const dx = to.x - from.x, dy = to.y - from.y, flip = to.x > from.x ? ' scaleX(-1)' : ''; // the art faces left
   const k = [];
   for (let i = 0; i <= 10; i++) {
     const t = i / 10;
@@ -141,3 +141,39 @@ export function flash(color = '#fff', ms = 250) {
 
 export function clearFx() { if (layer) layer.innerHTML = ''; }
 export { sp };
+
+// The base-game mascot: one bee that wanders around a zone beside the reels, flapping, bobbing and tilting,
+// and turning to face the way it flies. zone() returns {x0, x1, y0, y1, size} in stage pixels (bee centre).
+export function roamingBee(parent, zone) {
+  const z0 = zone();
+  const b = bee(parent, { size: z0.size, fps: 16, cls: 'roam' });
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x = (z0.x0 + z0.x1) / 2, y = (z0.y0 + z0.y1) / 2, vx = 0, vy = 0, tx = x, ty = y, face = -1, size = z0.size;
+  let last = performance.now(), nextPick = 0, t = 0;
+  const pick = z => { tx = rand(z.x0, z.x1); ty = rand(z.y0, z.y1); nextPick = t + rand(1.6, 3.4); };
+  const step = now => {
+    if (!b.isConnected) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    const z = zone();
+    if (z.size !== size) { size = z.size; b.style.width = `${size}px`; b.style.height = `${size * 0.957}px`; pick(z); x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1); }
+    if (!still) {
+      if (t > nextPick || Math.hypot(tx - x, ty - y) < 20) pick(z);
+      // steer toward the target with a little damping, so it drifts rather than darts
+      vx += (tx - x) * 2.2 * dt; vy += (ty - y) * 2.2 * dt;
+      vx *= 1 - 1.6 * dt; vy *= 1 - 1.6 * dt;
+      const sp = Math.hypot(vx, vy), max = size * 1.3;
+      if (sp > max) { vx *= max / sp; vy *= max / sp; }
+      x += vx * dt; y += vy * dt;
+      x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1);
+      if (Math.abs(vx) > 25) face = vx > 0 ? 1 : -1;
+    }
+    const bob = Math.sin(t * 5.2) * size * 0.05;
+    const tilt = still ? 0 : Math.max(-18, Math.min(18, vy * 0.06 + vx * 0.03));
+    b.style.left = `${x - size / 2}px`; b.style.top = `${y + bob - size * 0.48}px`;
+    b.style.transform = `rotate(${tilt}deg) scaleX(${face > 0 ? -1 : 1})`;
+    requestAnimationFrame(step);
+  };
+  pick(z0);
+  requestAnimationFrame(step);
+  return b;
+}
