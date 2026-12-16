@@ -25,10 +25,18 @@ LAST_DAY = 7
 RESCUE_MULTIPLIER = 2  # surviving Day 7 doubles everything won in the bonus
 EXPANDING_REELS = {"basegame": (1, 2, 3), "freegame": (0, 1, 2, 3, 4)}  # 0-based reels where Wilds expand
 
+# Extra wilds (added Dec 16).
+# Wax Spill (base game): when a landed Beeswax Wild seals reel 2, 3 or 4, the wax can spill onto one
+# neighbouring reel (left or right, picked at random) and seal it too, with the same multiplier.
+SPILL_CHANCE = 0.04
+# Sticky Wax (Survive the Week): a sealed reel stays sealed for the rest of that Day, keeping its multiplier
+# (a higher Wild landing on it later raises it). It keeps blocking Swarms. All Wax melts when a new Day starts.
+STICKY_WAX = True
+
 # Multiplier values (value: weight), per game type. Wilds: an expanded reel keeps the highest landed value.
 WILD_MULTS = {
-    "basegame": {1: 58, 2: 26, 3: 10, 5: 6},
-    "freegame": {1: 60, 2: 25, 3: 10, 5: 4, 10: 1},
+    "basegame": {1: 66, 2: 22, 3: 8, 5: 4},
+    "freegame": {1: 68, 2: 21, 3: 7.5, 5: 3, 10: 0.5},
 }
 BLOOM_MULTS = {
     "basegame": {2: 60, 3: 25, 5: 10, 10: 4, 25: 1},
@@ -182,15 +190,15 @@ class GameConfig(Config):
             # Get Bonus: Survive the Week from Day 1.
             buy("bonus", 100.0, wincap_quota=0.001),
             # Day 4 Start: from Day 4 (x4), the Knock at the Door first.
-            buy("day4", 120.0, start_day=4),
+            buy("day4", 109.0, start_day=4),
             # Beekeeper Bonus: from Day 1 with one Shield (stops one Overrun).
-            buy("shield", 207.0, start_shields=1),
+            buy("shield", 202.0, start_shields=1),
             # Bloom Season: from Day 1, a Blighted Bloom on every bonus spin, richer Bloom values.
-            buy("bloom", 240.0, bloom_every_spin=True, bloom_mults=BLOOM_SEASON_MULTS),
+            buy("bloom", 230.0, bloom_every_spin=True, bloom_mults=BLOOM_SEASON_MULTS),
             # Swarm Spin: one base-game spin with a guaranteed 4-7 Wild Swarm Breach (Scatters can still trigger).
             BetMode(
                 name="breach",
-                cost=15.0,
+                cost=12.5,
                 rtp=self.rtp,
                 max_win=self.wincap,
                 auto_close_disabled=False,

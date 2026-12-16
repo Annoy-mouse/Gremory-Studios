@@ -16,10 +16,10 @@ This is the text of the in-game rules screen (stake.com wording). The stake.us w
 |---|---|---|---|
 | Base game | 1x bet | 96.30% | 5,000x bet |
 | Get Bonus | 100x bet | 96.30% | 5,000x bet |
-| Day 4 Start | 120x bet | 96.30% | 5,000x bet |
-| Beekeeper Bonus | 207x bet | 96.30% | 5,000x bet |
-| Bloom Season | 240x bet | 96.30% | 5,000x bet |
-| Swarm Spin | 15x bet | 96.30% | 5,000x bet |
+| Day 4 Start | 109x bet | 96.30% | 5,000x bet |
+| Beekeeper Bonus | 202x bet | 96.30% | 5,000x bet |
+| Bloom Season | 230x bet | 96.30% | 5,000x bet |
+| Swarm Spin | 12.5x bet | 96.30% | 5,000x bet |
 
 The maximum win is 5,000x the bet in every mode. If a round reaches it, the round ends at once and pays 5,000x the bet.
 
@@ -46,6 +46,10 @@ The maximum win is 5,000x the bet in every mode. If a round reaches it, the roun
 When a line wins, the multipliers of all Wilds on that line are **added together** (a line with an x2 and an x3 Wild pays x5).
 
 **Expanding Wilds.** A Beeswax Wild that lands seals its whole reel. In the base game it expands on reels 2, 3 and 4; in Survive the Week, on every reel. The sealed reel takes the highest multiplier of the Wilds that landed on it. Emergency Broadcasts and Blighted Blooms are not covered and keep their place.
+
+**Wax Spill (base game).** When a Beeswax Wild seals reel 2, 3 or 4, the wax can spill sideways onto one neighbouring reel and seal that reel too, with the same multiplier. It happens about once in every 258 spins.
+
+**Sticky Wax (Survive the Week).** A reel sealed by wax stays sealed for the rest of that Day's spins and keeps its multiplier. If a higher Wild lands on it later that Day, the reel takes the higher value. A sticky reel keeps blocking Zombee Swarms. All wax melts when a new Day starts.
 
 **Blighted Bloom (multiplier).** Can land on any reel and doesn't pay by itself. Each carries a multiplier:
 - Base game: x2, x3, x5, x10 or x25.
@@ -77,7 +81,7 @@ On any base-game spin a Swarm Breach can happen at random: zombees smash through
 | Day multiplier | x1 | x2 | x3 | x4 | x6 | x8 | x10 |
 
 - **The swarm grows.** Zombee Swarm symbols appear more often from Day 4 and again from Day 6.
-- **Swarm meter.** Every Zombee Swarm that lands adds 1 to the Day's Swarm meter. A Swarm on a reel sealed by a Beeswax Wild in that spin is blocked and doesn't count. The meter empties at the start of each Day.
+- **Swarm meter.** Every Zombee Swarm that lands adds 1 to the Day's Swarm meter. A Swarm on a reel sealed by a Beeswax Wild (including Sticky Wax from an earlier spin that Day) is blocked and doesn't count. The meter empties at the start of each Day.
 - **Overrun.** When the meter reaches **3 in one Day**, the bonus ends after that spin's wins are paid.
 - **Day 4: Knock at the Door.** At the start of Day 4, someone knocks. The round's result decides what happens; there is no choice to make:
   - *The door stays shut*: nothing changes.
@@ -95,10 +99,10 @@ Every bonus mode is a single round that costs the amount shown and plays out com
 | Mode | Cost | What you get |
 |---|---|---|
 | **Get Bonus** | 100x bet | Survive the Week from Day 1 (x1) |
-| **Day 4 Start** | 120x bet | Survive the Week from Day 4 (x4), starting with the Knock at the Door. Up to 4 Days (12 free spins) |
-| **Beekeeper Bonus** | 207x bet | Survive the Week from Day 1 with a beekeeper on watch: one Shield from the start |
-| **Bloom Season** | 240x bet | Survive the Week from Day 1 with a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
-| **Swarm Spin** | 15x bet | One base-game spin with a guaranteed Swarm Breach of 4 to 7 Wilds. Emergency Broadcasts can still land and start Survive the Week |
+| **Day 4 Start** | 109x bet | Survive the Week from Day 4 (x4), starting with the Knock at the Door. Up to 4 Days (12 free spins) |
+| **Beekeeper Bonus** | 202x bet | Survive the Week from Day 1 with a beekeeper on watch: one Shield from the start |
+| **Bloom Season** | 230x bet | Survive the Week from Day 1 with a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
+| **Swarm Spin** | 12.5x bet | One base-game spin with a guaranteed Swarm Breach of 4 to 7 Wilds. Emergency Broadcasts can still land and start Survive the Week |
 
 Each bonus mode starts with a board showing 3 or more Emergency Broadcasts. Their Scatter pay is paid as normal.
 

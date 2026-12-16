@@ -1,0 +1,306 @@
+{
+ "sym_H1": {
+  "src": "9c045002-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_H2": {
+  "src": "2ca862e3-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_H3": {
+  "src": "1f533b24-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_H4": {
+  "src": "1dff85a5-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_L1": {
+  "src": "a264f84c-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_L2": {
+  "src": "429577b7-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_L3": {
+  "src": "0d04d084-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_L4": {
+  "src": "c75e826e-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_S": {
+  "src": "e3a97ef3-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_Z": {
+  "src": "cdcc53ec-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "sym_W": {
+  "src": "ec3ba2dc-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ },
+ "bee_down": {
+  "src": "2690ef62-image.jpg",
+  "kind": "key",
+  "size": [
+   512,
+   442
+  ]
+ },
+ "bee_level": {
+  "src": "36deaf13-image.jpg",
+  "kind": "key",
+  "size": [
+   512,
+   415
+  ]
+ },
+ "bee_up": {
+  "src": "b4d002d4-image.jpg",
+  "kind": "key",
+  "size": [
+   467,
+   512
+  ]
+ },
+ "bee_cluster": {
+  "src": "2d5ce88d-image.jpg",
+  "kind": "key",
+  "size": [
+   768,
+   744
+  ]
+ },
+ "bee_wing": {
+  "src": "cc643f53-image.jpg",
+  "kind": "key",
+  "size": [
+   384,
+   340
+  ]
+ },
+ "fx_splat": {
+  "src": "13081c0a-image.jpg",
+  "kind": "key",
+  "size": [
+   504,
+   512
+  ]
+ },
+ "fx_slime": {
+  "src": "d17a421b-image.jpg",
+  "kind": "key",
+  "size": [
+   355,
+   512
+  ]
+ },
+ "fx_wax": {
+  "src": "ec3ba2dc-image.jpg",
+  "kind": "key",
+  "size": [
+   386,
+   512
+  ]
+ },
+ "fx_splinters": {
+  "src": "ccf23b8a-image.jpg",
+  "kind": "key",
+  "size": [
+   512,
+   480
+  ]
+ },
+ "fx_glass": {
+  "src": "eefe478d-image.jpg",
+  "kind": "key",
+  "size": [
+   512,
+   498
+  ]
+ },
+ "fx_smoke": {
+  "src": "8509861f-image.jpg",
+  "kind": "key",
+  "size": [
+   512,
+   466
+  ]
+ },
+ "fx_explosion": {
+  "src": "79076b75-image.jpg",
+  "kind": "key",
+  "size": [
+   640,
+   594
+  ]
+ },
+ "fx_burst": {
+  "src": "5a948faa-image.jpg",
+  "kind": "key",
+  "size": [
+   632,
+   640
+  ]
+ },
+ "glow_shield": {
+  "src": "4041b4ee-image.jpg",
+  "kind": "glow",
+  "size": [
+   512,
+   467
+  ]
+ },
+ "glow_ring": {
+  "src": "ef14d143-image.jpg",
+  "kind": "glow",
+  "size": [
+   512,
+   478
+  ]
+ },
+ "glow_search": {
+  "src": "ae5ca53a-image.jpg",
+  "kind": "glow",
+  "size": [
+   515,
+   640
+  ]
+ },
+ "glow_burst": {
+  "src": "29bb4d6b-image.jpg",
+  "kind": "glow",
+  "size": [
+   633,
+   640
+  ]
+ },
+ "bg_base_land": {
+  "src": "9d0bbc75-image.jpg",
+  "kind": "scene",
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "bg_base_port": {
+  "src": "9e333526-image.jpg",
+  "kind": "scene",
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "bg_bonus_land": {
+  "src": "6fcdd661-image.jpg",
+  "kind": "scene",
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "bg_bonus_port": {
+  "src": "805516f9-image.jpg",
+  "kind": "scene",
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "card_bonus": {
+  "src": "95a74a4d-image.jpg",
+  "kind": "scene",
+  "size": [
+   600,
+   800
+  ]
+ },
+ "card_day4": {
+  "src": "fb686bfe-image.jpg",
+  "kind": "scene",
+  "size": [
+   600,
+   800
+  ]
+ },
+ "card_shield": {
+  "src": "4a4652fd-image.jpg",
+  "kind": "scene",
+  "size": [
+   600,
+   800
+  ]
+ },
+ "card_bloom": {
+  "src": "77f6561d-image.jpg",
+  "kind": "scene",
+  "size": [
+   600,
+   800
+  ]
+ },
+ "card_breach": {
+  "src": "1475224a-image.jpg",
+  "kind": "scene",
+  "size": [
+   600,
+   800
+  ]
+ },
+ "sym_F": {
+  "src": "130c8cde-image.jpg",
+  "kind": "sym",
+  "size": [
+   384,
+   384
+  ]
+ }
+}

@@ -37,11 +37,11 @@ Restricted words are matched as whole words, case-insensitive, anywhere a player
 | Rules: payouts | "Scatter pays 1x, 5x, 25x the total bet" | "Scatter wins 1x, 5x, 25x the total play" |
 | Rules: max win | "Maximum win 5,000x the bet" | "Maximum win 5,000x the play amount" |
 | Rules: RTP | "Return to player 96.30%" | "Return to player 96.30%" (no restricted word) |
-| Rules: modes | "Day 4 Start costs 120x the bet" | "Day 4 Start can be played for 120x the play amount" |
+| Rules: modes | "Day 4 Start costs 109x the bet" | "Day 4 Start can be played for 109x the play amount" |
 | Bonus summary | "Total paid: 154.30" | "Total won: 154.30" |
 | Insufficient balance | "Not enough money to place this bet" | "Not enough coins for this play" |
 | Disclaimer | "Malfunction voids all wins and plays…" | unchanged (already uses "plays") |
-| Replay header | "BET 1.00 · REAL COST 120.00" | "PLAY 1.00 SC · REAL COST 120.00 SC" |
+| Replay header | "BET 1.00 · REAL COST 109.00" | "PLAY 1.00 SC · REAL COST 109.00 SC" |
 | Cash / money anywhere | cash, money | coins |
 
 The base labels in the prompt map exactly to Engine's table: bet → play, buy bonus → get bonus, pay → win, cash/money → coins. The other rows of Engine's table matter too, because they turn up in rules text: "purchase" → play, "bought" → instantly triggered, "wager" → play, "credit" → balance, "stake" → play amount, "at the cost of" → for, "cost of" → can be played for, "pays out" → won.

@@ -1,6 +1,6 @@
 """Generates every mode's books, then the lookup tables, configs and checks. Run from the SDK root:
 
-    PYTHONPATH=. python games/stuck_in_gas/run.py            # full run (1M base rounds, 100k per buy)
+    PYTHONPATH=. python games/stuck_in_gas/run.py            # full run (1M base rounds, 300k per bonus buy, 200k Swarm Spin)
     PYTHONPATH=. python games/stuck_in_gas/run.py --quick    # 20k / 4k, for a smoke test
     PYTHONPATH=. python games/stuck_in_gas/run.py --reweight # keep the books; redo configs, weights, checks
                                                              # and report (after a price change: books don't
@@ -23,7 +23,7 @@ from src.write_data.write_configs import generate_configs  # noqa: E402
 import weights  # noqa: E402
 import report  # noqa: E402
 
-FULL = {"base": 1_000_000, "bonus": 100_000, "day4": 100_000, "shield": 100_000, "bloom": 100_000, "breach": 200_000}
+FULL = {"base": 1_000_000, "bonus": 300_000, "day4": 300_000, "shield": 300_000, "bloom": 300_000, "breach": 200_000}
 QUICK = {k: (20_000 if k in ("base", "breach") else 4_000) for k in FULL}
 
 if __name__ == "__main__":

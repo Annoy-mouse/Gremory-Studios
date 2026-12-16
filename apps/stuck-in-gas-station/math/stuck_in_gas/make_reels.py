@@ -20,6 +20,9 @@ BASE_WEIGHTS = {"H1": 5, "H2": 6, "H3": 7, "H4": 8, "L1": 12, "L2": 13, "L3": 14
 FREE_WEIGHTS = {"H1": 6, "H2": 7, "H3": 8, "H4": 9, "L1": 12, "L2": 12, "L3": 13, "L4": 13}
 WCAP_WEIGHTS = {"H1": 10, "H2": 4, "H3": 3, "H4": 3, "L1": 2, "L2": 2, "L3": 2, "L4": 2}
 
+# Beeswax Wilds per free-spin reel. Sticky Wax (Dec 16) makes each one worth more, so fewer land.
+FREE_W = 1
+
 # Per reel: (length, {special: count})
 STRIPS = {
     # Base game. 2 Scatters per reel: P(Scatter visible on a reel) = 8/108 = 7.41%, bonus about 1 in 283.
@@ -32,27 +35,27 @@ STRIPS = {
     ],
     # Survive the Week, Days 1-3: the horde is thin.
     "FR_EARLY": [
-        (80, {"W": 2, "Z": 2, "F": 2}),
-        (80, {"W": 2, "Z": 2, "F": 2}),
-        (80, {"W": 2, "Z": 2, "F": 2}),
-        (80, {"W": 2, "Z": 2, "F": 2}),
-        (80, {"W": 2, "Z": 2, "F": 2}),
+        (80, {"W": FREE_W, "Z": 2, "F": 2}),
+        (80, {"W": FREE_W, "Z": 2, "F": 2}),
+        (80, {"W": FREE_W, "Z": 2, "F": 2}),
+        (80, {"W": FREE_W, "Z": 2, "F": 2}),
+        (80, {"W": FREE_W, "Z": 2, "F": 2}),
     ],
     # Days 4-5: more of them.
     "FR_MID": [
-        (80, {"W": 2, "Z": 3, "F": 2}),
-        (80, {"W": 2, "Z": 3, "F": 2}),
-        (80, {"W": 2, "Z": 3, "F": 2}),
-        (80, {"W": 2, "Z": 3, "F": 2}),
-        (80, {"W": 2, "Z": 3, "F": 2}),
+        (80, {"W": FREE_W, "Z": 3, "F": 2}),
+        (80, {"W": FREE_W, "Z": 3, "F": 2}),
+        (80, {"W": FREE_W, "Z": 3, "F": 2}),
+        (80, {"W": FREE_W, "Z": 3, "F": 2}),
+        (80, {"W": FREE_W, "Z": 3, "F": 2}),
     ],
     # Days 6-7: the horde is at the glass.
     "FR_LATE": [
-        (80, {"W": 2, "Z": 4, "F": 2}),
-        (80, {"W": 2, "Z": 4, "F": 2}),
-        (80, {"W": 2, "Z": 4, "F": 2}),
-        (80, {"W": 2, "Z": 4, "F": 2}),
-        (80, {"W": 2, "Z": 4, "F": 2}),
+        (80, {"W": FREE_W, "Z": 4, "F": 2}),
+        (80, {"W": FREE_W, "Z": 4, "F": 2}),
+        (80, {"W": FREE_W, "Z": 4, "F": 2}),
+        (80, {"W": FREE_W, "Z": 4, "F": 2}),
+        (80, {"W": FREE_W, "Z": 4, "F": 2}),
     ],
     # Max-win books only (the "wincap" distribution): the same symbols, no Horde, heavy Barricades.
     "FRWCAP": [

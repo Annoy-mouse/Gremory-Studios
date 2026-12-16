@@ -9,6 +9,8 @@ from game_config import (
     LAST_DAY,
     RESCUE_MULTIPLIER,
     DAY_REELS,
+    SPILL_CHANCE,
+    STICKY_WAX,
 )
 from game_events import (
     breach_event,
@@ -81,20 +83,40 @@ class GameState(GameStateOverride):
             self.board[reel][row] = self.create_symbol("W")
         self.get_special_symbols_on_board()
         self.breached = chosen
-        breach_event(self, chosen)
+        breach_event(self, chosen, [self.board[r][w].get_attribute("multiplier") for r, w in chosen])
         self.record({"breach": len(chosen), "gametype": self.gametype})
 
     def expand_barricades(self):
         """A landed Beeswax Wild seals its whole reel (reels 2-4 in the base game, any reel in the bonus) and the
         reel keeps the highest Wild multiplier that landed on it. Breach Wilds don't expand. Scatters and Blooms
-        stay on top. In Survive the Week a sealed reel also blocks any Swarm on it."""
+        stay on top. In Survive the Week a sealed reel also blocks any Swarm on it.
+
+        Extra wilds: Wax Spill (base game) can carry a seal to one neighbouring reel; Sticky Wax (Survive the
+        Week) keeps a reel sealed for the rest of the Day."""
         breached = set(self.breached)
-        reels, blocked, mults = [], [], []
+        free = self.gametype == self.config.freegame_type
+        seal = {}  # reel -> multiplier
         for reel in self.expanding_reels():
-            landed = [sym for row, sym in enumerate(self.board[reel]) if sym.name == "W" and (reel, row) not in breached]
-            if not landed:
-                continue
-            mult = max(sym.get_attribute("multiplier") for sym in landed)
+            landed = [sym.get_attribute("multiplier") for row, sym in enumerate(self.board[reel]) if sym.name == "W" and (reel, row) not in breached]
+            if free and STICKY_WAX and reel in self.sticky:
+                landed.append(self.sticky[reel])
+            if landed:
+                seal[reel] = max(landed)
+        sticky = sorted(r for r in seal if free and r in self.sticky)
+        spills = []
+        if not free and SPILL_CHANCE > 0:
+            for reel in sorted(seal):
+                if random.random() >= SPILL_CHANCE:
+                    continue
+                to = random.choice([n for n in (reel - 1, reel + 1) if 0 <= n < self.config.num_reels])
+                if to in seal:
+                    continue
+                on_reel = [sym.get_attribute("multiplier") for sym in self.board[to] if sym.name == "W"]
+                seal[to] = max([seal[reel]] + on_reel)
+                spills.append({"from": reel, "to": to})
+        reels, blocked, mults = [], [], []
+        for reel in sorted(seal):
+            mult = seal[reel]
             for row, sym in enumerate(self.board[reel]):
                 if sym.name in ("S", "F"):
                     continue
@@ -105,9 +127,13 @@ class GameState(GameStateOverride):
                 self.board[reel][row] = wild
             reels.append(reel)
             mults.append(mult)
+            if free and STICKY_WAX:
+                self.sticky[reel] = mult
         if reels:
             self.get_special_symbols_on_board()
-            expand_event(self, reels, blocked, mults)
+            expand_event(self, reels, blocked, mults, sticky, spills)
+            if spills:
+                self.record({"spill": len(spills), "gametype": self.gametype})
         return reels
 
     def evaluate_lines(self):
@@ -167,6 +193,7 @@ class GameState(GameStateOverride):
             self.day = day
             self.global_multiplier = DAY_MULTIPLIERS[day]
             day_start_event(self, day, self.global_multiplier, SPINS_PER_DAY)
+            self.sticky = {}  # Sticky Wax melts at the start of every Day
             horde = 0
             if day == 4:
                 # Knock at the Door: a reveal, not a choice. The outcome is part of this round's result.

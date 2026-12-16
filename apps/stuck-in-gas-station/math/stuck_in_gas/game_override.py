@@ -14,6 +14,7 @@ class GameStateOverride(GameExecutables):
         self.days_survived = 0
         self.overrun_day = None
         self.knock = None
+        self.sticky = {}
 
     def assign_special_sym_function(self):
         self.special_symbol_functions = {"W": [self.assign_wild_mult], "F": [self.assign_bloom_mult]}

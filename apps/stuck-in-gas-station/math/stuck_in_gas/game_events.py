@@ -13,14 +13,23 @@ def _pos(reel, row):
     return {"reel": int(reel), "row": int(row) + PAD}
 
 
-def breach_event(gamestate, cells):
-    """Base game Breach: these cells became Wilds for this spin (sent after reveal)."""
-    _add(gamestate, {"type": "breach", "positions": [_pos(r, w) for r, w in cells]})
+def breach_event(gamestate, cells, mults=()):
+    """Base game Breach: these cells became Wilds for this spin (sent after reveal), with their multipliers."""
+    _add(gamestate, {"type": "breach", "positions": [_pos(r, w) for r, w in cells], "multipliers": list(mults)})
 
 
-def expand_event(gamestate, reels, blocked, mults):
-    """Beeswax Wilds sealed these reels with these multipliers; blocked = Swarm covered by them (they don't count)."""
-    _add(gamestate, {"type": "expandWild", "reels": reels, "multipliers": mults, "blockedHorde": [_pos(p["reel"], p["row"]) for p in blocked]})
+def expand_event(gamestate, reels, blocked, mults, sticky=(), spills=()):
+    """Beeswax Wilds sealed these reels with these multipliers; blocked = Swarm covered by them (they don't count).
+    sticky: reels that were already sealed from an earlier spin of the same Day (Sticky Wax).
+    spills: [{"from": reel, "to": reel}] Wax Spill in the base game (the "to" reel is also in reels)."""
+    _add(gamestate, {
+        "type": "expandWild",
+        "reels": reels,
+        "multipliers": mults,
+        "blockedHorde": [_pos(p["reel"], p["row"]) for p in blocked],
+        "sticky": list(sticky),
+        "spills": [dict(s) for s in spills],
+    })
 
 
 def bloom_event(gamestate, blooms, bloom_sum, line_win, total):

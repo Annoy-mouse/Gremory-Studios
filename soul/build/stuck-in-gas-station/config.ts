@@ -2,7 +2,7 @@
 // Source of truth: soul/games/stuck-in-gas-station.json (inherits lines → base)
 // To change it, edit the game file and run: node soul/cli.mjs build stuck-in-gas-station
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: 0180a485e655cff0b62a9eabb8afacd07699a87f89c4f5ba9a2e55a8a0305b03
+// soul-body-sha256: 6aab9fbd247dfabaf65ce4fafd049ce0ec58dc5ecce75cb36460445a9736062f
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Stuck In: The Gas Station',
@@ -28,7 +28,7 @@ export default {
 			description: 'Get Bonus: Survive the Week from Day 1',
 		},
 		day4: {
-			cost: 120,
+			cost: 109,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
@@ -36,7 +36,7 @@ export default {
 			description: 'Day 4 Start: Survive the Week from Day 4 (x4), Knock at the Door first',
 		},
 		shield: {
-			cost: 207,
+			cost: 202,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
@@ -44,7 +44,7 @@ export default {
 			description: 'Beekeeper Bonus: from Day 1 with a Shield that stops one Overrun',
 		},
 		bloom: {
-			cost: 240,
+			cost: 230,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
@@ -52,7 +52,7 @@ export default {
 			description: 'Bloom Season: a Blighted Bloom on every bonus spin, richer Bloom values',
 		},
 		breach: {
-			cost: 15,
+			cost: 12.5,
 			feature: false,
 			buyBonus: true,
 			rtp: 0.963,
@@ -105,11 +105,11 @@ export default {
 			[{ name: 'L2' }, { name: 'H3' }, { name: 'W' }, { name: 'H4' }, { name: 'L3' }, { name: 'L2' }, { name: 'L4' }, { name: 'L3' }, { name: 'L3' }, { name: 'H3' }, { name: 'W' }, { name: 'F' }, { name: 'L4' }, { name: 'L4' }, { name: 'L2' }, { name: 'L2' }, { name: 'L4' }, { name: 'L4' }, { name: 'L3' }, { name: 'L1' }, { name: 'L4' }, { name: 'H2' }, { name: 'L1' }, { name: 'H2' }, { name: 'H2' }, { name: 'H1' }, { name: 'L1' }, { name: 'L4' }, { name: 'H1' }, { name: 'L1' }, { name: 'S' }, { name: 'L2' }, { name: 'L1' }, { name: 'L4' }, { name: 'L3' }, { name: 'L1' }, { name: 'L3' }, { name: 'L1' }, { name: 'L3' }, { name: 'H4' }, { name: 'H3' }, { name: 'H4' }, { name: 'L1' }, { name: 'H3' }, { name: 'H2' }, { name: 'L4' }, { name: 'H4' }, { name: 'L4' }, { name: 'L3' }, { name: 'H4' }, { name: 'L3' }, { name: 'L1' }, { name: 'L2' }, { name: 'L2' }, { name: 'H1' }, { name: 'L2' }, { name: 'L3' }, { name: 'L2' }, { name: 'H4' }, { name: 'H3' }],
 		],
 		freegame: [
-			[{ name: 'L3' }, { name: 'H1' }, { name: 'H2' }, { name: 'H1' }, { name: 'L2' }, { name: 'H4' }, { name: 'H4' }, { name: 'L3' }, { name: 'L4' }, { name: 'F' }, { name: 'L4' }, { name: 'H3' }, { name: 'L1' }, { name: 'L3' }, { name: 'L2' }, { name: 'L3' }, { name: 'H4' }, { name: 'H2' }, { name: 'L4' }, { name: 'H3' }, { name: 'W' }, { name: 'L3' }, { name: 'H4' }, { name: 'L3' }, { name: 'H2' }, { name: 'L3' }, { name: 'L1' }, { name: 'L1' }, { name: 'L4' }, { name: 'H2' }, { name: 'H1' }, { name: 'L3' }, { name: 'L2' }, { name: 'L1' }, { name: 'L2' }, { name: 'F' }, { name: 'L4' }, { name: 'L4' }, { name: 'L2' }, { name: 'L4' }, { name: 'L4' }, { name: 'H1' }, { name: 'H3' }, { name: 'L4' }, { name: 'H4' }, { name: 'H4' }, { name: 'L2' }, { name: 'L2' }, { name: 'L1' }, { name: 'W' }, { name: 'H2' }, { name: 'L1' }, { name: 'L1' }, { name: 'L3' }, { name: 'L1' }, { name: 'H3' }, { name: 'H1' }, { name: 'L2' }, { name: 'H3' }, { name: 'Z' }],
-			[{ name: 'L4' }, { name: 'H2' }, { name: 'L1' }, { name: 'L4' }, { name: 'H4' }, { name: 'L2' }, { name: 'L2' }, { name: 'Z' }, { name: 'L4' }, { name: 'W' }, { name: 'L3' }, { name: 'L4' }, { name: 'L4' }, { name: 'F' }, { name: 'H2' }, { name: 'H3' }, { name: 'L1' }, { name: 'H1' }, { name: 'L4' }, { name: 'H2' }, { name: 'L4' }, { name: 'F' }, { name: 'L4' }, { name: 'L3' }, { name: 'H4' }, { name: 'L3' }, { name: 'L1' }, { name: 'H1' }, { name: 'L2' }, { name: 'L2' }, { name: 'L3' }, { name: 'L2' }, { name: 'L3' }, { name: 'L1' }, { name: 'H3' }, { name: 'L4' }, { name: 'W' }, { name: 'H3' }, { name: 'L2' }, { name: 'H4' }, { name: 'L3' }, { name: 'L3' }, { name: 'L3' }, { name: 'L1' }, { name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'L2' }, { name: 'H4' }, { name: 'H1' }, { name: 'H3' }, { name: 'H1' }, { name: 'L1' }, { name: 'H2' }, { name: 'H4' }, { name: 'H1' }, { name: 'L2' }, { name: 'L1' }, { name: 'L1' }, { name: 'H2' }],
-			[{ name: 'H3' }, { name: 'L1' }, { name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'L3' }, { name: 'H4' }, { name: 'L3' }, { name: 'H4' }, { name: 'L4' }, { name: 'L4' }, { name: 'H1' }, { name: 'L2' }, { name: 'H3' }, { name: 'L4' }, { name: 'L2' }, { name: 'L1' }, { name: 'L2' }, { name: 'L3' }, { name: 'L3' }, { name: 'L1' }, { name: 'H2' }, { name: 'L1' }, { name: 'H4' }, { name: 'H2' }, { name: 'L2' }, { name: 'L1' }, { name: 'H2' }, { name: 'L1' }, { name: 'H1' }, { name: 'L3' }, { name: 'L4' }, { name: 'H3' }, { name: 'H1' }, { name: 'H1' }, { name: 'L3' }, { name: 'H4' }, { name: 'H3' }, { name: 'H2' }, { name: 'L2' }, { name: 'L1' }, { name: 'L2' }, { name: 'L4' }, { name: 'L2' }, { name: 'F' }, { name: 'W' }, { name: 'L3' }, { name: 'F' }, { name: 'L1' }, { name: 'L4' }, { name: 'H2' }, { name: 'L2' }, { name: 'L3' }, { name: 'H1' }, { name: 'L4' }, { name: 'L4' }, { name: 'Z' }, { name: 'L4' }, { name: 'W' }, { name: 'H4' }],
-			[{ name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'L4' }, { name: 'H4' }, { name: 'H2' }, { name: 'L3' }, { name: 'L2' }, { name: 'H2' }, { name: 'H2' }, { name: 'L1' }, { name: 'L2' }, { name: 'F' }, { name: 'L2' }, { name: 'H4' }, { name: 'W' }, { name: 'H3' }, { name: 'L3' }, { name: 'L3' }, { name: 'L2' }, { name: 'L2' }, { name: 'H3' }, { name: 'L3' }, { name: 'L1' }, { name: 'H2' }, { name: 'L4' }, { name: 'L2' }, { name: 'L1' }, { name: 'Z' }, { name: 'H4' }, { name: 'L3' }, { name: 'L1' }, { name: 'L4' }, { name: 'L3' }, { name: 'H4' }, { name: 'L1' }, { name: 'L3' }, { name: 'L4' }, { name: 'L4' }, { name: 'L4' }, { name: 'L4' }, { name: 'L4' }, { name: 'H1' }, { name: 'L3' }, { name: 'H3' }, { name: 'H3' }, { name: 'L4' }, { name: 'H1' }, { name: 'H1' }, { name: 'H2' }, { name: 'L2' }, { name: 'H4' }, { name: 'L1' }, { name: 'L2' }, { name: 'W' }, { name: 'H1' }, { name: 'L1' }, { name: 'H1' }, { name: 'F' }, { name: 'L1' }],
-			[{ name: 'H4' }, { name: 'F' }, { name: 'H2' }, { name: 'H4' }, { name: 'H1' }, { name: 'L3' }, { name: 'H2' }, { name: 'L4' }, { name: 'L3' }, { name: 'W' }, { name: 'H4' }, { name: 'H1' }, { name: 'H4' }, { name: 'L2' }, { name: 'H3' }, { name: 'L1' }, { name: 'L2' }, { name: 'L2' }, { name: 'H4' }, { name: 'H3' }, { name: 'H1' }, { name: 'L4' }, { name: 'L1' }, { name: 'L3' }, { name: 'L1' }, { name: 'L4' }, { name: 'L4' }, { name: 'H2' }, { name: 'L1' }, { name: 'H2' }, { name: 'L1' }, { name: 'L4' }, { name: 'L4' }, { name: 'L3' }, { name: 'L2' }, { name: 'W' }, { name: 'L2' }, { name: 'Z' }, { name: 'L3' }, { name: 'L4' }, { name: 'L2' }, { name: 'H3' }, { name: 'H4' }, { name: 'L1' }, { name: 'L1' }, { name: 'H1' }, { name: 'L4' }, { name: 'L3' }, { name: 'L2' }, { name: 'H3' }, { name: 'H3' }, { name: 'L3' }, { name: 'H2' }, { name: 'L2' }, { name: 'H1' }, { name: 'F' }, { name: 'L3' }, { name: 'L4' }, { name: 'L3' }, { name: 'L1' }],
+			[{ name: 'L3' }, { name: 'H1' }, { name: 'H2' }, { name: 'H1' }, { name: 'L2' }, { name: 'H4' }, { name: 'H4' }, { name: 'L3' }, { name: 'L4' }, { name: 'F' }, { name: 'L4' }, { name: 'H3' }, { name: 'L1' }, { name: 'L3' }, { name: 'L2' }, { name: 'L3' }, { name: 'H4' }, { name: 'H2' }, { name: 'L4' }, { name: 'H3' }, { name: 'W' }, { name: 'L3' }, { name: 'H4' }, { name: 'L3' }, { name: 'H2' }, { name: 'L3' }, { name: 'L1' }, { name: 'L1' }, { name: 'L4' }, { name: 'H2' }, { name: 'H1' }, { name: 'L3' }, { name: 'L2' }, { name: 'L1' }, { name: 'L2' }, { name: 'F' }, { name: 'L4' }, { name: 'L4' }, { name: 'L2' }, { name: 'L4' }, { name: 'L4' }, { name: 'H1' }, { name: 'H3' }, { name: 'L4' }, { name: 'H4' }, { name: 'H4' }, { name: 'L2' }, { name: 'L2' }, { name: 'L1' }, { name: 'W' }, { name: 'H3' }, { name: 'L1' }, { name: 'L1' }, { name: 'L3' }, { name: 'L1' }, { name: 'H3' }, { name: 'H2' }, { name: 'L2' }, { name: 'H3' }, { name: 'Z' }],
+			[{ name: 'L4' }, { name: 'H2' }, { name: 'L1' }, { name: 'L4' }, { name: 'H4' }, { name: 'L2' }, { name: 'L2' }, { name: 'Z' }, { name: 'L4' }, { name: 'W' }, { name: 'L3' }, { name: 'L4' }, { name: 'L4' }, { name: 'F' }, { name: 'H2' }, { name: 'H3' }, { name: 'L1' }, { name: 'H1' }, { name: 'L4' }, { name: 'H2' }, { name: 'L4' }, { name: 'F' }, { name: 'L4' }, { name: 'L3' }, { name: 'H4' }, { name: 'L3' }, { name: 'L1' }, { name: 'H1' }, { name: 'L2' }, { name: 'L2' }, { name: 'L3' }, { name: 'L2' }, { name: 'L3' }, { name: 'L1' }, { name: 'H3' }, { name: 'L4' }, { name: 'W' }, { name: 'H3' }, { name: 'L2' }, { name: 'H4' }, { name: 'L3' }, { name: 'L3' }, { name: 'L3' }, { name: 'L1' }, { name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'L2' }, { name: 'H4' }, { name: 'H1' }, { name: 'H3' }, { name: 'H1' }, { name: 'L1' }, { name: 'H3' }, { name: 'H4' }, { name: 'H2' }, { name: 'L2' }, { name: 'L1' }, { name: 'L1' }, { name: 'H2' }],
+			[{ name: 'H3' }, { name: 'L1' }, { name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'L3' }, { name: 'H4' }, { name: 'L3' }, { name: 'H4' }, { name: 'L4' }, { name: 'L4' }, { name: 'H1' }, { name: 'L2' }, { name: 'H3' }, { name: 'L4' }, { name: 'L2' }, { name: 'L1' }, { name: 'L2' }, { name: 'L3' }, { name: 'L3' }, { name: 'L1' }, { name: 'H3' }, { name: 'L1' }, { name: 'H4' }, { name: 'H2' }, { name: 'L2' }, { name: 'L1' }, { name: 'H2' }, { name: 'L1' }, { name: 'H1' }, { name: 'L3' }, { name: 'L4' }, { name: 'H3' }, { name: 'H1' }, { name: 'H2' }, { name: 'L3' }, { name: 'H4' }, { name: 'H3' }, { name: 'H2' }, { name: 'L2' }, { name: 'L1' }, { name: 'L2' }, { name: 'L4' }, { name: 'L2' }, { name: 'F' }, { name: 'W' }, { name: 'L3' }, { name: 'F' }, { name: 'L1' }, { name: 'L4' }, { name: 'H2' }, { name: 'L2' }, { name: 'L3' }, { name: 'H1' }, { name: 'L4' }, { name: 'L4' }, { name: 'Z' }, { name: 'L4' }, { name: 'W' }, { name: 'H4' }],
+			[{ name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'L4' }, { name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'L2' }, { name: 'H2' }, { name: 'H2' }, { name: 'L1' }, { name: 'L2' }, { name: 'F' }, { name: 'L2' }, { name: 'H4' }, { name: 'W' }, { name: 'H3' }, { name: 'L3' }, { name: 'L3' }, { name: 'L2' }, { name: 'L2' }, { name: 'H3' }, { name: 'L3' }, { name: 'L1' }, { name: 'H2' }, { name: 'L4' }, { name: 'L2' }, { name: 'L1' }, { name: 'Z' }, { name: 'H4' }, { name: 'L3' }, { name: 'L1' }, { name: 'L4' }, { name: 'L3' }, { name: 'H4' }, { name: 'L1' }, { name: 'L3' }, { name: 'L4' }, { name: 'L4' }, { name: 'L4' }, { name: 'L4' }, { name: 'L4' }, { name: 'H2' }, { name: 'L3' }, { name: 'H3' }, { name: 'H3' }, { name: 'L4' }, { name: 'H1' }, { name: 'H1' }, { name: 'H2' }, { name: 'L2' }, { name: 'H4' }, { name: 'L1' }, { name: 'L2' }, { name: 'W' }, { name: 'H1' }, { name: 'L1' }, { name: 'H1' }, { name: 'F' }, { name: 'L1' }],
+			[{ name: 'H4' }, { name: 'F' }, { name: 'H2' }, { name: 'H4' }, { name: 'H1' }, { name: 'L3' }, { name: 'H2' }, { name: 'L4' }, { name: 'L3' }, { name: 'W' }, { name: 'H4' }, { name: 'H1' }, { name: 'H4' }, { name: 'L2' }, { name: 'H3' }, { name: 'L1' }, { name: 'L2' }, { name: 'L2' }, { name: 'H4' }, { name: 'H3' }, { name: 'H2' }, { name: 'L4' }, { name: 'L1' }, { name: 'L3' }, { name: 'L1' }, { name: 'L4' }, { name: 'L4' }, { name: 'H2' }, { name: 'L1' }, { name: 'H2' }, { name: 'L1' }, { name: 'L4' }, { name: 'L4' }, { name: 'L3' }, { name: 'L2' }, { name: 'W' }, { name: 'L2' }, { name: 'Z' }, { name: 'L3' }, { name: 'L4' }, { name: 'L2' }, { name: 'H3' }, { name: 'H4' }, { name: 'L1' }, { name: 'L1' }, { name: 'H1' }, { name: 'L4' }, { name: 'L3' }, { name: 'L2' }, { name: 'H3' }, { name: 'H3' }, { name: 'L3' }, { name: 'H3' }, { name: 'L2' }, { name: 'H1' }, { name: 'F' }, { name: 'L3' }, { name: 'L4' }, { name: 'L3' }, { name: 'L1' }],
 		],
 	},
 };
