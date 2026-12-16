@@ -106,6 +106,10 @@ export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig 
   if (rig) {
     // the lower jaw on its own layer, hinged at its back tab, gaping and snapping shut now and then;
     // the head and neck fur are drawn again on top so the jaw's back arm tucks in
+    // the four near-side legs, each pinned at its hip, under the jaw (the jaw overlaps the front claw leg's top)
+    for (const n of ['fa', 'fb', 'mid', 'hind']) {
+      const im = h('img', 'leg ' + n); im.src = IMG(`bee_leg_${n}`); im.alt = ''; im.draggable = false; host.appendChild(im);
+    }
     for (const n of ['jaw', 'head']) {
       const im = h('img', n); im.src = IMG(`bee_${n}`); im.alt = ''; im.draggable = false; host.appendChild(im);
     }

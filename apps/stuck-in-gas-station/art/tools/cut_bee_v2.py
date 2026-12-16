@@ -10,6 +10,10 @@ Outputs (web/assets/img/*.webp at 512, art/png/*.png at 1024, all on the wing fr
   bee_body_up / _level / _down         wing frames with the belly and the lower jaw taken out
   bee_jaw                              the lower jaw, hinged at its back tab
   bee_head                             head plus neck fur, drawn over the jaw so the jaw's back tucks in
+  bee_leg_fa / _fb / _mid / _hind      the four near-side legs (legs/ folder), each hinged at its hip; the body
+                                       frames have them cut out (thorax behind the hips filled, belly behind
+                                       them left clear so the belly layer shows). The dark far-side leg that
+                                       crosses the front claw leg stays in the body.
 
 Usage: python3 cut_bee_v2.py <v2-noblast dir> <app dir>
 """
@@ -22,6 +26,11 @@ CROP, PAD = (108, 138, 1934, 1883), 36           # same canvas as before, so the
 BOX = (CROP[0] - PAD, CROP[1] - PAD, CROP[2] + PAD, CROP[3] + PAD)
 HINGE = (893, 868)                               # the jaw's back tab, in the 2048 frame
 NECK = (770, 820, 1010, 1160)                    # x0, y0, x1, y1: fur that hides the jaw's back arm
+# leg pieces (Dec 16, legs/): file, output name, which end is the hip (a box in the 2048 frame)
+LEGS = (("leg_front_a", "bee_leg_fa", (860, 1020, 1000, 1085)),
+        ("leg_front_b", "bee_leg_fb", (745, 1060, 820, 1165)),
+        ("leg_middle", "bee_leg_mid", (1000, 890, 1080, 948)),
+        ("leg_hind", "bee_leg_hind", (1085, 1060, 1165, 1140)))
 
 
 def key_magenta(im):
@@ -81,6 +90,24 @@ def main():
         save(name, wings[k])
     save("bee_belly", belly)
     save("bee_jaw", jaw)
+    legs = []
+    if os.path.isdir(os.path.join(SRC, "legs")):
+        for f, name, hip in LEGS:
+            L = key_magenta(Image.open(os.path.join(SRC, "legs", f + ".jpg")))
+            m = L[..., 3] > 40; x0, y0, x1, y1 = hip
+            ys, xs = np.where(m[y0:y1, x0:x1]); piv = (x0 + xs.mean(), y0 + ys.mean())
+            legs.append((name, L, m, piv))
+            save(name, L)
+        stray = key_magenta(Image.open(os.path.join(SRC, "legs", "leg_front_a_with_stray_leg.jpg")))
+        fa = legs[0][1]
+        darkleg = (stray[..., 3] > 40) & ((fa[..., 3] < 40) | (np.abs(stray[..., :3].astype(int) - fa[..., :3].astype(int)).max(axis=2) > 60))
+        darkleg &= ~grow(fa[..., 3] > 40, 3) | (np.abs(stray[..., :3].astype(int) - fa[..., :3].astype(int)).max(axis=2) > 60)
+        allleg = np.zeros_like(bellym)
+        for _, _, m, _ in legs: allleg |= m
+        cut = grow(allleg, 5) & ~darkleg
+        yy, xx = np.mgrid[0:cut.shape[0], 0:cut.shape[1]]
+        nearhip = np.zeros_like(cut)
+        for _, _, m, (px, py) in legs: nearhip |= ((xx - px) ** 2 + (yy - py) ** 2 < 140 ** 2)
     for k in ("up", "level", "down"):
         W = wings[k].copy()
         # belly out: where the frame shows the belly as drawn, use the no-belly bee (legs in front stay)
@@ -90,6 +117,17 @@ def main():
         # jaw out: erase it and fill with a soft blur of what surrounds it
         ys, xs = np.where(jawm); r0, r1, c0, c1 = ys.min() - 40, ys.max() + 40, xs.min() - 40, xs.max() + 40
         W[r0:r1, c0:c1] = pullpush(W[r0:r1, c0:c1], ~jawm[r0:r1, c0:c1])
+        if legs:
+            # legs out: thorax fur behind the hips is filled; elsewhere the hole is left clear
+            core = (W[..., 3] > 128) & ~cut
+            small = Image.fromarray((core * 255).astype("uint8")).resize((512, 512), Image.BILINEAR)
+            closed = small.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
+            inside = np.asarray(closed.resize(core.shape[::-1], Image.BILINEAR)) > 128
+            fill = cut & inside & nearhip & ~bellym
+            W[cut & ~fill] = 0
+            ys, xs = np.where(cut); r0, r1, c0, c1 = ys.min() - 40, ys.max() + 40, xs.min() - 40, xs.max() + 40
+            sub = W[r0:r1, c0:c1]; W[r0:r1, c0:c1] = pullpush(sub, ~fill[r0:r1, c0:c1] & (sub[..., 3] > 0) | ~cut[r0:r1, c0:c1])
+            W[cut & ~fill] = 0
         save("bee_body_" + k, W)
         if k == "level":
             # head layer: the head itself plus the neck fur in front of the jaw's back arm
@@ -100,6 +138,8 @@ def main():
     print("hinge at %.2f%% %.2f%%" % ((HINGE[0] - BOX[0]) / fw * 100, (HINGE[1] - BOX[1]) / fh * 100))
     ys, xs = np.where(belly[..., 3] > 200)
     print("belly bottom", ys.max())
+    for name, _, _, (px, py) in legs:
+        print("%s hip at %.2f%% %.2f%%" % (name, (px - BOX[0]) / fw * 100, (py - BOX[1]) / fh * 100))
 
 
 if __name__ == "__main__":

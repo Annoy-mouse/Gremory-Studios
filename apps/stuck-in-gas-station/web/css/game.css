@@ -283,7 +283,18 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 @keyframes beeBelly { 0%, 100% { transform: rotate(-6deg) scale(1, 1); } 40% { transform: rotate(8deg) scale(1.03, 1.06); } 70% { transform: rotate(2deg) scale(1.01, 1.02); } }
 @keyframes dripFrames { from { background-position: 0% 0; } to { background-position: 125% 0; } }
 @keyframes beeTwitch { 0% { transform: rotate(9deg) translate(3%, -2%); } 25% { transform: rotate(-11deg) translate(-3%, 2%); } 50% { transform: rotate(6deg) translate(2%, -1%) scale(1.04); } 75% { transform: rotate(-3deg) translate(-1%, 0); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .bee .rig, .bee .bellyw, .bee .drip, .bee .tw.twitch, .dawn { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 170, 80, .55), rgba(255, 220, 160, 0) 70%); mix-blend-mode: screen; }
+/* legs: each pinned at its hip, dangling and twitching out of step with the others (dead legs, not walking) */
+.bee img.leg { will-change: transform; }
+.bee img.leg.fa { transform-origin: 45.11% 52.75%; animation: legFa 2.9s ease-in-out infinite; }
+.bee img.leg.fb { transform-origin: 36.77% 56.70%; animation: legFb 2.3s ease-in-out -.8s infinite; }
+.bee img.leg.mid { transform-origin: 51.81% 45.26%; animation: legMid 3.4s ease-in-out -1.9s infinite; }
+.bee img.leg.hind { transform-origin: 56.08% 55.45%; animation: legHind 2.6s ease-in-out -.4s infinite; }
+@keyframes legFa { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(-5deg); } 22% { transform: rotate(4deg); } 26% { transform: rotate(-2deg); } 55% { transform: rotate(3deg); } 78% { transform: rotate(-1deg); } }
+@keyframes legFb { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(6deg); } 46% { transform: rotate(2deg); } 49% { transform: rotate(-6deg); } 52% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } }
+@keyframes legMid { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 63% { transform: rotate(3deg); } 66% { transform: rotate(-1deg); } }
+@keyframes legHind { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } 70% { transform: rotate(5deg); } 73% { transform: rotate(-2deg); } 76% { transform: rotate(1.5deg); } }
+@media (prefers-reduced-motion: reduce) { .bee .rig, .bee .bellyw, .bee .drip, .bee .tw.twitch, .bee img.jaw, .bee img.leg { animation: none; } }
+.dawn { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 170, 80, .55), rgba(255, 220, 160, 0) 70%); mix-blend-mode: screen; }
 .cracks { position: absolute; inset: 0; background-image: url('../assets/img/fx_glass.webp'); background-size: cover; background-position: center; mix-blend-mode: screen; }
 
 /* knock scene */
