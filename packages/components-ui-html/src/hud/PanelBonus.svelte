@@ -187,6 +187,9 @@
 {#snippet cardBody(c: Card, live: boolean)}
 	{@const b = c.b}
 	{#if posterOf(b)}
+		<!-- the layers sit in a box the card picture's size, so the window's fractions are of the card and
+		     not of the slot, which also holds the price below it -->
+		<div class="poster-stack">
 		<!-- the wheel measures its cards' height: again once the picture has its size -->
 		<img class="poster-img" src={b.icon} alt="" aria-hidden="true" draggable="false" onload={() => refit()} />
 		{#if b.posterLive}
@@ -209,6 +212,7 @@
 			</div>
 			<img class="poster-frame" src={L.frame} alt="" aria-hidden="true" draggable="false" />
 		{/if}
+		</div>
 		<h3 class="sr">{c.title}</h3>
 		<p class="sr">{b.description}</p>
 	{:else}
@@ -780,7 +784,7 @@
 	}
 	/* posterLive: the painting drifts inside the card's window, under the frame */
 	/* wheel cards are already positioned (absolute); grid cards need a box for the layers */
-	.card.poster:not(.wheel-card) {
+	.poster-stack {
 		position: relative;
 	}
 	.poster-window {
