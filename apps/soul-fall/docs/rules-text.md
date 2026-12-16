@@ -1,4 +1,4 @@
-# Soul Fall rules text (revision 6)
+# Soul Fall rules text (revision 7)
 
 The game's rules, as shown in the Info panel (`src/game/hudInfo.ts`) and the bonus menu
 (`src/game/betModeMeta.ts`). Every number here comes from the revision 6 math (`math/soul/run.py`) and the
@@ -28,7 +28,7 @@ The first win of a spin is multiplied ×1. Each cascade after it raises the mult
 ×2, ×3, ×5, then ×8 for every cascade after that. It resets on the next spin.
 
 ## Wilds
-A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5.
+A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin).
 A cluster with Wilds in it is multiplied by its Wilds' multipliers added together, and then by the cascade
 multiplier. One Wild can complete clusters of two different symbols.
 
@@ -37,6 +37,13 @@ Example: a cluster with a ×2 Wild and a ×3 Wild on the third cascade pays its 
 ## Blue Souls in the base game
 A Blue Soul can land on any open cell. It awards its value at once (0.2×, 0.5×, 1×, 2×, 5×, 10×, 20× or 50×
 bet), opens the 2 or 3 nearest locked cells, and stays until the spin ends. It is never part of a cluster.
+
+## Base game moments
+Any base game spin can bring one of three moments. Each happens inside that one spin, and nothing carries over to the next.
+
+- **The Soul Fall:** a soul falls down one column. If it stops in Heaven (Mercy), every royal in the column turns into the same book, weapon, Angel or Demon. If it falls through the Earth row into Hell (Claim), every Hell cell of the column (except a Scatter or a soul) turns into a Wild, all with the same multiplier (×2 or ×3).
+- **The Scales:** each win in a spin's cascades tips the scales. Wins of Heaven's symbols (the gold book, the sword, the Angel) tip them toward Heaven, wins of Hell's symbols (the red book, the whip, the Demon) toward Hell, and a royal win toward the side most of its cells are on. When one side holds 3 wins, Judgement falls once. Heaven's Blessing turns 2 to 4 symbols into ×2 Wilds; Hell's Burning burns every royal away and new symbols fall in.
+- **The Rift:** the Earth row tears open and each of its symbols is copied into the open cells directly above and below it (never over a Scatter or a soul).
 
 ## Scatters and the feature ladder
 Scatters land on the opening board and on cascade refills, and stay where they land. Up to 6 can be on the
@@ -99,6 +106,13 @@ described above.
 - A Soul Link from the bonus menu lands richer Blue Souls than one triggered in the base game.
 - **Eternal Soul Collect:** 10 spins with all 84 cells of the six columns open. Prism Souls can land; Scatters
   do not.
+
+## Moment spins
+Each of these is one base game spin in which its moment always happens. No feature can start in it.
+
+- **Soul Fall:** 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win.
+- **The Rift:** 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win.
+- **The Scales:** 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win.
 
 ## Soul's Choice
 Soul's Choice turns over one card, and the card decides the feature. The features on its cards land richer
