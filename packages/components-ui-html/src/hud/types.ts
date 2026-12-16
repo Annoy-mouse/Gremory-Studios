@@ -28,6 +28,13 @@ export type HudBonus = {
 	groupTitle?: string;
 	/** this level's label on the slider, e.g. '5×' or 'MAX'; default: its title */
 	step?: string;
+	/**
+	 * Poster cards only, optional: the card's painting drifts slowly behind its frame. `frame` is the
+	 * card with its picture window cut out (transparent), `picture` the painting on its own. Fractions
+	 * of the card: `window` [left, top, right, bottom] is the cut-out, `at` [left, top, width] is where
+	 * the painting lines up with the card. Still for players who ask for reduced motion.
+	 */
+	posterLive?: { frame: string; picture: string; window: [number, number, number, number]; at: [number, number, number] };
 };
 
 export type HudRound = {

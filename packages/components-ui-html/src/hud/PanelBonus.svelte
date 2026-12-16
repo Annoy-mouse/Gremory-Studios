@@ -189,6 +189,26 @@
 	{#if posterOf(b)}
 		<!-- the wheel measures its cards' height: again once the picture has its size -->
 		<img class="poster-img" src={b.icon} alt="" aria-hidden="true" draggable="false" onload={() => refit()} />
+		{#if b.posterLive}
+			{@const L = b.posterLive}
+			{@const [x0, y0, x1, y1] = L.window}
+			{@const [px, py, pw] = L.at}
+			<div
+				class="poster-window"
+				aria-hidden="true"
+				style="left:{x0 * 100}%;top:{y0 * 100}%;width:{(x1 - x0) * 100}%;height:{(y1 - y0) * 100}%"
+			>
+				<!-- the painting, placed relative to the whole card, then shifted into the window's frame -->
+				<img
+					class="poster-picture"
+					src={L.picture}
+					alt=""
+					draggable="false"
+					style="left:{((px - x0) / (x1 - x0)) * 100}%;top:{((py - y0) / (y1 - y0)) * 100}%;width:{(pw / (x1 - x0)) * 100}%"
+				/>
+			</div>
+			<img class="poster-frame" src={L.frame} alt="" aria-hidden="true" draggable="false" />
+		{/if}
 		<h3 class="sr">{c.title}</h3>
 		<p class="sr">{b.description}</p>
 	{:else}
@@ -757,6 +777,49 @@
 		height: auto;
 		border-radius: 10px;
 		filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.6));
+	}
+	/* posterLive: the painting drifts inside the card's window, under the frame */
+	/* wheel cards are already positioned (absolute); grid cards need a box for the layers */
+	.card.poster:not(.wheel-card) {
+		position: relative;
+	}
+	.poster-window {
+		position: absolute;
+		overflow: hidden;
+		border-radius: 8%/5%;
+		pointer-events: none;
+	}
+	.poster-picture {
+		position: absolute;
+		height: auto;
+		max-width: none;
+		transform-origin: 50% 45%;
+		animation: poster-drift 16s ease-in-out infinite alternate;
+	}
+	.poster-frame {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		height: auto;
+		pointer-events: none;
+	}
+	@keyframes poster-drift {
+		0% {
+			transform: scale(1.02) translate(0, 0);
+		}
+		50% {
+			transform: scale(1.07) translate(-1.2%, -1.5%);
+		}
+		100% {
+			transform: scale(1.04) translate(1.2%, 0.8%);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.poster-picture {
+			animation: none;
+			transform: scale(1.02);
+		}
 	}
 	.card.poster.active .poster-img,
 	.wheel-card.poster.live .poster-img {

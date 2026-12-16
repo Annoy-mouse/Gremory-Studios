@@ -28,7 +28,7 @@ type EngineHudOptions = {
 	/** the game calls adapter.notifyFeature() when a feature triggers */
 	stopOnFeature?: boolean;
 	/** map bet-mode keys to card art / volatility (1-5) */
-	bonusExtras?: Record<string, Pick<HudBonus, 'icon' | 'volatility' | 'group' | 'groupTitle' | 'step'>>;
+	bonusExtras?: Record<string, Pick<HudBonus, 'icon' | 'volatility' | 'group' | 'groupTitle' | 'step' | 'posterLive'>>;
 	/** sessionStorage key for this title's round history; omit to keep it in memory only */
 	historyKey?: string;
 };

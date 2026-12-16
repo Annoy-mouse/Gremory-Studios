@@ -4,7 +4,7 @@
 // config.ts is generated from Soul Fall's math (soul/games/soul-fall.json), so the paytable here
 // follows it. Each paytable row shows the symbol's own painted art from symbolArt.ts, so a repaint in Krita
 // updates the paytable too.
-import type { HudGameInfo, HudPaySymbol } from 'components-ui-html';
+import type { HudBonus, HudGameInfo, HudPaySymbol } from 'components-ui-html';
 
 import config from './config';
 import { symbolArt, symbolArtKey } from './symbolArt';
@@ -251,11 +251,18 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.webp`, import.meta.url).href;
 // group + step: the Enhancers and the Soul's Choice tiers each share one card with a level slider
 // (PanelBonus.svelte), the way other games show a boost ladder (Jessica, 2026-12-14)
+// a card whose painting drifts behind its frame (art/buy_cards/make_live_cards.py prints these numbers)
+const live = (mode: string, window: [number, number, number, number], at: [number, number, number]) => ({
+	frame: buyCard(`${mode}_frame`),
+	picture: buyCard(`${mode}_picture`),
+	window,
+	at,
+});
 const enhancer = (step: string) => ({ icon: buyCard('enhancer'), group: 'enhancer', groupTitle: 'ENHANCER', step });
 const choice = (step: string) => ({ icon: buyCard('souls_choice'), group: 'souls_choice', groupTitle: "SOUL'S CHOICE", step });
 export const SOUL_FALL_BONUS_EXTRAS: Record<
 	string,
-	{ icon?: string; volatility?: number; group?: string; groupTitle?: string; step?: string }
+	{ icon?: string; volatility?: number; group?: string; groupTitle?: string; step?: string; posterLive?: HudBonus['posterLive'] }
 > = {
 	enhancer_3: enhancer('3×'),
 	enhancer_5: enhancer('5×'),
@@ -268,6 +275,10 @@ export const SOUL_FALL_BONUS_EXTRAS: Record<
 	souls_choice_250: choice('250×'),
 	souls_choice_500: choice('500×'),
 	eternal_soul_collect: { icon: buyCard('eternal_soul_collect') }, // Celestial Ascension (six beams)
+	// rev 7b: the three moment spins (Jessica's cards, art/fx/source/card_*.jpg)
+	soul_fall_spin: { icon: buyCard('soul_fall_spin'), posterLive: live('soul_fall_spin', [0.13, 0.195, 0.87, 0.865], [0.0913, 0.1599, 0.7887]) },
+	rift_spin: { icon: buyCard('rift_spin') },
+	scales_spin: { icon: buyCard('scales_spin'), posterLive: live('scales_spin', [0.09, 0.18, 0.93, 0.865], [0.041, 0.0777, 0.899]) },
 };
 
 // Social mode (stake.us): the rules must not use Stake's restricted phrases (soul/lib/model.mjs

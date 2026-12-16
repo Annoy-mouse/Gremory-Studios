@@ -13,7 +13,7 @@
 		theme?: HudThemeName | HudTheme;
 		/** the game calls `adapter.notifyFeature()` (via `onadapter`) when a feature triggers */
 		stopOnFeature?: boolean;
-		bonusExtras?: Record<string, Pick<HudBonus, 'icon' | 'volatility' | 'group' | 'groupTitle' | 'step'>>;
+		bonusExtras?: Record<string, Pick<HudBonus, 'icon' | 'volatility' | 'group' | 'groupTitle' | 'step' | 'posterLive'>>;
 		historyKey?: string;
 		/** set false if the game already binds the spacebar to spin */
 		keyboardSpin?: boolean;
