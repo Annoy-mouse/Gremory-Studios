@@ -144,6 +144,8 @@
 						fontWeight: '900',
 						fontFamily: TEXT_FONT,
 						stroke: { color: 0x0a0614, width: 5 },
+						align: 'center',
+						lineHeight: SYMBOL_SIZE * (c.big ? 0.52 : 0.42),
 					}}
 				/>
 			</Container>

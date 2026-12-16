@@ -702,22 +702,32 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				await read(250);
 				break;
 			case 'GREEN': {
+				// The Green Soul multiplies (Jessica, Dec 16 2026: players lose track of what it does). It
+				// says so as it lands, then reaches each Blue Soul in turn: a beam, the Blue Soul's number
+				// climbing from its old value to its new one, and the multiplier over it.
+				const from = e.position ?? BOARD_MIDDLE;
 				if (e.position) hold(e.position, { orb: 'GREEN', mult: e.multiplier });
-				await beat(250);
-				eventEmitter.broadcast({
-					type: 'soulBeams',
-					from: e.position ?? BOARD_MIDDLE,
-					to: e.affectedSouls.map((a) => a.position),
-					color: BEAM.GREEN,
-					duration: turbo() ? 300 : 700,
-				});
-				await beat(350);
-				// every Blue Soul it reaches shows the multiplier as its value changes
+				callout(from, e.affectedSouls.length ? `×${e.multiplier}\nEVERY BLUE` : `×${e.multiplier}`, SAY.GREEN, true);
+				await read(450);
+				const each = turbo() ? 140 : Math.max(260, Math.min(520, 2400 / Math.max(1, e.affectedSouls.length)));
 				for (const a of e.affectedSouls) {
-					hold(a.position, { orb: 'BLUE', value: a.after });
+					eventEmitter.broadcast({
+						type: 'soulBeams',
+						from,
+						to: [a.position],
+						color: BEAM.GREEN,
+						duration: each + 250,
+					});
+					await wait(each * 0.45);
 					callout(a.position, `×${e.multiplier}`, SAY.GREEN);
+					const STEPS = turbo() ? 2 : 5;
+					for (let i = 1; i <= STEPS; i++) {
+						const v = Math.round(a.before + ((a.after - a.before) * i) / STEPS);
+						hold(a.position, { orb: 'BLUE', value: i === STEPS ? a.after : v });
+						await wait((each * 0.55) / STEPS);
+					}
 				}
-				if (e.affectedSouls.length) await read(450);
+				if (e.affectedSouls.length) await read(350);
 				break;
 			}
 			case 'BLACK': {
@@ -734,7 +744,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				const landsOnBlue =
 					!!e.position && blues.some((b) => key(b.p[0], b.p[1]) === key(at[0], at[1]));
 				if (e.position && !landsOnBlue) hold(e.position, { orb: 'BLACK', stored });
-				await beat(350);
+				// it says what it does before it does it (Jessica, Dec 16 2026)
+				if (blues.length) {
+					callout(at, 'COLLECTS\nEVERY BLUE', SAY.BLACK, true);
+					await read(450);
+				} else await beat(350);
 				const flight = turbo() ? 180 : 520;
 				const stagger = turbo() ? 25 : Math.min(160, 1400 / Math.max(1, blues.length));
 				soulSfx('souls_fade');
