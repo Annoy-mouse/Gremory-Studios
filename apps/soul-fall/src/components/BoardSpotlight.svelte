@@ -16,7 +16,7 @@
 <script lang="ts">
 	// Lives in the board's container (Board.svelte), so the cell lines up on any board, sideways or not.
 	// PLACEHOLDER LOOK: drawn in code until the effect art exists.
-	import { onMount } from 'svelte';
+	import { frameClock } from '../game/frameClock.svelte';
 	import { Graphics } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
@@ -36,15 +36,8 @@
 	let tone = $state<keyof typeof TONES>('gold');
 	let cell = $state({ x: 0, y: 0 });
 	let since = $state(0);
-	let now = $state(0);
+	const now = $derived(frameClock.now);
 
-	onMount(() => {
-		let frame = requestAnimationFrame(function tick(t) {
-			now = t;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
 
 	context.eventEmitter.subscribeOnMount({
 		boardSpotlight: (e) => {

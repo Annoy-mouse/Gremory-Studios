@@ -3,6 +3,7 @@
 	// Styx she stands where her rig stands in the base game and cracks the whip on every spin and on a
 	// Damnation verdict: she draws back, snaps forward, a hellfire flash and a ring burst at the lash's
 	// tip, and she settles. Between cracks she breathes and the embers in her armour flicker.
+	import { frameClock } from '../game/frameClock.svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut, cubicIn, cubicOut, quadInOut } from 'svelte/easing';
 	import { Container, Graphics, Sprite } from 'pixi-svelte';
@@ -33,14 +34,7 @@
 	const ms = (n: number) => (quick() ? Math.round(n * 0.4) : n);
 
 	// breathing
-	let now = $state(performance.now());
-	$effect(() => {
-		let frame = requestAnimationFrame(function tick(t) {
-			now = t;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
+	const now = $derived(frameClock.now);
 	const breath = $derived(1 + 0.008 * Math.sin(now / 900));
 
 	// the crack

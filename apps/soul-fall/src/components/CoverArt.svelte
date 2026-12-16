@@ -8,6 +8,7 @@
 	//      each with a soul in hand; they step in once the game has loaded
 	//   4. her SOUL FALL logo, breathing, and the loading bar, then TAP TO ENTER
 	// The flat loading-screen pictures are kept in art/loading for reference.
+	import { frameClock } from '../game/frameClock.svelte';
 	import { TEXT_FONT } from '../game/fonts';
 	import { Graphics, Sprite, Text } from 'pixi-svelte';
 	import { Tween } from 'svelte/motion';
@@ -46,14 +47,7 @@
 	});
 	const U = $derived(Math.min(W, H));
 
-	let now = $state(performance.now());
-	$effect(() => {
-		let frame = requestAnimationFrame(function tick(t) {
-			now = t;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
+	const now = $derived(frameClock.now);
 
 	const GOLD = 0xe9c46a;
 	const barY = $derived(H * 0.92);

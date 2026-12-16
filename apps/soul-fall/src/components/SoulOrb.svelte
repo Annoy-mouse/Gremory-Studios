@@ -2,6 +2,7 @@
 	// One held soul on the board (front-end brief, "Soul orbs"): pops in when it lands, pulses when it
 	// activates, and draws its number on the lower third. PLACEHOLDER LOOK: coloured discs drawn in code
 	// until the orb Spines exist.
+	import { frameClock } from '../game/frameClock.svelte';
 	import { TEXT_FONT } from '../game/fonts';
 	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
@@ -136,14 +137,7 @@
 	// The Black Soul is a black hole, drawn in code: a dark core with a bright rim, streaks of light
 	// spiralling into it, and its banked amount glowing gently in the centre.
 	const isHole = $derived(props.soul.orb === 'BLACK' && !hasArt);
-	let now = $state(0);
-	onMount(() => {
-		let frame = requestAnimationFrame(function tick(t) {
-			now = t;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
+	const now = $derived(frameClock.now);
 	const breath = $derived(0.5 + 0.5 * Math.sin(now / 900)); // the number's slow glow, 0 to 1
 	// a mystery soul charging up to reveal (bookEventHandlerMap revealMysteries): it swells, trembles
 	// harder and harder and its flame brightens, then the value pops (the flare, from `pulse`)

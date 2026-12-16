@@ -30,6 +30,7 @@
 	// Drawn after the board (Game.svelte), in front of its fog, which otherwise washes over them. They
 	// never cover a symbol: on a wide screen they stand at either side, Heaven's Angel left and Hell's
 	// Demon right; on a phone they stand above the board's top corners. Tune LAYOUT if that changes.
+	import { frameClock } from '../game/frameClock.svelte';
 	import { MainContainer } from 'components-layout';
 	import { Tween } from 'svelte/motion';
 	import { cubicOut } from 'svelte/easing';
@@ -64,14 +65,7 @@
 	// what they are doing
 	let missUntil = $state(0);
 	let settled = $state(false); // the round ended on two: stay calm until the next deal
-	let now = $state(performance.now());
-	$effect(() => {
-		let frame = requestAnimationFrame(function tick(t) {
-			now = t;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
+	const now = $derived(frameClock.now);
 	const level = $derived(context.stateGame.anticipation);
 	$effect(() => {
 		if (level < 2) {

@@ -6,6 +6,7 @@
 	// right above Background.svelte, so the board, its fog and the characters are all in front of it.
 	// Each puff loops on its own clock and fades in and out at the ends of its trip, so none ever pops.
 	// Jessica's fog sprites (assets/fogtiles): fogtile.puff.*, white for the clouds and tinted smoky for the smoke.
+	import { frameClock } from '../game/frameClock.svelte';
 	import { Container, Sprite } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
@@ -42,14 +43,7 @@
 		tint: rand(i, 17) < 0.5 ? 0x9c7468 : 0x86685f,
 	}));
 
-	let now = $state(performance.now());
-	$effect(() => {
-		let frame = requestAnimationFrame(function tick(t) {
-			now = t;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
+	const now = $derived(frameClock.now);
 
 	/** 0 at both ends of a trip, 1 through its middle */
 	const ends = (p: number, edge = 0.18) => Math.min(1, p / edge, (1 - p) / edge);

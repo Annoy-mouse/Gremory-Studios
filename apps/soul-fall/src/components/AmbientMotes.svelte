@@ -3,7 +3,7 @@
 	// rows above Earth) gold sparkles drift slowly down and twinkle, and now and then a feather falls,
 	// rocking; in Hell (the rows below) embers rise and cool to ash as they go. Each mote
 	// loops on its own clock, so the board never moves in step. Cheap: one clock, a few dozen sprites.
-	import { onMount } from 'svelte';
+	import { frameClock } from '../game/frameClock.svelte';
 	import { Sprite } from 'pixi-svelte';
 
 	import { SYMBOL_SIZE, BOARD_SIZES } from '../game/constants';
@@ -38,14 +38,7 @@
 	}));
 	const MOTES = [...make(14, HEAVEN, false), ...feathers, ...make(18, HELL, true)];
 
-	let now = $state(0);
-	onMount(() => {
-		let frame = requestAnimationFrame(function tick(t) {
-			now = t;
-			frame = requestAnimationFrame(tick);
-		});
-		return () => cancelAnimationFrame(frame);
-	});
+	const now = $derived(frameClock.now);
 </script>
 
 {#each MOTES as m}
