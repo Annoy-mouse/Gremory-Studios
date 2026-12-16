@@ -14,6 +14,17 @@ const FX = {
   moth1: ['moth1', 2, 90, 67], moth2: ['moth2', 2, 90, 64], weed: ['tumbleweed', 1, 180, 173],
   sign: ['swing_sign', 1, 480, 520], drip: ['honey_drip', 4, 91, 220], hive: ['hive_breathe', 2, 262, 420],
   pollen: ['pollen', 8, 38, 40],
+  // bonus background extras (art/tools/key_extras.py), each shown only in its own bonus background
+  ex_lightning: ['ex_lightning', 3, 257, 310], ex_smoke: ['ex_smoke', 4, 375, 347], ex_flowers: ['ex_flowers', 3, 276, 254],
+  ex_glassbee: ['ex_glassbee', 4, 407, 262], ex_queen: ['ex_queen', 3, 386, 244],
+};
+// [sprite, background it belongs to, x% (centre), y% (top), width px] per orientation. All sit outside the reels,
+// the side panel and the bar: the right-hand column in landscape, the bands above and below the reels in portrait.
+const EXTRAS = {
+  land: [['ex_lightning', 'bg_day4', 88, 0, 150], ['ex_smoke', 'bg_beekeeper', 86, 66, 130], ['ex_flowers', 'bg_bloom', 85, 71, 124],
+    ['ex_glassbee', 'bg_laststand', 85, 24, 190], ['ex_queen', 'bg_queen', 85, 30, 150]],
+  port: [['ex_lightning', 'bg_day4', 22, 0, 140], ['ex_smoke', 'bg_beekeeper', 86, 60.4, 128], ['ex_flowers', 'bg_bloom', 9, 60.6, 118],
+    ['ex_glassbee', 'bg_laststand', 76, 4.5, 190], ['ex_queen', 'bg_queen', 13, 7, 120]],
 };
 function spr(key, width, cls = '') {
   const [file, frames, cw, ch] = FX[key];
@@ -125,6 +136,10 @@ function buildSet(kind, orient, S) {
     lane.style.animationDelay = `${-rnd(0, 30).toFixed(0)}s`;
     lane.appendChild(spr('weed', orient === 'land' ? 74 : 92, 'weed'));
   }
+  if (kind === 'bonus') (EXTRAS[orient] || []).forEach(([key, bg, x, y, w]) => {
+    const e = add(at(spr(key, w, `ex ${key}`), x, y), false);
+    e.dataset.bg = bg;
+  });
   if (kind === 'bonus') set.appendChild(h('div', 'reeldim'));     // calms a busy painting behind the reels (Day 4 tall)
   if (kind === 'bonus') set.appendChild(h('div', 'lightning'));   // Day 4's storm: flashes over its painted bolts
   const motes = kind === 'bonus' ? 20 : 14;

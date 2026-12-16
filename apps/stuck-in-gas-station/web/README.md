@@ -34,6 +34,10 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 - `assets/img/fx/` keyed sprite strips from `art/tools/key_polish.py` (rerun it after replacing any source in /mnt/project-files/zombees/polish)
 
 **A background per bonus:** each bonus has `bg_<name>_land.webp` (1920x1080) and `bg_<name>_port.webp` (1080x1920) in `assets/img`: `bg_getbonus`, `bg_day4`, `bg_beekeeper`, `bg_bloom`, `bg_queen`, `bg_laststand` (Swarm Spin plays on the base background). `BG_READY` in `js/ui.js` lists them; a missing file falls back to the shared `bg_bonus`. Day 4 adds a lightning flash, and in the tall layout a darkened, blurred band behind the reels (`.reeldim`), because its painting is busy there. Sources: `/mnt/project-files/zombees/polish/backgrounds/` (2720x1530 and 1530x2720).
+
+**Bonus background extras:** small moving pieces from Jessica's extras sheet, each shown only in its own bonus background (`EXTRAS` in `js/scene.js`): Day 4 lightning bolts that strike with the sky flash, the Beekeeper's smoker puffing, Bloom flowers swaying, a bee crawling behind frosted glass in Last Stand, and a small Hive Queen flapping. They sit in the right-hand column in landscape and in the bands above and below the reels in portrait. Cut by `art/tools/key_extras.py` into `assets/img/fx/ex_<name>.webp`.
+
+**Symbol win frames:** 11 symbols play Jessica's hand-drawn frames while their win shows (`SYM_ANIM` in `js/board.js`, strips `assets/img/fx/sa_<SYM>.webp` cut by `art/tools/key_symanim.py`); the still hides and the strip plays in its place with the code glow and shake on top. The radio's signal rings and Bloom's gas blast are drawn in code. The flashlight keeps its code flicker and beam until a cleaner rerun comes. Keys, wax, bloom and swarm use the first set: the v2 reruns draw different objects from the reel symbols (`python3 key_symanim.py --v2` swaps them in).
 - `js/text.js` normal and social-mode strings
 - `assets/img/*.webp` keyed art (masters in `../art/png/`), `assets/fonts/Bangers.ttf` (SIL OFL, `OFL.txt`)
 - `demo/*.json.gz` demo rounds, rebuilt with `math/stuck_in_gas/make_demo_books.py` after every math run

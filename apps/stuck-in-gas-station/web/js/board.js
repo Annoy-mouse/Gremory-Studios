@@ -15,6 +15,9 @@ export const LINES = [
   [2, 2, 3, 2, 2], [1, 1, 2, 1, 1], [2, 2, 1, 2, 2], [0, 1, 1, 1, 0], [3, 2, 2, 2, 3],
 ];
 
+// Symbols with a hand-drawn win strip (art/tools/key_symanim.py): 384px frames side by side in fx/sa_<name>.
+export const SYM_ANIM = { H1: 3, H2: 3, H4: 3, L1: 3, L2: 3, L3: 3, L4: 3, S: 3, W: 3, F: 2, Z: 2 };
+
 export function symEl(cell) {
   const name = typeof cell === 'string' ? cell : cell.name;
   const e = h('div', `sym s-${name}`);
@@ -22,6 +25,13 @@ export function symEl(cell) {
   const img = h('img');
   img.src = IMG(`sym_${name}`); img.alt = ''; img.draggable = false;
   e.appendChild(img);
+  const n = SYM_ANIM[name];
+  if (n) {
+    e.classList.add('hasa', `sa${n}f`);
+    const sa = h('i', 'sa');
+    sa.style.backgroundImage = `url(${IMG(`fx/sa_${name}`)})`;
+    e.appendChild(sa);
+  }
   const m = typeof cell === 'object' ? cell.multiplier : null;
   if (m && (name === 'W' || name === 'F')) {
     const b = h('div', `badge ${name === 'F' ? 'bloom' : 'wax'}${m >= 10 ? ' hot' : ''}`, `x${m}`);
