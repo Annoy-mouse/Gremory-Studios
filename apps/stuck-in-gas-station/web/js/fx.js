@@ -85,7 +85,7 @@ const FRAMES = ['bee_up', 'bee_level', 'bee_down', 'bee_level'];
 export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig = false } = {}) {
   const wrap = h('div', `bee ${cls}`);
   wrap.style.width = `${size}px`; wrap.style.height = `${size * 0.957}px`;
-  // rig: the mascot is built from Jessica's separate parts (Dec 16): the belly on its own layer behind
+  // rig: the mascot is built from Jessica's separate no-blast parts (Dec 16, art/tools/cut_bee_v2.py): the belly on its own layer behind
   // the body, swinging from the waist, the wing-flap frames drawn without a belly or jaw, the jaw that
   // snaps shut, and an ooze drip hanging from the stinger. All layers share the wing frames' canvas, so they line up.
   let host = wrap;
@@ -104,8 +104,8 @@ export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig 
     host.appendChild(im); return im;
   });
   if (rig) {
-    // Jessica's open jaw (Dec 16) on its own layer, hinged at her ring tab, snapping shut now and then;
-    // the head is drawn again on top so the jaw's top tucks into the skull
+    // the lower jaw on its own layer, hinged at its back tab, gaping and snapping shut now and then;
+    // the head and neck fur are drawn again on top so the jaw's back arm tucks in
     for (const n of ['jaw', 'head']) {
       const im = h('img', n); im.src = IMG(`bee_${n}`); im.alt = ''; im.draggable = false; host.appendChild(im);
     }
