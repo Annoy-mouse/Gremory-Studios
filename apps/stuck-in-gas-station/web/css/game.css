@@ -372,3 +372,51 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 @keyframes tierPop { from { opacity: 0; transform: scale(.4) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes hiddenGlow { from { box-shadow: 0 0 30px #ffd23a, 0 0 60px #ff4f9a; } to { box-shadow: 0 0 60px #3affd2, 0 0 110px #8a5cff; } }
 @keyframes hiddenShift { from { background-position: 0% 0; } to { background-position: 300% 0; } }
+
+/* ---- per-symbol win animations (each paying symbol has its own move while its win shows) ---- */
+.reelwin.dim .sym.hit[data-s] { animation: none; }
+.reelwin.dim .sym.hit::after { content: ''; position: absolute; pointer-events: none; }
+.reelwin.dim .sym.hit img { animation-duration: .9s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+/* Fuel Can: sloshes, and fuel drips from the spout */
+.reelwin.dim .sym.hit.s-H1 img { animation-name: slosh; transform-origin: 50% 90%; }
+@keyframes slosh { 0%, 100% { transform: rotate(0) scale(1.05); } 25% { transform: rotate(-12deg) scale(1.1); } 75% { transform: rotate(10deg) scale(1.1); } }
+.reelwin.dim .sym.hit.s-H1::after { width: 14px; height: 20px; left: 62%; top: 30%; border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%; background: var(--toxic); box-shadow: 0 0 0 3px var(--ink); animation: fuel .9s ease-in infinite; }
+@keyframes fuel { 0% { transform: translateY(0) scale(.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(90px) scale(1); opacity: 0; } }
+/* Crowbar: a full swing */
+.reelwin.dim .sym.hit.s-H2 img { animation-name: swing; animation-duration: .7s; transform-origin: 20% 85%; }
+@keyframes swing { 0%, 100% { transform: rotate(0) scale(1.05); } 40% { transform: rotate(-28deg) scale(1.12); } 60% { transform: rotate(14deg) scale(1.12); } }
+/* Flashlight: the beam flickers on */
+.reelwin.dim .sym.hit.s-H3 img { animation-name: flick; animation-duration: 1.1s; }
+@keyframes flick { 0%, 18%, 22%, 60%, 64%, 100% { filter: brightness(1.35) drop-shadow(0 0 20px #fff6a8); transform: scale(1.08); } 20%, 62% { filter: brightness(.6); transform: scale(1.02); } }
+.reelwin.dim .sym.hit.s-H3::after { inset: 8% -10% 8% 30%; background: radial-gradient(ellipse at 0% 50%, rgba(255, 250, 190, .75), rgba(255, 250, 190, 0) 70%); mix-blend-mode: screen; animation: beam 1.1s steps(1) infinite; }
+@keyframes beam { 0%, 18%, 22%, 60%, 64%, 100% { opacity: 1; } 20%, 62% { opacity: 0; } }
+/* Bug Spray: shakes and puffs a cloud */
+.reelwin.dim .sym.hit.s-H4 img { animation-name: rattle; animation-duration: .5s; }
+@keyframes rattle { 0%, 100% { transform: translate(0, 0) scale(1.08); } 20% { transform: translate(-5px, 2px) rotate(-5deg) scale(1.1); } 40% { transform: translate(5px, -2px) rotate(5deg) scale(1.1); } 60% { transform: translate(-3px, 1px) scale(1.1); } }
+.reelwin.dim .sym.hit.s-H4::after { width: 70%; height: 70%; left: 15%; top: 5%; border-radius: 50%; background: radial-gradient(circle, rgba(220, 255, 230, .85), rgba(166, 255, 58, .35) 45%, transparent 70%); animation: puff 1s ease-out infinite; }
+@keyframes puff { from { transform: translate(-20%, 20%) scale(.2); opacity: .9; } to { transform: translate(25%, -25%) scale(1.3); opacity: 0; } }
+/* Canned Food: hops with a squash */
+.reelwin.dim .sym.hit.s-L1 img { animation-name: hop; animation-duration: .6s; transform-origin: 50% 100%; }
+@keyframes hop { 0%, 100% { transform: scale(1.1, .9) translateY(0); } 45% { transform: scale(.95, 1.08) translateY(-22px); } 70% { transform: scale(1.04, .96) translateY(0); } }
+/* Snacks: the bag crinkles */
+.reelwin.dim .sym.hit.s-L2 img { animation-name: crinkle; animation-duration: .45s; }
+@keyframes crinkle { 0%, 100% { transform: scale(1.06) skewX(0); } 33% { transform: scale(1.12, 1.02) skewX(-6deg); } 66% { transform: scale(1.02, 1.1) skewX(6deg); } }
+/* Batteries: electric jitter and a spark */
+.reelwin.dim .sym.hit.s-L3 img { animation-name: zap; animation-duration: .25s; }
+@keyframes zap { 0%, 100% { transform: translate(0, 0) scale(1.08); filter: brightness(1.1); } 50% { transform: translate(2px, -2px) scale(1.1); filter: brightness(1.6) drop-shadow(0 0 14px #fff36a); } }
+.reelwin.dim .sym.hit.s-L3::after { width: 50px; height: 50px; left: calc(50% - 25px); top: 4%; background: conic-gradient(from 0deg, transparent 0 10%, #fff36a 10% 14%, transparent 14% 35%, #fff 35% 38%, transparent 38% 60%, #fff36a 60% 64%, transparent 64% 85%, #fff 85% 88%, transparent 88%); border-radius: 50%; animation: spark .5s steps(2) infinite; }
+@keyframes spark { 0% { transform: scale(.6) rotate(0); opacity: 1; } 100% { transform: scale(1.4) rotate(60deg); opacity: .2; } }
+/* Keys: a quick jingle */
+.reelwin.dim .sym.hit.s-L4 img { animation-name: jingle; animation-duration: .4s; transform-origin: 50% 10%; }
+@keyframes jingle { 0%, 100% { transform: rotate(0) scale(1.08); } 25% { transform: rotate(14deg) scale(1.1); } 75% { transform: rotate(-14deg) scale(1.1); } }
+/* Beeswax Wild: a golden throb */
+.reelwin.dim .sym.hit.s-W img { animation-name: waxglow; animation-duration: .8s; }
+@keyframes waxglow { 0%, 100% { transform: scale(1.05); filter: drop-shadow(0 0 6px var(--wax)); } 50% { transform: scale(1.16); filter: brightness(1.25) drop-shadow(0 0 26px var(--wax)); } }
+/* Bloom: turns and glows */
+.reelwin.dim .sym.hit.s-F img { animation-name: bloomspin; animation-duration: 1.6s; animation-timing-function: linear; }
+@keyframes bloomspin { 0% { transform: rotate(0) scale(1.08); filter: drop-shadow(0 0 10px var(--toxic)); } 50% { transform: rotate(180deg) scale(1.16); filter: drop-shadow(0 0 26px var(--toxic)); } 100% { transform: rotate(360deg) scale(1.08); filter: drop-shadow(0 0 10px var(--toxic)); } }
+.reelwin.dim .sym.hit.s-S, .reelwin.dim .sym.hit.s-Z { animation: hit .6s ease-in-out infinite alternate; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reelwin.dim .sym.hit img, .reelwin.dim .sym.hit::after, .sym.tease, .reel.antreel::before, #bigwin .bwtitle, .logo .drip, .logo .lbee, .logo .lbee .wing { animation: none !important; }
+}

@@ -87,6 +87,23 @@ export const sfx = {
   },
   tick() { if (!ok()) return; tone({ f: 1400, type: 'square', d: 0.025, v: 0.03 }); },
   tierUp(n) { if (!ok()) return; const b = 392 * Math.pow(1.26, n); [1, 1.26, 1.5, 2].forEach((m, i) => tone({ f: b * m, type: 'square', d: 0.22, v: 0.07, t: i * 0.06 })); tone({ f: 80, f2: 40, d: 0.4, v: 0.4 }); noise({ d: 0.3, v: 0.12, hp: 3000 }); },
+  // one short sound per paying symbol, played with its win animation
+  sym(name) {
+    if (!ok()) return;
+    const S = {
+      H1: () => { noise({ d: 0.35, v: 0.15, lp: 500 }); tone({ f: 140, f2: 90, d: 0.3, v: 0.12, t: 0.05 }); },
+      H2: () => { noise({ d: 0.18, v: 0.12, bp: 1200, q: 2 }); tone({ f: 900, f2: 880, type: 'square', d: 0.12, v: 0.06, t: 0.18 }); tone({ f: 1350, d: 0.3, v: 0.05, t: 0.18 }); },
+      H3: () => { tone({ f: 2400, d: 0.03, v: 0.1 }); tone({ f: 120, type: 'sawtooth', d: 0.35, v: 0.04, t: 0.04 }); },
+      H4: () => { noise({ d: 0.45, v: 0.14, hp: 3500 }); },
+      L1: () => { tone({ f: 620, f2: 500, d: 0.1, v: 0.1 }); tone({ f: 640, f2: 520, d: 0.1, v: 0.08, t: 0.25 }); },
+      L2: () => { for (let i = 0; i < 5; i++) noise({ d: 0.04, v: 0.12, hp: 2500, t: i * 0.05 }); },
+      L3: () => { for (let i = 0; i < 4; i++) tone({ f: 1200 + i * 500, type: 'square', d: 0.04, v: 0.05, t: i * 0.04 }); },
+      L4: () => { for (let i = 0; i < 4; i++) tone({ f: 3000 + Math.random() * 1500, d: 0.12, v: 0.05, t: i * 0.07 }); },
+      W: () => { tone({ f: 220, f2: 330, d: 0.3, v: 0.12 }); tone({ f: 440, f2: 660, d: 0.3, v: 0.05 }); },
+      F: () => { [660, 880, 1320].forEach((f, i) => tone({ f, d: 0.4, v: 0.06, t: i * 0.05 })); },
+    };
+    (S[name] || S.L1)();
+  },
   coins() { if (!ok()) return; for (let i = 0; i < 6; i++) tone({ f: 1800 + Math.random() * 900, type: 'square', d: 0.05, v: 0.03, t: i * 0.05 }); },
   bigWin() { if (!ok()) return; [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
   wax() { if (!ok()) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },

@@ -149,6 +149,8 @@ export class Round {
     const wins = e.wins || [];
     if (!wins.length) return;
     sfx.win(Math.min(4, Math.ceil(wins.length / 3)));
+    const top = [...wins].sort((a, z) => z.win - a.win)[0];
+    if (top?.symbol) sfx.sym(top.symbol);
     const all = wins.flatMap(w => w.positions);
     b.highlight(all);
     wins.forEach(w => w.meta?.lineIndex && b.drawLine(w.meta.lineIndex));
@@ -161,6 +163,7 @@ export class Round {
     if (!state.turbo && !state.quick && wins.length > 1 && wins.length <= 5) {
       for (const w of wins) {
         b.clearWins(); b.highlight(w.positions); if (w.meta?.lineIndex) b.drawLine(w.meta.lineIndex);
+        sfx.sym(w.symbol);
         const m = w.meta?.multiplier > 1 ? ` x${w.meta.multiplier}` : '';
         this.ui.winMsg(`${w.kind} × ${symName(w.symbol)}${m} = <b>${money(this.amt(w.win))}</b>`);
         await wait(520);
