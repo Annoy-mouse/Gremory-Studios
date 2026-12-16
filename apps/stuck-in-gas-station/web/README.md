@@ -74,9 +74,11 @@ with music off they keep the synth fanfare. If a song file can't load, the old s
 **Sound effects.** Jessica's files, trimmed and levelled by `art/tools/make_sfx.py` into `assets/audio/sfx/` (mono,
 80 kb/s, 140 KB in all), play a little under the music. Spin start, reel stop (pitched down slightly reel by reel),
 Broadcast land (`scatter_radio`, a step higher for each one), anticipation, small win (`small_win_plucks`), Zombee
-land and "a Zombee gets in" (`zombee_hit`), button click, bonus trigger (`loud_quick_buzzing`, in place of the alarm)
-and the bonus intro banner (`horror_ambient`, with the music dipped). The last two placements are guesses. Still
-synthesized: Wild land, the win count-up tick, symbol win sounds, the bonus ladder rungs, tier reveals and the rest.
+land and "a Zombee gets in" (`zombee_hit`), button click, the win count-up (`loud_quick_buzzing`: big win and bonus
+summary screens, the Bloom multiplier count and the Rescue count; it loops its middle on a long count and fades out
+when the count ends) and the bonus intro banner (`horror_ambient`, with the music dipped; a guess). Still
+synthesized: the bonus trigger (the alarm, until a sound comes for it), the quick win tally in the bar (coins), Wild
+land, symbol win sounds, the bonus ladder rungs, tier reveals and the rest.
 Any file that fails to load falls back to its synth sound.
 
 None of the audio has been checked by ear in a browser.

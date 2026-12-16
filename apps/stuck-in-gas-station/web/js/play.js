@@ -190,7 +190,9 @@ export class Round {
     flash('rgba(166,255,58,.35)', 300);
     popText(bmHTML(`X${e.multiplier}`, 'simple'), bc.x, bc.y - 60, 'poptext mult', 500);
     const from = this.amt(e.lineWin), to = this.amt(e.totalWin);
+    const buzz = sfx.countStart();
     await countUp(from, to, 900, v => this.ui.winMsg(`${T.win} <b>${money(v)}</b>`));
+    buzz?.();
     this.lastSpinWin = e.totalWin;
     this.ui.popWin();
   }
@@ -398,7 +400,9 @@ export class Round {
     s.animate([{ transform: 'translateX(-600px) rotate(-20deg)', opacity: 0 }, { transform: 'translateX(0) rotate(0)', opacity: 0.9, offset: 0.5 }, { transform: 'translateX(500px) rotate(15deg)', opacity: 0 }], { duration: 2400, fill: 'forwards' }).finished.then(() => s.remove());
     await banner(`RESCUE!<small>The helicopter doubles your bonus win</small>`, { cls: 'green', hold: 900 });
     const before = this.amt(e.bonusWin), after = this.amt(e.bonusWin + e.rescueWin);
+    const buzz = sfx.countStart();
     await countUp(before, after, 1200, v => this.ui.bonusWin(v));
+    buzz?.();
   }
 
   async on_freeSpinEnd(e) {

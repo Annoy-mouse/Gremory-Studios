@@ -211,13 +211,15 @@ export class UI {
     burst.start(o, (steps[0] || tier).level);
     o.onclick = () => { state.skipCount = true; };
     let last = 0;
+    const buzz = sfx.countStart();   // her count-up buzz; the synth ticks only if it isn't loaded
     await countUp(0, amount, 1800 + (steps.length - 1) * 1100, (v, k) => {
       bmText($('#bwAmount'), money(v), 'simple');
-      if (k - last > 0.06) { sfx.tick(); last = k; }
+      if (!buzz && k - last > 0.06) { sfx.tick(); last = k; }
       while (bet > 0 && at + 1 < steps.length && v >= steps[at + 1].x * bet) {
         at++; show(steps[at], true); sfx.tierUp(at); burst.boost(steps[at].level);
       }
     });
+    buzz?.();
     if (at < steps.length - 1) { at = steps.length - 1; show(steps[at], true); burst.boost(steps[at].level); }
     sfx.coins();
     await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2000); o.onclick = () => { clearTimeout(t); res(); }; });
@@ -242,7 +244,9 @@ export class UI {
     this.bigOpen = true; state.skipCount = false;
     if (!(tier.level >= 6 && amount > 0 && music.stinger())) sfx.bigWin();
     if (amount > 0) burst.start(o, Math.max(tier.level, 6));
+    const buzz = amount > 0 ? sfx.countStart() : null;
     await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
+    buzz?.();
     await new Promise(res => { const t = setTimeout(res, state.turbo ? 900 : 2200); o.onclick = () => { clearTimeout(t); res(); }; });
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;

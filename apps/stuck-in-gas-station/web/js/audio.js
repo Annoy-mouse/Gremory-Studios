@@ -33,7 +33,7 @@ function now() { return ctx.currentTime; }
 const SFX_VOL = 0.4;
 const SAMPLE_FILES = {
   spin: 'spin_start', reelStop: 'reel_stop', scatter: 'scatter_radio', anticipation: 'anticipation',
-  win: 'small_win_plucks', zombee: 'zombee_hit', click: 'button_click', bonusBuzz: 'loud_quick_buzzing',
+  win: 'small_win_plucks', zombee: 'zombee_hit', click: 'button_click', countUp: 'loud_quick_buzzing',
   bonusSting: 'horror_ambient',
 };
 const samples = {};
@@ -157,7 +157,24 @@ export const sfx = {
   heli() { if (!ok()) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
   overrun() { if (!ok()) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
   // a bonus is triggered: her buzzing swarm (falls back to the alarm)
-  bonusTrigger() { if (!ok()) return; if (!playS('bonusBuzz')) sfx.alarm(); },
+  bonusTrigger() { sfx.alarm(); },   // stand-in until a bonus trigger sound comes (her buzz is the count-up)
+  // Win count-up: her 2 s buzz runs for as long as a count runs. It plays from its start; a longer count holds by
+  // looping its louder middle (0.8-1.9 s); stop() fades it out when the count ends. null when muted or not loaded,
+  // so the caller can keep its own ticks.
+  countStart() {
+    const buf = samples.countUp;
+    if (!ok() || !buf) return null;
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buf; s.loop = true; s.loopStart = 0.8; s.loopEnd = Math.min(1.9, buf.duration - 0.05);
+    g.gain.value = SFX_VOL * 0.8;
+    s.connect(g).connect(master); s.start();
+    let done = false;
+    return () => {
+      if (done) return; done = true;
+      g.gain.setTargetAtTime(0, now(), 0.04); s.stop(now() + 0.25);
+      s.onended = () => { try { s.disconnect(); g.disconnect(); } catch (e) { /* */ } };
+    };
+  },
   // the bonus intro banner: her horror sting, with the music dipped under it
   bonusIntro() { if (!ok()) return; if (playS('bonusSting', { v: 0.9 })) music.duck(2.6); },
   wincap() { if (!ok()) return; if (!music.stinger(8)) { music.duck(8); sfx.bigWin(); } sfx.heli(); },
