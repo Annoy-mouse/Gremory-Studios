@@ -28,6 +28,7 @@
 	import Board from './Board.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
+	import MomentBanner from './MomentBanner.svelte';
 	import SoulWisps from './SoulWisps.svelte';
 	import Anticipations from './Anticipations.svelte';
 	import BaseCharacters from './BaseCharacters.svelte';
@@ -132,6 +133,8 @@
 			<!-- double-tap to finish: two quick taps anywhere on the game while a round plays end it quickly; one
 			     stray tap does nothing (game/skip.ts isDoubleTap) -->
 			<OnPressFullScreen onpress={() => isDoubleTap() && requestSkip()} />
+			<!-- the base-game moments' names (Soul Fall, the Rift) as they start -->
+			<MomentBanner />
 			<FeatureOverlay />
 			<Win />
 			<FreeSpinIntro />

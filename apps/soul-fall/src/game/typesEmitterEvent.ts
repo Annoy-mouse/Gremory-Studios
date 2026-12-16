@@ -8,6 +8,7 @@ import type { EmitterEventBoardSpotlight } from '../components/BoardSpotlight.sv
 import type { EmitterEventFeatureOverlay } from '../components/FeatureOverlay.svelte';
 import type { EmitterEventSoulLayer } from '../components/SoulLayer.svelte';
 import type { EmitterEventBaseMoments } from '../components/BaseMoments.svelte';
+import type { EmitterEventMomentBanner } from '../components/MomentBanner.svelte';
 import type { EmitterEventClusterWinAmounts } from '../components/ClusterWinAmounts.svelte';
 import type { EmitterEventTumbleBoard } from '../components/TumbleBoard.svelte';
 import type { EmitterEventGlobalMultiplier } from '../components/GlobalMultiplier.svelte';
@@ -32,6 +33,7 @@ export type EmitterEventGame =
 	| EmitterEventSpinsVial
 	| EmitterEventSoulLayer
 	| EmitterEventBaseMoments
+	| EmitterEventMomentBanner
 	| EmitterEventClusterWinAmounts
 	| EmitterEventTumbleBoard
 	| EmitterEventGlobalMultiplier

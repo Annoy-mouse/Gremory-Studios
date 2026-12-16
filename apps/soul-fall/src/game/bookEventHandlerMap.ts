@@ -859,6 +859,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	soulFall: async (bookEvent: BookEventOfType<'soulFall'>) => {
 		const e = bookEvent;
 		const who = e.outcome === 'mercy' ? 'angel' : 'demon';
+		eventEmitter.broadcast({ type: 'momentBanner', title: 'SOUL FALL', line: 'HEAVEN OR HELL?', side: 'both' });
 		await eventEmitter.broadcastAsync({
 			type: 'soulFallDrop',
 			path: e.path,
@@ -866,6 +867,11 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			changed: e.positions,
 		});
 		eventEmitter.broadcast({ type: 'characterCheer', who, big: e.outcome === 'claim' });
+		eventEmitter.broadcast(
+			e.outcome === 'mercy'
+				? { type: 'momentBanner', title: 'MERCY', line: 'THE ANGEL UPGRADES THE COLUMN', side: 'heaven' }
+				: { type: 'momentBanner', title: 'CLAIM', line: `THE DEMON'S WILDS ×${e.multiplier}`, side: 'hell' },
+		);
 		stateGame.mathBoard = e.board;
 		stateGameDerived.enhancedBoard.settle(toEngineBoard(e.board));
 		await eventEmitter.broadcastAsync({
@@ -900,6 +906,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const e = bookEvent;
 		const columns = [...new Set(e.positions.map((p) => p[1]))].sort((a, b) => a - b);
 		eventEmitter.broadcast({ type: 'characterCheer', who: 'both' });
+		eventEmitter.broadcast({ type: 'momentBanner', title: 'THE RIFT', line: 'THE EARTH ROW TEARS OPEN', side: 'both' });
 		shakeBoard(5, 350);
 		await eventEmitter.broadcastAsync({ type: 'riftTear', row: e.row, columns, copied: e.positions });
 		stateGame.mathBoard = e.board;
