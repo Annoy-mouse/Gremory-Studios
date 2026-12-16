@@ -59,6 +59,13 @@ button:disabled { cursor: default; }
 .antic { position: absolute; inset: 0; pointer-events: none; opacity: 0; box-shadow: inset 0 0 40px 10px var(--toxic); transition: opacity .2s; }
 .antic.on { opacity: 1; animation: antic 0.35s infinite alternate; }
 @keyframes antic { to { box-shadow: inset 0 0 70px 18px var(--gold); } }
+.reelwin.anticipating .reel:not(.antreel):not(.spinning) .sym:not(.tease) { filter: brightness(.45) saturate(.6); }
+.reel.antreel { z-index: 3; }
+.reel.antreel::before { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none; z-index: 2; border: 6px solid var(--gold); box-shadow: 0 0 30px var(--gold), 0 0 60px var(--toxic); animation: antborder .25s infinite alternate; }
+@keyframes antborder { to { border-color: var(--toxic); box-shadow: 0 0 50px var(--toxic), 0 0 90px var(--gold); } }
+.sym.tease { z-index: 2; animation: tease .32s ease-in-out infinite alternate; }
+.sym.tease img { filter: drop-shadow(0 0 18px var(--gold)) drop-shadow(0 0 8px #fff); }
+@keyframes tease { from { transform: scale(1); } to { transform: scale(1.14) rotate(-3deg); } }
 
 .reelwin.dim .sym { filter: brightness(0.38) saturate(0.6); }
 .reelwin.dim .sym.hit, .reelwin.dim .sym.scat { filter: none; z-index: 2; animation: hit 0.6s ease-in-out infinite alternate; }

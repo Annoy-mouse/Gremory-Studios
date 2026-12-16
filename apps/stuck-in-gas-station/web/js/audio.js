@@ -77,6 +77,7 @@ export const sfx = {
   scatter(n) { if (!ok()) return; const f = [523, 659, 784, 988, 1175][Math.min(n, 5) - 1] || 523; tone({ f, type: 'square', d: 0.25, v: 0.12 }); tone({ f: f * 2, d: 0.3, v: 0.08, t: 0.02 }); noise({ d: 0.3, v: 0.05, bp: 3000, q: 4 }); },
   bloomLand() { if (!ok()) return; tone({ f: 220, f2: 110, type: 'sawtooth', d: 0.3, v: 0.08 }); noise({ d: 0.2, v: 0.06, lp: 600 }); },
   swarmLand() { if (!ok()) return; buzz(0.5, 0.12); tone({ f: 70, f2: 50, d: 0.3, v: 0.3 }); },
+  anticRise(n = 1) { if (!ok()) return; const d = 0.9 * Math.min(n, 2) + 0.6; tone({ f: 180, f2: 720, type: 'sawtooth', d, v: 0.05, a: 0.3 }); tone({ f: 90, f2: 360, type: 'triangle', d, v: 0.08, a: 0.3 }); noise({ d, v: 0.05, bp: 1800, q: 4, a: 0.4 }); },
   anticipation() { if (!ok()) return; for (let i = 0; i < 8; i++) tone({ f: 300 + i * 40, type: 'triangle', d: 0.1, v: 0.06, t: i * 0.09 }); },
   win(level = 1) {
     if (!ok()) return;

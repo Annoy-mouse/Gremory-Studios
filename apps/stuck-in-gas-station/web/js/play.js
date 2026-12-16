@@ -63,7 +63,6 @@ export class Round {
     this.ui.setSpinning(true);
     let scat = 0;
     const antic = e.anticipation || [];
-    if (antic.some(a => a > 0) && !state.turbo) sfx.anticipation();
     await b.stop(e.board, {
       anticipation: antic,
       onLand: (r, vis) => {

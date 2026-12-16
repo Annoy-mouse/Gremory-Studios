@@ -122,18 +122,34 @@ export class Board {
     const quick = () => state.quick;
     const base = state.turbo ? 120 : 340;
     const gap = state.turbo ? 55 : 150;
+    const anticOn = r => anticipation[r] > 0 && !state.turbo;
+    // Tension: as soon as the reel before an anticipating reel lands, that reel glows, the landed Scatters
+    // pulse, the rest of the board dims and a riser plays, so the slowdown reads as "one more could do it".
+    const tease = r => {
+      if (!anticOn(r) || quick()) return;
+      this.win.classList.add('anticipating');
+      this.reels[r].glow.classList.add('on');
+      this.reels[r].el.classList.add('antreel');
+      for (let p = 0; p < r; p++) this.reels[p].cells.forEach(c => { if (c?.dataset.s === 'S') c.classList.add('tease'); });
+      sfx.anticRise?.(anticipation[r]);
+    };
+    const landed = (r, vis) => { tease(r + 1); onLand?.(r, vis); };
     let t = 0;
     const done = [];
+    if (anticOn(0)) tease(0);
     for (let r = 0; r < REELS; r++) {
-      const ant = anticipation[r] > 0 && !state.turbo;
+      const ant = anticOn(r);
       if (ant && !quick()) {
         t += 900 * Math.min(anticipation[r], 2);
       }
       const delay = quick() ? 0 : t;
-      done.push(this.landReel(r, board[r], delay, base, ant && !quick(), onLand));
+      done.push(this.landReel(r, board[r], delay, base, ant && !quick(), landed));
       t += gap;
     }
     await Promise.all(done);
+    this.win.classList.remove('anticipating');
+    this.reels.forEach(R => R.el.classList.remove('antreel'));
+    this.win.querySelectorAll('.tease').forEach(c => c.classList.remove('tease'));
   }
 
   landReel(r, col, delay, dur, ant, onLand) {
