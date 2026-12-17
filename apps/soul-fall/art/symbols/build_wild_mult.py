@@ -1,4 +1,5 @@
-"""Wild symbols W2/W3/W5: the WILD plaque with its multiplier (x2, x3, x5) drawn on, centred under WILD.
+"""Wild symbols W2/W3/W5/W10/W500: the WILD plaque with its multiplier drawn on, centred under WILD.
+W10 comes from the bought Soul Fall and Scales; W500 only from a moment spin's max win (math revision 7c).
 
 The plaque without a number is art/symbols/_source/wild_plaque.png. If it is missing it is rebuilt once from
 the old painted W2.png: the old number is erased and filled from the plaque's mirror image (the plaque is
@@ -19,6 +20,7 @@ CENTRE_X = 297.5  # the plaque's centre line (its bottom point)
 CENTRE_Y = 326    # middle of the number, on the plaque's lower edge
 SIZE = 70         # digit height in px (the old painted one was about 85)
 OUTLINE = 5
+SHIFT = (-41, 55)  # the painting sat right of and above centre in its picture (commit 0ab67f9)
 
 
 def make_plaque():
@@ -66,11 +68,11 @@ def make_plaque():
     Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(PLAQUE)
 
 
-def number(text):
+def number(text, size=SIZE):
     font = ImageFont.truetype(FONT, 10)
     # scale the font so the digit's height is SIZE
     l, t, r, b = font.getbbox(text[-1])
-    font = ImageFont.truetype(FONT, round(10 * SIZE / (b - t)))
+    font = ImageFont.truetype(FONT, round(10 * size / (b - t)))
     pad = 40
     l, t, r, b = font.getbbox(text, stroke_width=OUTLINE)
     W, H = r - l + 2 * pad, b - t + 2 * pad
@@ -97,11 +99,14 @@ def main():
     if not os.path.exists(PLAQUE):
         make_plaque()
     plaque = Image.open(PLAQUE).convert("RGBA")
-    for m in (2, 3, 5):
-        layer, (cx, cy) = number(f"\u00d7{m}")
+    # longer numbers are drawn smaller so they stay inside the plaque
+    for m, size in ((2, SIZE), (3, SIZE), (5, SIZE), (10, SIZE * 0.86), (500, SIZE * 0.66)):
+        layer, (cx, cy) = number(f"\u00d7{m}", size)
         out = plaque.copy()
         out.alpha_composite(layer, (round(CENTRE_X - cx), round(CENTRE_Y - cy)))
-        out.save(os.path.join(HERE, f"W{m}.png"))
+        centred = Image.new("RGBA", out.size)
+        centred.alpha_composite(out, SHIFT) if min(SHIFT) >= 0 else centred.paste(out, SHIFT, out)
+        centred.save(os.path.join(HERE, f"W{m}.png"))
         print(f"W{m}.png")
 
 

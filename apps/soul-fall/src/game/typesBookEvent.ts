@@ -211,6 +211,18 @@ type BookEventSoulFall = {
 	board: MathBoard;
 };
 
+// math rev 7c: Max or Nothing. One soul falls down one column: it stops in Heaven (the 100,000x max
+// win) or falls into Hell (nothing). amount: the round's payout (book units).
+type BookEventMaxOrNothing = {
+	index: number;
+	type: 'maxOrNothing';
+	column: number;
+	path: MathPosition[];
+	stopRow: number;
+	outcome: 'heaven' | 'hell';
+	amount: number;
+};
+
 // The Scales tipped (once a spin): Heaven's Blessing drops x2 wilds, Hell's Burning burns the royals
 // away and new symbols fall in. heaven / hell: the wins on each side when it tipped.
 type BookEventScales = {
@@ -260,6 +272,7 @@ export type BookEvent =
 	| BookEventBaseSoul
 	| BookEventJudgement
 	| BookEventSoulFall
+	| BookEventMaxOrNothing
 	| BookEventScales
 	| BookEventRift
 	| BookEventSetTotalWin

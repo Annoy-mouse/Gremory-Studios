@@ -156,7 +156,7 @@ const anticipate = (count: number) => {
 // book's own board: only the order of the reveal changes.
 // a bought FEATURE (its Scatters drop in); the moment spins (soul_fall_spin, rift_spin, scales_spin)
 // are bought too but play as a normal base spin
-const MOMENT_SPINS = new Set(['soul_fall_spin', 'rift_spin', 'scales_spin']);
+const MOMENT_SPINS = new Set(['soul_fall_spin', 'rift_spin', 'scales_spin', 'max_or_nothing']);
 const bought = () => {
 	const mode = stateBetDerived.activeBetMode();
 	return mode?.type === 'buy' && !MOMENT_SPINS.has(mode.mode);
@@ -900,6 +900,31 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			side: e.outcome === 'mercy' ? 'heaven' : 'hell',
 		});
 		await beat(e.positions.length ? 300 : 250);
+	},
+
+	// math rev 7c: Max or Nothing. One soul falls: Heaven is the max win, Hell is nothing
+	maxOrNothing: async (bookEvent: BookEventOfType<'maxOrNothing'>) => {
+		const e = bookEvent;
+		const heaven = e.outcome === 'heaven';
+		eventEmitter.broadcast({ type: 'momentBanner', title: 'MAX OR NOTHING', line: 'HEAVEN OR HELL?', side: 'both' });
+		await eventEmitter.broadcastAsync({
+			type: 'soulFallDrop',
+			path: e.path,
+			outcome: heaven ? 'mercy' : 'claim',
+			changed: [],
+		});
+		eventEmitter.broadcast({ type: 'characterCheer', who: heaven ? 'angel' : 'demon', big: true });
+		eventEmitter.broadcast(
+			heaven
+				? { type: 'momentBanner', title: 'HEAVEN', line: 'THE MAX WIN', side: 'heaven' }
+				: { type: 'momentBanner', title: 'HELL', line: 'THE DEMON KEEPS THIS SOUL', side: 'hell' },
+		);
+		await eventEmitter.broadcastAsync({
+			type: 'cellBursts',
+			positions: [[e.stopRow, e.column]],
+			side: heaven ? 'heaven' : 'hell',
+		});
+		await beat(heaven ? 500 : 300);
 	},
 
 	// math rev 7: the chain tipped the Scales. Judgement: Heaven's Blessing drops wilds, Hell's Burning

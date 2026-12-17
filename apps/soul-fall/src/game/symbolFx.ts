@@ -72,6 +72,9 @@ export type SymbolFxKind = 'royal' | 'book' | 'slash' | 'lash' | 'smile' | 'scat
 export { WING_ROOTS } from './bustRig';
 
 /** which win animation a painted symbol plays */
+/** W2, W3, W5, W10, W500: every Wild, whatever its multiplier */
+export const isWildSymbol = (symbol: string) => /^W\d+$/.test(symbol);
+
 export const fxKindOf = (symbol: string): SymbolFxKind => {
 	if (symbol === 'J' || symbol === 'Q' || symbol === 'K' || symbol === 'A') return 'royal';
 	if (symbol === 'L1' || symbol === 'L2') return 'book';
@@ -79,7 +82,7 @@ export const fxKindOf = (symbol: string): SymbolFxKind => {
 	if (symbol === 'M1') return 'lash'; // the whip (was the trident)
 	if (symbol === 'H1' || symbol === 'H2') return 'smile';
 	if (symbol === 'S') return 'scatter';
-	if (symbol === 'W2' || symbol === 'W3' || symbol === 'W5') return 'wild';
+	if (isWildSymbol(symbol)) return 'wild';
 	return 'plain';
 };
 
@@ -96,7 +99,7 @@ export const symbolScale = (symbol: string): number => {
 	if (symbol === 'H1' || symbol === 'H2') return 1; // square crops of the full figures that fill their canvas, edges faded (build_bust_symbols.py)
 	if (symbol === 'L1' || symbol === 'L2') return 1.02; // was 0.76
 	if (symbol === 'M1' || symbol === 'M2') return 1.14; // the new whip and sword fill 80% (build_whip_sword.py)
-	if (symbol === 'W2' || symbol === 'W3' || symbol === 'W5') return 1.14; // was 1
+	if (isWildSymbol(symbol)) return 1.14; // was 1
 	if (symbol === 'S') return 0.84;
 	return 1;
 };
@@ -127,4 +130,6 @@ export const fxLight: Record<string, number> = {
 	W2: 0xffd66e, // the wild: gold
 	W3: 0xffd66e,
 	W5: 0xffd66e,
+	W10: 0xffd66e,
+	W500: 0xffd66e,
 };
