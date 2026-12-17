@@ -63,6 +63,15 @@
 	// Gremory HUD (components-ui-html/src/hud): its adapter, so the game can tell it when a feature triggers
 	let hud = $state<ReturnType<typeof createEngineHudAdapter> | undefined>();
 
+	// during a feature the player can tuck the control bar away (Jessica, Dec 16 2026: "give the option to
+	// collapse it during features"); features play themselves, so nothing is lost. It comes back by
+	// itself when the feature ends.
+	const inFeature = $derived(context.stateGame.featureActive || context.stateGame.gameType === 'freegame');
+	let barTucked = $state(false);
+	$effect(() => {
+		if (!inFeature) barTucked = false;
+	});
+
 	context.eventEmitter.subscribeOnMount({
 		buyBonusConfirm: () => {
 			stateModal.modal = { name: 'buyBonusConfirm' };
@@ -152,6 +161,7 @@
 
 	<!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
 	{#if !context.stateLayout.showLoadingScreen}
+		<div class="sf-hud" class:tucked={inFeature && barTucked}>
 		<EngineHud
 			info={stateUrlDerived.social() || stateConfig.jurisdiction.socialCasino
 				? SOUL_FALL_HUD_INFO_SOCIAL
@@ -163,6 +173,18 @@
 			onadapter={(a) => (hud = a)}
 			resume={resumeState.prompt}
 		/>
+		{#if inFeature}
+			<button
+				type="button"
+				class="tuck"
+				aria-label={barTucked ? 'Show controls' : 'Hide controls'}
+				aria-pressed={barTucked}
+				onclick={() => (barTucked = !barTucked)}
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={barTucked ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>
+			</button>
+		{/if}
+		</div>
 	{/if}
 
 	<Modals>
@@ -196,6 +218,90 @@
 	:global(.hud .dock:has(:focus-visible)),
 	:global(.hud .dock:active) {
 		opacity: 1;
+	}
+	/* a slimmer control bar (Jessica, Dec 16 2026: "can we make the bet bar a bit thinner"): the bar about
+	   a fifth shorter at every screen size. The HUD sets these on .frame; this wins on specificity. */
+	.sf-hud {
+		display: contents;
+	}
+	:global(.sf-hud .hud .frame) {
+		--hud-bar-h: 62px;
+		--hud-ctl: 42px;
+		--hud-spin: 88px;
+		--hud-gap: 8px;
+	}
+	@container hud (max-width: 899px) {
+		:global(.sf-hud .hud .frame) {
+			--hud-spin: 80px;
+		}
+	}
+	@container hud (max-width: 599px) {
+		:global(.sf-hud .hud .frame) {
+			--hud-bar-h: 124px;
+			--hud-spin: 74px;
+			--hud-ctl: 42px;
+			--hud-gap: 6px;
+		}
+		:global(.sf-hud .hud .dock) {
+			grid-template-rows: 46px 1fr;
+		}
+	}
+	@media (max-height: 500px) and (orientation: landscape) {
+		:global(.sf-hud .hud .frame) {
+			--hud-bar-h: 52px;
+			--hud-ctl: 38px;
+			--hud-spin: 70px;
+			--hud-gap: 6px;
+		}
+	}
+	/* tucked away during a feature: the bar slides down out of sight */
+	:global(.sf-hud .hud .dock) {
+		transition:
+			opacity 0.25s ease,
+			transform 0.35s ease;
+	}
+	:global(.sf-hud.tucked .hud .dock) {
+		transform: translateY(calc(100% + 120px));
+		pointer-events: none;
+	}
+	.tuck {
+		position: absolute;
+		right: 14px;
+		bottom: 112px;
+		z-index: 41;
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: 2px solid rgba(255, 215, 120, 0.7);
+		border-radius: 50%;
+		background: rgba(20, 14, 30, 0.55);
+		color: #ffe2a0;
+		cursor: pointer;
+		opacity: 0.6;
+		transition:
+			opacity 0.2s ease,
+			bottom 0.35s ease;
+	}
+	.tuck:hover,
+	.tuck:focus-visible {
+		opacity: 1;
+	}
+	.tuck svg {
+		width: 100%;
+		height: 100%;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.sf-hud.tucked .tuck {
+		bottom: 14px;
+	}
+	@media (max-width: 599px) {
+		.tuck {
+			bottom: 160px;
+		}
 	}
 	/* the game never scrolls: no scrollbars in the Storybook viewer */
 	:global(body.sb-show-main) {
