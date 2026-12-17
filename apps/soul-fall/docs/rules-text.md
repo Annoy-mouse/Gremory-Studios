@@ -28,7 +28,7 @@ The first win of a spin is multiplied ×1. Each cascade after it raises the mult
 ×2, ×3, ×5, then ×8 for every cascade after that. It resets on the next spin.
 
 ## Wilds
-A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin, and ×500 only from a moment spin's max win).
+A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin). Very rarely a Wild ×500 lands in the base game, and a moment spin's max win carries them too.
 A cluster with Wilds in it is multiplied by its Wilds' multipliers added together, and then by the cascade
 multiplier. One Wild can complete clusters of two different symbols.
 

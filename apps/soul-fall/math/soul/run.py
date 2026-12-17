@@ -365,6 +365,9 @@ NEIGHBOURS = ((-1, 0), (1, 0), (0, -1), (0, 1))
 ZERO_TEASE_SCATTER = 0.0      # revision 6: no planted two-Scatter teases; natural boards give
                               # about 1 dead spin in 14 with two Scatters (was 1 in 9)
 ZERO_TEASE_CLUSTER = 0.20     # a 5-cluster, one short of a win
+# revision 7d (Jessica, Dec 16 2026: bait the x500 Wild "so people know it exists"): a dead spin that shows
+# a x500 Wild somewhere it can't reach a winning cluster. About 1 base spin in 80.
+ZERO_TEASE_WILD500 = 0.02
 
 TARGET_RTP = 0.964          # 0.4% above Stake's 96.0% minimum, as a safety margin
 BUY_COSTS = {
@@ -595,6 +598,13 @@ class GameConfig(Config):
                                          "exclude_features": True}),
             SoulDistribution(criteria="base_rift", quota=0.0150,
                              conditions={"rift": True}),
+            # revision 7d: the very rare real x500 Wild hit, inside a 6-7 royal cluster
+            SoulDistribution(criteria="base_wild500", quota=0.0030,
+                             conditions={"tier": "low", "force_tier": "low",
+                                         "tier_symbols": sorted(LOW_SYMBOLS),
+                                         "min_cluster": 6, "max_cluster": 7,
+                                         "plant_jackpot_wild": True,
+                                         "exclude_features": True}),
             SoulDistribution(criteria="soul_link", quota=0.0500,
                              conditions=dict(sc3)),
             SoulDistribution(criteria="soul_tied", quota=0.0250,
@@ -622,7 +632,8 @@ class GameConfig(Config):
             conditions={"payout": 0,
                         "tease_mix": {"scatter": ZERO_TEASE_SCATTER,
                                       "cluster": ZERO_TEASE_CLUSTER,
-                                      "soulfall": ZERO_TEASE_SOULFALL}})
+                                      "soulfall": ZERO_TEASE_SOULFALL,
+                                      "wild500": ZERO_TEASE_WILD500}})
 
         def buy_mode(name, dists):
             return BetMode(name=name, cost=BUY_COSTS[name], rtp=self.rtp,
@@ -1623,6 +1634,9 @@ class GameState(BaseGameState):
             elif roll < (mix.get("scatter", 0.0) + mix.get("cluster", 0.0)
                          + mix.get("soulfall", 0.0)):
                 tease = "soulfall"
+            elif roll < (mix.get("scatter", 0.0) + mix.get("cluster", 0.0)
+                         + mix.get("soulfall", 0.0) + mix.get("wild500", 0.0)):
+                tease = "wild500"
         if tease == "scatter":
             # exactly two Scatters: one short of any feature
             self._clear_scatters(board, mask, rng)
@@ -1635,6 +1649,18 @@ class GameState(BaseGameState):
             self._plant_tier(board, mask, rng, "high",
                              {"tier_symbols": sorted(MID_SYMBOLS | HIGH_SYMBOLS),
                               "min_cluster": 5, "max_cluster": 5})
+        elif tease == "wild500":
+            # a x500 Wild where it joins no winning cluster: seen, never paid (the round still has to
+            # pay nothing, or it is retried)
+            cells = [(r, c) for r in range(MAX_ROWS) for c in range(MAX_COLS)
+                     if mask[r][c] and board[r][c] != SCATTER and not is_wild(board[r][c])]
+            rng.shuffle(cells)
+            for r, c in cells[:24]:
+                was = board[r][c]
+                board[r][c] = "W%d" % JACKPOT_WILD
+                if not self._clusters(board, mask):
+                    break
+                board[r][c] = was
 
         base_blue = bool(cond.get("base_blue"))
         deal_souls = []
@@ -1758,6 +1784,7 @@ class GameState(BaseGameState):
                              "meta": {"wildMultiplier": wm, "cascadeMultiplier": cm,
                                       "wilds": cl.get("wilds", 0)}})
                 book.wild_win = getattr(book, "wild_win", False) or wm > 1
+                book.wild500_win = getattr(book, "wild500_win", False) or wm >= JACKPOT_WILD
             # a wild shared by two clusters is removed (and unlocks) once
             win_cells = sorted(set(win_cells))
             raw_wave = round(raw_wave, 2)
@@ -2206,6 +2233,10 @@ class GameState(BaseGameState):
             taken.add(nxt)
         for r, c in shape:
             board[r][c] = sym
+        # base_wild500: one of the cluster's cells is the x500 Wild (never the whole cluster)
+        if cond.get("plant_jackpot_wild"):
+            r, c = rng.choice(shape)
+            board[r][c] = "W%d" % JACKPOT_WILD
         # base_wild: one or two of the cluster's cells are wilds (never all of it)
         if cond.get("plant_wilds"):
             lo_w, hi_w = cond["plant_wilds"]
@@ -2344,8 +2375,12 @@ class GameState(BaseGameState):
             waves = sum(1 for e in book.events if e["type"] == "winInfo")
             return (feature is None and book.payout_multiplier > 0
                     and waves >= getattr(book, "chain_planned", 0) + 1 >= 2)
+        if crit == "base_wild500":                 # the x500 Wild really paid
+            return (feature is None and getattr(book, "wild500_win", False)
+                    and 0 < book.payout_multiplier < capped)
         if crit == "base_wild":                    # a wild multiplied a winning cluster
             return (feature is None and getattr(book, "wild_win", False)
+                    and not getattr(book, "wild500_win", False)
                     and book.payout_multiplier > 0)
 
         # base criteria are MUTUALLY EXCLUSIVE with any feature round
@@ -2417,6 +2452,8 @@ if __name__ == "__main__":
     if args:                              # a trial run: python run.py 2000
         num_sim_args = {m: int(args[0]) for m in num_sim_args}
 
+    # SOUL_THREADS: how many processes write books (default 2; more is faster on a free machine)
     create_books(gamestate, config, num_sim_args, batch_size=10000,
-                 threads=2, compress=True, profiling=False)
+                 threads=int(__import__("os").environ.get("SOUL_THREADS", "2")),
+                 compress=True, profiling=False)
     print("Books written to library/publish_files/")

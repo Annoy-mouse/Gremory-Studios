@@ -465,7 +465,7 @@ export const SYMBOL_INFO_MAP = {
 	W3: painted('W3', 0.98),
 	W5: painted('W5', 0.98),
 	W10: painted('W10', 0.98), // bought Soul Fall and Scales (math rev 7c)
-	W500: painted('W500', 0.98), // only a moment spin's max win (math rev 7c)
+	W500: painted('W500', 0.98), // a moment spin's max win (math rev 7c), and very rarely the base game (rev 7d)
 	// a base Blue Soul (math rev 5) is drawn as a soul orb (SoulLayer); the board cell itself shows filler
 	BS: { ...SAMPLE_SYMBOL_ART.L4, drop: SAMPLE_SYMBOL_ART.L4.static }, // never drops; every symbol needs every state
 } as const satisfies Record<SymbolName, unknown>;

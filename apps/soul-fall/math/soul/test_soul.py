@@ -2287,3 +2287,56 @@ class TestRev7c(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestRev7d(unittest.TestCase):
+    """Revision 7d: the x500 Wild is baited in the base game (Jessica, Dec 16 2026)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.gs = fresh()
+
+    @staticmethod
+    def _boards(b):
+        return [e["board"] for e in b.events if "board" in e]
+
+    def test_tease_shows_a_x500_wild_and_pays_nothing(self):
+        d = _dist("base", "zero")
+        cond = dict(d.conditions, tease="wild500")
+        cond.pop("tease_mix", None)
+        rng = random.Random(81)
+        for i in range(25):
+            b = self.gs.validated_round(_spec("zero", cond, i), rng=rng)
+            self.assertFalse(getattr(b, "criterion_unsatisfied", False))
+            self.assertEqual(b.payout_multiplier, 0)
+            self.assertIsNone(b.triggered_feature)
+            first = self._boards(b)[0]
+            self.assertEqual(sum(row.count("W500") for row in first), 1)
+
+    def test_tease_is_part_of_the_dead_spins(self):
+        d = _dist("base", "zero")
+        self.assertAlmostEqual(d.conditions["tease_mix"]["wild500"], R.ZERO_TEASE_WILD500)
+
+    def test_real_hit_pays_through_a_x500_wild(self):
+        d = _dist("base", "base_wild500")
+        rng = random.Random(82)
+        for i in range(25):
+            b = self.gs.validated_round(_spec("base_wild500", d.conditions, i), rng=rng)
+            self.assertFalse(getattr(b, "criterion_unsatisfied", False))
+            self.assertIsNone(b.triggered_feature)
+            self.assertTrue(b.wild500_win)
+            self.assertGreaterEqual(b.payout_multiplier, 100 * 100)   # at least 100x the bet
+            wins = [w for e in b.events if e["type"] == "winInfo" for w in e["wins"]]
+            self.assertTrue(any(w["meta"]["wildMultiplier"] >= 500 for w in wins))
+
+    def test_ordinary_wild_rounds_never_carry_the_x500(self):
+        d = _dist("base", "base_wild")
+        rng = random.Random(83)
+        for i in range(25):
+            b = self.gs.validated_round(_spec("base_wild", d.conditions, i), rng=rng)
+            self.assertFalse(getattr(b, "wild500_win", False))
+
+    def test_every_enhancer_has_the_real_hit(self):
+        for name in R.ENHANCERS:
+            crits = {dd.criteria for m in R.GameConfig().bet_modes if m.name == name for dd in m.distributions}
+            self.assertIn(R.enhancer_criterion(name, "base_wild500"), crits)

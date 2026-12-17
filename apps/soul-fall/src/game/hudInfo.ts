@@ -102,7 +102,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{ type: 'heading', text: 'Wilds' },
 				{
 					type: 'text',
-					text: 'A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin, and ×500 only from a moment spin\'s max win). A cluster with Wilds in it is multiplied by its Wilds\' multipliers added together, and then by the cascade multiplier. One Wild can complete clusters of two different symbols.',
+					text: 'A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin). Very rarely a Wild ×500 lands in the base game, and a moment spin\'s max win carries them too. A cluster with Wilds in it is multiplied by its Wilds\' multipliers added together, and then by the cascade multiplier. One Wild can complete clusters of two different symbols.',
 				},
 				{ type: 'heading', text: 'Blue Souls in the base game' },
 				{

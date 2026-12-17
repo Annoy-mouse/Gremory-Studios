@@ -62,13 +62,18 @@ BASE_FENCES = {
     "base_soulfall":  (90,      6.0),      # a soul falls: Angel's Mercy or Demon's Claim
     "base_scales":    (350,     20.0),     # a chain tips the Scales: Blessing or Burning
     "base_rift":      (400,     9.0),      # the Earth row tears open
+    # revision 7d: the x500 Wild really pays, inside a 6-7 royal cluster (150x to 1,350x, about 570x)
+    "base_wild500":   (50000,   570.0),
     "soul_link":      (60,      11.0),
     "soul_tied":      (300,     32.0),
     "pearly_gates":   (1800,    115.0),
     "river_styx":     (1800,    104.0),
     "six_to_heaven":  (120000,  750.0),
 }
-BASE_LOW_HR = 23.0                    # base_low RTP is the residual to MODE_RTP (rev 7: was 16)
+# base_low RTP is the residual to MODE_RTP (rev 7: was 16). Rev 7d: 26 (was 23), so the 1x-3x tier
+# still averages about 2.4x once the x500 Wild's hit takes its RTP (at 23 it fell to 2.14x and the
+# optimizer could not converge)
+BASE_LOW_HR = 26.0
 BASE_WINCAP_RTP = Decimal("0.025")    # exact 100000x -> 1 in 4,000,000
 
 # ----------------------------------------------------------------------------
