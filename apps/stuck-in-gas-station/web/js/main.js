@@ -29,6 +29,7 @@ $('#loaderFeat').innerHTML = [
 
 // From the math (game_config.py / the published index.json). Costs are multiples of the bet.
 // Bet mode ids are the math's mode names (publish_files/index.json), the same names players see.
+const NO_REELS = new Set(['max_mutation']);
 const COSTS = { base: 1, get_bonus: 100, day_4_start: 125, beekeeper_bonus: 250, bloom_season: 500, last_stand: 1000, max_mutation: 1000, swarm_spin: 20,
   bonus_hunt_5: 2.7, bonus_hunt_10: 4.7, bonus_hunt_20: 8.8, bonus_hunt_40: 17 };
 // Bonus Hunt steps (the slider): the published chance of a bonus per spin, as "about 1 in N" (math report, Dec 16)
@@ -107,8 +108,10 @@ const app = {
     this.ui.setWin(0);
     clearFx();
     state.quick = false; state.skipCount = false;
-    this.board.spinStart();
-    sfx.spin();
+    // MAX Mutation has no reels (its book is one maxAttack event), so don't start them spinning:
+    // nothing in that round would stop them.
+    const reels = !NO_REELS.has(mode);
+    if (reels) { this.board.spinStart(); sfx.spin(); }
     let res;
     try {
       res = await this.client.play(bet, mode);
@@ -121,7 +124,7 @@ const app = {
     }
     this.balance = res.balance;
     this.ui.setBalance(this.balance);
-    const out = await this.playRound(res.round, bet, mode, true);
+    const out = await this.playRound(res.round, bet, mode, reels);
     this.busy = false;
     this.ui.setBusy(false);
     return out;
