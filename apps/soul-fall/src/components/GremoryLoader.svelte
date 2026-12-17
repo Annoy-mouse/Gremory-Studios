@@ -187,7 +187,9 @@
 			timers.forEach(clearTimeout);
 			try {
 				source?.stop();
-			} catch {}
+			} catch {
+				// already stopped or never started; nothing to clean up
+			}
 			void ctx?.close().catch(() => {});
 			ctx = undefined;
 		};
@@ -208,7 +210,7 @@
 		<div class="glow"></div>
 
 		<div class="embers" aria-hidden="true">
-			{#each EMBERS as e}
+			{#each EMBERS as e, idx (idx)}
 				<span
 					style="left:{e.left}%;width:{e.size}px;height:{e.size}px;--dur:{e.dur}s;--delay:{e.delay}s;--drift:{e.drift}px"
 				></span>
@@ -234,13 +236,13 @@
 						<circle class="draw ring r1" cx="500" cy="500" r="470" pathLength="1" />
 						<circle class="draw ring r2" cx="500" cy="500" r="452" pathLength="1" />
 						<g class="ticks">
-							{#each TICKS as t}
+							{#each TICKS as t, idx (idx)}
 								<line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class:long={t.long} />
 							{/each}
 						</g>
 						<circle class="draw ring r3" cx="500" cy="500" r="345" pathLength="1" />
 						<g class="runes">
-							{#each RUNES as r}
+							{#each RUNES as r, idx (idx)}
 								<path d={r.d} transform="translate({r.x} {r.y}) rotate({r.rot})" style="--d:{r.delay}s" />
 							{/each}
 						</g>

@@ -14,7 +14,7 @@
 	import { Tween } from 'svelte/motion';
 	import { cubicOut, cubicIn, backOut, quadInOut } from 'svelte/easing';
 	import * as PIXI from 'pixi.js';
-	import { BaseSprite, Container, Graphics, Sprite, Text, getContextApp } from 'pixi-svelte';
+	import { Container, Graphics, Sprite, Text, getContextApp } from 'pixi-svelte';
 	import { TITLE_FONT } from '../game/fonts';
 	import { onFidget } from '../game/idleFidget';
 	import { stateBet } from 'state-shared';
@@ -81,7 +81,6 @@
 	// the light behind the Angel and the Demon (and the books and royals): angel2.burst (its edges faded, build_angel_jointed.py), tinted
 	const glow = new Tween(0, { duration: 0 });
 	const spin = new Tween(0, { duration: 0 });
-	const isAngel = $derived(symbol === 'H1');
 	const isDemon = $derived(symbol === 'H2');
 	const glowTint = $derived(isDemon ? 0xff3b1a : (fxLight[symbol] ?? 0xffffff));
 
@@ -464,7 +463,7 @@
 
 	// each new state plays its moment, then says it is done
 	$effect(() => {
-		props.symbolInfo;
+		void props.symbolInfo;
 		const state = props.state;
 		const done = props.oncomplete;
 		if (state === 'win') {
@@ -565,7 +564,7 @@
 		{#if kind === 'smile'}
 			<!-- the Angel / the Demon in parts: wings behind (they beat from the shoulder), the bust, the grin -->
 			{@const roots = WING_ROOTS[symbol as 'H1' | 'H2']}
-			{#each [['L', 1], ['R', -1]] as const as [side, dir]}
+			{#each [['L', 1], ['R', -1]] as const as [side, dir], idx (idx)}
 				{@const r = roots[side]}
 				<!-- each wing is on a 768 canvas with the 512 cell in its middle, so its beat can pass the cell's edge -->
 				<Sprite
@@ -665,7 +664,7 @@
 {/if}
 {#if (kind === 'book' || kind === 'smile') && motes.current > 0.001 && motes.current < 0.999}
 	<Container x={props.x} y={props.y}>
-		{#each MOTES as p}
+		{#each MOTES as p, idx (idx)}
 			{@const t = moteT(p, motes.current)}
 			{@const d = dragged(p, t)}
 			{@const fade = t < 0.1 ? t / 0.1 : t > 0.6 ? 1 - (t - 0.6) / 0.4 : 1}
@@ -716,7 +715,7 @@
 {#if shards.length}
 	<!-- the burst: the shards fly out from the centre, spinning, shrinking and fading -->
 	<Container x={props.x} y={props.y}>
-		{#each shards as s}
+		{#each shards as s, idx (idx)}
 			{@const t = shatter.current}
 			<ShardMesh
 				texture={s.tex}

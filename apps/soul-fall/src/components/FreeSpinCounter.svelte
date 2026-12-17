@@ -71,7 +71,7 @@
 			})}
 		>
 			<BitmapText
-				text={'FREE SPIN'}
+				text="FREE SPIN"
 				style={{
 					...GOLD_TEXT,
 					fontSize,

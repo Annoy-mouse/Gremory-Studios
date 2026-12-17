@@ -463,7 +463,7 @@
 	<!-- no mirroring by a negative width: Pixi keeps the old sign when width is set, so a mirrored
 	     sprite whose size changes every frame (the drift) flipped back and forth every frame and the
 	     clouds and smoke flashed (Jessica, 2026-12-10). The five sprites give the variety instead. -->
-	{#each TILES[which] as t}
+	{#each TILES[which] as t, idx (idx)}
 		{@const d = drift(t, which)}
 		<Sprite
 			key={t.key}

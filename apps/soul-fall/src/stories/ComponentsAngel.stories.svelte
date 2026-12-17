@@ -25,7 +25,7 @@
 
 <Story name="all poses">
 	<StoryPixiApp {assets}>
-		{#each MODES as mode, i}
+		{#each MODES as mode, i (i)}
 			{#key round}
 				<AngelRig x={130 + i * 262} y={540} height={440} {mode} />
 			{/key}

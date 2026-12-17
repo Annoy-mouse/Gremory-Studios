@@ -41,7 +41,7 @@
 	const now = $derived(frameClock.now);
 </script>
 
-{#each MOTES as m}
+{#each MOTES as m, idx (idx)}
 	{@const p = (now / m.period + m.phase) % 1}
 	{@const span = m.zone.bottom - m.zone.top}
 	{@const y = m.rising ? m.zone.bottom - p * span : m.zone.top + p * span}

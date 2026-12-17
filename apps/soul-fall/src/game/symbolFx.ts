@@ -109,7 +109,7 @@ export const symbolScale = (symbol: string): number => {
  * cell. Every painting is centred on its canvas now (the Angel's and the Demon's busts were painted low
  * until build_bust_symbols.py rebuilt them centred), so none is shifted; kept for art that needs it.
  */
-export const symbolShiftY = (_symbol: string): number => 0;
+export const symbolShiftY: (symbol: string) => number = () => 0;
 
 /** the zone a symbol sits in, from its position on the board (board units, before any turn) */
 export const zoneAt = (y: number | undefined): Zone | undefined =>

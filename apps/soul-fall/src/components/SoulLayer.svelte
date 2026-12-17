@@ -26,7 +26,7 @@
 	// The held souls of a feature, drawn over the board cells (state: stateGame.souls, kept by the book
 	// handlers). Lives inside the board container, so positions match BoardZones' cells.
 	import { TEXT_FONT } from '../game/fonts';
-	import { Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import { Container, Sprite, Text } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';

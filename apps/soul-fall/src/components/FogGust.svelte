@@ -56,7 +56,7 @@
 
 {#if fogGust.puffs.length}
 	<Graphics
-		draw={(g: any) => {
+		draw={(g) => {
 			for (const [i, p] of fogGust.puffs.entries()) {
 				const k = (now - p.start) / p.life;
 				if (k < 0 || k >= 1) continue;

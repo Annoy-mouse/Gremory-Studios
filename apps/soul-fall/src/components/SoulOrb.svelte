@@ -8,6 +8,7 @@
 	import { Tween } from 'svelte/motion';
 	import { backOut, cubicOut } from 'svelte/easing';
 	import { BaseSprite, Circle, Container, Graphics, Sprite, Text } from 'pixi-svelte';
+	import type { Graphics as PixiGraphics } from 'pixi.js';
 	import { softGlow } from '../game/softGlow';
 	import { bookEventAmountToCurrencyString } from 'utils-shared/amount';
 
@@ -108,13 +109,6 @@
 	const offset = $derived(at(glide.current));
 	// small effects: a fading trail behind the soul as it glides, and a ripple on its cell as it lands
 	const ripple = new Tween(0, { duration: 0 });
-	const TRAIL = [0.05, 0.1, 0.16, 0.23];
-	// the sparks thrown off as it lands (more and further for bigger souls)
-	const SPARKS = Array.from({ length: 10 }, (_, i) => ({
-		a: (i / 10) * Math.PI * 2 + Math.random() * 0.5,
-		reach: 0.7 + Math.random() * 0.6,
-		size: 0.12 + Math.random() * 0.1,
-	}));
 	onMount(() => {
 		if (props.soul.orb === 'SCATTER') {
 			// a Scatter sits on its cell from the start: no glide, but it must still be fully visible (the
@@ -152,7 +146,7 @@
 			? { x: Math.sin(now / 23) * charge.current * D * 0.05, y: Math.cos(now / 29) * charge.current * D * 0.05 }
 			: { x: 0, y: 0 },
 	);
-	const drawHole = (g: any) => {
+	const drawHole = (g: PixiGraphics) => {
 		const R = D * 0.78; // outer reach of the light
 		const core = D * 0.4;
 		// streaks spiralling inward: each arc turns, and sits closer in the further round it is
@@ -219,7 +213,6 @@
 					}
 				: undefined,
 	);
-	const heartBeat = 0.8;
 
 	// activate: a quick swell whenever `pulse` changes (Green boost, Prism, value_up), and the glow flares
 	const flare = new Tween(0, { duration: 0 });

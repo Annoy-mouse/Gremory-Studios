@@ -82,7 +82,7 @@
 
 {#if fade > 0}
 	<Container>
-		{#each clouds as c}
+		{#each clouds as c, idx (idx)}
 			{@const z = zones.heaven}
 			{@const p = (c.start + now / 1000 / c.period) % 1}
 			{@const s = Math.min(z.w, z.h) * c.size}
@@ -98,7 +98,7 @@
 				alpha={c.alpha * ends(p)}
 			/>
 		{/each}
-		{#each smokes as m}
+		{#each smokes as m, idx (idx)}
 			{@const z = zones.hell}
 			{@const p = (m.start + now / 1000 / m.period) % 1}
 			{@const s = Math.min(z.w, z.h) * m.size * (0.7 + 0.6 * p)}

@@ -17,12 +17,13 @@
 	import Game from '../components/Game.svelte';
 	import { setContext } from '../game/context';
 	import { playBookEvent } from '../game/utils';
+	import type { BookEvent } from '../game/typesBookEvent';
 	import events from './data/bonus_events';
 
 	setContext();
 </script>
 
-{#snippet template(args: TemplateArgs<any>)}
+{#snippet template(args: TemplateArgs<unknown>)}
 	<StoryGameTemplate
 		skipLoadingScreen={args.skipLoadingScreen}
 		action={async () => {
@@ -121,11 +122,11 @@
 		action: async () => {
 			const blues: [number, number, number][] = [[6, 1, 20], [8, 3, 50], [10, 2, 100]];
 			for (const [r, c, v] of blues)
-				await playBookEvent({ index: 1, type: 'soul', orb: 'BLUE', position: [r, c], value: v, remainingSpins: 3 } as any, { bookEvents: [] });
+				await playBookEvent({ index: 1, type: 'soul', orb: 'BLUE', position: [r, c], value: v, remainingSpins: 3 } as unknown as BookEvent, { bookEvents: [] });
 			await playBookEvent({ index: 2, type: 'soul', orb: 'GREEN', position: [7, 4], multiplier: 3, targets: blues.map(([r, c]) => [r, c]),
-				affectedSouls: blues.map(([r, c, v]) => ({ position: [r, c], before: v, after: v * 3 })), remainingSpins: 2 } as any, { bookEvents: [] });
+				affectedSouls: blues.map(([r, c, v]) => ({ position: [r, c], before: v, after: v * 3 })), remainingSpins: 2 } as unknown as BookEvent, { bookEvents: [] });
 			await playBookEvent({ index: 3, type: 'soul', orb: 'BLACK', position: [9, 0], collected: 510,
-				reopened: blues.map(([r, c]) => [r, c]), storedValue: 510, remainingSpins: 1 } as any, { bookEvents: [] });
+				reopened: blues.map(([r, c]) => [r, c]), storedValue: 510, remainingSpins: 1 } as unknown as BookEvent, { bookEvents: [] });
 		},
 	})}
 	{template}

@@ -43,13 +43,10 @@
 	// a soul's colour as they graze the open board. When a cell opens a soul is freed and rises away.
 	// Before a feature the souls give a subtle tell (OMEN).
 	// PLACEHOLDER LOOK: tiles, fog, ghosts and the unlock FX are drawn in code until the art exists.
-	import { BaseSprite, Container, Graphics, Rectangle, Sprite } from 'pixi-svelte';
-	import { Tween } from 'svelte/motion';
-	import { cubicOut } from 'svelte/easing';
+	import { Container, Graphics, Sprite } from 'pixi-svelte';
 	import { soulSfx } from '../game/soulSfx';
 	import { hasArt } from '../game/dropInArt';
-	import ZoneFog, { VEIL_END_FADE } from './ZoneFog.svelte';
-	import * as PIXI from 'pixi.js';
+	import ZoneFog from './ZoneFog.svelte';
 
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
@@ -62,25 +59,11 @@
 		fullMask,
 		OPEN_COLS,
 		openingMask,
-		zoneOf,
-		type Zone,
 	} from '../game/soulBoard';
 
 	const context = getContext();
 	const S = SYMBOL_SIZE;
 
-	const TILE: Record<Zone, { fill: number; edge: number }> = {
-		heaven: { fill: 0x5b3fa6, edge: 0xd9b54a },
-		earth: { fill: 0x167a6c, edge: 0x6ff2d6 },
-		// near-black, so the red symbols (A, the demon, the red book) stand out on it
-		hell: { fill: 0x1a0507, edge: 0x9c1f1a },
-	};
-	// how much an open tile tints the picture under it (raise it if symbols get hard to read on the art)
-	const TILE_OVER_PICTURE: Record<Zone, number> = { heaven: 0.32, earth: 0.6, hell: 0.5 };
-	const CRACK: Record<Zone, number> = { heaven: 0xffd76a, earth: 0xbfffee, hell: 0xff6a1a };
-	const GHOST: Record<Zone, number> = { heaven: 0xeee4ff, earth: 0xc8fff0, hell: 0xffc2b0 };
-	const GAP = 2;
-	const LINE_PERIOD_MS = 2400;
 	const STAGGER_MS = 70; // Heaven pours row by row from the top, Hell burns row by row from the bottom
 	const FX_MS: Record<Exclude<UnlockKind, 'all' | 'seventh'>, number> = {
 		cluster: 600,
@@ -93,15 +76,9 @@
 	// A cell's frame arrives a little big and snaps into place: it is the frame that blows the fog away
 	// (ZoneFog). On the ladder climb (gust) the snap is bigger.
 	const POP_MS = 320;
-	const POP_SIZE = 0.14;
-	const POP_GUST = 1.6;
 
 	const cellX = (reel: number) => getSymbolX(reel) - S / 2;
 	const cellY = (row: number) => row * S;
-	const cx = (reel: number) => cellX(reel) + S / 2;
-	const cy = (row: number) => cellY(row) + S / 2;
-	const width = $derived(context.stateGameDerived.boardLayout().width);
-	const height = $derived(context.stateGameDerived.boardLayout().height);
 
 	// a fixed pseudo-random number per cell (0..1), so ghosts and cracks don't jump around
 	const seed = (reel: number, row: number, k = 0) => {
@@ -109,21 +86,6 @@
 		return x - Math.floor(x);
 	};
 	const hasGhost = (reel: number, row: number) => seed(reel, row) < 0.36;
-
-	// the lost souls wandering the locked space
-	const WANDERERS = 9; // few enough to read as spirits, not dust
-	const TEASE = [0x4aa8ff, 0xb07cff, 0xffd54a, 0x4ade80]; // Blue, Hourglass, Golden, Green
-	// The tell for each feature, shown from the deal until the feature starts. `count` souls pulse in
-	// turn in `color` (3 for Soul Collect 3, 4 for Soul Collect 4 ...); `pull` leans every soul toward
-	// Heaven (-1) or Hell (+1).
-	const OMEN: Record<string, { color: number; count: number; pull?: number }> = {
-		SOUL_COLLECT_3: { color: 0xffd54a, count: 3 },
-		SOUL_COLLECT_4: { color: 0xffd54a, count: 4 },
-		PEARLY_GATES: { color: 0xffe9a0, count: 5, pull: -1 },
-		RIVER_STYX: { color: 0xff6a3a, count: 5, pull: 1 },
-		SIX_TO_HEAVEN: { color: 0xffffff, count: 6, pull: -1 },
-	};
-	let omen = $state<{ feature: string; start: number } | undefined>();
 
 	type Fx = {
 		reel: number;
@@ -182,86 +144,13 @@
 		fx = [...fx, ...added];
 		freed = [...freed, ...ghosts];
 	};
-	// how many columns (6, or 7 in Six to Heaven) have every cell of a zone open; 0 = the zone isn't fully open
-	const zoneCols = (rowFrom: number, rowTo: number) => {
-		const open = (reel: number) => {
-			for (let row = rowFrom; row < rowTo; row++)
-				if (!context.stateGameDerived.isUnlocked(reel, row) || waiting(reel, row)) return false;
-			return true;
-		};
-		for (let reel = 0; reel < OPEN_COLS; reel++) if (!open(reel)) return 0;
-		return open(OPEN_COLS) ? COLS : OPEN_COLS;
-	};
-	const heavenCols = $derived(zoneCols(0, EARTH_ROW));
-	const hellCols = $derived(zoneCols(EARTH_ROW + 1, ROWS));
 	// open, as far as the look goes: a cell waiting for its light or fire to reach it is still shut
 	const shownOpen = (reel: number, row: number) =>
 		context.stateGameDerived.isUnlocked(reel, row) && !waiting(reel, row);
-	// The pictures are always there under the veil, six columns wide. The 7th column has no veil (it is
-	// the Six to Heaven surprise), so a picture only widens over it once that zone's part of the column
-	// has opened.
-	const seventhShown = (rowFrom: number, rowTo: number) => {
-		for (let row = rowFrom; row < rowTo; row++) if (!shownOpen(COLS - 1, row)) return false;
-		return true;
-	};
-	// the pictures fade out over the board's far ends like the veil over them, so they never end in a
-	// hard line either (a thin top-to-bottom strip, stretched across the board)
-	const pictureFade = (() => {
-		const px = 24;
-		const c = document.createElement('canvas');
-		c.width = 2;
-		c.height = ROWS * px;
-		const g2 = c.getContext('2d')!;
-		const end = VEIL_END_FADE * px;
-		const grad = g2.createLinearGradient(0, 0, 0, c.height);
-		const stop = end / c.height;
-		grad.addColorStop(0, '#000');
-		grad.addColorStop(stop * 0.4, '#555');
-		grad.addColorStop(stop, '#fff');
-		grad.addColorStop(1 - stop, '#fff');
-		grad.addColorStop(1 - stop * 0.4, '#555');
-		grad.addColorStop(1, '#000');
-		g2.fillStyle = grad;
-		g2.fillRect(0, 0, 2, c.height);
-		return PIXI.Texture.from(c);
-	})();
-	// Each zone's picture belongs to its own feature: Heaven's (the Pearly Gates) shows only during
-	// Pearly Gates and Hell's (the River Styx) only during River Styx. It fades in when the feature starts
-	// (or a late Scatter upgrades into it) and out when the feature ends.
-	const PICTURE_FADE_MS = 700;
-	const featureIs = (name: string) =>
-		context.stateGame.featureActive && context.stateGame.feature === name;
-	const heavenShown = new Tween(0, { duration: PICTURE_FADE_MS, easing: cubicOut });
-	const hellShown = new Tween(0, { duration: PICTURE_FADE_MS, easing: cubicOut });
-	$effect(() => {
-		heavenShown.target = featureIs('PEARLY_GATES') ? 1 : 0;
-	});
-	$effect(() => {
-		hellShown.target = featureIs('RIVER_STYX') ? 1 : 0;
-	});
-	// an open tile over no picture is a little more solid, so it still reads as a tile
-	const TILE_NO_PICTURE = 0.6;
-	const tileAlpha = (zone: Zone) => {
-		const shown = zone === 'heaven' ? heavenShown.current : zone === 'hell' ? hellShown.current : 0;
-		const over =
-			(zone === 'heaven' && heavenCols) || (zone === 'hell' && hellCols)
-				? 0.22
-				: TILE_OVER_PICTURE[zone];
-		return TILE_NO_PICTURE + (over - TILE_NO_PICTURE) * shown;
-	};
-	const heavenPictureCols = $derived(seventhShown(0, EARTH_ROW) ? COLS : OPEN_COLS);
-	const hellPictureCols = $derived(seventhShown(EARTH_ROW + 1, ROWS) ? COLS : OPEN_COLS);
 
 	const waiting = (reel: number, row: number) =>
 		fx.some((f) => f.reel === reel && f.row === row && f.start > now);
 	const fxAt = (reel: number, row: number) => fx.find((f) => f.reel === reel && f.row === row);
-	// 0..1, how far into its snap a cell's frame still is (0 = settled)
-	const pop = (reel: number, row: number) => {
-		const f = fxAt(reel, row);
-		if (!f) return 0;
-		const t = (now - f.start) / POP_MS;
-		return t < 0 || t >= 1 ? 0 : (1 - t) ** 2 * (f.gust ? POP_GUST : 1);
-	};
 	const gustAt = (reel: number, row: number) => !!fxAt(reel, row)?.gust;
 
 	context.eventEmitter.subscribeOnMount({
@@ -281,8 +170,8 @@
 			if (kind === 'heaven' || kind === 'hell') soulSfx('gates_open');
 			open(positions.map(fromMath), kind ?? 'cluster', from ? fromMath(from) : undefined, gust);
 		},
-		boardOmen: ({ feature }) => {
-			omen = feature && OMEN[feature] ? { feature, start: performance.now() } : undefined;
+		boardOmen: () => {
+			// the feature tell (OMEN) is not drawn any more; the event is still sent by the book handlers
 		},
 		boardEarthOnly: () => {
 			context.stateGame.unlocked = Array.from({ length: COLS }, (_, reel) =>
@@ -303,75 +192,6 @@
 			if (cols > OPEN_COLS) open(cells(OPEN_COLS, cols), 'seventh', undefined, gust);
 		},
 	});
-
-	const lineX = $derived(((now % LINE_PERIOD_MS) / LINE_PERIOD_MS) * (width + S) - S);
-	// a soul wisp: a soft flame, round at the bottom, its tip flickering upward
-	// On the portal board (wide screens) the camera turns the board a quarter turn, so "up on screen" is
-	// +x in board space: the wisp is drawn turned to match, so its tip still flickers upward on screen.
-	const portal = $derived(context.stateGameDerived.portal());
-	const wisp = (
-		g: any,
-		x: number,
-		y: number,
-		h: number,
-		color: number,
-		alpha: number,
-		phase: number,
-	) => {
-		const w = h * 0.42;
-		// (dx, dy) in the wisp's upright frame -> board space
-		const T = (dx: number, dy: number): [number, number] =>
-			portal ? [x - dy, y + dx] : [x + dx, y + dy];
-		const turn = portal ? Math.PI / 2 : 0;
-		const sway = Math.sin(phase) * w * 0.35;
-		g.circle(...T(0, h * 0.12), w * 1.5).fill({ color, alpha: alpha * 0.25 });
-		g.moveTo(...T(-w, h * 0.15))
-			.quadraticCurveTo(...T(-w * 0.9, -h * 0.25), ...T(sway, -h * 0.6))
-			.quadraticCurveTo(...T(w * 0.9, -h * 0.25), ...T(w, h * 0.15))
-			.arc(...T(0, h * 0.15), w, turn, turn + Math.PI)
-			.closePath()
-			.fill({ color, alpha });
-		g.circle(...T(0, h * 0.12), w * 0.45).fill({ color: 0xffffff, alpha: alpha * 0.8 });
-	};
-	// The lost souls are Jessica's painted souls (assets.ts `soul.wanderBlue` / `soul.wanderGold`): the
-	// blue one wanders, the gold one shows when a soul flares gold (the Golden tease, a gold tell). Other
-	// colours tint the blue soul toward that colour until those souls have art of their own. Falls back to
-	// the drawn wisp if the pictures haven't loaded.
-	const GOLDS = new Set([0xffd54a, 0xffe9a0]);
-	const lighten = (color: number, k: number) => {
-		const ch = (shift: number) => {
-			const c = (color >> shift) & 0xff;
-			return Math.round(c + (255 - c) * k) << shift;
-		};
-		return ch(16) | ch(8) | ch(0);
-	};
-	const soul = (
-		g: any,
-		x: number,
-		y: number,
-		h: number,
-		color: number,
-		alpha: number,
-		phase: number,
-		plain = false,
-	) => {
-		const gold = GOLDS.has(color);
-		const tex = context.stateApp.loadedAssets?.[
-			gold ? 'soul.wanderGold' : 'soul.wanderBlue'
-		] as any;
-		if (!tex) return wisp(g, x, y, h, color, alpha, phase);
-		// the painted body sits a little below the picture's middle (its tail rises above it)
-		const D = h * 1.9;
-		const bob = Math.sin(phase * 0.35) * h * 0.04;
-		const tint = gold || plain ? 0xffffff : lighten(color, 0.55);
-		g.save();
-		g.translateTransform(x, y + bob);
-		if (portal) g.rotateTransform(Math.PI / 2); // upright on screen on the sideways board
-		g.setFillStyle({ alpha });
-		g.texture(tex, tint, -D / 2, -D * 0.625, D, D);
-		g.restore();
-	};
-	const locked = (reel: number, row: number) => !context.stateGameDerived.isUnlocked(reel, row);
 </script>
 
 <Container>
@@ -397,16 +217,9 @@
 	<!-- unlock FX, one look per cause -->
 	{#if fx.length || freed.length}
 		<Graphics
-			draw={(g) => {
+			draw={() => {
 				for (const f of fx) {
 					if (now < f.start) continue;
-					const t = Math.min(1, (now - f.start) / FX_MS[f.kind]);
-					const fade = 1 - t;
-					const x0 = cellX(f.reel),
-						y0 = cellY(f.row),
-						mx = cx(f.reel),
-						my = cy(f.row);
-					const zone = zoneOf(f.row);
 					switch (f.kind) {
 						case 'cluster':
 							// no yellow square or crack lines per cell (Jessica, 2026-12-10): the fog opening is the effect

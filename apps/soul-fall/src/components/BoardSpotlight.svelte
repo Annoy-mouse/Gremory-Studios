@@ -26,14 +26,8 @@
 
 	const context = getContext();
 	const S = SYMBOL_SIZE;
-	const TONES = {
-		gold: { ring: 0xffd54a, ray: 0xfff0b0 },
-		heaven: { ring: 0xbfe6ff, ray: 0xffffff },
-		hell: { ring: 0xff5a2a, ray: 0xffb36b },
-	};
 
 	let phase = $state<'hold' | 'slam' | 'off'>('off');
-	let tone = $state<keyof typeof TONES>('gold');
 	let cell = $state({ x: 0, y: 0 });
 	let since = $state(0);
 	const now = $derived(frameClock.now);
@@ -45,14 +39,12 @@
 				const { reel, row } = fromMath(e.position);
 				cell = { x: getSymbolX(reel), y: row * S + S / 2 };
 			}
-			tone = e.tone ?? 'gold';
 			phase = e.phase;
 			since = performance.now();
 		},
 	});
 
 	const VEIL_IN_MS = 380;
-	const SLAM_MS = 800;
 </script>
 
 <Graphics

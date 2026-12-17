@@ -31,7 +31,7 @@
 </script>
 
 <BoardContainer>
-	{#each wins as win}
+	{#each wins as win, idx (idx)}
 		<ClusterWinAmount {win} />
 	{/each}
 </BoardContainer>

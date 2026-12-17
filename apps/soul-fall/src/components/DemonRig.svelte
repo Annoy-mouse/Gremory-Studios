@@ -103,7 +103,7 @@
 	const prevAlpha = $derived(prevFace ? Math.max(0, 1 - (now - faceAt) / FACE_FADE_MS) : 0);
 	let landed = false;
 	$effect(() => {
-		mode;
+		void mode;
 		start = performance.now();
 		landed = false;
 	});
@@ -416,7 +416,7 @@
 
 	<!-- embers rising off her (big win) -->
 	{#if mode === 'bigWin'}
-		{#each EMBERS as i}
+		{#each EMBERS as i, idx (idx)}
 			{@const life = ((t / 1000) * (0.3 + 0.15 * rnd(i, 1)) + rnd(i, 2)) % 1}
 			{@const side = i % 2 ? 1 : -1}
 			<Sprite

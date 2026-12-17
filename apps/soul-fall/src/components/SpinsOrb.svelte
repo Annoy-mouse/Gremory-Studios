@@ -40,7 +40,6 @@
 	const BODY_TOP = -VH / 2 + VH * 0.24;
 	const BODY_BOTTOM = VH / 2;
 	const BODY_MID = (BODY_TOP + BODY_BOTTOM) / 2 + VH * 0.04; // where the number sits
-	const R = VW / 2; // half the body's width (grains, glow)
 
 	const SAND = 0xe7c07a;
 	const SAND_DARK = 0x8a5a22;
@@ -164,7 +163,6 @@
 	});
 
 	const red = $derived(last || (s.featureActive && shown === 0));
-	const glow = $derived(red ? 0.5 + 0.5 * Math.sin(beat * Math.PI * 2) : 0);
 	// the heartbeat (last 2 spins): a double thump in the orb, faster on the last spins
 	const low = $derived(s.featureActive && (last || (shown > 0 && shown <= 2)));
 	const thump = $derived(

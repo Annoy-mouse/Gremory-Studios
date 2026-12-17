@@ -170,7 +170,7 @@
 		alpha={1 - split * 0.5}
 	/>
 
-	{#each SIDES as { d, side }}
+	{#each SIDES as { d, side }, idx (idx)}
 		{@const pan = PAN[side]}
 		{@const tip = tipOf(d)}
 		{@const bowlY = (pan.bowl - pan.ring.y) * k}
@@ -194,7 +194,7 @@
 				height={pan.h * k}
 			/>
 			<!-- souls fall from above onto the pan, then sit in it -->
-			{#each drops as s, i}
+			{#each drops as s, i (i)}
 				{@const f = clamp((t - (landAt[i] - T_FALL)) / T_FALL)}
 				{#if s === side && f > 0}
 					{@const R = S * 0.05}
@@ -214,7 +214,7 @@
 	{/each}
 
 	<!-- the beam: two halves that meet at the pivot (one piece until Six to Heaven breaks it) -->
-	{#each SIDES as { d }}
+	{#each SIDES as { d }, idx (idx)}
 		{@const h = half(d)}
 		<Sprite
 			key={d < 0 ? 'scale.beamL' : 'scale.beamR'}
@@ -274,7 +274,7 @@
 	{/if}
 	<!-- Six to Heaven: both bursts at the break -->
 	{#if split > 0 && split < 1}
-		{#each ['scale.mercy', 'scale.damnation'] as key, i}
+		{#each ['scale.mercy', 'scale.damnation'] as key, i (i)}
 			<Sprite
 				{key}
 				anchor={0.5}
