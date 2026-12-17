@@ -1,5 +1,5 @@
 // Background movement layered over the painted backgrounds, kept small and slow so it never pulls the eye
-// from the reels. Base: drifting clouds, zombees in the distance, the neon bee on the gas station sign, a
+// from the reels. Base: zombees in the distance, the neon bee on the gas station sign, a
 // flickering shop light under the canopy with moths, a swinging OPEN sign, a tumbleweed now and then, glowing
 // ooze and pollen. Bonus: a breathing hive, honey drips, a flickering light, the swinging bulb, moths by the
 // lantern. Sprites are Jessica's Set 2 art (assets/img/fx/, keyed by art/tools/key_polish.py).
@@ -74,15 +74,11 @@ function buildSet(kind, orient, S) {
   const set = h('div', `scset ${orient}`);
   const add = (el, tied = true) => { if (tied) el.classList.add('tied'); set.appendChild(el); return el; };
   if (S.sky) {
-    // Clouds and far-off zombees sit in a layer masked to the painted sky (sky_mask_<orient>.webp, cut from
+    // Far-off zombees sit in a layer masked to the painted sky (sky_mask_<orient>.webp, cut from
     // the base background by art/tools/make_sky_mask.py), so they never drift over the canopy, sign or shop.
+    // The drifting clouds were taken out on Dec 17 at Jessica's ask.
     const sky = add(h('div', `skylayer ${orient}`));
     const addSky = el => { sky.appendChild(el); return el; };
-    ['cloud1', 'cloud2', 'cloud3'].forEach((k, i) => {
-      const c = addSky(spr(k, Math.round(rnd(orient === 'land' ? 240 : 300, orient === 'land' ? 340 : 420)), 'cloud'));
-      c.style.top = `${S.sky[0] + rnd(0, S.sky[1] - 10)}%`;
-      c.style.animationDuration = `${rnd(110, 160)}s`; c.style.animationDelay = `${-rnd(0, 150) - i * 40}s`;
-    });
     for (let i = 0; i < 3; i++) {   // zombees crossing far away, 3 wing frames
       const lane = addSky(h('div', 'dbee' + (i % 2 ? ' rev' : '')));
       lane.style.top = `${S.sky[0] + rnd(3, S.sky[1] - 4)}%`;
