@@ -25,6 +25,7 @@
 		DEMON2_PIECES,
 		type Demon2Piece,
 	} from '../game/demonRig2';
+	import { createRigSprings, FACE_FADE_MS } from '../game/rigSpring';
 
 	type Props = {
 		x?: number;
@@ -66,10 +67,40 @@
 			};
 			[hairA, hairV] = step(hairA, hairV, hairTarget, 38, 5);
 			[clothA, clothV] = step(clothA, clothV, clothTarget, 30, 4);
+			S = springs.step(
+				{ hover, lean, wingL: wingRaise - wingRock, wingR: -wingRaise + wingRock, headTilt, headDrop, knees, shoulderL, elbowL, shoulderR, elbowR },
+				dt,
+			);
+			if (face !== shownFace) {
+				prevFace = shownFace;
+				shownFace = face;
+				faceAt = tm;
+			}
 			frame = requestAnimationFrame(tick);
 		});
 		return () => cancelAnimationFrame(frame);
 	});
+	// every joint eases toward its pose through a spring (rigSpring.ts): no snaps between modes, and the
+	// wings, forearms and head trail the body a little and overshoot as they settle. Her laugh's quick
+	// shakes stay outside the springs (they would smooth them away)
+	const springs = createRigSprings({
+		hover: { w: 14, zeta: 0.8 },
+		lean: { w: 12, zeta: 0.8 },
+		wingL: { w: 9, zeta: 0.55 },
+		wingR: { w: 8.4, zeta: 0.55 },
+		headTilt: { w: 11, zeta: 0.6 },
+		headDrop: { w: 12, zeta: 0.75 },
+		knees: { w: 20, zeta: 0.8 },
+		shoulderL: { w: 17, zeta: 0.7 },
+		elbowL: { w: 12, zeta: 0.6 },
+		shoulderR: { w: 17, zeta: 0.7 },
+		elbowR: { w: 12, zeta: 0.6 },
+	});
+	let S = $state({ hover: 0, lean: 0, wingL: 0, wingR: 0, headTilt: 0, headDrop: 0, knees: 0, shoulderL: 0, elbowL: 0, shoulderR: 0, elbowR: 0 });
+	let shownFace = $state<Demon2Piece>('head');
+	let prevFace = $state<Demon2Piece | null>(null);
+	let faceAt = $state(0);
+	const prevAlpha = $derived(prevFace ? Math.max(0, 1 - (now - faceAt) / FACE_FADE_MS) : 0);
 	let landed = false;
 	$effect(() => {
 		mode;
@@ -99,9 +130,7 @@
 	const hover = $derived(
 		mode === 'tense'
 			? -16 * ease(t / 300) + 3 * Math.sin(clock * 6.5 + 1)
-			: mode === 'miss'
-				? -10 * Math.abs(Math.sin(t / 110)) * fade(0, 1400)
-				: mode === 'idle'
+			: mode === 'idle'
 					? -6 * amp * (0.5 + 0.5 * Math.sin(iclock * 0.9 + 2))
 					: 0,
 	);
@@ -126,9 +155,7 @@
 	const wingRock = $derived(
 		mode === 'tense'
 			? 0.03 * Math.sin(clock * 8.5 + 1)
-			: mode === 'miss'
-				? 0.06 * Math.sin(t / 90) * fade(0, 1400)
-				: mode === 'idle'
+			: mode === 'idle'
 					? 0.026 * amp * Math.sin(iclock * 0.8 + 1)
 					: 0.02 * Math.sin(clock * 2),
 	);
@@ -140,9 +167,9 @@
 				: mode === 'claim'
 					? 0.03
 					: mode === 'tense'
-						? -0.03 + 0.008 * Math.sin(clock * 21)
+						? -0.03
 						: mode === 'miss'
-							? -0.07 * bump(t / 600) + 0.035 * Math.sin(t / 70) * fade(0, 1400)
+							? -0.07 * bump(t / 600)
 							: mode === 'idle'
 								? 0.03 * amp * Math.sin(iclock * 0.5 + 2)
 								: 0.04 * Math.sin(clock * 0.85 + 2)),
@@ -163,7 +190,13 @@
 							? 0.06 * amp * (0.5 + 0.5 * Math.sin(iclock * 0.9 + 2))
 							: 0,
 	);
-	const sink = $derived(7 * knees);
+	const sink = $derived(7 * S.knees);
+	// the quick shakes of her laugh and her tense quiver, added on top of the springs
+	const hoverShake = $derived(mode === 'miss' ? -10 * Math.abs(Math.sin(t / 110)) * fade(0, 1400) : 0);
+	const wingShake = $derived(mode === 'miss' ? 0.06 * Math.sin(t / 90) * fade(0, 1400) : 0);
+	const headShake = $derived(
+		mode === 'miss' ? 0.035 * Math.sin(t / 70) * fade(0, 1400) : mode === 'tense' ? 0.008 * Math.sin(clock * 21) : 0,
+	);
 
 	// arms: the shoulder swings, the elbow bends (+ lifts the hand out to her side)
 	const armSway = $derived(mode === 'idle' ? 0.012 * amp * Math.sin(iclock * 0.7 + 0.5) : 0.014 * Math.sin(clock * 1.2 + 0.5));
@@ -242,11 +275,11 @@
 	{@const sg = s === 'L' ? 1 : -1}
 	{@const hip = J[`hip${s}`]}
 	{@const knee = J[`knee${s}`]}
-	<Container x={hip.x} y={hip.y} pivot={hip} rotation={sg * 0.035 * knees}>
+	<Container x={hip.x} y={hip.y} pivot={hip} rotation={sg * 0.035 * S.knees}>
 		{#if part === 'thigh'}
 			{@render piece(`thigh${s}`)}
 		{:else}
-			<Container x={knee.x} y={knee.y} pivot={knee} rotation={-sg * 0.07 * knees}>
+			<Container x={knee.x} y={knee.y} pivot={knee} rotation={-sg * 0.07 * S.knees}>
 				{@render piece(`${part}${s}`)}
 			</Container>
 		{/if}
@@ -254,13 +287,23 @@
 {/snippet}
 
 {#snippet hairBack()}
-	<Container x={J.hairRoot.x} y={J.hairRoot.y} pivot={J.hairRoot} rotation={hairA - headTilt}>
+	<Container x={J.hairRoot.x} y={J.hairRoot.y} pivot={J.hairRoot} rotation={hairA - S.headTilt - headShake}>
 		{@render piece('hairBack')}
 	</Container>
 {/snippet}
 
 {#snippet head()}
-	{@render piece(face)}
+	{@render piece(shownFace)}
+	{#if prevFace && prevAlpha > 0}
+		<Sprite
+			key="demon2.{prevFace}"
+			x={P(prevFace).x}
+			y={P(prevFace).y}
+			width={P(prevFace).w}
+			height={P(prevFace).h}
+			alpha={prevAlpha}
+		/>
+	{/if}
 	{#if crownIn > 0}
 		<Sprite
 			key="demon2.crown"
@@ -274,10 +317,10 @@
 
 <Container
 	x={props.x ?? 0}
-	y={(props.y ?? 0) + hover * scale}
+	y={(props.y ?? 0) + (S.hover + hoverShake) * scale}
 	alpha={props.alpha ?? 1}
 	scale={scale * punch}
-	rotation={lean}
+	rotation={S.lean}
 	pivot={{ x: CANVAS.width / 2, y: CANVAS.height * FEET }}
 >
 	<!-- red light behind her (big win): a round glow made for her (build_demon2.py), soft to its edges.
@@ -296,23 +339,23 @@
 	/>
 
 	<Container y={upperY}>
-		<Container x={J.wingRootL.x} y={J.wingRootL.y} pivot={J.wingRootL} rotation={wingRaise - wingRock}>
+		<Container x={J.wingRootL.x} y={J.wingRootL.y} pivot={J.wingRootL} rotation={S.wingL - wingShake}>
 			{@render piece('wingL')}
 		</Container>
-		<Container x={J.wingRootR.x} y={J.wingRootR.y} pivot={J.wingRootR} rotation={-wingRaise + wingRock}>
+		<Container x={J.wingRootR.x} y={J.wingRootR.y} pivot={J.wingRootR} rotation={S.wingR + wingShake}>
 			{@render piece('wingR')}
 		</Container>
 
 		<!-- hair behind her: follows her head, then trails it on its spring -->
-		<Container y={headDrop}>
-			<Container x={J.neck.x} y={J.neck.y} pivot={J.neck} rotation={headTilt}>
+		<Container y={S.headDrop}>
+			<Container x={J.neck.x} y={J.neck.y} pivot={J.neck} rotation={S.headTilt + headShake}>
 				{@render hairBack()}
 			</Container>
 		</Container>
 
 		<!-- head behind the torso: her collar hides the neck when it tilts -->
-		<Container y={headDrop}>
-			<Container x={J.neck.x} y={J.neck.y} pivot={J.neck} rotation={headTilt}>
+		<Container y={S.headDrop}>
+			<Container x={J.neck.x} y={J.neck.y} pivot={J.neck} rotation={S.headTilt + headShake}>
 				{@render head()}
 			</Container>
 		</Container>
@@ -337,16 +380,16 @@
 
 
 		<!-- her right arm (picture left) -->
-		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={shoulderL}>
+		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={S.shoulderL}>
 			{@render piece('upperArmL')}
-			<Container x={J.elbowL.x} y={J.elbowL.y} pivot={J.elbowL} rotation={elbowL}>
+			<Container x={J.elbowL.x} y={J.elbowL.y} pivot={J.elbowL} rotation={S.elbowL}>
 				{@render piece(fistL ? 'fistL' : 'forearmL')}
 			</Container>
 		</Container>
 		<!-- her left arm (picture right): the hellfire hand -->
-		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={shoulderR}>
+		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={S.shoulderR}>
 			{@render piece('upperArmR')}
-			<Container x={J.elbowR.x} y={J.elbowR.y} pivot={J.elbowR} rotation={elbowR}>
+			<Container x={J.elbowR.x} y={J.elbowR.y} pivot={J.elbowR} rotation={S.elbowR}>
 				{@render piece(fistR ? 'fistR' : palmUp ? 'forearmOrbR' : 'forearmR')}
 				{#if orbIn > 0}
 					<Sprite
@@ -363,10 +406,10 @@
 		</Container>
 
 		<!-- the pauldrons sit on the shoulders and move a little with them -->
-		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={0.35 * shoulderL}>
+		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={0.35 * S.shoulderL}>
 			{@render piece('pauldronL')}
 		</Container>
-		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={0.35 * shoulderR}>
+		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={0.35 * S.shoulderR}>
 			{@render piece('pauldronR')}
 		</Container>
 	</Container>

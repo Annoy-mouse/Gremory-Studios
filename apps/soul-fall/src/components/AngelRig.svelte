@@ -26,6 +26,7 @@
 		ANGEL2_PIECES,
 		type Angel2Piece,
 	} from '../game/angelRig2';
+	import { createRigSprings, FACE_FADE_MS } from '../game/rigSpring';
 
 	type Props = {
 		x?: number;
@@ -55,10 +56,40 @@
 			const dt = Math.min(100, tm - now) / 1000;
 			iclock += dt * (1 + 0.9 * energy);
 			now = tm;
+			S = springs.step(
+				{ hover, lean, upperY, wingL: wingRaise - wingRock, wingR: -wingRaise + wingRock, headTilt, headDrop, shoulderL, elbowL, shoulderR, elbowR },
+				dt,
+			);
+			if (face !== shownFace) {
+				prevFace = shownFace;
+				shownFace = face;
+				faceAt = tm;
+			}
 			frame = requestAnimationFrame(tick);
 		});
 		return () => cancelAnimationFrame(frame);
 	});
+	// every joint eases toward its pose through a spring (rigSpring.ts): no snaps between modes, and the
+	// wings, forearms and head trail the body a little and overshoot as they settle
+	const springs = createRigSprings({
+		hover: { w: 14, zeta: 0.8 },
+		lean: { w: 12, zeta: 0.8 },
+		upperY: { w: 16, zeta: 0.8 },
+		wingL: { w: 9, zeta: 0.55 },
+		wingR: { w: 8.4, zeta: 0.55 },
+		headTilt: { w: 11, zeta: 0.6 },
+		headDrop: { w: 12, zeta: 0.75 },
+		shoulderL: { w: 17, zeta: 0.7 },
+		elbowL: { w: 12, zeta: 0.6 },
+		shoulderR: { w: 17, zeta: 0.7 },
+		elbowR: { w: 12, zeta: 0.6 },
+	});
+	let S = $state({ hover: 0, lean: 0, upperY: 0, wingL: 0, wingR: 0, headTilt: 0, headDrop: 0, shoulderL: 0, elbowL: 0, shoulderR: 0, elbowR: 0 });
+	// faces dissolve into each other instead of swapping in one frame
+	let shownFace = $state<Angel2Piece>('head');
+	let prevFace = $state<Angel2Piece | null>(null);
+	let faceAt = $state(0);
+	const prevAlpha = $derived(prevFace ? Math.max(0, 1 - (now - faceAt) / FACE_FADE_MS) : 0);
 	let landed = false;
 	$effect(() => {
 		mode;
@@ -124,7 +155,7 @@
 			(mode === 'land'
 				? -0.04 * bump(t / 300)
 				: mode === 'tense'
-					? 0.03 + 0.008 * Math.sin(clock * 23)
+					? 0.03
 					: mode === 'miss'
 						? -0.035 * bump(t / 1400)
 						: mode === 'idle'
@@ -208,10 +239,10 @@
 
 <Container
 	x={props.x ?? 0}
-	y={(props.y ?? 0) + hover * scale}
+	y={(props.y ?? 0) + S.hover * scale}
 	alpha={props.alpha ?? 1}
 	scale={scale * punch}
-	rotation={lean}
+	rotation={S.lean}
 	pivot={{ x: CANVAS.width / 2, y: CANVAS.height * FEET }}
 >
 	<!-- light burst behind him (big win). Always present and hidden when unused, so it never ends up
@@ -229,21 +260,29 @@
 		blendMode="add"
 	/>
 
-	<Container y={upperY}>
-		<Container x={J.wingRootL.x} y={J.wingRootL.y} pivot={J.wingRootL} rotation={wingRaise - wingRock}>
+	<Container y={S.upperY}>
+		<Container x={J.wingRootL.x} y={J.wingRootL.y} pivot={J.wingRootL} rotation={S.wingL}>
 			{@render piece('wingL')}
 		</Container>
-		<Container x={J.wingRootR.x} y={J.wingRootR.y} pivot={J.wingRootR} rotation={-wingRaise + wingRock}>
+		<Container x={J.wingRootR.x} y={J.wingRootR.y} pivot={J.wingRootR} rotation={S.wingR}>
 			{@render piece('wingR')}
 		</Container>
 
 	</Container>
 
-	<Container y={upperY}>
+	<Container y={S.upperY}>
 		<!-- the head behind the body, so the collar covers the base of his neck as painted -->
-		<Container y={headDrop}>
-			<Container x={J.neck.x} y={J.neck.y} pivot={J.neck} rotation={headTilt}>
-				{@render piece(face)}
+		<Container y={S.headDrop}>
+			<Container
+				x={J.neck.x}
+				y={J.neck.y}
+				pivot={J.neck}
+				rotation={S.headTilt + (mode === 'tense' ? 0.008 * Math.sin(clock * 23) : 0)}
+			>
+				{@render piece(shownFace)}
+				{#if prevFace && prevAlpha > 0}
+					<Sprite key="angel2.{prevFace}" x={P(prevFace).x} y={P(prevFace).y} alpha={prevAlpha} />
+				{/if}
 				{#if haloIn > 0}
 					<Sprite
 						key="angel2.halo"
@@ -258,9 +297,9 @@
 		{@render piece('body')}
 
 		<!-- his left arm (picture right): the soul hand -->
-		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={shoulderR}>
+		<Container x={J.shoulderR.x} y={J.shoulderR.y} pivot={J.shoulderR} rotation={S.shoulderR}>
 			{@render piece('upperArmR')}
-			<Container x={J.elbowR.x} y={J.elbowR.y} pivot={J.elbowR} rotation={elbowR}>
+			<Container x={J.elbowR.x} y={J.elbowR.y} pivot={J.elbowR} rotation={S.elbowR}>
 				{@render piece(fists ? 'fistR' : soulIn > 0 ? 'reachR' : 'forearmR')}
 				{#if soulIn > 0}
 					{@const bob = 5 * Math.sin(clock * 2.6)}
@@ -279,9 +318,9 @@
 			</Container>
 		</Container>
 		<!-- his right arm (picture left), painted in front -->
-		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={shoulderL}>
+		<Container x={J.shoulderL.x} y={J.shoulderL.y} pivot={J.shoulderL} rotation={S.shoulderL}>
 			{@render piece('upperArmL')}
-			<Container x={J.elbowL.x} y={J.elbowL.y} pivot={J.elbowL} rotation={elbowL}>
+			<Container x={J.elbowL.x} y={J.elbowL.y} pivot={J.elbowL} rotation={S.elbowL}>
 				{@render piece(fistL ? 'fistL' : 'forearmL')}
 			</Container>
 		</Container>
