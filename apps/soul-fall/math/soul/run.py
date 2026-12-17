@@ -132,7 +132,10 @@ CASCADE_MULT_CAP = CASCADE_MULTS[-1]
 # "W3" or "W5" (the number is its multiplier). A wild can join clusters of two symbols at once.
 WILD_MULTS = (2, 3, 5)
 WILD_MULT_W = (70, 22, 8)
-WILDS = {"W%d" % m: m for m in WILD_MULTS}
+# every Wild a board can show: the dealt ones (WILD_MULTS) plus the moments' bigger ones. x10 comes
+# from the bought moments (a Claim, a Blessing); x100 only on a moment spin's max win (revision 7c)
+JACKPOT_WILD = 500
+WILDS = {"W%d" % m: m for m in (*WILD_MULTS, 10, JACKPOT_WILD)}
 WILD_CHANCE = 0.008            # chance a dealt or refilled cell is a wild (about 1 deal in 4 has one)
 
 # --- cascade chains (revision 6) ---------------------------------------------------------------------
@@ -168,6 +171,13 @@ RIFT_SYMBOL_W = {**{s: 2 for s in ("J", "Q", "K", "A")},
 # scales and rift", round prices with stronger moments). Each buy is one base spin where its moment
 # always happens and always pays; the optimizer sets how often each outcome comes.
 MOMENT_BUYS = {"soul_fall_spin": 25.0, "rift_spin": 50.0, "scales_spin": 100.0}
+# revision 7c (Jessica, 2026-12-16: "add a max win to these as well and one more buy for max or
+# nothing"). Every mode can now reach the 100,000x cap. A moment spin's max win comes from the moment
+# itself: its Wilds are x100 (JACKPOT_WILD) and the round replays until it reaches the cap.
+# MAX OR NOTHING: one soul falls; it stops in Heaven (100,000x) or falls into Hell (nothing).
+MAX_OR_NOTHING = {"max_or_nothing": 2000.0}
+RIFT_JACKPOT_RUN = (2, 3)
+JACKPOT_CLUSTER = (22, 26)          # cells of the max win's planted top-symbol cluster             # x100 Wilds the Earth row starts with on a Rift max win
 # the bought Soul Fall: two souls fall, in two columns; bigger Claims, longer Mercies
 SOUL_FALL_BUY_FALLS = 2
 SOUL_FALL_BUY_CLAIM_MULTS = ((2, 0.45), (3, 0.35), (5, 0.15), (10, 0.05))
@@ -365,6 +375,7 @@ BUY_COSTS = {
     "souls_choice_250": 250.0,
     "souls_choice_500": 500.0,
     **MOMENT_BUYS,
+    **MAX_OR_NOTHING,
 }
 
 # BONUS ENHANCERS: the base game with every feature (and the max win) exactly k times as likely,
@@ -419,6 +430,10 @@ MYSTERY_EXPECTED_FEATURE = {"earth_bound": ("EARTH_BOUND",),
 MYSTERY_TRIGGER = {"soul_link": "SOUL_COLLECT_3", "soul_tied": "SOUL_COLLECT_4",
                    "six_to_heaven": "SIX_TO_HEAVEN"}
 CHOICE_WINCAP_BRANCHES = ("five_judgement", "six_to_heaven")   # how the 500x tier's max wins open
+# revision 7c: every tier has max wins, opened by its biggest cards
+CHOICE_WINCAP_BRANCHES_BY_TIER = {"souls_choice_125": ("five",),
+                                  "souls_choice_250": ("five", "five_judgement"),
+                                  "souls_choice_500": CHOICE_WINCAP_BRANCHES}
 
 
 def choice_criterion(mode, branch):
@@ -642,15 +657,16 @@ class GameConfig(Config):
                             "choice_tier": name,
                             "profile": dict(CHOICE_PROFILES[name][branch])})
                 for branch, q in CHOICE_TIERS[name].items()]
-            if name == "souls_choice_500":       # the top tier also shows max wins
-                dists[-1] = SoulDistribution(
-                    criteria=dists[-1]._sf_criteria, quota=round(CHOICE_TIERS[name]["six_to_heaven"] - 0.002, 6),
-                    conditions=dists[-1]._sf_conditions)
-                dists.append(SoulDistribution(
-                    criteria=choice_criterion(name, "wincap"), quota=0.002, win_criteria=WINCAP,
-                    conditions={"mystery_buy": True, "mystery_branch": None,
-                                "choice_tier": name, "force_wincap": True,
-                                "wincap_branches": CHOICE_WINCAP_BRANCHES}))
+            # every tier also shows max wins (revision 7c; the 500x tier since revision 6), taken
+            # from the last card's book coverage
+            dists[-1] = SoulDistribution(
+                criteria=dists[-1]._sf_criteria, quota=round(list(CHOICE_TIERS[name].values())[-1] - 0.002, 6),
+                conditions=dists[-1]._sf_conditions)
+            dists.append(SoulDistribution(
+                criteria=choice_criterion(name, "wincap"), quota=0.002, win_criteria=WINCAP,
+                conditions={"mystery_buy": True, "mystery_branch": None,
+                            "choice_tier": name, "force_wincap": True,
+                            "wincap_branches": CHOICE_WINCAP_BRANCHES_BY_TIER[name]}))
             return buy_mode(name, dists)
 
         self.bet_modes = [
@@ -658,8 +674,11 @@ class GameConfig(Config):
                     auto_close_disabled=False, is_feature=False,
                     is_buybonus=False, distributions=base_dists),
             *[enhancer_mode(n, k, c) for n, (k, c) in ENHANCERS.items()],
-            buy_mode("soul_link", [SoulDistribution(
-                criteria="buy_soul_link", quota=1.0, conditions=dict(sc3, rich_blues=True))]),
+            buy_mode("soul_link", [
+                SoulDistribution(criteria="buy_soul_link", quota=0.9993,
+                                 conditions=dict(sc3, rich_blues=True)),
+                SoulDistribution(criteria="buy_soul_link_wincap", quota=0.0007, win_criteria=WINCAP,
+                                 conditions=dict(sc3, rich_blues=True, force_wincap=True))]),
             buy_mode("soul_tied", [SoulDistribution(
                 criteria="buy_soul_tied", quota=1.0, conditions=dict(sc4))]),
             buy_mode("eternal_soul_collect", [
@@ -680,19 +699,28 @@ class GameConfig(Config):
             ]),
             *[choice_mode(n) for n in CHOICE_TIERS],
             # revision 7b: the moment buys, one boosted base spin each
-            buy_mode("soul_fall_spin", [SoulDistribution(
-                criteria="buy_soul_fall", quota=1.0,
-                conditions={"soul_fall": True, "boost": True, "exclude_features": True})]),
-            buy_mode("rift_spin", [SoulDistribution(
-                criteria="buy_rift", quota=1.0,
-                conditions={"rift": True, "boost": True, "exclude_features": True})]),
-            buy_mode("scales_spin", [SoulDistribution(
-                criteria="buy_scales", quota=1.0,
-                conditions={"tier": "low", "force_tier": "low",
-                            "tier_symbols": sorted(LOW_SYMBOLS),
-                            "min_cluster": 6, "max_cluster": 7,
-                            "chain": SCALES_BUY_WAVES, "scales_plant": True,
-                            "boost": True, "exclude_features": True})]),
+            *[buy_mode(name, [
+                SoulDistribution(criteria=crit, quota=0.998, conditions=c),
+                # revision 7c: the moment's own max win (x100 Wilds), replayed to the cap
+                SoulDistribution(criteria=crit + "_wincap", quota=0.002, win_criteria=WINCAP,
+                                 conditions=dict(c, jackpot=True))])
+              for name, crit, c in (
+                ("soul_fall_spin", "buy_soul_fall",
+                 {"soul_fall": True, "boost": True, "exclude_features": True}),
+                ("rift_spin", "buy_rift",
+                 {"rift": True, "boost": True, "exclude_features": True}),
+                ("scales_spin", "buy_scales",
+                 {"tier": "low", "force_tier": "low",
+                  "tier_symbols": sorted(LOW_SYMBOLS),
+                  "min_cluster": 6, "max_cluster": 7,
+                  "chain": SCALES_BUY_WAVES, "scales_plant": True,
+                  "boost": True, "exclude_features": True}))],
+            # revision 7c: MAX OR NOTHING, one soul decides (book coverage; the optimizer sets the odds)
+            buy_mode("max_or_nothing", [
+                SoulDistribution(criteria="max_or_nothing_heaven", quota=0.5, win_criteria=WINCAP,
+                                 conditions={"max_or_nothing": True, "verdict": "heaven"}),
+                SoulDistribution(criteria="max_or_nothing_hell", quota=0.5, win_criteria=0.0,
+                                 conditions={"max_or_nothing": True, "verdict": "hell"})]),
         ]
 
     def tier_spec(self):
@@ -783,6 +811,8 @@ class GameState(BaseGameState):
         super().__init__(config)
         self.config = config
         self.paytable = PAYTABLE
+        self._jackpot = False
+        self._jackpot_sym = None
 
     def assign_special_sym_function(self):
         self.special_symbol_functions = {}
@@ -1508,6 +1538,15 @@ class GameState(BaseGameState):
         feature picked each time) until one reaches the cap without overshooting it absurdly."""
         rng = rng or random.Random()
         cond = getattr(sim, "conditions", {}) or {}
+        if cond.get("jackpot"):
+            # a moment spin's max win: replay the boosted spin (x100 Wilds) until it reaches the cap
+            book = None
+            for attempt in range(WINCAP_ATTEMPTS):
+                book = self._play_round_once(sim, rng)
+                if self._wincap_ok(book):
+                    book.wincap_attempts = attempt + 1
+                    break
+            return book
         if not cond.get("force_wincap"):
             self._hot_profile = dict(cond.get("profile") or {})
             try:
@@ -1518,7 +1557,10 @@ class GameState(BaseGameState):
         flavour = rng.choices(names, weights=[WINCAP_FLAVOURS[n][0] for n in names], k=1)[0]
         book = None
         try:
+          tried = []
+          while True:
             self._hot_profile = WINCAP_FLAVOURS[flavour][1]
+            found = False
             for attempt in range(WINCAP_ATTEMPTS):
                 c = dict(cond)
                 if c.get("wincap_branches"):                    # a Soul's Choice max win
@@ -1533,7 +1575,15 @@ class GameState(BaseGameState):
                         and len({e["orb"] for e in _events(book, "soul")}) >= WINCAP_MIN_SOUL_KINDS):
                     book.wincap_flavour = flavour
                     book.wincap_attempts = attempt + 1
+                    found = True
                     break
+            # revision 7c: a flavour that cannot reach the cap from this mode's feature (Soul
+            # Link's Soul Collect 3) hands over to another flavour instead of giving up
+            tried.append(flavour)
+            rest = [n for n in names if n not in tried]
+            if found or not rest:
+                break
+            flavour = rng.choices(rest, weights=[WINCAP_FLAVOURS[n][0] for n in rest], k=1)[0]
         finally:
             self._hot_profile = {}
         return book
@@ -1543,10 +1593,15 @@ class GameState(BaseGameState):
         cond = getattr(sim, "conditions", {}) or {}
 
         book = Book(book_id=getattr(sim, "id", 0), criteria=crit)
+        self._jackpot = bool(cond.get("jackpot"))
+        self._jackpot_sym = None   # a moment spin's max win (revision 7c)
+        if cond.get("max_or_nothing"):
+            return self._max_or_nothing(book, rng, cond)
         boost = bool(cond.get("boost"))   # a bought moment (MOMENT_BUYS): the stronger version
         if cond.get("scales_plant"):     # base_scales: one side's symbols (and royals) chain up
+            heaven = rng.random() < 0.5 or bool(cond.get("jackpot"))   # a max win is a Blessing
             side = sorted((HEAVEN_SYMBOLS | HELL_SYMBOLS) & MID_SYMBOLS
-                          & (HEAVEN_SYMBOLS if rng.random() < 0.5 else HELL_SYMBOLS))
+                          & (HEAVEN_SYMBOLS if heaven else HELL_SYMBOLS))
             cond = dict(cond, tier_symbols=side, chain_symbols=side)
         mask = self._initial_mask()
         board = self._deal(mask, rng, SCAT_WEIGHTS)
@@ -1678,6 +1733,14 @@ class GameState(BaseGameState):
         # --- cascades ---------------------------------------------------
         for wave in range(80):
             clusters = self._clusters(board, mask)
+            if not clusters and scales_on and not judged:
+                # revision 7c: Judgement waits until the chain has stopped (every match paid);
+                # its Wilds or its Burning can then start a new chain
+                side = max(("heaven", "hell"), key=lambda k: (pans[k], k == "heaven"))
+                if pans[side] >= SCALES_TIP:
+                    judged = True
+                    seq = self._judge_scales(board, mask, rng, book, seq, side, pans, wave, boost)
+                    clusters = self._clusters(board, mask)
             if not clusters:
                 break
             cm = self._cascade_mult(wave)
@@ -1769,16 +1832,13 @@ class GameState(BaseGameState):
                                 "earthScatterCount": n_,
                                 "hellScatterCount": b_})
                 seq += 1
-            if scales_on and not judged:
+            if scales_on and not judged:      # each win weighs on its side's pan
                 for cl in clusters:
                     side = self._side_of(cl["positions"], cl["symbol"])
                     if side:
                         pans[side] += 1
-                side = max(("heaven", "hell"), key=lambda k: (pans[k], k == "heaven"))
-                if pans[side] >= SCALES_TIP:
-                    judged = True
-                    seq = self._judge_scales(board, mask, rng, book, seq, side, pans, wave, boost)
             if total >= WINCAP:
+                book.uncapped_feature_win = total   # _wincap_ok: no absurd overshoot
                 total = WINCAP
                 break
 
@@ -1923,14 +1983,19 @@ class GameState(BaseGameState):
         cols = [c for c in range(OPEN_COLS) if any(mask[r][c] for r in range(MAX_ROWS))]
         c = rng.choice([x for x in cols if x not in avoid] or cols)
         rows = [r for r in range(MAX_ROWS) if mask[r][c]]
-        claim = rng.random() < SOUL_FALL_CLAIM
+        claim = rng.random() < SOUL_FALL_CLAIM or self._jackpot
         near = [board[r][cc] for r in rows for cc in (c - 1, c + 1)
                 if 0 <= cc < MAX_COLS and mask[r][cc]]
         if claim:
             mults = SOUL_FALL_BUY_CLAIM_MULTS if boost else SOUL_FALL_CLAIM_MULTS
             mult = rng.choices([m for m, _ in mults], weights=[w for _, w in mults], k=1)[0]
+            if self._jackpot:              # a bought Soul Fall's max win: the Claim's Wilds are x100
+                mult = JACKPOT_WILD
             target = [r for r in rows if r > EARTH_ROW]
-            sym = rng.choice(sorted(ALL_PAYING))
+            sym = rng.choice(sorted(HIGH_SYMBOLS if self._jackpot else ALL_PAYING))
+            if self._jackpot:              # both souls of a max win claim for the same symbol
+                self._jackpot_sym = self._jackpot_sym or sym
+                sym = self._jackpot_sym
         else:
             mult = None
             heaven = [r for r in rows if r < EARTH_ROW] or rows[:1]
@@ -1951,6 +2016,9 @@ class GameState(BaseGameState):
             for r in target + ([target[0] - 1] if claim else []):
                 if 0 <= r < MAX_ROWS and mask[r][cc] and board[r][cc] not in FIXED:
                     board[r][cc] = sym
+        if self._jackpot and claim:
+            hell = [(r, c) for r in target]
+            self._grow_jackpot(board, mask, rng, sym, hell, keep=hell)
         stop = rows[-1] if claim else rng.choice(
             [r for r in rows if r < EARTH_ROW] or rows[:1])
         return {"column": c, "rows": rows, "claim": claim, "mult": mult,
@@ -1994,6 +2062,8 @@ class GameState(BaseGameState):
             n = rng.choices([k for k, _ in counts], weights=[w for _, w in counts], k=1)[0]
             mult = (rng.choices([m for m, _ in SCALES_BUY_MULTS],
                                 weights=[w for _, w in SCALES_BUY_MULTS], k=1)[0] if boost else 2)
+            if self._jackpot:              # a bought Scales' max win: six x100 Wilds
+                n, mult = max(c for c, _ in counts), JACKPOT_WILD
             chosen = sorted(rng.sample(cells, min(n, len(cells))))
             for r, c in chosen:
                 board[r][c] = "W%d" % mult
@@ -2014,6 +2084,26 @@ class GameState(BaseGameState):
         book.add_event(event)
         return seq + 1
 
+    def _grow_jackpot(self, board, mask, rng, sym, seeds, keep=()):
+        """A moment spin's max win: grow one connected block of sym out from the seed cells,
+        so the x500 Wilds land inside a cluster big enough to reach the cap. keep: cells left
+        alone (where the Wilds go)."""
+        size = rng.randint(*JACKPOT_CLUSTER)
+        keep = set(keep)
+        q = [cell for cell in seeds]
+        seen = set(q)
+        grown = 0
+        while q and grown < size:
+            r, c = q.pop(rng.randrange(len(q)))
+            if (r, c) not in keep and board[r][c] not in FIXED:
+                board[r][c] = sym
+                grown += 1
+            for dr, dc in NEIGHBOURS:
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < MAX_ROWS and 0 <= nc < MAX_COLS and mask[nr][nc] and (nr, nc) not in seen:
+                    seen.add((nr, nc))
+                    q.append((nr, nc))
+
     def _plant_rift_run(self, board, mask, rng, boost=False):
         """base_rift: a run of one symbol on the Earth row, so the copied rows connect.
         boost (the bought Rift): a longer run, mostly mid and high symbols."""
@@ -2027,6 +2117,17 @@ class GameState(BaseGameState):
         for c in cols[start:start + k]:
             if board[EARTH_ROW][c] not in FIXED:
                 board[EARTH_ROW][c] = sym
+        if self._jackpot:                  # a bought Rift's max win: x100 Wilds in the run
+            run = [c for c in cols[start:start + k] if board[EARTH_ROW][c] not in FIXED]
+            wild_cols = rng.sample(run, min(len(run), rng.choice(RIFT_JACKPOT_RUN)))
+            for c in wild_cols:
+                board[EARTH_ROW][c] = "W%d" % JACKPOT_WILD
+            top = rng.choice(sorted(HIGH_SYMBOLS))
+            for c in run:
+                if c not in wild_cols:
+                    board[EARTH_ROW][c] = top
+            self._grow_jackpot(board, mask, rng, top, [(EARTH_ROW, c) for c in run],
+                               keep=[(EARTH_ROW, c) for c in wild_cols])
 
     def _rift(self, board, mask, book, seq, reach=1):
         """The Earth row tears open: each paying symbol on it is copied into the open cells
@@ -2122,6 +2223,44 @@ class GameState(BaseGameState):
                     board[rr][cc] = rng.choice(others)
 
     # -- criterion validation --------------------------------------------
+    def _max_or_nothing(self, book, rng, cond):
+        """MAX OR NOTHING (revision 7c): a quiet board (no win, no feature), then one soul falls
+        down one column. It stops in Heaven (the max win, WINCAP) or falls into Hell (nothing)."""
+        mask = self._initial_mask()
+        for _ in range(200):
+            board = self._deal(mask, rng, SCAT_WEIGHTS)
+            if not self._clusters(board, mask) and len(self._scatter_cells(board, mask)) < 3:
+                break
+        heaven = cond.get("verdict") == "heaven"
+        book.add_event({"index": 0, "type": "reveal",
+                        "board": self._snapshot(board, mask),
+                        "scatterPositions": [[r, c] for r, c in self._scatter_cells(board, mask)],
+                        "unlockedPositions": self._count_open(mask)})
+        cols = [c for c in range(OPEN_COLS) if any(mask[r][c] for r in range(MAX_ROWS))]
+        c = rng.choice(cols)
+        rows = [r for r in range(MAX_ROWS) if mask[r][c]]
+        stop = rng.choice([r for r in rows if r < EARTH_ROW] or rows[:1]) if heaven else rows[-1]
+        payout = _c(WINCAP) if heaven else 0
+        book.add_event({"index": 1, "type": "maxOrNothing",
+                        "column": c,
+                        "path": [[r, c] for r in rows if r <= stop],
+                        "stopRow": stop,
+                        "outcome": "heaven" if heaven else "hell",
+                        "amount": payout})
+        book.add_event({"index": 2, "type": "setTotalWin", "amount": payout})
+        book.add_event({"index": 3, "type": "finalWin", "amount": payout})
+        book.payout_multiplier = payout
+        book.tier = "none"
+        book.triggered_feature = book.final_feature = None
+        book.late_unmet = False
+        book.mystery_selected_branch = None
+        book.trigger_scatters = len(self._scatter_cells(board, mask))
+        book.triggering_spins = 0
+        book.open_tiles = self._count_open(mask)
+        book.basegame_payout = WINCAP if heaven else 0.0
+        book.freegame_payout = 0.0
+        return book
+
     def _round_satisfies(self, book, crit, cond):
         """Post-round validation. Mismatched rounds are RETRIED, never mutated."""
         crit = base_criterion(crit)
@@ -2151,7 +2290,8 @@ class GameState(BaseGameState):
             _mode, branch = choice
             if branch == "wincap":
                 return (self._wincap_ok(book)
-                        and getattr(book, "mystery_selected_branch", None) in CHOICE_WINCAP_BRANCHES)
+                        and getattr(book, "mystery_selected_branch", None)
+                            in CHOICE_WINCAP_BRANCHES_BY_TIER[_mode])
             ok = (getattr(book, "mystery_selected_branch", None) == branch
                   and feature in MYSTERY_EXPECTED_FEATURE.get(branch, ()))
             if branch == "five_judgement":
@@ -2163,6 +2303,20 @@ class GameState(BaseGameState):
             return feature == "ETERNAL_SOUL_COLLECT" and self._wincap_ok(book)
 
         judged = bool(_events(book, "scales"))
+        # revision 7c: max wins in the buys that had none, and Max or Nothing
+        if crit == "max_or_nothing_heaven":
+            return book.payout_multiplier == capped and bool(_events(book, "maxOrNothing"))
+        if crit == "max_or_nothing_hell":
+            return book.payout_multiplier == 0 and bool(_events(book, "maxOrNothing"))
+        if crit == "buy_soul_link_wincap":
+            return feature == "SOUL_COLLECT_3" and self._wincap_ok(book)
+        if crit == "buy_soul_fall_wincap":
+            return (feature is None and len(_events(book, "soulFall")) == SOUL_FALL_BUY_FALLS
+                    and self._wincap_ok(book))
+        if crit == "buy_rift_wincap":
+            return feature is None and bool(_events(book, "rift")) and self._wincap_ok(book)
+        if crit == "buy_scales_wincap":
+            return feature is None and judged and self._wincap_ok(book)
         # the moment buys: one spin, the moment always happens, always pays, never a feature
         if crit == "buy_soul_fall":
             return (feature is None and len(_events(book, "soulFall")) == SOUL_FALL_BUY_FALLS
@@ -2236,6 +2390,7 @@ SIMS = {                                   # trial bytes/book -> file size at th
     "soul_fall_spin": 60000,
     "rift_spin": 60000,
     "scales_spin": 60000,
+    "max_or_nothing": 20000,                # two kinds of book; the optimizer sets the 1-in-52 odds
 }
 
 

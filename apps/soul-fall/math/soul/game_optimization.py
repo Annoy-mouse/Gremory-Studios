@@ -85,7 +85,10 @@ CHOICE_ODDS = {
 CHOICE_COST = {"souls_choice_125": 125.0, "souls_choice_250": 250.0, "souls_choice_500": 500.0}
 CARD_VALUE = {"earth_bound": 2.2, "soul_link": 92.0, "soul_tied": 181.0,
               "five": 380.0, "five_judgement": 720.0}
-CHOICE_WINCAP_RTP = {"souls_choice_500": Decimal("0.025")}   # exact 100000x -> 1 in 8,000 at 500x
+CHOICE_WINCAP_RTP = {"souls_choice_500": Decimal("0.025"),   # exact 100000x -> 1 in 8,000 at 500x
+                     # revision 7c: the lower tiers can reach the max win too, 1 in a million
+                     "souls_choice_125": Decimal("0.0008"),
+                     "souls_choice_250": Decimal("0.0004")}
 CHOICE_RESIDUAL = {"souls_choice_125": "five", "souls_choice_250": "five_judgement",
                    "souls_choice_500": "six_to_heaven"}       # takes the tier's rounding
 
@@ -227,9 +230,35 @@ def base_mode():
     return _mode(conds)
 
 
+# revision 7c: every buy can reach the max win. RTP of the exact 100000x fence, sized for 1 in a
+# million buys: rtp = 100000 / 1,000,000 / cost = 0.1 / cost.
+BUY_WINCAP_RTP = {"soul_link": Decimal("0.005"),        # 1 in 1,000,000 at 20x
+                  "soul_fall_spin": Decimal("0.004"),  # at 25x
+                  "rift_spin": Decimal("0.002"),        # at 50x
+                  "scales_spin": Decimal("0.001")}       # at 100x
+MAX_OR_NOTHING_COST = 2000.0
+
+
 def buy_mode(mode):
-    """A feature buy, shaped by BUY_TARGETS (one fence per payout band)."""
-    return _mode(banded_fences(BUY_TARGETS[mode], MODE_RTP))
+    """A feature buy, shaped by BUY_TARGETS (one fence per payout band), with its exact max-win
+    fence first when it has one."""
+    target = BUY_TARGETS[mode]
+    if mode not in BUY_WINCAP_RTP:
+        return _mode(banded_fences(target, MODE_RTP))
+    return _mode({
+        f"{target['criterion']}_wincap": _cond(
+            rtp=float(BUY_WINCAP_RTP[mode]), av_win=WINCAP, search_conditions=WINCAP),
+        **banded_fences(target, MODE_RTP - BUY_WINCAP_RTP[mode]),
+    })
+
+
+def max_or_nothing_mode():
+    """Max or Nothing (revision 7c): exactly 100000x or exactly 0. The max win takes the whole RTP,
+    so it comes 1 in 2000 / (100000 * 0.964) ~ 1 in 52 buys."""
+    return _mode({
+        "max_or_nothing_heaven": _cond(rtp=float(MODE_RTP), av_win=WINCAP, search_conditions=WINCAP),
+        "max_or_nothing_hell": _cond(rtp=0, av_win=0, search_conditions=0),
+    })
 
 
 def souls_choice_mode(mode):
@@ -323,6 +352,7 @@ def build_opt_params():
         "soul_fall_spin": buy_mode("soul_fall_spin"),
         "rift_spin": buy_mode("rift_spin"),
         "scales_spin": buy_mode("scales_spin"),
+        "max_or_nothing": max_or_nothing_mode(),
         "eternal_soul_collect": eternal_mode(),
         **{m: souls_choice_mode(m) for m in CHOICE_ODDS},
     }

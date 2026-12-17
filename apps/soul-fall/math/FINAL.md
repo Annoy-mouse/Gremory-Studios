@@ -1,13 +1,25 @@
-# Soul Fall math: revision 7b
+# Soul Fall math: revision 7c
 
 Built Dec 15-16 2026 from `soul/run.py` and `soul/game_optimization.py`. Revision 7 adds three base-game
-moments (the Soul Fall, the Scales, the Rift); revision 7b adds them as one-spin buys. Revision 6 is in git
+moments (the Soul Fall, the Scales, the Rift); revision 7b adds them as one-spin buys; revision 7c gives every
+mode a 100,000x max win and adds Max or Nothing. Revision 6 is in git
 history (this file before revision 7).
 
-**Checks:** all 15 modes return exactly 96.400% (`report.py`); `check_buys.py` passes on every mode;
+**Checks:** all 16 modes return exactly 96.400% (`report.py`); `check_buys.py` passes on every mode;
 `soul diff` against the math's own `config_fe_soul.json` shows no differences apart from the mode
 descriptions (the math has none); `check_books.py`: ALL MODES OK (every book matches its lookup table, nothing
-over 100,000x, RTP from the books 96.400% in every mode); 194 rules tests pass.
+over 100,000x, RTP from the books 96.400% in every mode); 207 rules tests pass (10 skipped).
+
+## What changed from revision 7b (revision 7c)
+
+- **Every mode can reach the 100,000x max win.** Soul Link, Soul's Choice 125x / 250x and the three moment
+  spins now have their own max-win rounds (about 1 in 1,000,000 buys). A moment spin's max win comes from the
+  moment itself: x500 Wilds (`W500`, the jackpot Wild) inside a planted cluster of one top symbol.
+- **Max or Nothing** (2000x): one soul falls down a column. It stops in Heaven for the 100,000x max win (1 in
+  52) or falls into Hell and pays nothing.
+- **The Scales judge after the cascades:** Judgement falls only once every win of the chain has paid, so a
+  Blessing's Wilds start new wins and a Burning ends the spin.
+- The base game is unchanged in feel: wins 1 in 5.05, max win 1 in 4,000,000.
 
 ## What changed from revision 6
 
@@ -51,19 +63,20 @@ over 100,000x, RTP from the books 96.400% in every mode); 194 rules tests pass.
 |---|---|---|---|---|---|
 | base | 1x | 96.40% | 1 in 5.05 | 100,000x | 1 in 4,000,000 |
 | enhancer_3 (3x) | 2x | 96.40% | 1 in 3.75 | 100,000x | 1 in 1,333,333 |
-| enhancer_5 (5x) | 3x | 96.40% | 1 in 2.98 | 100,000x | 1 in 800,000 |
+| enhancer_5 (5x) | 3x | 96.40% | 1 in 2.98 | 100,000x | 1 in 799,936 |
 | enhancer_7 (7x) | 4x | 96.40% | 1 in 2.47 | 100,000x | 1 in 571,429 |
-| enhancer_10 (10x) | 5.5x | 96.40% | 1 in 1.97 | 100,000x | 1 in 400,000 |
-| enhancer_max (15x) | 8x | 96.40% | 1 in 1.47 | 100,000x | 1 in 266,667 |
-| soul_link | 20x | 96.40% | every buy | 11,396x | |
-| soul_tied | 80x | 96.40% | every buy | 100,000x | 1 in 2,944,663 |
+| enhancer_10 (10x) | 5.5x | 96.40% | 1 in 1.97 | 100,000x | 1 in 400,040 |
+| enhancer_max (15x) | 8x | 96.40% | 1 in 1.47 | 100,000x | 1 in 266,638 |
+| soul_link | 20x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
+| soul_tied | 80x | 96.40% | every buy | 100,000x | 1 in 3,698,831 |
 | eternal_soul_collect | 500x | 96.40% | every buy | 100,000x | 1 in 8,000 |
-| souls_choice_125 | 125x | 96.40% | every buy | 83,875x | |
-| souls_choice_250 | 250x | 96.40% | every buy | 80,849x | |
+| souls_choice_125 | 125x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
+| souls_choice_250 | 250x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
 | souls_choice_500 | 500x | 96.40% | every buy | 100,000x | 1 in 8,000 |
-| soul_fall_spin | 25x | 96.40% | every buy | 788.8x | 1 in 33,047 |
-| rift_spin | 50x | 96.40% | every buy | 880x | 1 in 1,346 |
-| scales_spin | 100x | 96.40% | every buy | 5,622.6x | 1 in 2,523,273 |
+| soul_fall_spin | 25x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
+| rift_spin | 50x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
+| scales_spin | 100x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
+| max_or_nothing | 2000x | 96.40% | 1 in 51.9 | 100,000x | 1 in 52 |
 
 ## Base game
 
@@ -119,24 +132,25 @@ Card odds are exact (30/30/30/10). A card is worth the same in every tier it app
 The richness comes from `CHOICE_PROFILES` in `run.py` (Blue and Green Soul values tilted up), calibrated by
 `calibrate_profiles.py`.
 
-## Published files (`soul/library/publish_files/`, 904.2 MB in all)
+## Published files (`soul/library/publish_files/`, 908.4 MB in all)
 
 | File | Size |
 |---|---|
-| `books_base.jsonl.zst` | 72.1 MB |
+| `books_base.jsonl.zst` | 72.2 MB |
 | `books_enhancer_10.jsonl.zst` | 76.2 MB |
-| `books_enhancer_3.jsonl.zst` | 63.0 MB |
+| `books_enhancer_3.jsonl.zst` | 63.1 MB |
 | `books_enhancer_5.jsonl.zst` | 76.2 MB |
 | `books_enhancer_7.jsonl.zst` | 76.2 MB |
 | `books_enhancer_max.jsonl.zst` | 76.2 MB |
 | `books_eternal_soul_collect.jsonl.zst` | 72.2 MB |
+| `books_max_or_nothing.jsonl.zst` | 1.2 MB |
 | `books_rift_spin.jsonl.zst` | 17.4 MB |
-| `books_scales_spin.jsonl.zst` | 35.6 MB |
-| `books_soul_fall_spin.jsonl.zst` | 18.6 MB |
-| `books_soul_link.jsonl.zst` | 50.4 MB |
+| `books_scales_spin.jsonl.zst` | 37.6 MB |
+| `books_soul_fall_spin.jsonl.zst` | 18.7 MB |
+| `books_soul_link.jsonl.zst` | 50.5 MB |
 | `books_soul_tied.jsonl.zst` | 75.9 MB |
-| `books_souls_choice_125.jsonl.zst` | 48.4 MB |
-| `books_souls_choice_250.jsonl.zst` | 55.1 MB |
+| `books_souls_choice_125.jsonl.zst` | 48.6 MB |
+| `books_souls_choice_250.jsonl.zst` | 55.2 MB |
 | `books_souls_choice_500.jsonl.zst` | 55.1 MB |
 
 Lookup tables are 1-7 MB each. Simulation counts are in `run.py` (`SIMS`).
@@ -150,36 +164,38 @@ Checksums (SHA-256, first 16 hex digits):
 
 ```
 bfd7b04fb2c5a003  .gitattributes
-6048cd97c0cbca8d  books_base.jsonl.zst
-61db4e727bdb67e1  books_enhancer_10.jsonl.zst
-9221fe686797f59b  books_enhancer_3.jsonl.zst
-28f651b0c1cb4500  books_enhancer_5.jsonl.zst
-2ed84f04f7b003fe  books_enhancer_7.jsonl.zst
-7eacc6af24fe4080  books_enhancer_max.jsonl.zst
+f858409bd78ee05d  books_base.jsonl.zst
+97cc606b0da8bfd7  books_enhancer_10.jsonl.zst
+6c92e1b3bdc7da84  books_enhancer_3.jsonl.zst
+71cfcc8d59ebe9e0  books_enhancer_5.jsonl.zst
+ae08c7c4763fefdc  books_enhancer_7.jsonl.zst
+4a16637b96d54929  books_enhancer_max.jsonl.zst
 ed79fc496d34f72f  books_eternal_soul_collect.jsonl.zst
-0440eff86fca6701  books_rift_spin.jsonl.zst
-6f8c17446798ee98  books_scales_spin.jsonl.zst
-7c5792c9d6f0bb2c  books_soul_fall_spin.jsonl.zst
-0b7ffc147181f0f5  books_soul_link.jsonl.zst
+a332b6cbca8b061b  books_max_or_nothing.jsonl.zst
+26a114ab8b85f1a7  books_rift_spin.jsonl.zst
+ba62fa9ccc281aea  books_scales_spin.jsonl.zst
+b56ae613efdb53ac  books_soul_fall_spin.jsonl.zst
+9d8bd38794a50d95  books_soul_link.jsonl.zst
 aa451dbc0784c9ae  books_soul_tied.jsonl.zst
-573bfb3067fa53a7  books_souls_choice_125.jsonl.zst
-bf559fb291e95ee4  books_souls_choice_250.jsonl.zst
+08293c17f9a9a3b1  books_souls_choice_125.jsonl.zst
+c768534561261ae6  books_souls_choice_250.jsonl.zst
 f229696ef3bdf6be  books_souls_choice_500.jsonl.zst
-426157fba6fe59b2  lookUpTable_base_0.csv
-ebffba914097f058  lookUpTable_enhancer_10_0.csv
-c5f59be33a4ff108  lookUpTable_enhancer_3_0.csv
-17de60a4516629cc  lookUpTable_enhancer_5_0.csv
-3d7c86ddb2276983  lookUpTable_enhancer_7_0.csv
-8aaf3533055c5e9c  lookUpTable_enhancer_max_0.csv
-1eb8bedb42051416  lookUpTable_eternal_soul_collect_0.csv
-d90e5a0e66101964  lookUpTable_rift_spin_0.csv
-76b5ac47d31834bf  lookUpTable_scales_spin_0.csv
-0fd0839db907b676  lookUpTable_soul_fall_spin_0.csv
-fdb08cffe3b5f119  lookUpTable_soul_link_0.csv
-1289348742d59e0a  lookUpTable_soul_tied_0.csv
-ce251477ff5893a0  lookUpTable_souls_choice_125_0.csv
-b23a33609fac5620  lookUpTable_souls_choice_250_0.csv
-6b074ee090a39740  lookUpTable_souls_choice_500_0.csv
+f9afc95717d5c4e0  lookUpTable_base_0.csv
+cea2283c9e3a274e  lookUpTable_enhancer_10_0.csv
+fd7a9c1448a18bee  lookUpTable_enhancer_3_0.csv
+c7419bd3e73654f8  lookUpTable_enhancer_5_0.csv
+9ef854f5d633f2c0  lookUpTable_enhancer_7_0.csv
+a3cc30ea17592add  lookUpTable_enhancer_max_0.csv
+d6fbf8b68e7a264c  lookUpTable_eternal_soul_collect_0.csv
+a70abd1a6466ea9e  lookUpTable_max_or_nothing_0.csv
+ec7fce8b26447cda  lookUpTable_rift_spin_0.csv
+df2a062b9172e9e0  lookUpTable_scales_spin_0.csv
+bebfe8e05b3b94de  lookUpTable_soul_fall_spin_0.csv
+11a18fc9a61e062c  lookUpTable_soul_link_0.csv
+648bc8e24aa4db2a  lookUpTable_soul_tied_0.csv
+04fed7935e9efd29  lookUpTable_souls_choice_125_0.csv
+13954915240ddf74  lookUpTable_souls_choice_250_0.csv
+b48122a399a947cd  lookUpTable_souls_choice_500_0.csv
 ```
 
 ## Pipeline notes

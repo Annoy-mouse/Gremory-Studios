@@ -29,6 +29,8 @@ const NAMES: Record<string, string> = {
 	W2: 'Wild ×2',
 	W3: 'Wild ×3',
 	W5: 'Wild ×5',
+	W10: 'Wild ×10',
+	W500: 'Wild ×500',
 };
 
 /** turn the per-size pays into rows, joining neighbouring sizes that pay the same (e.g. 13-36) */
@@ -100,7 +102,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{ type: 'heading', text: 'Wilds' },
 				{
 					type: 'text',
-					text: 'A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin). A cluster with Wilds in it is multiplied by its Wilds\' multipliers added together, and then by the cascade multiplier. One Wild can complete clusters of two different symbols.',
+					text: 'A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin, and ×500 only from a moment spin\'s max win). A cluster with Wilds in it is multiplied by its Wilds\' multipliers added together, and then by the cascade multiplier. One Wild can complete clusters of two different symbols.',
 				},
 				{ type: 'heading', text: 'Blue Souls in the base game' },
 				{
@@ -113,7 +115,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 					type: 'list',
 					items: [
 						'The Soul Fall: a soul falls down one column. If it stops in Heaven (Mercy), every royal in the column turns into the same book, weapon, Angel or Demon. If it falls through the Earth row into Hell (Claim), every Hell cell of the column (except a Scatter or a soul) turns into a Wild, all with the same multiplier (×2 or ×3).',
-						"The Scales: each win in a spin's cascades tips the scales. Wins of Heaven's symbols (the gold book, the sword, the Angel) tip them toward Heaven, wins of Hell's symbols (the red book, the whip, the Demon) toward Hell, and a royal win toward the side most of its cells are on. When one side holds 3 wins, Judgement falls once. Heaven's Blessing turns 2 to 4 symbols into ×2 Wilds; Hell's Burning burns every royal away and new symbols fall in.",
+						"The Scales: each win in a spin's cascades tips the scales. Wins of Heaven's symbols (the gold book, the sword, the Angel) tip them toward Heaven, wins of Hell's symbols (the red book, the whip, the Demon) toward Hell, and a royal win toward the side most of its cells are on. When one side holds 3 wins, Judgement falls once, after every win of the cascades has been counted. Heaven's Blessing turns 2 to 4 symbols into ×2 Wilds; Hell's Burning burns every royal away and new symbols fall in.",
 						'The Rift: the Earth row tears open and each of its symbols is copied into the open cells directly above and below it (never over a Scatter or a soul).',
 					],
 				},
@@ -188,7 +190,7 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						'Soul Link: 20× bet. Max win 11,396× bet. A Soul Link from the bonus menu lands richer Blue Souls than one triggered in the base game.',
+						'Soul Link: 20× bet. Max win 100,000× bet. A Soul Link from the bonus menu lands richer Blue Souls than one triggered in the base game.',
 						'Soul Tied: 80× bet. Max win 100,000× bet.',
 						'Eternal Soul Collect: 500× bet. 10 spins with all 84 cells of the six columns open. Prism Souls can land; Scatters do not. Max win 100,000× bet.',
 					],
@@ -198,9 +200,10 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						"Soul Fall: 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win. Max win 788.8× bet.",
-						'The Rift: 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win. Max win 880× bet.',
-						"The Scales: 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win. Max win 5,622.6× bet.",
+						"Soul Fall: 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win. Max win 100,000× bet: on a max win the Claim's Wilds carry ×500.",
+						'The Rift: 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win. Max win 100,000× bet: on a max win the run starts with Wilds of ×500.',
+						"The Scales: 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win. Max win 100,000× bet: on a max win the Blessing's Wilds carry ×500.",
+						'Max or Nothing: 2000× bet. One soul falls down one column. If it stops in Heaven the spin wins exactly the 100,000× max win; if it falls into Hell it wins nothing. About 1 in 52 souls stop in Heaven.',
 					],
 				},
 				{ type: 'heading', text: "Soul's Choice" },
@@ -211,8 +214,8 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 				{
 					type: 'list',
 					items: [
-						"Soul's Choice 125× bet: Earth Bound 30%, Soul Link 30%, Soul Tied 30%, five Scatters 10%. Max win 83,875.2× bet.",
-						"Soul's Choice 250× bet: Earth Bound 30%, Soul Tied 30%, five Scatters 30%, five Scatters with Judgement 10%. Max win 80,848.8× bet.",
+						"Soul's Choice 125× bet: Earth Bound 30%, Soul Link 30%, Soul Tied 30%, five Scatters 10%. Max win 100,000× bet.",
+						"Soul's Choice 250× bet: Earth Bound 30%, Soul Tied 30%, five Scatters 30%, five Scatters with Judgement 10%. Max win 100,000× bet.",
 						"Soul's Choice 500× bet: Earth Bound 30%, five Scatters 30%, five Scatters with Judgement 30%, Six to Heaven 10%. Max win 100,000× bet.",
 						"Five Scatters opens Pearly Gates or River Styx, as the Scatters' sides decide. With Judgement, the scales always appear on the last spin.",
 						'Earth Bound: 3 spins on the Earth row only (6 cells). Only Blue Souls land there, and they stay. Their total is awarded at the end.',
@@ -302,6 +305,7 @@ export const SOUL_FALL_BONUS_EXTRAS: Record<
 	soul_fall_spin: { icon: buyCard('soul_fall_spin'), posterLive: live('soul_fall_spin', LIVE_WINDOW, LIVE_AT) },
 	rift_spin: { icon: buyCard('rift_spin'), posterLive: live('rift_spin', LIVE_WINDOW, LIVE_AT) },
 	scales_spin: { icon: buyCard('scales_spin'), posterLive: live('scales_spin', LIVE_WINDOW, LIVE_AT) },
+	max_or_nothing: { icon: buyCard('max_or_nothing'), posterLive: live('max_or_nothing', LIVE_WINDOW, LIVE_AT) },
 };
 
 // Social mode (stake.us): the rules must not use Stake's restricted phrases (soul/lib/model.mjs

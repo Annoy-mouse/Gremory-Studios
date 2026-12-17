@@ -28,7 +28,7 @@ The first win of a spin is multiplied ×1. Each cascade after it raises the mult
 ×2, ×3, ×5, then ×8 for every cascade after that. It resets on the next spin.
 
 ## Wilds
-A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin).
+A Wild stands in for any paying symbol (never a Scatter or a soul) and carries a multiplier of ×2, ×3 or ×5 (×10 can also come from a moment spin, and ×500 only from a moment spin's max win).
 A cluster with Wilds in it is multiplied by its Wilds' multipliers added together, and then by the cascade
 multiplier. One Wild can complete clusters of two different symbols.
 
@@ -42,7 +42,7 @@ bet), opens the 2 or 3 nearest locked cells, and stays until the spin ends. It i
 Any base game spin can bring one of three moments. Each happens inside that one spin, and nothing carries over to the next.
 
 - **The Soul Fall:** a soul falls down one column. If it stops in Heaven (Mercy), every royal in the column turns into the same book, weapon, Angel or Demon. If it falls through the Earth row into Hell (Claim), every Hell cell of the column (except a Scatter or a soul) turns into a Wild, all with the same multiplier (×2 or ×3).
-- **The Scales:** each win in a spin's cascades tips the scales. Wins of Heaven's symbols (the gold book, the sword, the Angel) tip them toward Heaven, wins of Hell's symbols (the red book, the whip, the Demon) toward Hell, and a royal win toward the side most of its cells are on. When one side holds 3 wins, Judgement falls once. Heaven's Blessing turns 2 to 4 symbols into ×2 Wilds; Hell's Burning burns every royal away and new symbols fall in.
+- **The Scales:** each win in a spin's cascades tips the scales. Wins of Heaven's symbols (the gold book, the sword, the Angel) tip them toward Heaven, wins of Hell's symbols (the red book, the whip, the Demon) toward Hell, and a royal win toward the side most of its cells are on. When one side holds 3 wins, Judgement falls once, after every win of the cascades has been counted. Heaven's Blessing turns 2 to 4 symbols into ×2 Wilds; Hell's Burning burns every royal away and new symbols fall in.
 - **The Rift:** the Earth row tears open and each of its symbols is copied into the open cells directly above and below it (never over a Scatter or a soul).
 
 ## Scatters and the feature ladder
@@ -99,7 +99,7 @@ described above.
 
 | Feature | Price | Max win |
 |---|---|---|
-| Soul Link | 20× bet | 11,396× bet |
+| Soul Link | 20× bet | 100,000× bet |
 | Soul Tied | 80× bet | 100,000× bet |
 | Eternal Soul Collect | 500× bet | 100,000× bet |
 
@@ -110,9 +110,10 @@ described above.
 ## Moment spins
 Each of these is one base game spin in which its moment always happens. No feature can start in it.
 
-- **Soul Fall:** 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win. Max win 788.8× bet.
-- **The Rift:** 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win. Max win 880× bet.
-- **The Scales:** 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win. Max win 5,622.6× bet.
+- **Soul Fall:** 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win. Max win 100,000× bet: on a max win the Claim's Wilds carry ×500.
+- **The Rift:** 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win. Max win 100,000× bet: on a max win the run starts with Wilds of ×500.
+- **The Scales:** 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win. Max win 100,000× bet: on a max win the Blessing's Wilds carry ×500.
+- **Max or Nothing:** 2000× bet. One soul falls down one column. If it stops in Heaven the spin wins exactly the 100,000× max win; if it falls into Hell it wins nothing. About 1 in 52 souls stop in Heaven.
 
 ## Soul's Choice
 Soul's Choice turns over one card, and the card decides the feature. The features on its cards land richer
@@ -121,8 +122,8 @@ Scatters landing in the feature can upgrade it as above (not in Earth Bound).
 
 | Tier | Earth Bound | Soul Link | Soul Tied | Five Scatters | Five Scatters + Judgement | Six to Heaven | Max win |
 |---|---|---|---|---|---|---|---|
-| 125× bet | 30% | 30% | 30% | 10% | | | 83,875.2× bet |
-| 250× bet | 30% | | 30% | 30% | 10% | | 80,848.8× bet |
+| 125× bet | 30% | 30% | 30% | 10% | | | 100,000× bet |
+| 250× bet | 30% | | 30% | 30% | 10% | | 100,000× bet |
 | 500× bet | 30% | | | 30% | 30% | 10% | 100,000× bet |
 
 - **Five Scatters** opens Pearly Gates or River Styx, as the Scatters' sides decide.
