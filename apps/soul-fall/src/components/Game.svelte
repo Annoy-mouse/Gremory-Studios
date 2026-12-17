@@ -214,7 +214,15 @@
 	:global(.hud .dock:has(.win.has-win)) {
 		opacity: 0.85;
 	}
-	:global(.hud .dock:hover),
+	/* pointing at it brings it up only part way, so a mouse left resting on the spin button doesn't keep the bar
+	   solid; and only on devices with a real pointer: a phone keeps a tapped button "hovered" until the next tap
+	   elsewhere, which held the bar solid the whole time (Jessica, Dec 17 2026: "i thought we fixed the bet bar
+	   transparency?"). Pressing a control, or keyboard focus, brings it up fully */
+	@media (hover: hover) {
+		:global(.hud .dock:hover) {
+			opacity: 0.7;
+		}
+	}
 	:global(.hud .dock:has(:focus-visible)),
 	:global(.hud .dock:active) {
 		opacity: 1;
