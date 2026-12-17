@@ -286,7 +286,15 @@
 
 	onMount(() => {
 		const ctx = gsap.context(() => {
-			gsap.from(root.querySelector('.dock'), { y: 40, opacity: 0, duration: dur(0.5), ease: 'power3.out' });
+			// clearProps: GSAP leaves `translate: none` and the end opacity inline, which undid the dock's
+			// CSS centring (translate: -50% 0) and froze any opacity a game's theme gives the dock
+			gsap.from(root.querySelector('.dock'), {
+				y: 40,
+				opacity: 0,
+				duration: dur(0.5),
+				ease: 'power3.out',
+				clearProps: 'transform,translate,rotate,scale,opacity',
+			});
 		}, root);
 		return () => {
 			ctx.revert();
