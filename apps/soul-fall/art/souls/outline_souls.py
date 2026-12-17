@@ -19,7 +19,9 @@ OUT = os.path.join(APP, 'src', 'assets', 'souls')
 FILES = ['BLACK.png', 'BLUE.png', 'GOLDEN.png', 'GREEN.png', 'PRISM.png', 'PURPLE.png'] + [
     f'figures/{n}' for n in sorted(os.listdir(os.path.join(OUT, 'figures')))
     if n.endswith('.png') and '_glow' not in n]
-WIDTH = {'figure': 13, 'orb': 11}   # px at the art's own size (figures 320x640, orbs 384x384)
+# px at the art's own size (figures 320x640, orbs 384x384). A figure is drawn about 55 px tall on a
+# phone, so 13 px came out a 1 px hairline; 26 px reads as a bold line (Jessica, Dec 16 2026)
+WIDTH = {'figure': 26, 'orb': 18}
 
 
 def outline(im, width):
@@ -46,11 +48,16 @@ def main():
         # room for the outline: the art is scaled in a little so the outline never touches the edge
         pad = w + 2
         bbox = im.getchannel('A').getbbox()
-        if bbox and (bbox[0] < pad or bbox[1] < pad or bbox[2] > im.width - pad or bbox[3] > im.height - pad):
-            k = min((im.width - 2 * pad) / im.width, (im.height - 2 * pad) / im.height)
-            small = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-            im = Image.new('RGBA', im.size, (0, 0, 0, 0))
-            im.alpha_composite(small, ((im.width - small.width) // 2, (im.height - small.height) // 2))
+        if bbox:
+            # shrink about the centre only as much as the outline needs
+            cx, cy = im.width / 2, im.height / 2
+            need_x = max(cx - bbox[0], bbox[2] - cx)
+            need_y = max(cy - bbox[1], bbox[3] - cy)
+            k = min(1.0, (cx - pad) / need_x, (cy - pad) / need_y)
+            if k < 1.0:
+                small = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+                im = Image.new('RGBA', im.size, (0, 0, 0, 0))
+                im.alpha_composite(small, ((im.width - small.width) // 2, (im.height - small.height) // 2))
         outline(im, w).save(os.path.join(OUT, f), optimize=True)
         print('outlined', f)
 
