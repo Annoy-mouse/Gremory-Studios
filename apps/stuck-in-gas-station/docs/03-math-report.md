@@ -1,6 +1,6 @@
 # 3. Math model and simulation report
 
-Game ID `stuck_in_gas`. Built with the Stake Engine Math SDK (`github.com/StakeEngine/math-sdk`, commit `141b4e89065ac4400769709a919259a923430c4d`, the studio pin). Source: `math/stuck_in_gas/`. All figures below are **weighted by the published lookup tables**, so they are the numbers the RGS will actually pay. Full tables: `docs/03a-full-math-report.md` (a copy of `math/stuck_in_gas/library/report.md`, which every run regenerates). Final run: 16 December 2026, after the 15,000x cap, the Last Stand mode and the fixed bonus prices (books about 25 minutes on 4 threads), exit 0.
+Game ID `stuck_in_gas`. Built with the Stake Engine Math SDK (`github.com/StakeEngine/math-sdk`, commit `141b4e89065ac4400769709a919259a923430c4d`, the studio pin). Source: `math/stuck_in_gas/`. All figures below are **weighted by the published lookup tables**, so they are the numbers the RGS will actually pay. Full tables: `docs/03a-full-math-report.md` (a copy of `math/stuck_in_gas/library/report.md`, which every run regenerates). Final run: 16 December 2026, after the 15,000x cap, the Last Stand mode and the fixed bonus prices (books about 25 minutes on 4 threads), exit 0. **Rebuilt fresh on 17 December 2026 for the Stake upload**, all 12 modes with no change to weights, prices or paytables: every figure in this report came out the same, and all 12 modes pass the SDK's SHA-256 and payout hash checks.
 
 ## 3.1 Summary
 
@@ -11,13 +11,13 @@ Game ID `stuck_in_gas`. Built with the Stake Engine Math SDK (`github.com/StakeE
 | Bonus Hunt 10x (`bonus_hunt_10`) | 4.7x | 96.30% | 38.15% | 20.29 | 15,000x | 1 in 127,589 | 500,000 |
 | Bonus Hunt 20x (`bonus_hunt_20`) | 8.8x | 96.30% | 40.24% | 15.21 | 15,000x | 1 in 63,793 | 500,000 |
 | Bonus Hunt 40x (`bonus_hunt_40`) | 17x | 96.30% | 44.41% | 11.07 | 15,000x | 1 in 31,894 | 500,000 |
-| Get Bonus (`bonus`) | 100x | 96.30% | 100.00% | 4.11 | 15,000x | 1 in 6,652 | 300,000 |
-| Day 4 Start (`day4`) | 125x | 96.30% | 100.00% | 4.16 | 15,000x | 1 in 3,602 | 300,000 |
-| Beekeeper Bonus (`shield`) | 250x | 96.30% | 100.00% | 2.82 | 15,000x | 1 in 2,028 | 300,000 |
-| Bloom Season (`bloom`) | 500x | 96.30% | 100.00% | 2.56 | 15,000x | 1 in 356 | 300,000 |
-| Last Stand (`maxwin`) | 1000x | 96.30% | 100.00% | 1.81 | 15,000x | 1 in 201 | 300,000 |
+| Get Bonus (`get_bonus`) | 100x | 96.30% | 100.00% | 4.11 | 15,000x | 1 in 6,652 | 300,000 |
+| Day 4 Start (`day_4_start`) | 125x | 96.30% | 100.00% | 4.16 | 15,000x | 1 in 3,602 | 300,000 |
+| Beekeeper Bonus (`beekeeper_bonus`) | 250x | 96.30% | 100.00% | 2.82 | 15,000x | 1 in 2,028 | 300,000 |
+| Bloom Season (`bloom_season`) | 500x | 96.30% | 100.00% | 2.56 | 15,000x | 1 in 356 | 300,000 |
+| Last Stand (`last_stand`) | 1000x | 96.30% | 100.00% | 1.81 | 15,000x | 1 in 201 | 300,000 |
 | MAX Mutation (`max_mutation`) | 1000x | 96.30% | 6.42% | 3.68 | 15,000x | 1 in 15.6 | 100,000 |
-| Swarm Spin (`breach`) | 20x | 96.30% | 96.75% | 2.93 | 15,000x | 1 in 1,016,483 | 200,000 |
+| Swarm Spin (`swarm_spin`) | 20x | 96.30% | 96.75% | 2.93 | 15,000x | 1 in 1,016,483 | 200,000 |
 
 - **Target RTP 96.30%** in every mode: the middle of the 96.0–96.7% band, leaving room either way.
 - **Max win 15,000x** in every mode (raised from 5,000x on 16 Dec 2026), reachable in every mode at far better than the 1 in 10,000,000 floor.
@@ -121,6 +121,8 @@ See `docs/03a-full-math-report.md` for the full band tables of every mode. Pays 
 - Bloom Season (500x): 19.58% of rounds; max win 1 in 356
 - Last Stand (1000x): 22.82% of rounds; max win 1 in 201
 - Swarm Spin (20x): 23.57% of rounds; max win 1 in 1,016,483
+- MAX Mutation (1000x): 6.42% of rounds (every win is 15,000x); max win 1 in 15.6
+- Bonus Hunt 5x / 10x / 20x / 40x (2.7x / 4.7x / 8.8x / 17x): 4.84% / 4.38% / 5.10% / 7.17% of rounds
 
 ## 3.5 Model
 
@@ -149,10 +151,10 @@ See `docs/03a-full-math-report.md` for the full band tables of every mode. Pays 
 | Swarm Breach Wilds | base, 1 in 25 (3–6 Wilds); Swarm Spin always (5–8) | as base Wild | added per line |
 | Blighted Bloom | base | x2 60, x3 25, x5 10, x10 4, x25 1 | summed, × spin's line total, only if it wins |
 | Blighted Bloom | bonus | x2 68, x3 24, x5 8, x10 3, x25 0.7, x50 0.18, x100 0.035 | as above |
-| Bloom Season Bloom | `bloom` mode, one forced per spin | x2 45, x3 28, x5 14, x10 8, x25 3.5, x50 1.2, x100 0.3 | as above |
+| Bloom Season Bloom | `bloom_season` mode, one forced per spin | x2 45, x3 28, x5 14, x10 8, x25 3.5, x50 1.2, x100 0.3 | as above |
 | Hive Queen Bloom | Hidden tier, one forced per spin | x2 40, x3 28, x5 16, x10 9, x25 4.5, x50 1.8, x100 0.6 | as above |
-| Last Stand Bloom | `maxwin` mode, one forced per spin | x2 35, x3 27, x5 17, x10 11, x25 6, x50 2.4, x100 0.9 | as above |
-| Planted Bloom | `day4` 33% of spins, `shield` 50% of spins | bonus table | as above |
+| Last Stand Bloom | `last_stand` mode, one forced per spin | x2 35, x3 27, x5 17, x10 11, x25 6, x50 2.4, x100 0.9 | as above |
+| Planted Bloom | `day_4_start` 33% of spins, `beekeeper_bonus` 50% of spins | bonus table | as above |
 | Day multiplier | bonus | x1 x2 x3 x4 x6 x8 x10 | × every line win |
 | Rescue Helicopter | bonus, Day 7 survived | x2 on the whole bonus | once |
 
@@ -165,7 +167,7 @@ Blooms land on 2 of every 112 base stops per reel, so about one base spin in fiv
 
 **Bonus flow.** 3 spins per day, max 7 days; Swarm meter limit 3 per day, reset daily; Wild-sealed reels block Swarms; Day 4 Knock drawn from 50/35/15 at the start of Day 4 and recorded as a `knock` event; Shields absorb one Overrun each. No retrigger. Max win stops the round at 15,000x.
 
-**Bonus modes.** Each starts on a forced Scatter board for its tier (the scatter pay counts toward the mode's RTP): `bonus` and `day4` land 3 Scatters (Basic), `shield` lands 4 (Super, `start_shields=1`, `bloom_chance=0.5`), `bloom` lands 5 (Epic, `start_shields=1`, a Bloom on every free spin from the richer table), `maxwin` (Last Stand, 1000x) lands 6 with `start_shields=3` and a Bloom on every free spin from its own table. `day4` starts at Day 4 (12 spins max) with `bloom_chance=0.33`. `breach` is a base spin with a 100% Swarm Breach of 5–8 Wilds; it can trigger the bonus naturally (1 in 309), with the same 3/4/5/6 Scatter tiers as the base game. The Hidden tier (Hive Queen) is never offered as a bonus mode.
+**Bonus modes.** Each starts on a forced Scatter board for its tier (the scatter pay counts toward the mode's RTP): `get_bonus` and `day_4_start` land 3 Scatters (Basic), `beekeeper_bonus` lands 4 (Super, `start_shields=1`, `bloom_chance=0.5`), `bloom_season` lands 5 (Epic, `start_shields=1`, a Bloom on every free spin from the richer table), `last_stand` (1000x) lands 6 with `start_shields=3` and a Bloom on every free spin from its own table. `day_4_start` starts at Day 4 (12 spins max) with `bloom_chance=0.33`. `swarm_spin` is a base spin with a 100% Swarm Breach of 5–8 Wilds; it can trigger the bonus naturally (1 in 309), with the same 3/4/5/6 Scatter tiers as the base game. The Hidden tier (Hive Queen) is never offered as a bonus mode.
 
 **No state between rounds.** Every book contains one complete round; nothing is read from or written to a previous round.
 
@@ -182,12 +184,17 @@ There is no Rust optimiser in the pinned SDK build used here, so `weights.py` do
 | Mode | Natural RTP | λ | Big-win trim | Largest single weight change |
 |---|---|---|---|---|
 | base | 98.70% | -8.28e-04 | none | 4.0% |
-| bonus | 97.70% | -1.27e-05 | none | 6.0% |
-| day4 | 98.23% | -1.33e-05 | none | 7.8% |
-| shield | 99.18% | -1.78e-05 | none | 19.6% |
-| bloom | 98.98% | -1.25e-05 | none | 16.6% |
-| maxwin | 102.62% | +1.11e-05 | 10000x+ ×0.569 | 43.3% |
-| breach | 98.96% | -2.27e-04 | none | 20.0% |
+| bonus_hunt_5 | 96.25% | +5.10e-06 | none | 0.07% |
+| bonus_hunt_10 | 97.78% | -8.88e-05 | none | 2.0% |
+| bonus_hunt_20 | 97.61% | -4.49e-05 | none | 1.9% |
+| bonus_hunt_40 | 97.52% | -2.51e-05 | none | 2.1% |
+| get_bonus | 97.70% | -1.27e-05 | none | 6.0% |
+| day_4_start | 98.23% | -1.33e-05 | none | 7.8% |
+| beekeeper_bonus | 99.18% | -1.78e-05 | none | 19.6% |
+| bloom_season | 98.98% | -1.25e-05 | none | 16.6% |
+| last_stand | 102.62% | +1.11e-05 | 10000x+ ×0.569 | 43.3% |
+| max_mutation | 96.30% | none (win chance set directly) | none | none |
+| swarm_spin | 98.96% | -2.27e-04 | none | 20.0% |
 
 Prices are fixed by design (16 Dec 2026), so the bonus contents were tuned to them instead: bonus Wild multipliers lowered (x1 70.5, x2 20.5, x3 6.8, x5 2.3, x10 0.32); Day 4 Start plants a Bloom on 33% of free spins; Beekeeper adds a Bloom on 50% of free spins to its Shield; Bloom Season adds 1 Shield; Last Stand has 3 Shields and its own Bloom table; Swarm Spin breaches with 5 to 8 Wilds. Natural RTPs land 1.4 to 2.9 points above 96.3% at the full sample size (the tuning estimates were run on smaller samples), so the tilt pulls them down; the largest weight changes for Beekeeper, Bloom Season and Swarm Spin are about 17 to 20%. A later pass can trim contents further to shrink the tilt. The price shown in every bonus mode must match `index.json` and the front end's `COSTS`.
 
@@ -196,22 +203,29 @@ Prices are fixed by design (16 Dec 2026), so the bonus contents were tuned to th
 | Mode | P(≥5,000x) | P(≥10,000x) | Norm. ETL >40x | CVaR (per stake) | Verdict |
 |---|---|---|---|---|---|
 | base | 8.62e-06 | 1.79e-06 | 0.509 | 409.9 | pass |
-| bonus | 1.21e-03 | 3.42e-04 | 0.129 | 92.4 | pass |
-| day4 | 2.03e-03 | 5.76e-04 | 0.141 | 90.9 | pass |
-| shield | 3.82e-03 | 1.09e-03 | 0.058 | 54.6 | pass |
-| bloom | 1.37e-02 | 4.96e-03 | 0.000 | 30.0 | pass |
-| maxwin | 3.45e-02 | 9.50e-03 | 0.000 | 15.0 | pass |
-| breach | 2.04e-05 | 1.51e-06 | 0.039 | 55.0 | pass |
+| bonus_hunt_5 | 3.97e-05 | 9.39e-06 | 0.670 | 481.9 | pass |
+| bonus_hunt_10 | 7.14e-05 | 1.86e-05 | 0.662 | 424.7 | pass |
+| bonus_hunt_20 | 1.36e-04 | 3.71e-05 | 0.593 | 344.1 | pass |
+| bonus_hunt_40 | 2.66e-04 | 7.42e-05 | 0.475 | 262.0 | pass |
+| get_bonus | 1.21e-03 | 3.42e-04 | 0.129 | 92.4 | pass |
+| day_4_start | 2.03e-03 | 5.76e-04 | 0.141 | 90.9 | pass |
+| beekeeper_bonus | 3.82e-03 | 1.09e-03 | 0.058 | 54.6 | pass |
+| bloom_season | 1.37e-02 | 4.96e-03 | 0.000 | 30.0 | pass |
+| last_stand | 3.45e-02 | 9.50e-03 | 0.000 | 15.0 | pass |
+| max_mutation | 6.42e-02 | 6.42e-02 | 0.000 | 15.0 | **fails 2 of 6**: Tail liability (RTP from 10,000x+ 0.963 > 0.8), Big win frequency |
+| swarm_spin | 2.04e-05 | 1.51e-06 | 0.039 | 55.0 | pass |
+
+Game-wide: 4 of 6 risk checks pass (Tail liability and Big win frequency fail, both only from MAX Mutation), no submission issues, max base bet up to $250.
 
 Limits: P(≥5,000x) ≤ 0.05 and P(≥10,000x) ≤ 0.01, measured in base bets. Base minimum payout step 0.1x; 490,502 non-zero base books.
 
 ## 3.8 Published files
 
-`math/stuck_in_gas/library/publish_files/` (gitignored, several GB, upload straight to Stake Engine):
+`math/stuck_in_gas/library/publish_files/` (gitignored, 4.97 GB in 25 files, upload all of them together straight to Stake Engine):
 
-- `index.json`: modes base 1, bonus 100, day4 125, shield 250, bloom 500, maxwin 1000, breach 20
-- `books_<mode>.jsonl.zst` × 7
-- `lookUpTable_<mode>_0.csv` × 7 (weights scaled to 2^52)
+- `index.json`: modes base 1, bonus_hunt_5 2.7, bonus_hunt_10 4.7, bonus_hunt_20 8.8, bonus_hunt_40 17, get_bonus 100, day_4_start 125, beekeeper_bonus 250, bloom_season 500, last_stand 1000, max_mutation 1000, swarm_spin 20
+- `books_<mode>.jsonl.zst` × 12
+- `lookUpTable_<mode>_0.csv` × 12 (weights scaled to 2^52)
 
 **Sample size.** RTP is exact by construction: the RGS pays from these books at these weights. What sample size buys is a richer library. Every mode has hundreds to thousands of max-win books (forced max-win quotas): base 1,047, Get Bonus 345, Day 4 Start 683, Beekeeper 747, Bloom Season 1,437, Last Stand 3,828, Swarm Spin 203. The higher cap therefore didn't call for bigger runs; base has 11,145 distinct payouts.
 
@@ -224,7 +238,8 @@ python3 -m venv "$S/venv" && "$S/venv/bin/pip" install -r "$S/math-sdk/requireme
 ln -s "$PWD/apps/stuck-in-gas-station/math/stuck_in_gas" "$S/math-sdk/games/stuck_in_gas"
 python3 apps/stuck-in-gas-station/math/stuck_in_gas/make_reels.py
 
-# every run (from the SDK root); about 17 minutes on 4 threads
+# every run (from the SDK root); on 4 threads all 12 modes took about 93 minutes for books, weights and tests,
+# plus about 25 more for report.py (17 Dec 2026, Windows laptop; keep the machine awake, sleep pauses it)
 cd "$S/math-sdk" && PYTHONPATH=. ../venv/bin/python games/stuck_in_gas/run.py          # full
 PYTHONPATH=. ../venv/bin/python games/stuck_in_gas/run.py --reweight                    # weights/tests/report only
 PYTHONPATH=. ../venv/bin/python games/stuck_in_gas/tune.py bloom 50000                  # quick natural estimate of one mode
