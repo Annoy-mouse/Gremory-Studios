@@ -33,7 +33,7 @@ button:disabled { cursor: default; }
    takes that column, so it shrinks to the strip above the reels. Portrait: above the reels. */
 .land #title { top: 150px; left: 52px; right: auto; width: 420px; transition: all .5s; } .land #title .logo { width: 100%; height: auto; }
 #stage.land.inbonus #title { top: 2px; left: 0; right: 0; width: auto; } #stage.land.inbonus #title .logo { width: auto; height: 130px; }
-.port #title { top: 8px; transition: all .5s; } .port #title .logo { height: 318px; width: auto; }
+.port #title { top: 8px; z-index: 7; transition: all .5s; } .port #title .logo { height: 358px; width: auto; }
 #stage.port.inbonus #title .logo { height: 160px; }
 .logo image { transform-box: fill-box; }
 
@@ -47,7 +47,7 @@ button:disabled { cursor: default; }
 /* ---- board ---- */
 #board { position: absolute; padding: 16px; border-radius: 26px; background: linear-gradient(180deg, rgba(20, 14, 30, .92), rgba(8, 6, 14, .95)); box-shadow: 0 0 0 6px var(--ink), 0 0 0 12px #3a2a1a, 0 0 0 16px var(--ink), 0 20px 60px rgba(0, 0, 0, .7); }
 .land #board { left: 514px; top: 134px; width: 892px; height: 720px; }
-.port #board { left: 34px; top: 334px; width: 1012px; height: 816px; }
+.port #board { left: 34px; top: 374px; width: 1012px; height: 816px; }
 #board.bonus { box-shadow: 0 0 0 6px var(--ink), 0 0 0 12px #3b1b4a, 0 0 0 16px var(--ink), 0 0 60px rgba(166, 255, 58, .25), 0 20px 60px rgba(0, 0, 0, .7); }
 .reelwin { position: absolute; inset: 16px; overflow: hidden; border-radius: 12px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 19.8%, rgba(0, 0, 0, .35) 19.8% 20%); }
 .reel { position: absolute; top: 0; width: 20%; height: 100%; overflow: hidden; }
@@ -152,7 +152,7 @@ svg.lines .lmain { fill: none; stroke-width: 7; stroke-linejoin: round; stroke-d
 /* ---- win readout ---- */
 #winbar { position: absolute; text-align: center; pointer-events: none; }
 .land #winbar { left: 514px; top: 866px; width: 892px; height: 70px; }
-.port #winbar { left: 34px; top: 1170px; width: 1012px; height: 96px; }
+.port #winbar { left: 34px; top: 1192px; width: 1012px; height: 96px; }
 #winbar .msg { font-size: 44px; color: var(--paper); line-height: 70px; }
 .port #winbar .msg { font-size: 54px; line-height: 96px; }
 #winbar .msg b { color: var(--gold); font-weight: normal; font-size: 1.25em; }
