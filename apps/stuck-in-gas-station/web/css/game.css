@@ -588,7 +588,10 @@ img.tp, .port img.tl { display: none; } .port img.tp { display: block; }   /* bu
 .scset { position: absolute; inset: 0; }
 .land .scset.port, .port .scset.land { display: none; }
 .spr { position: absolute; background-repeat: no-repeat; background-position: 0 0; }
-.cloud { left: -25%; opacity: .5; filter: brightness(.62) saturate(.7) hue-rotate(-12deg); animation: drift 130s linear infinite; }
+.skylayer { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.skylayer.land { -webkit-mask-image: url(../assets/img/sky_mask_land.webp); mask-image: url(../assets/img/sky_mask_land.webp); }
+.skylayer.port { -webkit-mask-image: url(../assets/img/sky_mask_port.webp); mask-image: url(../assets/img/sky_mask_port.webp); }
+.cloud { left: -25%; opacity: .7; filter: brightness(.62) saturate(.7) hue-rotate(-12deg); animation: drift 130s linear infinite; }
 @keyframes drift { from { left: -25%; } to { left: 105%; } }
 .dbee { position: absolute; left: 0; width: 100%; height: 40px; animation: dbee 26s linear infinite; }
 .dbee.rev { animation-direction: reverse; } .dbee.rev .spr { transform: scaleX(-1); }

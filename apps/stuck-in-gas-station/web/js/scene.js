@@ -47,7 +47,7 @@ const SETS = {
     },
     port: {
       glows: [[15.3, 93.8, 320, '166,255,58', 'pulse'], [84.7, 90.6, 300, '166,255,58', 'pulse'], [26.4, 62.5, 220, '166,255,58', 'pulse']],
-      sky: [0, 15], weed: 64, moths: [],
+      sky: [0, 32], weed: 64, moths: [],
     },
   },
   bonus: {
@@ -74,13 +74,17 @@ function buildSet(kind, orient, S) {
   const set = h('div', `scset ${orient}`);
   const add = (el, tied = true) => { if (tied) el.classList.add('tied'); set.appendChild(el); return el; };
   if (S.sky) {
+    // Clouds and far-off zombees sit in a layer masked to the painted sky (sky_mask_<orient>.webp, cut from
+    // the base background by art/tools/make_sky_mask.py), so they never drift over the canopy, sign or shop.
+    const sky = add(h('div', `skylayer ${orient}`));
+    const addSky = el => { sky.appendChild(el); return el; };
     ['cloud1', 'cloud2', 'cloud3'].forEach((k, i) => {
-      const c = add(spr(k, Math.round(rnd(orient === 'land' ? 240 : 300, orient === 'land' ? 340 : 420)), 'cloud'));
+      const c = addSky(spr(k, Math.round(rnd(orient === 'land' ? 240 : 300, orient === 'land' ? 340 : 420)), 'cloud'));
       c.style.top = `${S.sky[0] + rnd(0, S.sky[1] - 10)}%`;
       c.style.animationDuration = `${rnd(110, 160)}s`; c.style.animationDelay = `${-rnd(0, 150) - i * 40}s`;
     });
     for (let i = 0; i < 3; i++) {   // zombees crossing far away, 3 wing frames
-      const lane = add(h('div', 'dbee' + (i % 2 ? ' rev' : '')));
+      const lane = addSky(h('div', 'dbee' + (i % 2 ? ' rev' : '')));
       lane.style.top = `${S.sky[0] + rnd(3, S.sky[1] - 4)}%`;
       lane.style.animationDuration = `${rnd(22, 34)}s`; lane.style.animationDelay = `${-rnd(0, 34)}s`;
       const b = spr('dbee', Math.round(rnd(26, 40)), 'flap3');
