@@ -227,7 +227,6 @@ const momentArt = {
 	'moment.titleHell': momentFile('title_hell'),
 	// the background's weather events (BackgroundDrift.svelte)
 	'moment.sunbeam': momentFile('sunbeam'),
-	'moment.lava': momentFile('lava_flare'),
 };
 
 export default {

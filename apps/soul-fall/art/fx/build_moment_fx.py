@@ -38,11 +38,10 @@ OUT = {
     "title_hell": ((1536, 576), "title"),
     # the background's weather events (BackgroundDrift.svelte)
     "sunbeam": ((384, 1536), "fx"),
-    "lava_flare": ((1536, 768), "fx"),
 }
 
 
-FIERY = {"ring_hell", "title_burning", "rift", "lava_flare", "title_claim", "title_hell"}
+FIERY = {"ring_hell", "title_burning", "rift", "title_claim", "title_hell"}
 
 
 def key_colour(a):
