@@ -12,7 +12,7 @@ cd apps/stuck-in-gas-station/web && python3 -m http.server 8080   # then http://
 |---|---|
 | `?sessionID=…&rgs_url=…&lang=…&currency=…` | Real play against the Stake RGS (`/wallet/authenticate`, `/wallet/play`, `/wallet/end-round` only when the round pays, `/wallet/balance`) |
 | `?replay=true&rgs_url=…&game=…&version=…&mode=…&event=…&amount=…` | Replay of one real Stake round (`/bet/replay/…`), with PLAY / PLAY AGAIN |
-| no session | Demo: rounds drawn by weight from `demo/<mode>.json.gz`, a stratified sample of the real published books; 10,000.00 demo balance kept in the browser |
+| no session | Demo: rounds drawn by weight from `demo/<mode>.json.gz`, a stratified sample of the real published books; 100,000.00 demo balance kept in the browser (stored under a new key, so old 10,000 saves start fresh) |
 | `&social=true` | stake.us wording (no restricted words), GC/SC with no "$" |
 | `&test=1` | exposes `window.__sitgsTest` for the headless test |
 

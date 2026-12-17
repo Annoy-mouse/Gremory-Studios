@@ -116,10 +116,10 @@ async function loadDemoBooks(mode) {
 }
 
 export class DemoClient {
-  constructor(costs) { this.kind = 'demo'; this.costs = costs; this.cache = {}; this.balance = 10000; this.pending = null; }
+  constructor(costs) { this.kind = 'demo'; this.costs = costs; this.cache = {}; this.balance = 100000; this.pending = null; }
   async init() {
     let saved = null;
-    try { saved = Number(localStorage.getItem('sitgs-demo-balance')); } catch (e) { /* no storage */ }
+    try { saved = Number(localStorage.getItem('sitgs-demo-balance-100k')); } catch (e) { /* no storage */ }
     if (saved && saved > 0) this.balance = saved;
     return { balance: this.balance, currency: params.social ? 'XGC' : (params.currency || 'XGC'), betLevels: DEMO_LEVELS, defaultBet: 1, jurisdiction: {}, round: null };
   }
@@ -144,6 +144,6 @@ export class DemoClient {
     return { balance: this.balance };
   }
   async event() {}
-  topUp() { this.balance = 10000; this.save(); return this.balance; }
-  save() { try { localStorage.setItem('sitgs-demo-balance', String(this.balance)); } catch (e) { /* no storage */ } }
+  topUp() { this.balance = 100000; this.save(); return this.balance; }
+  save() { try { localStorage.setItem('sitgs-demo-balance-100k', String(this.balance)); } catch (e) { /* no storage */ } }
 }
