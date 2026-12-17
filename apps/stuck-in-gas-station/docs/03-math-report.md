@@ -16,15 +16,18 @@ Game ID `stuck_in_gas`. Built with the Stake Engine Math SDK (`github.com/StakeE
 | Beekeeper Bonus (`shield`) | 250x | 96.30% | 100.00% | 2.82 | 15,000x | 1 in 2,028 | 300,000 |
 | Bloom Season (`bloom`) | 500x | 96.30% | 100.00% | 2.56 | 15,000x | 1 in 356 | 300,000 |
 | Last Stand (`maxwin`) | 1000x | 96.30% | 100.00% | 1.81 | 15,000x | 1 in 201 | 300,000 |
+| MAX Mutation (`max_mutation`) | 1000x | 96.30% | 6.42% | 3.68 | 15,000x | 1 in 15.6 | 100,000 |
 | Swarm Spin (`breach`) | 20x | 96.30% | 96.75% | 2.93 | 15,000x | 1 in 1,016,483 | 200,000 |
 
 - **Target RTP 96.30%** in every mode: the middle of the 96.0–96.7% band, leaving room either way.
 - **Max win 15,000x** in every mode (raised from 5,000x on 16 Dec 2026), reachable in every mode at far better than the 1 in 10,000,000 floor.
 - **Bonus prices are fixed by design** (Get Bonus 100x, Day 4 Start 125x, Beekeeper 250x, Bloom Season 500x, Last Stand 1000x, Swarm Spin 20x). Each mode's contents were tuned to sit near 96.3% at its price, then weighted to exactly 96.30%.
 - **Bonus Hunt (Dec 16):** four base-game modes where the trigger chance is 5, 10, 20 or 40 times the natural one (`BONUS_HUNT` in game_config.py; weights.py multiplies the trigger probability). Bonus about 1 in 61, 31, 15 and 7.7 spins. Costs 2.7x, 4.7x, 8.8x and 17x were set from the natural cost of each step (2.669, 4.724, 8.833, 17.052x) and tilted to 96.30%; largest weight change about 2%. Share of rounds at 10,000x+ (of the base bet): 0.0009%, 0.0019%, 0.0037%, 0.0074%; at 5,000x+: 0.004%, 0.007%, 0.014%, 0.027%. All far under the 1% and 5% limits. The four modes share one book set (same conditions and seed); only their lookup tables differ.
-- **Max base bet:** the SDK's bet-template check gives $500 (was $1,000), because the 1000x mode caps a single round's cost.
+- **MAX Mutation (Dec 16):** one event per round (`maxAttack`), no reels. A win is drawn at p = 0.963 × 1000 / 15000 = 6.42% and pays exactly 15,000x; a loss names the letter that broke (M, A or X; weights 45/35/20) and pays 0. RTP is exact (96.30%) with no tilt or trim. 100,000 books (two distinct outcomes plus which letter broke, so more adds nothing). Its own conditions skip the reel draw (`max_attack` in game_config.py, `run_max_attack` in gamestate.py).
+- **MAX Mutation fails 2 of 6 risk-check groups:** Tail liability (RTP from 10,000x+ is 0.963, limit 0.8) and Big win frequency (0.0642 of rounds at 5,000x+ and 10,000x+, limits 0.05 and 0.01). The SDK counts these against the base bet, so any 15,000x-or-nothing mode fails them by design. Failing does not block submission; it lowers the bet template.
+- **Max base bet:** the SDK's bet-template check now gives **$250** (was $500 with the other modes alone), because of MAX Mutation's two failed checks. Jessica accepted this on Dec 16 to keep the mode.
 - **Volatility:** base std dev 31.1 → medium-high (well above the 0.6 minimum, well below the 60 advisory ceiling).
-- SDK `execute_all_tests`: all seven modes pass the SHA-256 and payout hash checks and **6 of 6 risk checks** (CVaR, tail probabilities, expected tail loss).
+- SDK `execute_all_tests`: every mode passes the SHA-256 and payout hash checks. Every mode but MAX Mutation passes **6 of 6 risk checks** (CVaR, tail probabilities, expected tail loss); MAX Mutation passes 4 of 6 (above).
 - This run includes the two extra wilds, **Wax Spill** (base) and **Sticky Wax** (Survive the Week), and the **Scatter tiers** (3.2a).
 
 ## 3.2 Base game

@@ -41,7 +41,7 @@ const sweeps_en = {
 
 export const MODE_NAMES = {
   base: 'Base', get_bonus: 'Get Bonus', day_4_start: 'Day 4 Start', beekeeper_bonus: 'Beekeeper Bonus',
-  bloom_season: 'Bloom Season', last_stand: 'Last Stand', swarm_spin: 'Swarm Spin',
+  bloom_season: 'Bloom Season', last_stand: 'Last Stand', max_mutation: 'MAX Mutation', swarm_spin: 'Swarm Spin',
   bonus_hunt_5: 'Bonus Hunt 5x', bonus_hunt_10: 'Bonus Hunt 10x', bonus_hunt_20: 'Bonus Hunt 20x', bonus_hunt_40: 'Bonus Hunt 40x',
 };
 export const MODE_BLURB = {
@@ -50,6 +50,7 @@ export const MODE_BLURB = {
   beekeeper_bonus: 'The Super bonus (4 Broadcasts): one Shield from the start and a Bloom on about half the spins.',
   bloom_season: 'The Epic bonus (5 Broadcasts): one Shield and a Blighted Bloom on every free spin, bigger Bloom values.',
   last_stand: 'The max-win bonus: 3 Shields and a Bloom on every free spin, from a table weighted toward the 15,000x top prize.',
+  max_mutation: 'All or nothing: the swarm attacks the M, A and X. If all three hold, the Zombee mutates into the Hive Queen and pays the 15,000x max win. If one breaks, the round pays nothing.',
   swarm_spin: 'One spin with a guaranteed Swarm Breach of 5 to 8 Wilds.',
 };
 export const SYMBOL_NAMES = {

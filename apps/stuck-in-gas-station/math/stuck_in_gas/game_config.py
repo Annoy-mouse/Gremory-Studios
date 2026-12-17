@@ -75,6 +75,14 @@ QUEEN_BLOOM_MULTS = {2: 40, 3: 28, 5: 16, 10: 9, 25: 4.5, 50: 1.8, 100: 0.6}
 # 15,000x cap. Three Shields from the start and a Bloom on every free spin from the richest table of all.
 LAST_STAND_MULTS = {2: 35, 3: 27, 5: 17, 10: 11, 25: 6, 50: 2.4, 100: 0.9}
 LAST_STAND = {"tier": "laststand", "bonus": "laststand", "start_shields": 3, "bloom_every_spin": True, "bloom_mults": LAST_STAND_MULTS}
+# MAX Mutation (mode "max_mutation", Dec 16, Jessica: "Always the MAX, that's the point", 1000x): one bought round
+# that pays exactly the 15,000x cap or nothing. The zombee swarm attacks the M, A and X tiles in turn; if all three
+# hold, the zombee mutates into the Hive Queen and the round pays the cap. No reels are spun. Win chance is set by
+# weights.py to give 96.3%: 0.963 x 1000 / 15000 = 6.42% (about 1 in 15.6). Jessica accepted (Dec 16) that this
+# fails two of the SDK's risk checks (big-win frequency, tail liability), which lowers the game's bet template.
+# MAX_BREAK_AT: on a losing round, which letter breaks (M, A, X), as relative odds: most break early.
+MAX_MUTATION_COST = 1000.0
+MAX_BREAK_AT = {0: 45, 1: 35, 2: 20}
 # Day 4 Start (mode "day_4_start"): from Day 4, with a Bloom planted on some free spins (from the usual bonus table).
 DAY4_START = {"tier": "basic", "bonus": "day4", "bloom_chance": 0.33}
 TIERS = {
@@ -181,6 +189,10 @@ class GameConfig(Config):
                 "force_freegame": False,
             }
 
+        def max_conditions(win):
+            return {"reel_weights": base_reels, "max_attack": True, "break_at": MAX_BREAK_AT,
+                    "force_wincap": win, "force_freegame": False}
+
         def buy(name, cost, scatters, start_day=1, wincap_quota=0.002, **extra):
             return BetMode(
                 name=name,
@@ -244,6 +256,21 @@ class GameConfig(Config):
             # The Hidden bonus (6 Scatters, Hive Queen) is never for sale: it can only be spun into.
             # Last Stand: the max-win bonus (6 Scatters on the trigger board), 3 Shields, richest Blooms every spin.
             buy("last_stand", 1000.0, 6, wincap_quota=0.004, **LAST_STAND),
+            # MAX Mutation: 15,000x or nothing (see MAX_MUTATION_COST). Books only record which letter breaks;
+            # weights.py sets the win share. Quotas here only set how many books of each kind are made.
+            BetMode(
+                name="max_mutation",
+                cost=MAX_MUTATION_COST,
+                rtp=self.rtp,
+                max_win=self.wincap,
+                auto_close_disabled=False,
+                is_feature=False,
+                is_buybonus=True,
+                distributions=[
+                    Distribution(criteria="wincap", quota=0.1, win_criteria=self.wincap, conditions=max_conditions(True)),
+                    Distribution(criteria="lose", quota=0.9, win_criteria=0.0, conditions=max_conditions(False)),
+                ],
+            ),
             # Swarm Spin: one base-game spin with a guaranteed 4-7 Wild Swarm Breach (Scatters can still trigger).
             BetMode(
                 name="swarm_spin",

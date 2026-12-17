@@ -647,3 +647,29 @@ img.tp, .port img.tl { display: none; } .port img.tp { display: block; }   /* bu
 #bigwin.l8 .bwtitle .bm, #bigwin.l9 .bwtitle .bm { filter: drop-shadow(0 .06em 0 rgba(18, 10, 20, .75)) drop-shadow(0 0 .12em rgba(255, 70, 50, .7)); }
 #bigwin.l10 .bwtitle .bm { filter: drop-shadow(0 .06em 0 rgba(18, 10, 20, .75)) drop-shadow(0 0 .14em rgba(166, 255, 58, .8)); }
 .bannertext > .bm { margin-bottom: .12em; }
+
+/* MAX Mutation (Dec 16): the M, A, X tiles, the swarm attack, the Hive Queen (Jessica's art) */
+.maxshow { position: absolute; inset: 0; z-index: 39;   /* under the fx layer (40), so the diving zombees, shards and drips show on top */
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(11, 6, 18, .55) 0%, rgba(11, 6, 18, .88) 70%); }
+.maxrow { display: flex; gap: 40px; }
+.maxtile { width: 300px; height: 300px; background: url(../assets/img/max_letters.webp) no-repeat; background-size: 300% 400%;
+  background-position: calc(var(--col) * 50%) calc(var(--st, 0) * 33.333%); filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .7)); }
+.maxtile[data-state="0"] { --st: 0; } .maxtile[data-state="1"] { --st: 1; } .maxtile[data-state="2"] { --st: 2; } .maxtile[data-state="3"] { --st: 3; }
+.maxtile.held { filter: drop-shadow(0 0 18px rgba(166, 255, 58, .75)) drop-shadow(0 14px 20px rgba(0, 0, 0, .7)); }
+.maxtile.broke { filter: grayscale(.4) brightness(.75) drop-shadow(0 14px 20px rgba(0, 0, 0, .7)); }
+.port .maxtile { width: 300px; height: 300px; } .port .maxrow { gap: 24px; }
+.maxmsg { font-size: 64px; color: var(--gold); letter-spacing: 2px; text-shadow: -4px -4px 0 var(--ink), 4px -4px 0 var(--ink), -4px 4px 0 var(--ink), 4px 4px 0 var(--ink), 0 6px 0 var(--ink); }
+.port .maxmsg { font-size: 54px; }
+.maxshow.mutated .maxrow { transition: transform .6s, opacity .6s; transform: translateY(330px) scale(.62); }
+.port .maxshow.mutated .maxrow { transform: translateY(560px) scale(.7); }
+.maxshow.mutated .maxmsg { position: absolute; top: 3%; z-index: 2; }
+.maxqueen { position: absolute; left: 50%; top: 44%; width: 760px; transform: translate(-50%, -50%); }
+.port .maxqueen { top: 40%; width: 900px; }
+.maxqueen .mqimg { width: 100%; display: block; }
+.maxqueen.alive .mqimg { animation: qbreathe 2.6s ease-in-out infinite, qglow .5s steps(2) infinite; }
+@keyframes qbreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035) translateY(-6px); } }
+@keyframes qglow { 0% { filter: drop-shadow(0 0 18px rgba(166, 255, 58, .55)) drop-shadow(0 0 50px rgba(166, 255, 58, .25)); }
+  100% { filter: drop-shadow(0 0 30px rgba(166, 255, 58, .9)) drop-shadow(0 0 80px rgba(166, 255, 58, .45)); } }
+#stage.maxq #bigwin { background: radial-gradient(circle, rgba(5, 0, 10, 0) 25%, rgba(5, 0, 10, .55) 85%); }
+@media (prefers-reduced-motion: reduce) { .maxqueen.alive .mqimg { animation: none; } }

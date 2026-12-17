@@ -4,7 +4,7 @@
         "Source of truth: soul/games/stuck-in-gas-station.json (inherits lines → base)",
         "To change it, edit the game file and run: node soul/cli.mjs build stuck-in-gas-station",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: 298f9b60ecc01ce8e7ba5ea0640e9d0274bdd4efa4d524a8eed3a84f209782c2"
+        "soul-body-sha256: 59cc813533b4cb8b13e909b0e12801b30f0272b8fd1741cc7932c1cdf962825e"
     ],
     "providerName": "gremory_studios",
     "gameName": "Zombee: Stuck In: The Gas Station",
@@ -98,6 +98,14 @@
             "rtp": 0.963,
             "max_win": 15000,
             "description": "Last Stand: the max-win bonus (6 Scatters shown), 3 Shields and a Blighted Bloom on every bonus spin from its own table, weighted toward the 15,000x cap"
+        },
+        "max_mutation": {
+            "cost": 1000,
+            "feature": false,
+            "buyBonus": true,
+            "rtp": 0.963,
+            "max_win": 15000,
+            "description": "MAX Mutation: 15,000x or nothing; the swarm attacks M, A and X, all three must hold (wins about 1 in 15.6)"
         },
         "swarm_spin": {
             "cost": 20,

@@ -24,6 +24,7 @@ This is the text of the in-game rules screen (stake.com wording). The stake.us w
 | Beekeeper Bonus | 250x bet | 96.30% | 15,000x bet |
 | Bloom Season | 500x bet | 96.30% | 15,000x bet |
 | Last Stand | 1000x bet | 96.30% | 15,000x bet |
+| MAX Mutation | 1000x bet | 96.30% | 15,000x bet |
 | Swarm Spin | 20x bet | 96.30% | 15,000x bet |
 
 The maximum win is 15,000x the bet in every mode. If a round reaches it, the round ends at once and pays 15,000x the bet.
@@ -117,6 +118,7 @@ Every bonus mode is a single round that costs the amount shown and plays out com
 | **Beekeeper Bonus** | 250x bet | Survive the Week from Day 1 with a beekeeper on watch: one Shield from the start and a Blighted Bloom on about half the free spins |
 | **Bloom Season** | 500x bet | Survive the Week from Day 1 with one Shield and a Blighted Bloom guaranteed on every free spin, and higher Bloom values more often |
 | **Last Stand** | 1000x bet | The max-win bonus. Survive the Week from Day 1 with three Shields and a Blighted Bloom on every free spin, from a table weighted toward the 15,000x maximum win (x2 to x100) |
+| **MAX Mutation** | 1000x bet | All or nothing. The swarm attacks the M, the A and the X one at a time. If all three hold, the Zombee mutates into the Hive Queen and the round pays the 15,000x maximum win. If any letter breaks, the round pays nothing. It wins about 1 round in 15.6 |
 | **Swarm Spin** | 20x bet | One base-game spin with a guaranteed Swarm Breach of 5 to 8 Wilds. Emergency Broadcasts can still land and start Survive the Week |
 
 **Bonus Hunt** (the slider at the top of the bonus menu): normal base-game spins where every bonus is more likely. Each step costs more per spin and stays on until you switch it off.

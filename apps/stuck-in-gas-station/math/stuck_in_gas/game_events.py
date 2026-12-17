@@ -84,3 +84,9 @@ def scatter_win_event(gamestate, count, pay):
 def tier_event(gamestate, tier, bonus, count):
     """Which bonus the trigger opens: basic/super/epic/hidden by Scatter count, or the bought one."""
     _add(gamestate, {"type": "bonusTier", "tier": tier, "bonus": bonus, "scatters": int(count)})
+
+
+def max_attack_event(gamestate, broken):
+    """MAX Mutation: the swarm attacks the letters M, A, X (0, 1, 2) in that order. broken = the letter that
+    shatters (the attack stops there), or None when all three crack but hold and the Hive Queen rises."""
+    _add(gamestate, {"type": "maxAttack", "letters": ["M", "A", "X"], "broken": broken, "mutation": broken is None})

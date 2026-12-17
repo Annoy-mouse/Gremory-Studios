@@ -8,15 +8,15 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| RTP 96.0–96.7% in every mode | ✅ | 96.30% in all seven modes (`library/report.md`) |
+| RTP 96.0–96.7% in every mode | ✅ | 96.30% in all twelve modes (`library/report.md`) |
 | Max win ≤ 1,000,000x; realistically obtainable (more often than 1 in 10M) | ✅ | 15,000x; rarest is the base game at 1 in 1,302,676 |
-| Mode cost 1x–50,000x (advisory ≤ 5,000x) | ✅ | 1x to 1000x. The 1000x mode lowers the SDK's max base bet to $500 |
-| ≤ 20 modes; names ≤ 32 chars, letters/digits/-/_, unique | ✅ | 11: base, bonus_hunt_5, bonus_hunt_10, bonus_hunt_20, bonus_hunt_40, get_bonus, day_4_start, beekeeper_bonus, bloom_season, last_stand, swarm_spin (the names players see; renamed Dec 16 without a math rerun, see math/stuck_in_gas/rename_modes.py) |
+| Mode cost 1x–50,000x (advisory ≤ 5,000x) | ✅ | 1x to 1000x. The SDK's max base bet is $250 (MAX Mutation's two failed risk checks; accepted by Jessica Dec 16) |
+| ≤ 20 modes; names ≤ 32 chars, letters/digits/-/_, unique | ✅ | 12: base, bonus_hunt_5, bonus_hunt_10, bonus_hunt_20, bonus_hunt_40, get_bonus, day_4_start, beekeeper_bonus, bloom_season, last_stand, max_mutation, swarm_spin (the names players see; renamed Dec 16 without a math rerun, see math/stuck_in_gas/rename_modes.py) |
 | Base std dev ≥ 0.6 (advisory ≤ 60) | ✅ | 31.09 |
 | Hit rate no rarer than 1 in 50 | ✅ | base 1 in 2.76; buys 100% |
-| 100k–1M simulations per mode | ✅ | 1M base, 500k each Bonus Hunt step, 200k Swarm Spin, 300k each other mode |
+| 100k–1M simulations per mode | ✅ | 1M base, 500k each Bonus Hunt step, 200k Swarm Spin, 100k MAX Mutation, 300k each other mode |
 | Lookup payouts integer hundredths, ≤ 2 decimals | ✅ | 0.1x steps (stricter, for the SDK verifier) |
-| Risk metrics (CVaR, tail probability, ETL) | ✅ | SDK: 6 of 6 risk checks pass (`03-math-report.md` §3.7) |
+| Risk metrics (CVaR, tail probability, ETL) | ⚠️ | SDK: 6 of 6 pass in every mode but MAX Mutation, which passes 4 of 6 (tail liability, big win frequency). Not a blocker; it lowers the max base bet to $250 (`03-math-report.md`) |
 | Every round self-contained; no jackpots, gamble, continuation or early cash-out | ✅ | One book = one round; Day 4 Knock is a pre-drawn reveal (below) |
 | Files: index.json, books, lookup tables, SHA checks | ✅ | `library/publish_files/`; SDK hash tests pass |
 
@@ -54,6 +54,7 @@ Checked against the Engine docs (stake-engine.com/docs, read December 2026) and 
 8. **Social labels in shared UI.** `components-ui-pixi` shows "PLAY BONUS"/"PAYTABLE" in social mode; "PAYTABLE" is not allowed. Override in this game (as planned), or fix the package, which changes every game.
 9. **Publish file size.** Base books are 399 MB compressed (1.1 GB total). Upload is fine, but if Engine caps file size, base can drop to 500k books with little change in the stats.
 10. **Max win frequency in bonus modes.** Last Stand reaches 15,000x 1 in 201 rounds and Bloom Season 1 in 356. Last Stand sits at the limit by design: 0.95% of its rounds reach 10,000x against the SDK's 1% ceiling, and 3.5% reach 5,000x against 5%. That is the tail figure reviewers will look at first.
+11. **MAX Mutation is 15,000x or nothing.** It wins 1 round in 15.6 and pays nothing otherwise, so it fails the SDK's tail liability and big win frequency checks by design and drops the max base bet to $250. Jessica chose this on Dec 16. Reviewers may ask about it; the rules screen states the odds and that a broken letter pays nothing. The letter attack is a reveal of a pre-drawn outcome, with no player choice.
 
 ## 7.3 Before submission
 

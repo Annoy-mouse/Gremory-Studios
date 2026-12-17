@@ -133,6 +133,22 @@ def main(config):
         if not os.path.exists(path):
             continue
         books = read_mode(config, mode)
+        if mode == "max_mutation":
+            # 15,000x or nothing: the win share alone sets the RTP; no tilt and no tail trim (Jessica, Dec 16)
+            cap = int(config.wincap * 100)
+            p_win = TARGET_RTP * cost / config.wincap
+            n_win = sum(1 for _, p, _ in books if p >= cap); n_lose = len(books) - n_win
+            assert all(p in (0, cap) for _, p, _ in books)
+            w = [p_win / n_win if p >= cap else (1 - p_win) / n_lose for _, p, _ in books]
+            ints = [max(1, round(wi * SCALE)) for wi in w]
+            with open(os.path.join(config.publish_path, f"lookUpTable_{mode}_0.csv"), "w", encoding="utf-8") as f:
+                for (bid, pay, _), wi in zip(books, ints):
+                    f.write(f"{bid},{wi},{pay}\n")
+            rtp = sum(wi * p for wi, (_, p, _) in zip(ints, books)) / sum(ints) / 100 / cost
+            out[mode] = {"books": len(books), "natural_rtp": rtp, "final_rtp": rtp, "win_chance": p_win,
+                         "note": "15,000x or nothing; win share set directly; fails 2 risk checks by design"}
+            print(f"{mode}: {len(books)} books  win chance {p_win:.4%} (1 in {1/p_win:.1f})  RTP {rtp:.4%}")
+            continue
         probs, info = natural_probs(config, mode, books, base_cap_fraction)
         if mode == "base":
             base_cap_fraction = info["cap_fraction"]

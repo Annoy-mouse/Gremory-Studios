@@ -20,6 +20,7 @@
 		"beekeeper_bonus": { "cost": 250, "feature": false, "buyBonus": true, "description": "Beekeeper Bonus: the Super bonus (4 Scatters), from Day 1 with a Shield that stops one Overrun and a Bloom on about half the bonus spins" },
 		"bloom_season": { "cost": 500, "feature": false, "buyBonus": true, "description": "Bloom Season: the Epic bonus (5 Scatters), 1 Shield and a Blighted Bloom on every bonus spin, richer Bloom values" },
 		"last_stand": { "cost": 1000, "feature": false, "buyBonus": true, "description": "Last Stand: the max-win bonus (6 Scatters shown), 3 Shields and a Blighted Bloom on every bonus spin from its own table, weighted toward the 15,000x cap" },
+		"max_mutation": { "cost": 1000, "feature": false, "buyBonus": true, "description": "MAX Mutation: 15,000x or nothing; the swarm attacks M, A and X, all three must hold (wins about 1 in 15.6)" },
 		"swarm_spin": { "cost": 20, "feature": false, "buyBonus": true, "description": "Swarm Spin: one spin with a guaranteed 5-8 Wild Swarm Breach" }
 	},
 	"paylines": {

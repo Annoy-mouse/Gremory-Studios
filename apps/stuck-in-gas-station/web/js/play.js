@@ -4,9 +4,11 @@ import { sfx, ambience, heartbeat } from './audio.js';
 import { centerOf, splat, burst, shake, flyText, popText, banner, flash, beeFlight, bee, sprite, clearFx } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
+import { oneShot } from './winfx.js';
+function oneShotOoze(host, c) { oneShot(host.querySelector('.fx') || host, 'ooze', 300, c.x, c.y + 40, 620); }
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
-const CARD = { get_bonus: 'card_bonus', day_4_start: 'card_day4', beekeeper_bonus: 'card_shield', bloom_season: 'card_bloom', last_stand: 'card_laststand', swarm_spin: 'card_breach', base: 'card_bonus' };
+const CARD = { get_bonus: 'card_bonus', day_4_start: 'card_day4', beekeeper_bonus: 'card_shield', bloom_season: 'card_bloom', last_stand: 'card_laststand', max_mutation: 'card_max', swarm_spin: 'card_breach', base: 'card_bonus' };
 // Scatter tiers (from the math's bonusTier event): which bonus a trigger opens, and how its banner reads.
 const TIER_LADDER = [
   { n: 3, tier: 'basic', name: 'BASIC' }, { n: 4, tier: 'super', name: 'SUPER' },
@@ -421,6 +423,108 @@ export class Round {
     heartbeat(0);
   }
 
+  // ---- MAX Mutation (mode "max_mutation"): 15,000x or nothing ---------------------------------------------------
+  // Jessica's art: four states per letter tile (max_letters.webp, column = M/A/X, row = intact, cracked, shatter,
+  // broken) and the Hive Queen. The existing zombee flyers attack one letter at a time; a hit cracks a tile (it
+  // holds) or shatters it (the round ends there). All three holding: the Queen slams in and the max win counts up.
+  async on_maxAttack(e) {
+    const stage = $('#stage');
+    clearFx();
+    const show = h('div', 'maxshow');
+    const row = h('div', 'maxrow');
+    const tiles = (e.letters || ['M', 'A', 'X']).map((_, i) => {
+      const t = h('div', 'maxtile');
+      t.style.setProperty('--col', i);
+      t.dataset.state = '0';
+      row.appendChild(t);
+      return t;
+    });
+    const msg = h('div', 'maxmsg ink', 'ALL THREE MUST HOLD');
+    show.append(msg, row);
+    stage.appendChild(show);
+    this.maxShow = show;
+    sfx.bonusIntro();
+    await anim(show, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    await Promise.all(tiles.map((t, i) => anim(t, [
+      { transform: 'translateY(-700px) rotate(-8deg)', opacity: 0 },
+      { transform: 'translateY(20px) rotate(2deg)', opacity: 1, offset: 0.7 },
+      { transform: 'translateY(0) rotate(0)', opacity: 1 },
+    ], { duration: 520, delay: i * 140, easing: 'cubic-bezier(.3,1.2,.5,1)' }).then(() => sfx.slam())));
+    await wait(450);
+    const broken = e.broken ?? null;
+    const setState = (t, s) => { t.dataset.state = String(s); };
+    for (let i = 0; i < tiles.length; i++) {
+      const t = tiles[i];
+      const c = centerOf(t);
+      msg.innerHTML = `THE SWARM ATTACKS THE ${['M', 'A', 'X'][i]}`;
+      sfx.swarmLand();
+      // two or three zombees dive in from the side, staggered; the hit lands as the first one arrives
+      const n = 2 + (i === 2 ? 1 : 0);
+      const flights = [];
+      for (let k = 0; k < n; k++) {
+        const side = (i + k) % 2 ? -1 : 1;
+        const from = { x: c.x + side * 1100, y: c.y - 300 - k * 120 };
+        flights.push(wait(k * 160).then(() => beeFlight(from, { x: c.x, y: c.y }, { size: 220 - k * 30, ms: 900, wobble: 70 })));
+      }
+      await wait(880);
+      shake(t, 26, 420);
+      if (i === broken) {
+        setState(t, 2);
+        sfx.glass();
+        burst(c.x, c.y, { n: 16, imgs: ['fx_glass', 'fx_slime'], size: [40, 100], dist: [160, 420], dur: 900 });
+        oneShotOoze(stage, c);
+        shake(undefined, 18, 500);
+        await wait(520);
+        setState(t, 3);
+        t.classList.add('broke');
+        await Promise.all(flights);
+        msg.innerHTML = `THE ${['M', 'A', 'X'][i]} BROKE`;
+        anim(msg, [{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 });
+        await wait(1300);
+        await anim(show, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
+        show.remove(); this.maxShow = null;
+        return;
+      }
+      setState(t, 1);
+      sfx.wax();
+      t.classList.add('held');
+      await Promise.all(flights);
+      msg.innerHTML = `THE ${['M', 'A', 'X'][i]} HOLDS`;
+      await wait(i === 2 ? 300 : 650);
+    }
+    // all three held: the Hive Queen
+    msg.innerHTML = 'THE HIVE QUEEN RISES';
+    flash('#a6ff3a', 600);
+    sfx.wincap();
+    const q = h('div', 'maxqueen');
+    const qi = h('img', 'mqimg'); qi.src = IMG('hive_queen'); qi.alt = '';
+    q.appendChild(qi);
+    show.appendChild(q);
+    show.classList.add('mutated');
+    await anim(q, [
+      { transform: 'translate(-50%,-50%) scale(0.15)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) scale(1.18)', opacity: 1, offset: 0.6 },
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+    ], { duration: 650, easing: 'cubic-bezier(.2,1.4,.4,1)' });
+    shake(undefined, 28, 700);
+    q.classList.add('alive');
+    this.maxDrips = setInterval(() => {
+      const r = qi.getBoundingClientRect(); if (!r.width) return;
+      const qc = centerOf(qi);
+      const d = sprite('ooze_drip', qc.x + (Math.random() - 0.5) * qc.w * 0.5, qc.y + qc.h * (0.05 + Math.random() * 0.3), { size: 40 + Math.random() * 30 });
+      anim(d, [{ transform: 'translateY(0) scaleY(.6)', opacity: 1 }, { transform: `translateY(${300 + Math.random() * 200}px) scaleY(1.2)`, opacity: 0 }], { duration: 1400, easing: 'ease-in' }).then(() => d.remove());
+    }, 260);
+    stage.classList.add('maxq');
+    await wait(2000);   // let the Queen be seen on her own before the max win plaque counts up over her
+  }
+
+  endMaxShow() {
+    clearInterval(this.maxDrips); this.maxDrips = null;
+    $('#stage').classList.remove('maxq');
+    const s = this.maxShow; this.maxShow = null;
+    if (s) anim(s, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 }).then(() => s.remove());
+  }
+
   async on_wincap(e) {
     sfx.wincap();
     flash('#ffd84a', 500);
@@ -428,6 +532,7 @@ export class Round {
   }
 
   async on_finalWin(e) {
+    if (this.maxShow) this.endMaxShow();
     this.total = e.amount;
     this.ui.setWin(this.amt(e.amount));
     if (e.amount > 0) this.ui.winMsg(`${T.totalWin} <b>${money(this.amt(e.amount))}</b>`);

@@ -33,13 +33,16 @@ Original 5×4, 20-line slot for Engine. Zombee outbreak, gas station at night, "
 | `beekeeper_bonus` | Beekeeper Bonus | 250x | 96.30% | 15,000x |
 | `bloom_season` | Bloom Season | 500x | 96.30% | 15,000x |
 | `last_stand` | Last Stand (max-win bonus) | 1000x | 96.30% | 15,000x |
+| `max_mutation` | MAX Mutation (all or nothing) | 1000x | 96.30% | 15,000x |
 | `swarm_spin` | Swarm Spin | 20x | 96.30% | 15,000x |
 
 The four Bonus Hunt modes are one slider in the bonus menu: normal spins with the bonus 5, 10, 20 or 40 times as likely (about 1 in 61, 31, 15 or 8 spins), on until the player switches it off. They are `feature: true` modes (not buys), like Fun-Guy's Bonus Hunt.
 
 The mode ids are the names players see in the bonus menu, rules and replay window, as Stake asks. They were renamed on Dec 16 from bonus/day4/shield/bloom/maxwin/breach without rerunning the math: if your `library/` was built before then, run `python3 games/stuck_in_gas/rename_modes.py` from the math SDK once. It renames the files and the names in index.json and the configs, and prints the SHA-256 of every book and lookup table to show they are unchanged.
 
-Because of the 1000x mode, the SDK's bet-template check gives a max base bet of $500.
+MAX Mutation (Dec 16) is all or nothing: the swarm attacks the M, A and X; if all three hold the Zombee mutates into the Hive Queen and the round pays 15,000x, otherwise it pays nothing. It wins about 1 in 15.6 (6.42%), which is 96.30%.
+
+MAX Mutation fails 2 of the SDK's 6 risk-check groups (tail liability: 96.3% of its return comes from 10,000x+ wins, limit 80%; big win frequency: 6.42% of rounds reach 5,000x and 10,000x, limits 5% and 1%). That does not block submission, but it lowers the game's max base bet template from $500 to **$250**. Jessica accepted this on Dec 16 to keep the mode.
 
 ## Layout
 

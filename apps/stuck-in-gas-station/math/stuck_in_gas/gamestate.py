@@ -12,6 +12,7 @@ from game_config import (
     SPILL_CHANCE,
     STICKY_WAX,
     TIERS,
+    MAX_BREAK_AT,
 )
 from game_events import (
     breach_event,
@@ -26,6 +27,7 @@ from game_events import (
     rescue_event,
     scatter_win_event,
     tier_event,
+    max_attack_event,
 )
 from src.calculations.lines import Lines
 from src.calculations.statistics import get_random_outcome
@@ -48,6 +50,11 @@ class GameState(GameStateOverride):
         while self.repeat:
             self.reset_book()
             conditions = self.get_current_distribution_conditions()
+            if conditions.get("max_attack"):
+                self.run_max_attack(conditions)
+                self.evaluate_finalwin()
+                self.check_repeat()
+                continue
             # Buy modes and trigger books: a board with 3+ Scatters. Base books: no trigger.
             self.draw_board(emit_event=True)
             if conditions.get("breach_chance", 0) > 0:
@@ -71,6 +78,20 @@ class GameState(GameStateOverride):
             self.evaluate_finalwin()
             self.check_repeat()
         self.imprint_wins()
+
+    def run_max_attack(self, conditions):
+        """MAX Mutation: the swarm hits M, then A, then X. Each hit either cracks the tile (it holds) or breaks it.
+        All three hold: the Hive Queen rises and the round pays the 15,000x cap. Otherwise it pays nothing."""
+        win = conditions["force_wincap"]
+        broken = None if win else get_random_outcome(conditions.get("break_at", MAX_BREAK_AT))
+        max_attack_event(self, broken)
+        self.record({"max_attack": "win" if win else f"break_{broken}", "gametype": self.gametype})
+        if win:
+            self.win_manager.reset_spin_win()
+            self.win_manager.update_spinwin(self.config.wincap)
+            set_win_event(self)
+        set_total_event(self)
+        self.win_manager.update_gametype_wins(self.gametype)
 
     # ---- base game -------------------------------------------------------------------------------------------
 
