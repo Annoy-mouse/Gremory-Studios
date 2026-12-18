@@ -38,7 +38,7 @@ export function playIntro(parent = document.body) {
     el.style.setProperty('--out', OUT_MS + 'ms');
     el.innerHTML = `<div class="vignette"></div><div class="stage"><div class="underglow"></div><div class="logo">${
       PARTS.map(([n, k, i, l, t, w, h]) => `<img class="part ${k}" src="${SRC}${n}.png" alt="" draggable="false" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;--i:${i}">`).join('')
-    }<div class="shine" style="--logo:url(${SRC}gremory-logo.png)"></div></div></div>
+    }<div class="shine" style="--logo:url(${new URL(SRC + "gremory-logo.png", document.baseURI).href})"></div></div></div>
 <svg class="grain" aria-hidden="true"><filter id="gl-grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#gl-grain)"/></svg>`;
     parent.appendChild(el);
 

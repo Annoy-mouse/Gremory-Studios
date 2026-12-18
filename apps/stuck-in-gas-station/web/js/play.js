@@ -33,8 +33,9 @@ export function tierOf(x) {
 }
 
 export class Round {
-  constructor({ board, ui, bet, mode, preSpun = false }) {
+  constructor({ board, ui, bet, mode, preSpun = false, cost = 1 }) {
     this.board = board; this.ui = ui; this.bet = bet; this.mode = mode;
+    this.cost = cost > 0 ? cost : 1; // what the round cost, in bets: win call-outs judge the win against this, not the bet
     this.preSpun = preSpun; // reels already spinning (we started them before the server answered)
     this.total = 0; this.bonusStart = 0; this.inBonus = false;
     this.day = 0; this.shields = 0; this.swarm = 0; this.limit = 3;
@@ -202,9 +203,12 @@ export class Round {
 
   async on_setWin(e) {
     const x = e.amount / 100;
-    const t = tierOf(x);
+    // Judge the win against what the round cost (Bonus Hunt costs 2.7x to 17x a spin, Swarm Spin 20x), so a win
+    // smaller than the round's price never gets a big-win call-out. The max win is always 15,000x the bet.
+    const xr = x / this.cost;
+    const t = x >= 15000 ? tierOf(x) : tierOf(xr);
     if (t.level < 6) return;
-    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount), x); return; }
+    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount), xr); return; }
     // in the bonus, a short call-out instead of the full splash on every big spin
     const bc = centerOf(this.board.win);
     sfx.bigWin();
@@ -414,7 +418,9 @@ export class Round {
     // freeSpinEnd carries only the free spins' win; the plaque says "Total paid", so it counts to the whole
     // round's total (the trigger spin's win included), which is what the bar and the book's payout show.
     const paid = Math.max(this.total, e.amount);
-    await this.ui.bonusSummary(this.amt(paid), tierOf(paid / 100));
+    // Against the round's cost: a bought bonus that pays back less than its price gets a plain total, no celebration.
+    const net = paid / 100 / this.cost;
+    await this.ui.bonusSummary(this.amt(paid), paid / 100 >= 15000 ? tierOf(paid / 100) : tierOf(net), net >= 1);
     this.inBonus = false;
     this.board.unsealAll();
     this.board.setBonus(false);

@@ -131,7 +131,7 @@ const app = {
   },
 
   async playRound(round, bet, mode, preSpun) {
-    const r = new Round({ board: this.board, ui: this.ui, bet, mode, preSpun });
+    const r = new Round({ board: this.board, ui: this.ui, bet, mode, preSpun, cost: COSTS[mode] || 1 });
     let bonus = false;
     try {
       bonus = round.events.some(e => e.type === 'freeSpinTrigger');
@@ -265,7 +265,7 @@ async function runReplay(rep) {
   const go = async () => {
     btn.disabled = true;
     clearFx();
-    const r = new Round({ board: app.board, ui: app.ui, bet, mode: rep.mode });
+    const r = new Round({ board: app.board, ui: app.ui, bet, mode: rep.mode, cost: COSTS[rep.mode] || 1 });
     try { await r.run(rep.events); } catch (e) { /* keep the replay usable */ }
     btn.textContent = T.playAgain;
     btn.disabled = false;

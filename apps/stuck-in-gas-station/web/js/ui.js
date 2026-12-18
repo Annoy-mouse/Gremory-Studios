@@ -59,6 +59,7 @@ export class UI {
     this.stage.classList.toggle('port', port); this.stage.classList.toggle('land', !port);
     $('#bgBase').src = IMG(port ? 'bg_base_port' : 'bg_base_land');
     this.showBonusBg();
+    fitStat($('#balV')); fitStat($('#winV'));
   }
   // Which bonus background to show: the bonus's own once it exists, otherwise the shared one.
   setBonusBg(kind) {
@@ -108,7 +109,7 @@ export class UI {
   }
 
   // ---- readouts ----
-  setBalance(v) { $('#balV').textContent = money(v); }
+  setBalance(v) { const e = $('#balV'); e.textContent = money(v); fitStat(e); }
   // the bet shown is the price of one spin: with a Bonus Hunt step on, the base bet times its cost (TOTAL BET, in gold)
   setBet(v, canDown, canUp) {
     const A = this.app, f = A.feature;
@@ -125,7 +126,7 @@ export class UI {
     $('#buyBtn').setAttribute('aria-label', f ? `${T.huntOff}: ${MODE_NAMES[f]}` : T.buyTitle);
     $('#buyLbl').textContent = word;
   }
-  setWin(v) { $('#winV').textContent = money(v); const r = $('#replayWin'); if (r) r.innerHTML = `${T.win} <b>${money(v)}</b>`; }
+  setWin(v) { const w = $('#winV'); w.textContent = money(v); fitStat(w); const r = $('#replayWin'); if (r) r.innerHTML = `${T.win} <b>${money(v)}</b>`; }
   winMsg(html) { $('#winMsg').innerHTML = html; }
   popWin() { const w = $('#winbar'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
   setBusy(busy) {
@@ -256,7 +257,7 @@ export class UI {
     o.className = 'overlay';
     this.bigOpen = false;
   }
-  async bonusSummary(amount, tier) {
+  async bonusSummary(amount, tier, celebrate = true) {
     const lbl = social ? T.totalPaid : T.totalPaid;
     const o = $('#bigwin');
     const lv = Math.max(tier.level, 6);
@@ -268,12 +269,14 @@ export class UI {
     this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     this.setPlaque(lv, true);
     this.bigOpen = true; state.skipCount = false;
-    if (!(tier.level >= 6 && amount > 0 && music.stinger())) sfx.bigWin();
-    if (amount > 0) burst.start(o, Math.max(tier.level, 6));
+    // A round that paid back less than it cost gets the total with no fanfare (no burst, stinger or ding).
+    const party = celebrate && amount > 0;
+    if (party && !(tier.level >= 6 && music.stinger())) sfx.bigWin();
+    if (party) burst.start(o, Math.max(tier.level, 6));
     const buzz = amount > 0 ? sfx.countStart() : null;
     await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
     buzz?.();
-    if (amount > 0) sfx.ding();
+    if (party) sfx.ding();
     await this.holdResult(o, state.turbo ? 900 : 2200);
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
@@ -381,7 +384,7 @@ export class UI {
     const A = this.app;
     const price = money(A.bet * A.costs[mode]);
     const d = this.open(`<img class="hconf" src="${IMG('hunt_icon')}" alt="" onerror="this.remove()"><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.huntConfirm(MODE_NAMES[mode], price)}</p>
-      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes}</button></div>`, 'confirm');
+      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes} ${price}</button></div>`, 'confirm');
     d.querySelector('#cNo').onclick = () => { sfx.click(); this.openBuy(); };
     d.querySelector('#cYes').onclick = () => { sfx.click(); this.close(); A.setFeature(mode); };
   }
@@ -390,7 +393,7 @@ export class UI {
     const A = this.app;
     const price = money(A.bet * A.costs[mode]);
     const d = this.open(`<img class="m-${mode} tl" src="${IMG(`tile_${mode}_land`)}" alt=""><img class="m-${mode} tp" src="${IMG(`tile_${mode}_port`)}" alt=""><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.confirm(MODE_NAMES[mode], price)}</p>
-      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes}</button></div>`, 'confirm');
+      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes} ${price}</button></div>`, 'confirm');
     d.querySelector('#cNo').onclick = () => { sfx.click(); this.openBuy(); };
     d.querySelector('#cYes').onclick = () => { sfx.click(); this.close(); A.play(mode); };
   }
@@ -506,3 +509,17 @@ export class UI {
   }
 }
 export { mult, wait };
+
+// Shrink a balance or win amount until it fits its slot in the dock, so a long amount (100,000.00 GC)
+// never runs into the field beside it. Widths are in the stage's own 1920x1080 / 1080x1920 pixels.
+const STAT_MAX = { land: { balV: 310, winV: 310 }, port: { balV: 460, winV: 440 } };
+export function fitStat(el) {
+  if (!el) return;
+  el.style.fontSize = '';
+  const port = document.querySelector('#stage')?.classList.contains('port');
+  const max = STAT_MAX[port ? 'port' : 'land'][el.id];
+  if (!max) return;
+  const base = parseFloat(getComputedStyle(el).fontSize) || 44;
+  const w = el.scrollWidth;
+  if (w > max) el.style.fontSize = Math.max(18, Math.floor(base * max / w)) + 'px';
+}
