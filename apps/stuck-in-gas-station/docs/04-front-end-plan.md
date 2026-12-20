@@ -21,7 +21,7 @@ apps/stuck-in-gas-station/
     │   ├── bookEventHandlerMap.ts one handler per event (below)
     │   └── stateGame.svelte.ts   day, dayMultiplier, swarmCount, shields, bonusWin (reset every round)
     ├── components/               DayCounter, SwarmMeter, ShieldBadge, KnockScene, OverrunScene,
-    │                             RescueScene, BreachGlass, BloomBurst, BuyMenu, ConfirmCost, RulesScreen
+    │                             RescueScene, BreachGlass, BloomBurst, MaxWinQueen, BuyMenu, ConfirmCost, RulesScreen
     ├── i18n/en.json, sweeps_en.json   normal and social-mode (stake.us) strings
     └── stories/                  one Storybook story per book event, fed with real books from the math
 ```
@@ -49,7 +49,18 @@ Rows in positions include the padding row, as in the SDK's own events. Amounts a
 | `overrun` | The Overrun scene (see the concept doc) |
 | `daySurvived` | Dawn light through the boards; "You made it through the night." |
 | `rescue` | Rotors, searchlight, the bonus total doubles on screen (`bonusWin` → `rescueWin` added) |
-| `freeSpinEnd` / `finalWin` / `wincap` | Bonus summary; max win ends the round with its own splash |
+| `freeSpinEnd` / `finalWin` | Bonus summary and the final win amount |
+| `wincap` | `MaxWinQueen`: the Queen zombee animation, then the "MAX WIN" splash with the 5,000x amount (see below) |
+
+### Max win: the Queen zombee
+
+When a book contains `wincap`, the round ends and `MaxWinQueen` plays the Queen animation from `art/video/maxwin/` (copied into the app's `static/` at build time, so it ships with the game).
+
+- **File:** `queen-maxwin-stacked.mp4` (H.264, 512 × 1024, 8 s): the picture on top, its transparency underneath. This is the only format with transparency on every browser, iPhone Safari included. `queen-maxwin.webm` is not needed in the build.
+- **Loading:** the shared `pixi-svelte` loader has no video type (`sprite`, `sprites`, `spriteSheet`, `spine`, `font`, `audio` only). `MaxWinQueen` creates the muted, `playsinline` video element itself and wraps it as a PixiJS texture, so the shared package stays unchanged. Preload it with the rest of the build after the first spin is playable, and fall back to `queen-maxwin-poster.png` if it hasn't loaded or the player prefers reduced motion.
+- **Drawing:** two sprites from the one texture (top half picture, bottom half mask) and a small filter that copies the mask's brightness into the picture's alpha.
+- **Order:** dim and freeze the reels, play the Queen over them, then the "MAX WIN" splash and the win counter. Space bar or tap skips to the splash; the amount always shows. Sound comes from the game's own audio, not the video.
+- **Replay** plays her the same way, since it reads the same `wincap` event.
 
 ## Mobile-first layout
 
@@ -112,7 +123,7 @@ With `replay=true` the game skips authenticate and calls `GET https://{rgs_url}/
 5. Ends on the final result with **PLAY AGAIN** [173]. A fetch error shows "This replay can't be loaded."
 6. Works at popout S 400×225 [243] and with `social=true` (no restricted words) [188].
 
-Before review, prepare event IDs per mode for: a loss, a normal win, a big win, a max win and a bonus trigger, plus a Knock of each kind, an Overrun, a Shield save and a Rescue. `report.py` can list candidate IDs from the books.
+Before review, prepare event IDs per mode for: a loss, a normal win, a big win, a max win (check the Queen plays, skips and falls back to the poster) and a bonus trigger, plus a Knock of each kind, an Overrun, a Shield save and a Rescue. `report.py` can list candidate IDs from the books.
 
 ## Testing
 

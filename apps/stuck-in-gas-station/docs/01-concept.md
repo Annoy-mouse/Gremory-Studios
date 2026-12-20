@@ -78,6 +78,7 @@ All audio is original and loaded from the build. One master mute covers music, a
 | Day 4 Knock | none | Three knocks, held silence, a deadbolt sliding |
 | Rescue | none | **Helicopter rotors** fade in from the left speaker, then a full orchestral stab as the searchlight hits |
 | Big wins | Tiered stingers, below | Same |
+| Max win (the Queen) | A swarm roar rising to a crown-like choir hit and crackling electricity; everything else goes silent first | Same |
 
 ## Win tiers and celebrations
 
@@ -91,9 +92,20 @@ The tier comes from the win as a multiple of the bet: Engine says "final win amo
 | Huge | 50x to 250x | "HUGE." The camera shakes and a halftone burst fills the screen; the swarm scatters off the glass |
 | Legendary | 250x to 1,000x | "LEGENDARY." A full comic page, three panels of the survivors celebrating |
 | Survivor | 1,000x and up | "YOU SURVIVED." The dawn scene floods in and the helicopter flies over the station |
-| Max Win | 5,000x | The round ends at once (the max win caps the round) with a special "MAX WIN" splash page and its own stinger |
+| Max Win | 5,000x | The round ends at once (the max win caps the round) and **the Queen zombee** appears (below), then the "MAX WIN" splash with the final amount |
 
 Fast play shortens the celebrations but never skips the final win amount, the winning symbols or the multiplier values (front-end rules on fastplay).
+
+### The Max Win: the Queen zombee
+
+Only a max win brings out the **Queen**: a crowned zombee with glowing green eyes, fangs, cracked honeycomb armour and blight dripping from her jaws, crackling with green lightning. She is the one moment in the game that is never seen otherwise, so it stays special.
+
+1. The reels freeze and darken; the swarm drone cuts to silence.
+2. The Queen bursts up over the reels (8-second animation, `art/video/maxwin/`), wings beating, lightning arcing across her body.
+3. As she settles, the "MAX WIN" splash lands in comic lettering with the win counter rolling to 5,000x the bet.
+4. A tap or the space bar skips her to the final amount; the amount and "MAX WIN" always show.
+
+She appears in every mode, including replay, whenever the round reaches 5,000x. In the bonus buys that is about 1 in 163 (Bloom Season) to 1 in 914 (Get Bonus) rounds; in the base game about 1 in 229,000 spins.
 
 ## Bonus buys and their special features
 

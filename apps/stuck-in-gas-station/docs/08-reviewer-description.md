@@ -67,7 +67,7 @@ Five optional modes start a round in a particular way. Each is one paid round th
 
 ### Look and sound
 
-- **Look:** a comic-book night. A rain-streaked window frames the reels, with planks, dripping wax and a neon "OPEN 24" sign buzzing on the forecourt. The Overrun is a full-screen splash as the glass shatters and the swarm floods in. The Rescue is a bright pink-and-gold sunrise with the helicopter's searchlight on the survivor waving from the roof.
+- **Look:** a comic-book night. A rain-streaked window frames the reels, with planks, dripping wax and a neon "OPEN 24" sign buzzing on the forecourt. The Overrun is a full-screen splash as the glass shatters and the swarm floods in. The Rescue is a bright pink-and-gold sunrise with the helicopter's searchlight on the survivor waving from the roof. A max win brings out the Queen zombee, a crowned zombee wreathed in green lightning, seen only when a round reaches 5,000x.
 - **Sound:** radio static and broadcast tones for the scatters, a heartbeat that builds as the Swarm meter fills, buzzing that thickens with each Day, and helicopter rotors for the finale.
 
 ### Rules at a glance
