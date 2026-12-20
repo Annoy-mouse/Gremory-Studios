@@ -167,7 +167,7 @@
 				? SOUL_FALL_HUD_INFO_SOCIAL
 				: SOUL_FALL_HUD_INFO}
 			bonusExtras={SOUL_FALL_BONUS_EXTRAS}
-			theme={{ ...HUD_THEMES.gremory, bonusArt: { width: '150px', height: '200px' }, bonusLayout: 'wheel', bonusCard: 'poster' }}
+			theme={{ ...HUD_THEMES.gremory, bonusArt: { width: '150px', height: '200px' }, bonusLayout: 'gallery', bonusCard: 'poster' }}
 			historyKey="soul-fall-history"
 			stopOnFeature
 			onadapter={(a) => (hud = a)}

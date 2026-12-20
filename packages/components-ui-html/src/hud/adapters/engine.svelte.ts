@@ -97,6 +97,7 @@ export const createEngineHudAdapter = (options: EngineHudOptions = {}): HudAdapt
 				id: key,
 				title: m.text?.title ?? key,
 				description: m.text?.description ?? m.text?.dialog ?? '',
+				details: m.text?.dialog || undefined,
 				costMultiplier: m.costMultiplier,
 				type: m.type as 'buy' | 'activate',
 				active: m.type === 'activate' && stateBet.activeBetModeKey.toUpperCase() === key.toUpperCase(),

@@ -7,10 +7,12 @@
 </script>
 
 <script lang="ts">
-	// The bonus menu as the game shows it (wheel of poster cards), opened on load, with demo data.
+	// The bonus menu, opened on load: the game's gallery (every card on one page, hover to enlarge) and the
+	// older wheel of poster cards, with demo data.
 	// Soul Fall and The Scales use posterLive: their painting drifts slowly behind the card frame.
 	import { GremoryHud, HUD_THEMES, createDemoHudAdapter, type HudBonus } from 'components-ui-html';
 	import { SOUL_FALL_BONUS_EXTRAS } from '../game/hudInfo';
+	import { SOUL_FALL_BET_MODE_META } from '../game/betModeMeta';
 
 	const card = (id: string, title: string, description: string, costMultiplier: number): HudBonus => ({
 		id,
@@ -30,7 +32,29 @@
 	];
 	const adapter = createDemoHudAdapter({ bonuses });
 	const theme = { ...HUD_THEMES.gremory, bonusArt: { width: '150px', height: '200px' }, bonusLayout: 'wheel' as const, bonusCard: 'poster' as const };
+
+	// The game's own menu: every buy and Enhancer from betModeMeta.ts, mapped as the engine adapter maps
+	// them (title, short description, the dialog text as the details), on one page.
+	const allBonuses: HudBonus[] = Object.entries(SOUL_FALL_BET_MODE_META)
+		.filter(([, m]) => m.type === 'buy' || m.type === 'activate')
+		.map(([id, m]) => ({
+			id,
+			title: m.text?.title ?? id,
+			description: m.text?.description ?? '',
+			details: m.text?.dialog,
+			costMultiplier: m.costMultiplier,
+			type: m.type as 'buy' | 'activate',
+			...SOUL_FALL_BONUS_EXTRAS[id],
+		}));
+	const galleryAdapter = createDemoHudAdapter({ bonuses: allBonuses });
+	const galleryTheme = { ...theme, bonusLayout: 'gallery' as const };
 </script>
+
+<Story name="gallery (the game)">
+	<div style="position:fixed;inset:0;background:#120c18">
+		<GremoryHud adapter={galleryAdapter} theme={galleryTheme} initialPanel="bonus" />
+	</div>
+</Story>
 
 <Story name="live cards">
 	<div style="position:fixed;inset:0;background:#120c18">

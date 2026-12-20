@@ -10,6 +10,9 @@ export type HudBonus = {
 	id: string;
 	title: string;
 	description: string;
+	/** a longer explanation of the mode, shown when its card is opened in the 'gallery' layout;
+	 *  default: the description */
+	details?: string;
 	/** price as a multiple of the base bet; the authoritative price is costMultiplier × bet */
 	costMultiplier: number;
 	/** 'buy' plays the feature now; 'activate' turns on a mode for the following spins */
@@ -183,8 +186,10 @@ export type HudTheme = {
 	 *  defaults to an 84px square icon */
 	bonusArt?: { width: string; height: string };
 	/** how the bonus menu lays out its cards: 'grid' (default, all at once) or 'wheel' (one big card in
-	 *  the middle, the others tilted away on a curved track; swipe, drag, arrows or keys to slide) */
-	bonusLayout?: 'grid' | 'wheel';
+	 *  the middle, the others tilted away on a curved track; swipe, drag, arrows or keys to slide) or
+	 *  'gallery' (every card small on one page, sized so nothing scrolls; hovering a card, or tapping
+	 *  it, enlarges it with the mode's details, price and button) */
+	bonusLayout?: 'grid' | 'wheel' | 'gallery';
 	/** how a bonus card with a picture looks: 'tile' (default: the picture in a box on a dark card, with the
 	 *  title and description) or 'poster' (the picture in full, as the card itself, with the price and the
 	 *  button under it; for full card art that already shows the title and its information) */
