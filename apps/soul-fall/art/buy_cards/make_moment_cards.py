@@ -8,7 +8,8 @@ in the bonus panel. For each card this writes, in src/assets/buycards:
   <mode>_picture.webp  the painting on its own
 and prints the window / placement fractions hudInfo.ts passes as posterLive.
 
-    python art/buy_cards/make_moment_cards.py        (from apps/soul-fall)
+    python art/buy_cards/make_moment_cards.py                 (from apps/soul-fall; every card)
+    python art/buy_cards/make_moment_cards.py the_descent     (only the cards named)
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -23,6 +24,8 @@ CARDS = {
     'rift_spin': ('picture_rift', 'THE  RIFT', 'THE EARTH ROW TEARS OPEN'),
     'scales_spin': ('picture_scales', 'THE  SCALES', 'JUDGEMENT ALWAYS FALLS'),
     'max_or_nothing': ('picture_max_or_nothing', 'MAX  OR  NOTHING', 'HEAVEN OR HELL'),
+    # revision 8 (Jessica, Dec 20 2026): Max or Nothing becomes The Descent, four gates down through Heaven
+    'the_descent': ('picture_the_descent', 'THE  DESCENT', 'FOUR GATES · 100,000×'),
 }
 OUT = M.A('src/assets/buycards')
 FW, FH = M.FRAME.size
@@ -55,7 +58,13 @@ def save(im, path, q=90):
     im.resize(SIZE, Image.LANCZOS).save(path, quality=q, alpha_quality=100, method=6)
 
 
+ONLY = set(sys.argv[1:])
+unknown = ONLY - set(CARDS)
+if unknown:
+    sys.exit(f"no such card: {', '.join(sorted(unknown))} (cards: {', '.join(CARDS)})")
 for mode, (pic, title, line) in CARDS.items():
+    if ONLY and mode not in ONLY:
+        continue
     p = painting(pic); words = overlay(title, line)
     ox, oy = (p.width - M.WW) // 2, (p.height - M.WH) // 2
     # the still card
