@@ -5,8 +5,11 @@
 </script>
 
 <script lang="ts">
-	// Cascade multiplier plaque on the top bar, x1 to x6 (front-end brief): an "increase" pulse when it
-	// goes up, and the "max" state with flames at x6 (the math's CASCADE_MULT_CAP).
+	// Cascade multiplier plaque on the top bar (front-end brief): an "increase" pulse when it goes up,
+	// and the "max" state with flames at the cap. The math's ladder is x1, x2, x3, x5, x8
+	// (CASCADE_MULTS in math/soul/run.py; the brief's x1 to x6 is out of date), so the cap is x8.
+	// NOT SHOWN: Game.svelte does not place it (it hasn't since Dec 8 2026), so the game shows no
+	// cascade multiplier yet.
 	// PLACEHOLDER LOOK: gold-trimmed dark plate, text and a flame glow drawn in code until the art exists.
 	import { TEXT_FONT } from '../game/fonts';
 	import { Container, Rectangle, Text } from 'pixi-svelte';
@@ -16,7 +19,7 @@
 	import { getContext } from '../game/context';
 	import { SYMBOL_SIZE } from '../game/constants';
 
-	const MAX = 6;
+	const MAX = 8; // CASCADE_MULT_CAP
 	const context = getContext();
 
 	let multiplier = $state(1);
