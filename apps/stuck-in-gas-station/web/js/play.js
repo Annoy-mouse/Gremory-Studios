@@ -119,12 +119,19 @@ export class Round {
       const el = b.cell(p.reel, p.row);
       if (!el) continue;
       const c = centerOf(el);
-      splat('fx_wax', c.x, c.y, c.w * 1.4, 120);
+      // Jessica's breach cell (fx/cell_breach.webp): the riveted frame drops in dripping, splats over the grille,
+      // flashes with lightning, and the Wild is underneath when it goes
+      const fr = stripFx('cell_breach', 4, c.x, c.y, c.w * 1.06, 360 / 329);
       sfx.wax();
-      await wait(140);
+      if (fr) {
+        fr.animate([{ transform: 'translate(-50%,-50%) scale(1.25)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: tsp(120, 80, 60), fill: 'forwards' });
+        await wait(tsp(110, 70, 50)); fr.dataset.f = '1';
+        await wait(tsp(110, 70, 50)); fr.dataset.f = '2';
+      } else { splat('fx_wax', c.x, c.y, c.w * 1.4, 120); await wait(140); }
       const m = (e.multipliers && e.multipliers[i]) || 1;
       const ne = b.replaceCell(p.reel, p.row, { name: 'W', multiplier: m, wild: true });
       ne?.animate([{ transform: 'scale(0.3)' }, { transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 300 });
+      fr?.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.1)' }], { duration: tsp(260, 160, 100), fill: 'forwards' }).finished.then(() => fr.remove());
     }
     await Promise.race([Promise.all(fly), wait(500)]);
   }
@@ -404,9 +411,18 @@ export class Round {
   async on_overrun(e) {
     const bc = centerOf(this.board.win);
     sfx.overrun();
-    shake(undefined, 18, 700);
-    const fl = [];
-    for (let i = 0; i < 6; i++) fl.push(beeFlight({ x: -200, y: bc.y - 400 + i * 150 }, { x: 2200, y: bc.y - 300 + i * 120 }, { size: 180 + i * 10, ms: 1300 + i * 80 }));
+    // Jessica's swarm stages (fx/swarm_stages.webp): a few zombees, the swarm, the Queen with her swarm, then the
+    // swarm bursting out through the comb over the board
+    const st = stripFx('swarm_stages', 4, bc.x, bc.y, Math.min(bc.w, bc.h) * 1.05, 669 / 660, 'swarmstage');
+    if (st) {
+      st.animate([{ transform: 'translate(-50%,-50%) scale(.45)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.8)', opacity: 1 }], { duration: tsp(360, 220, 120), easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
+      await wait(tsp(420, 260, 140)); st.dataset.f = '1'; shake(undefined, 10, 300);
+      st.animate([{ transform: 'translate(-50%,-50%) scale(.8)' }, { transform: 'translate(-50%,-50%) scale(.95)' }], { duration: tsp(400, 240, 120), fill: 'forwards' });
+      await wait(tsp(420, 260, 140)); st.dataset.f = '2'; this.bee?.roar?.(900); flash('#a6ff3a', 260);
+      st.animate([{ transform: 'translate(-50%,-50%) scale(.95)' }, { transform: 'translate(-50%,-50%) scale(1.05)' }], { duration: tsp(560, 320, 160), fill: 'forwards' });
+      await wait(tsp(600, 360, 180)); st.dataset.f = '3'; shake(undefined, 18, 700);
+      st.animate([{ transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.35)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: tsp(1500, 900, 500), fill: 'forwards' }).finished.then(() => st.remove());
+    } else shake(undefined, 18, 700);
     splat('fx_splat', bc.x - 200, bc.y, 500, 900);
     splat('fx_slime', bc.x + 220, bc.y + 60, 420, 900);
     this.ui.loseDay(e.day);
@@ -564,6 +580,20 @@ export class Round {
     this.ui.setWin(this.amt(e.amount));
     if (e.amount > 0) this.ui.winMsg(`${T.totalWin} <b>${money(this.amt(e.amount))}</b>`);
   }
+}
+
+// A frame strip from assets/img/fx shown centred at (x, y) in stage pixels: w wide, h = w * aspect; data-f picks
+// the frame (CSS .stripfx). Returns null with reduced motion, so callers fall back.
+function stripFx(name, frames, x, y, w, aspect, cls = '') {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return null;
+  const host = $('#stage .fx');
+  if (!host) return null;
+  const e = h('div', `stripfx ${cls}`);
+  Object.assign(e.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${w * aspect}px`, backgroundImage: `url(${IMG(`fx/${name}`)})`, backgroundSize: `${frames * 100}% 100%` });
+  e.style.setProperty('--n', frames - 1);
+  e.dataset.f = '0';
+  host.appendChild(e);
+  return e;
 }
 
 import { SYMBOL_NAMES } from './text.js';
