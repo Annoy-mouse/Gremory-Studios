@@ -676,16 +676,16 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 @keyframes sa3 { 0% { background-position: 0 0; } 25% { background-position: 50% 0; } 50% { background-position: 100% 0; } 75% { background-position: 50% 0; } }
 @keyframes sa2 { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-H1 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
-:is(#app, #loader) .reelwin.dim .sym.hit.s-H2 .sa { animation: sa3 .7s steps(1, end) infinite, swing .7s ease-in-out infinite; transform-origin: 20% 85%; }
-:is(#app, #loader) .reelwin.dim .sym.hit.s-H4 .sa { animation: sa3 .6s steps(1, end) infinite, rattle .5s ease-in-out infinite; }
-:is(#app, #loader) .reelwin.dim .sym.hit.s-L1 .sa { animation: sa3 .6s steps(1, end) infinite, hop .6s ease-in-out infinite; transform-origin: 50% 100%; }
+:is(#app, #loader) .reelwin.dim .sym.hit.s-H2 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
+:is(#app, #loader) .reelwin.dim .sym.hit.s-H4 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
+:is(#app, #loader) .reelwin.dim .sym.hit.s-L1 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-L2 .sa { animation: sa3 .54s steps(1, end) infinite, crinkle .45s ease-in-out infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-L3 .sa { animation: sa3 .36s steps(1, end) infinite, zap .25s ease-in-out infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-L4 .sa { animation: sa3 .48s steps(1, end) infinite, jingle .4s ease-in-out infinite; transform-origin: 50% 10%; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-W .sa { animation: sa3 .8s steps(1, end) infinite, waxglow .8s ease-in-out infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-F .sa { animation: sa3 .9s steps(1, end) infinite, fglow .8s ease-in-out infinite alternate; }
 /* Flashlight: frames 1-2 (beam narrow, then wide); the flicker is the code flick, so the CSS beam stays off */
-:is(#app, #loader) .reelwin.dim .sym.hit.s-H3 .sa { animation: sa2 .55s steps(1, end) infinite, flick 1.1s ease-in-out infinite; }
+:is(#app, #loader) .reelwin.dim .sym.hit.s-H3 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-H3.hasa::after { display: none; }
 @keyframes fglow { from { transform: scale(1.06); filter: drop-shadow(0 0 8px var(--toxic)); } to { transform: scale(1.14); filter: brightness(1.15) drop-shadow(0 0 24px var(--toxic)); } }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-S .sa { animation: sa3 .45s steps(1, end) infinite; }

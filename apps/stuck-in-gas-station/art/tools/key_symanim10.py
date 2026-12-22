@@ -11,7 +11,10 @@ import os, sys
 import numpy as np
 from PIL import Image
 from key_polish import key_magenta, unmix, hard, APP
-from key_symanim import longest_run, lines, place, CELL
+from key_symanim import longest_run, lines, place, fade_edges, CELL
+
+# art the generator cut off flat at its box (the flashlight beam, the spray cloud): fade the frame edges
+FADE = {'H3': 70, 'H4': 70}
 
 SRC = os.path.join(APP, 'art', 'source', 'symanim10')
 OUT = os.path.join(APP, 'web', 'assets', 'img', 'fx')
@@ -65,6 +68,7 @@ def main(only=None):
     syms = only or sorted(os.path.splitext(n)[0] for n in os.listdir(SRC) if n.endswith('.jpg'))
     for sym in syms:
         frames = cut(sym)
+        if sym in FADE: frames = [fade_edges(f, FADE[sym]) for f in frames]
         for i, f in enumerate(frames): f.save(os.path.join(MASTER, f'{sym}_{i + 1}.png'))
         strip, _ = place(frames, sym, list(range(10)))
         strip.save(os.path.join(OUT, f'sa_{sym}.webp'), quality=86, method=6)
