@@ -52,12 +52,22 @@ button:disabled { cursor: default; }
 :is(#app, #loader) .land #board { left: 514px; top: 134px; width: 892px; height: 720px; }
 :is(#app, #loader) .port #board { left: 100px; top: 600px; width: 880px; height: 710px; }
 #board.bonus { box-shadow: 0 20px 60px rgba(0, 0, 0, .7); }
-:is(#app, #loader) .reelwin { position: absolute; inset: 16px; overflow: hidden; border-radius: 12px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .03) 0 19.8%, rgba(0, 0, 0, .35) 19.8% 20%); }
+:is(#app, #loader) .reelwin { position: absolute; inset: 16px; overflow: hidden; border-radius: 12px;
+  /* the reel bed: a faint honeycomb, a toxic glow coming up from below, dark night-shift plate */
+  background:
+    radial-gradient(ellipse at 50% 112%, rgba(166, 255, 58, .16), rgba(166, 255, 58, 0) 55%),
+    radial-gradient(ellipse at 50% -10%, rgba(255, 182, 39, .08), rgba(255, 182, 39, 0) 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0 56 16v32L28 64 0 48V16zM28 64v33M0 48v49M56 48v49' fill='none' stroke='%23ffb627' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 56px 97px,
+    linear-gradient(180deg, #1a1022, #0d0913);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .6), inset 0 18px 30px rgba(0, 0, 0, .55), inset 0 -18px 30px rgba(0, 0, 0, .45); }
+/* each reel: a recessed column with a shadowed metal divider on its left */
+:is(#app, #loader) .reel { box-shadow: inset 10px 0 18px -10px rgba(0, 0, 0, .7), inset -10px 0 18px -10px rgba(0, 0, 0, .7); }
+:is(#app, #loader) .reel + .reel { background: linear-gradient(90deg, rgba(0, 0, 0, .6) 0 3px, rgba(255, 216, 160, .07) 3px 4px, transparent 4px) no-repeat; }
 :is(#app, #loader) .reel { position: absolute; top: 0; width: 20%; height: 100%; overflow: hidden; }
 :is(#app, #loader) .strip { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
 :is(#app, #loader) .sym { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; transition: transform .2s, filter .25s, opacity .25s; }
 :is(#app, #loader) .sym img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, .55)); }
-:is(#app, #loader) .sym.s-L1 img, :is(#app, #loader) .sym.s-L2 img, :is(#app, #loader) .sym.s-L3 img, :is(#app, #loader) .sym.s-L4 img { width: 78%; height: 78%; }
+:is(#app, #loader) .sym.s-L1 img, :is(#app, #loader) .sym.s-L2 img, :is(#app, #loader) .sym.s-L3 img, :is(#app, #loader) .sym.s-L4 img { width: 82%; height: 82%; }
 :is(#app, #loader) .reel::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .25s; background: linear-gradient(180deg, rgba(12, 6, 18, .7) 0, rgba(12, 6, 18, 0) 18%, rgba(12, 6, 18, 0) 82%, rgba(12, 6, 18, .7) 100%); }
 :is(#app, #loader) .reel.spinning::after { opacity: 1; }
 :is(#app, #loader) .reel.landed .sym img { animation: symland .3s cubic-bezier(.3, 1.5, .5, 1); }
