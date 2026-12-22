@@ -8,6 +8,20 @@ build container). Open one in Studio's replay first to confirm Stake takes book 
 
 **Zombee: Stuck In: The Gas Station**, 5x4, 20 fixed lines, by Gremory Studios.
 
+**Changes since the last review** (feedback: low quality assets, poor animations, Game Info could be more
+polished, character could be more interactive):
+- **Character.** The zombee beside the reels is new painted animation with six moods: it hovers and drools while
+  idle, turns to watch the reels spin, screeches on wins, roars at big moments, charges the glass before a bonus
+  or a Swarm Breach, and roars and loops round when tapped. It is larger in both layouts.
+- **Game Info and menus.** Restyled to match the game: riveted steel panels with a hazard-stripe edge, comic
+  headings, framed symbol art in the paytable and framed pictures for each feature.
+- **Animations.** Each Swarm Breach cell now plays a dripping, splatting, electrified frame before it turns Wild.
+  The Overrun builds from a few zombees to the swarm, to the Hive Queen with her swarm, to the swarm bursting
+  through the comb. Steel shutters slam shut and tear open into the bonus. Win amounts count up as they pop in.
+- **Assets.** Reels sit in recessed columns with a honeycomb texture and a glow from below; low-pay symbols are
+  drawn closer in size to the high-pays; line wins keep the winning symbols clear. The Tap to Start screen shows
+  the studio mark and a proper button.
+
 **Math.** 12 modes, all 96.30% RTP, max win 15,000x the bet in every mode. Stateless: every round starts fresh,
 no jackpot, no gamble, no carry-over between rounds. Day 4's "Knock at the Door" has no player choice; its result
 is drawn in the book and only revealed.
