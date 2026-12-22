@@ -362,5 +362,33 @@
   "magenta_left": 0,
   "visible": 0,
   "note": "Dec 22 sheet"
+ },
+ "wax_lock": {
+  "frames": 3,
+  "cell": [
+   300,
+   1200
+  ],
+  "strip": [
+   900,
+   1200
+  ],
+  "magenta_left": 0,
+  "visible": 0,
+  "note": "Dec 22 wax lock: pour, locked, sticky"
+ },
+ "wax_plates": {
+  "frames": 3,
+  "cell": [
+   260,
+   156
+  ],
+  "strip": [
+   780,
+   156
+  ],
+  "magenta_left": 0,
+  "visible": 0,
+  "note": "Dec 22 sheet"
  }
 }

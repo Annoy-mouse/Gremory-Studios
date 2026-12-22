@@ -4,6 +4,12 @@
       -> web/assets/img/fx/swarm_stages.webp: a strip of 4 equal cells, played by the Overrun.
   cell_frames.jpg  a riveted cell: dripping, splat over the grille, electrified grille, honey-filled grille
       -> web/assets/img/fx/cell_breach.webp: a strip of 4 equal cells, played over each Swarm Breach cell.
+  wax_lock_pour.jpg, wax_lock_locked.jpg, wax_lock_sticky.jpg  one tall riveted wax lock each (9:16 canvas)
+      -> web/assets/img/fx/wax_lock.webp: 3 cells of 300x1200 (pouring, locked, sticky), each cropped to the steel
+         frame and fitted to a reel (1:4, a slight vertical stretch from the drawn 1:3.5). The crossbar (WILD) is at
+         48% of the height and the small plate (multiplier) at 83%.
+  wax_plates.jpg   three blank plates: amber, orange, toxic green
+      -> web/assets/img/fx/wax_plates.webp: 3 cells, for the multiplier on a sealed reel.
 Masters (twice runtime size) in art/png/polish/dec22/. fx/fx.json gets the two strips' entries.
 The Dec 22 MAX letters redraw is not used: every state in it is already cracked (no clean starting tile), so the
 Dec 16 set (key_max.py) stays.
@@ -57,8 +63,29 @@ def save_strip(name, pieces, long_side):
     print(name, 'cells', len(pieces), 'cell', (cw, ch), 'strip', run.size, os.path.getsize(os.path.join(FX, name + '.webp')) // 1024, 'KB')
     return dict(frames=len(pieces), cell=[cw, ch], strip=list(run.size), magenta_left=0, visible=0, note='Dec 22 sheet')
 
+def frame_box(img):
+    a = np.asarray(img)[..., 3] > 40
+    fx = np.nonzero(a.mean(0) > 0.6)[0]
+    fy = np.nonzero(a[:, fx.min():fx.max()].mean(1) > 0.9)[0]
+    return int(fx.min()), int(fy.min()), int(fx.max()) + 1, int(fy.max()) + 1
+
+def wax_lock(cw=300, ch=1200):
+    cells_ = []
+    for n in ('pour', 'locked', 'sticky'):
+        img = key(os.path.join(SRC, f'wax_lock_{n}.jpg'))
+        cells_.append(img.crop(frame_box(img)))
+    S = Image.new('RGBA', (cw * 2 * 3, ch * 2))
+    for i, c in enumerate(cells_): S.alpha_composite(c.resize((cw * 2, ch * 2), Image.LANCZOS), (i * cw * 2, 0))
+    os.makedirs(MASTER, exist_ok=True); S.save(os.path.join(MASTER, 'wax_lock.png'), optimize=True)
+    run = S.resize((cw * 3, ch), Image.LANCZOS); run.save(os.path.join(FX, 'wax_lock.webp'), 'WEBP', quality=86, method=6)
+    print('wax_lock', run.size, os.path.getsize(os.path.join(FX, 'wax_lock.webp')) // 1024, 'KB')
+    return dict(frames=3, cell=[cw, ch], strip=list(run.size), magenta_left=0, visible=0, note='Dec 22 wax lock: pour, locked, sticky')
+
 def main():
     rep = {}
+    rep['wax_lock'] = wax_lock()
+    pl = key(os.path.join(SRC, 'wax_plates.jpg'))
+    rep['wax_plates'] = save_strip('wax_plates', cells(pl, split(pl, 3, 1, gap=10)[0]), 260)
     sw = key(os.path.join(SRC, 'swarm_stages.jpg'))
     rep['swarm_stages'] = save_strip('swarm_stages', cells(sw, split(sw, 4, 1, gap=10)[0]), 720)
     cf = key(os.path.join(SRC, 'cell_frames.jpg'))

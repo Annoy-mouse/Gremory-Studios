@@ -91,7 +91,8 @@ export class Board {
     for (let r = 0; r < REELS; r++) {
       const s = h('div', 'seal');
       s.style.left = `${r * 20}%`;
-      s.innerHTML = `<div class="honey"></div><img class="wax" src="${IMG('fx_wax')}" alt=""><div class="wildword">WILD</div><div class="sealmult"></div><div class="stickytag">STICKY</div>`;
+      // Jessica's wax lock (fx/wax_lock.webp: pouring, locked, sticky); WILD on its crossbar, the multiplier on a plate
+      s.innerHTML = `<div class="lockart" data-f="1"></div><div class="wildword">WILD</div><div class="sealmult"></div>`;
       this.seals.appendChild(s);
       this.sealEls.push(s);
     }
@@ -273,13 +274,17 @@ export class Board {
     const was = s.classList.contains('on');
     s.querySelector('.sealmult').textContent = `x${mult}`;
     s.classList.toggle('sticky', !!sticky);
-    s.classList.toggle('hotmult', mult >= 5);
+    s.classList.toggle('hotmult', mult >= 5 && mult < 10);
+    s.classList.toggle('megamult', mult >= 10);
+    const art = s.querySelector('.lockart');
     if (was && sticky) {
+      art.dataset.f = '2';
       // already sealed from an earlier spin: a quick pulse so the player sees it held
       await anim(s, [{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], { duration: 380 });
       return;
     }
     s.classList.add('on');
+    art.dataset.f = '0';   // pouring while it drops in
     if (spillFrom != null) s.classList.add('spill');
     sfx.wax();
     await anim(s, [
@@ -287,19 +292,20 @@ export class Board {
       { clipPath: 'inset(0 0 0% 0)', filter: 'brightness(1.1)', offset: 0.7 },
       { clipPath: 'inset(0 0 0% 0)', filter: 'brightness(1)' },
     ], { duration: 520, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+    art.dataset.f = sticky ? '2' : '1';
     s.classList.remove('spill');
   }
   unsealAll() {
     this.sealEls.forEach(s => {
       if (!s.classList.contains('on')) return;
       s.classList.add('melt');
-      setTimeout(() => s.classList.remove('on', 'melt', 'sticky', 'hotmult'), sp(500));
+      setTimeout(() => s.classList.remove('on', 'melt', 'sticky', 'hotmult', 'megamult'), sp(500));
     });
   }
   sealed(reel) { return this.sealEls[reel].classList.contains('on'); }
   sealEl(reel) { return this.sealEls[reel]; }
   // Base-game seals last one spin; the next spin melts them.
-  clearSealsNow() { this.sealEls.forEach(s => s.classList.remove('on', 'melt', 'sticky', 'hotmult')); }
+  clearSealsNow() { this.sealEls.forEach(s => s.classList.remove('on', 'melt', 'sticky', 'hotmult', 'megamult')); }
 
   // ---- wins -------------------------------------------------------------------------------------------------
   highlight(positions, cls = 'hit') {
