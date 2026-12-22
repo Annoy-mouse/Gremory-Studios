@@ -13,8 +13,8 @@ from PIL import Image
 from key_polish import key_magenta, unmix, hard, APP
 from key_symanim import longest_run, lines, place, fade_edges, CELL
 
-# art the generator cut off flat at its box (the flashlight beam, the spray cloud, the snack burst): fade the frame edges
-FADE = {'H3': 70, 'H4': 70, 'L2': 50}
+# art the generator cut off flat at its box (the flashlight beam, the spray cloud, the snack burst, the battery sparks, the bloom's stem): fade the frame edges
+FADE = {'H3': 70, 'H4': 70, 'L2': 50, 'L3': 50, 'F': 50}
 
 SRC = os.path.join(APP, 'art', 'source', 'symanim10')
 OUT = os.path.join(APP, 'web', 'assets', 'img', 'fx')

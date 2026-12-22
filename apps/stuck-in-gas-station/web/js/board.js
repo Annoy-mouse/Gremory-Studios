@@ -17,7 +17,7 @@ export const LINES = [
 ];
 
 // Symbols with a hand-drawn win strip (art/tools/key_symanim.py): 384px frames side by side in fx/sa_<name>.
-export const SYM_ANIM = { H1: 10, H2: 10, H3: 10, H4: 10, L1: 10, L2: 10, L3: 3, L4: 3, S: 3, W: 3, F: 3, Z: 2 };
+export const SYM_ANIM = { H1: 10, H2: 10, H3: 10, H4: 10, L1: 10, L2: 10, L3: 10, L4: 10, S: 3, W: 3, F: 3, Z: 2 };
 
 // Radio waves for the Emergency Broadcast: three ink-edged arcs fanning out on each side of the radio. They sit
 // in the symbol, hidden until it lands (.ping, once), waits on a bonus (.tease) or starts one (.trig).
