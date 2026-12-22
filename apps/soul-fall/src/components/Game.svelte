@@ -147,7 +147,7 @@
 
 			<!-- double-tap to finish: two quick taps anywhere on the game while a round plays end it quickly; one
 			     stray tap does nothing (game/skip.ts isDoubleTap) -->
-			<OnPressFullScreen onpress={() => isDoubleTap() && requestSkip()} />
+			<OnPressFullScreen onpress={(e?: Parameters<typeof isDoubleTap>[0]) => isDoubleTap(e) && requestSkip()} />
 			<!-- the base-game moments' names (Soul Fall, the Rift) as they start -->
 			<MomentBanner />
 			<FeatureOverlay />

@@ -573,8 +573,8 @@
 	/>
 	<!-- two quick taps, like the game's own tap to finish (game/skip.ts isDoubleTap); Space stays one press -->
 	<OnPressFullScreen
-		onpress={() => {
-			if (!isDoubleTap()) return;
+		onpress={(e?: Parameters<typeof isDoubleTap>[0]) => {
+			if (!isDoubleTap(e)) return;
 			requestSkip();
 			skip?.();
 		}}
