@@ -139,17 +139,24 @@ button:disabled { cursor: default; }
 svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
 svg.lines.under { z-index: 0; }
 svg.lines .wline path, svg.lines .wline polygon { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-svg.lines .lw-ink, svg.lines .lw-cell-ink { stroke: #1b1024; }
-svg.lines .lw-honey { stroke: #e08600; }
-svg.lines .lw-hi { stroke: #ffc93c; }
-svg.lines .lw-shine { stroke: #fff6d2; stroke-dasharray: 70 930; animation: lwshine 1.5s linear infinite; }
-@keyframes lwshine { from { stroke-dashoffset: 70; } to { stroke-dashoffset: -930; } }
-svg.lines .lw-cell { stroke: #e08600; }
+svg.lines .lw-ink, svg.lines .lw-cell-ink { stroke: #2a1405; }
+svg.lines .lw-honey { stroke: #c96a00; }
+svg.lines .lw-core { stroke: #f29b0c; }
+svg.lines .lw-hi { stroke: #ffe28a; opacity: .85; }
+svg.lines .lw-shine { stroke: #fffbe8; stroke-dasharray: 60 940; animation: lwshine 1.8s linear infinite; }
+@keyframes lwshine { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -940; } }
+svg.lines .lw-cell { stroke: #d97a00; }
 svg.lines .lw-cell-hi { stroke: #ffd35a; }
-svg.lines .lw-drip-ink { fill: #1b1024 !important; stroke: #1b1024; }
-svg.lines .lw-drip-honey { fill: #e08600 !important; }
-svg.lines .lw-drip { animation: lwdrip 1.4s ease-in-out infinite alternate; }
-@keyframes lwdrip { from { transform: scaleY(.75); } to { transform: scaleY(1.12); } }
+svg.lines .lw-drip-ink { fill: #2a1405 !important; stroke: #2a1405; }
+svg.lines .lw-drip-honey { fill: #d97a00 !important; }
+svg.lines .lw-drip-hi { fill: #ffe9a8 !important; opacity: .75; }
+svg.lines .lw-drip { animation: lwdrip 2s ease-in-out infinite alternate; }
+@keyframes lwdrip { from { transform: scaleY(.8); } to { transform: scaleY(1.18); } }
+/* a drop of honey that swells at the drip's tip, falls and is gone */
+svg.lines .lw-drop { fill: #e08600; stroke: #2a1405; stroke-width: 2; opacity: 0; animation: lwfall 2.6s ease-in infinite; }
+@keyframes lwfall { 0%, 55% { opacity: 0; transform: translateY(0) scale(.4); } 62% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(70px) scaleY(1.3); } }
+@media (prefers-reduced-motion: reduce) { svg.lines .lw-drip, svg.lines .lw-drop, svg.lines .lw-shine { animation: none; } }
 /* the plate under a winning symbol: dark, so yellow and orange symbols stand out on it, with a soft honey glow */
 svg.lines .lw-plate { fill: rgba(18, 9, 4, .82); stroke: none; }
 svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
