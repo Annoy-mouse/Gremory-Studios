@@ -30,13 +30,13 @@ STILL = {'F': 2, 'S': 0,
          'L1': 9,    # sealed can (pops open on a win)
          'L2': 3,    # calmest bag (the sheet has no unopened one)
          'L3': 0,    # batteries; their sparks are cleaned off the still (CALM)
-         'L4': 9}    # calmest grin (the sheet has no closed mouth)
+         'L4': 8}    # mouth closed (Dec 22 redraw); its sparkles are cleaned off the still
 # separately drawn calm art (art/source/symanim10/<SYM>_calm.jpg, one object on magenta) that replaces a sheet
 # frame: rotated, sized and placed to fit that frame's object, so the win starts from it without a jump
 CALM_ART = {'L2': 3}   # the sealed snack bag replaces frame 4 (the still); a win bursts it open
 
 # stills drawn with a little of the effect already on: keep only the object itself
-CALM = {'L3'}
+CALM = {'L3': True, 'L4': False}   # True: also strip bright green sparks (not for the green-faced keychain)
 
 SRC = os.path.join(APP, 'art', 'source', 'symanim10')
 OUT = os.path.join(APP, 'web', 'assets', 'img', 'fx')
@@ -109,6 +109,7 @@ def fit_calm(tgt, art):
     """Rotate/scale/shift `art` to overlap `tgt`'s object best (alpha IoU); returns it on a canvas of tgt's size."""
     art = art.crop(art.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
     T = np.asarray(tgt)[..., 3] > 40; ty, tx = np.nonzero(T)
+    art.thumbnail((int((tx.max() - tx.min()) * 1.6), int((ty.max() - ty.min()) * 1.6)), Image.LANCZOS)   # search fast
     def put(ang, sc, dy):
         r = art.rotate(ang, resample=Image.BICUBIC, expand=True)
         r = r.crop(r.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
@@ -119,7 +120,7 @@ def fit_calm(tgt, art):
         c.alpha_composite(g, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
         return c
     best = None
-    for ang in range(-40, 41, 2):
+    for ang in range(-14, 15, 2):   # the calm art is drawn at the sheet's angle: only small corrections
         for sc in np.linspace(0.7, 1.15, 10):
             for dy in range(-30, 31, 10):
                 M = np.asarray(put(ang, sc, dy))[..., 3] > 40
@@ -128,12 +129,12 @@ def fit_calm(tgt, art):
     print('  calm art fit: overlap %.2f, rotate %d, width x%.2f' % best[:3])
     return put(*best[1:])
 
-def calm(img):
+def calm(img, green=True):
     """Drop sparks: bright green-white pixels and every loose piece apart from the object itself."""
     from scipy import ndimage
     a = np.asarray(img).astype(np.int32).copy()
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    a[..., 3][(g > 170) & (g > r + 25)] = 0
+    if green: a[..., 3][(g > 170) & (g > r + 25)] = 0
     lab, n = ndimage.label(a[..., 3] > 40)
     if n > 1:
         sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
@@ -159,7 +160,7 @@ def main(only=None):
         retired = os.path.join(APP, 'art', 'png', 'polish', 'retired', f'sym_{sym}_before_dec22.webp')
         strip, cells = place10(frames, retired if os.path.exists(retired) else None, sym, list(range(k, 10)) + list(range(k)))
         if sym in STILL:
-            still = calm(cells[k]) if sym in CALM else cells[k]
+            still = calm(cells[k], CALM[sym]) if sym in CALM else cells[k]
             still.save(os.path.join(APP, 'web', 'assets', 'img', f'sym_{sym}.webp'), quality=90, method=6)
         strip.save(os.path.join(OUT, f'sa_{sym}.webp'), quality=86, method=6)
         print(sym, strip.size, os.path.getsize(os.path.join(OUT, f'sa_{sym}.webp')) // 1024, 'KB')
