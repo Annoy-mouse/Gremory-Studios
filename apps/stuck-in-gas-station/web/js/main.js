@@ -2,17 +2,19 @@
 //   RGS mode    ?sessionID=…&rgs_url=…  real money / coins through Engine's wallet API
 //   Replay mode ?replay=true&game=…&version=…&mode=…&event=…&rgs_url=…  plays one recorded round, no wallet
 //   Demo mode   no sessionID: draws real rounds sampled from the math's books, with fun coins only
-import { $, IMG, state, waitRaw } from './util.js';
+import { $, IMG, state, waitRaw, tsp } from './util.js';
 import { T, setSocial, setCurrency, money, MODE_NAMES, social } from './text.js';
 import { params, RgsClient, DemoClient, fetchReplay, RgsError } from './net.js';
 import { unlock, ambience, sfx } from './audio.js';
 import { Board } from './board.js';
+import { boardFrame } from './frame.js';
 import { initFx, clearFx } from './fx.js';
 import { UI } from './ui.js';
 import { Round } from './play.js';
 import { logoSVG } from './logo.js';
 import { initScene } from './scene.js';
 import { playIntro } from './intro.js';
+import { initHud } from './hud.js';
 
 // the Gremory Studios studio intro plays over the loader while assets load behind it
 playIntro();
@@ -21,10 +23,10 @@ $('#loaderLogo').innerHTML = logoSVG();
 $('#title').innerHTML = logoSVG();
 // What the game is about, shown on the intro screen under the logo
 $('#loaderFeat').innerHTML = [
-  ['sym_S', '3 to 6 Broadcasts start 4 bonus tiers'],
+  ['sym_S', '3+ Broadcasts start a bonus'],
   ['sym_W', 'Beeswax Wilds seal whole reels'],
   ['sym_F', 'Blooms multiply every win'],
-  ['sym_Z', 'Survive 7 Days, win up to 15,000x'],
+  ['sym_Z', 'Survive 7 Days for up to 15,000x'],
 ].map(([img, txt]) => `<div class="lf"><img src="${IMG(img)}" alt=""><span>${txt}</span></div>`).join('');
 
 // From the math (game_config.py / the published index.json). Costs are multiples of the bet.
@@ -32,8 +34,8 @@ $('#loaderFeat').innerHTML = [
 const NO_REELS = new Set(['max_mutation']);
 const COSTS = { base: 1, get_bonus: 100, day_4_start: 125, beekeeper_bonus: 250, bloom_season: 500, last_stand: 1000, max_mutation: 1000, swarm_spin: 20,
   bonus_hunt_5: 2.7, bonus_hunt_10: 4.7, bonus_hunt_20: 8.8, bonus_hunt_40: 17 };
-// Bonus Hunt steps (the slider): the published chance of a bonus per spin, as "about 1 in N" (math report, Dec 16)
-const HUNT = { bonus_hunt_5: { x: 5, every: 61 }, bonus_hunt_10: { x: 10, every: 31 }, bonus_hunt_20: { x: 20, every: 15 }, bonus_hunt_40: { x: 40, every: 8 } };
+// Bonus Hunt steps (the slider): the published chance of a bonus per spin, as "about 1 in N" (math README-MATH.md, Dec 17)
+const HUNT = { bonus_hunt_5: { x: 5, every: 52 }, bonus_hunt_10: { x: 10, every: 27 }, bonus_hunt_20: { x: 20, every: 14 }, bonus_hunt_40: { x: 40, every: 7 } };
 const RTP = '96.30';
 const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of the bet
   H1: [0.5, 2, 7.5], H2: [0.4, 1.5, 5], H3: [0.3, 1, 4], H4: [0.3, 0.8, 3],
@@ -41,7 +43,7 @@ const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of t
 };
 const PRELOAD = [
   'sym_H1', 'sym_H2', 'sym_H3', 'sym_H4', 'sym_L1', 'sym_L2', 'sym_L3', 'sym_L4', 'sym_W', 'sym_F', 'sym_S', 'sym_Z',
-  'bee_up', 'bee_level', 'bee_down', 'bee_body_up', 'bee_body_level', 'bee_body_down', 'bee_belly', 'bee_jaw', 'bee_head', 'bee_leg_fa', 'bee_leg_fb', 'bee_leg_mid', 'bee_leg_hind', 'ooze_drip', 'fx_wax', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
+  'bee_up', 'bee_level', 'bee_down', ...[0, 1, 2, 3, 4, 5, 6].map(i => `zb/frames/zb_${i}`), 'frame/frame', 'ooze_drip', 'fx_wax', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
   'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand', 'card_max', 'max_letters', 'hive_queen',
   ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]), 'fx/logo_backing',
   ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),
@@ -75,7 +77,7 @@ const app = {
     if (this.ui.modalOpen) return;
     this.play(this.spinMode);
   },
-  startAuto(cfg) { this.auto = cfg; this.ui.setBusy(this.busy); this.autoNext(); },
+  startAuto(cfg) { this.auto = { total: cfg.left, ...cfg }; this.ui.setBusy(this.busy); this.autoNext(); },
   stopAuto() { this.auto = null; this.ui.setBusy(this.busy); },
   async autoNext() {
     if (!this.auto || this.busy) return;
@@ -87,7 +89,10 @@ const app = {
     if (!r || r.error) { this.stopAuto(); return; }
     if (this.auto.stopOnBonus && r.bonus) { this.stopAuto(); return; }
     if (this.auto.stopOnWin && r.win >= this.auto.stopOnWin * this.bet) { this.stopAuto(); return; }
-    await waitRaw(state.turbo ? 150 : 400);
+    // the HUD's limits, in money: a single win this big, or this much lost since autoplay started
+    if (this.auto.winLimit != null && r.win >= this.auto.winLimit) { this.stopAuto(); return; }
+    if (this.auto.lossLimit != null && this.auto.startBalance - this.balance >= this.auto.lossLimit) { this.stopAuto(); return; }
+    await waitRaw(tsp(400, 150, 60));
     this.autoNext();
   },
   resetDemo() { if (this.client.kind === 'demo') { this.balance = this.client.topUp(); this.ui.setBalance(this.balance); } },
@@ -131,7 +136,7 @@ const app = {
   },
 
   async playRound(round, bet, mode, preSpun) {
-    const r = new Round({ board: this.board, ui: this.ui, bet, mode, preSpun, cost: COSTS[mode] || 1 });
+    const r = new Round({ board: this.board, ui: this.ui, bet, mode, preSpun });
     let bonus = false;
     try {
       bonus = round.events.some(e => e.type === 'freeSpinTrigger');
@@ -150,6 +155,17 @@ const app = {
     this.ui.setBalance(this.balance);
     return { win, bonus };
   },
+
+  // watch a finished round again (History or a Stake replay link): its events on the reels, no wallet
+  async watchRound(rec) {
+    this.busy = true;
+    this.ui.setWin(0); this.ui.winMsg(''); clearFx();
+    state.quick = false; state.skipCount = false;
+    const r = new Round({ board: this.board, ui: this.ui, bet: rec.bet, mode: rec.mode });
+    try { await r.run(rec.events); } catch (e) { /* keep the replay usable */ }
+    this.busy = false;
+  },
+  endWatch() { clearFx(); this.ui.exitBonus(); this.ui.winMsg(''); this.ui.setWin(0); this.ui.setBalance(this.balance); },
 
   async showError(e) {
     const code = e instanceof RgsError ? e.code : 'ERR';
@@ -170,7 +186,25 @@ function fit() {
   const sw = port ? 1080 : 1920, sh = port ? 1920 : 1080;
   const k = Math.min(W / sw, H / sh);
   stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+  // the game itself fits inside the screen; its painted background is scaled up to cover the whole screen, so
+  // there are no empty bands on screens that are not exactly 16:9 (or 9:16)
+  stage.style.setProperty('--bgk', String(Math.max(W / sw, H / sh) / k + 0.002));
   stage.style.transformOrigin = 'center center';
+  hudZoom(W, H, port);
+}
+
+// The HUD bar's size (--hud-zoom, read by the Gremory HUD). Landscape: as big as the room under the reels allows
+// (it grows on big full screens and never covers the board), capped by the width. Portrait phones keep the HUD's own
+// two-row layout; tall tablets get the one-row bar scaled to their width (as Storm Area 51).
+const HUD_BAR_H = 92; // the bar's height at zoom 1, with its gap to the bottom edge
+function hudZoom(W, H, port) {
+  let zoom;
+  if (port) zoom = W < 600 ? 1 : Math.min(1, (W - 24) / 880);
+  else {
+    const below = H - $('#board').getBoundingClientRect().bottom;
+    zoom = Math.max(0.55, Math.min(1.6, (below - 6) / HUD_BAR_H, W / 1250));
+  }
+  document.documentElement.style.setProperty('--hud-zoom', String(Math.round(zoom * 1000) / 1000));
 }
 
 function preload(onProgress) {
@@ -193,7 +227,9 @@ async function boot() {
   initFx($('#stage'));
   initScene($('#stage'));
   app.board = new Board($('#board'));
+  app.board.frame = boardFrame($('#board'));
   app.ui = new UI(app);
+  app.hud = initHud(app, $('#hudRoot'));
   fit();
 
   let init = null, replay = null;
@@ -210,6 +246,7 @@ async function boot() {
   } catch (e) {
     await pre;
     $('#loaderMsg').textContent = params.replay ? T.replayError : T.connError;
+    if (params.replay) app.hud.replayError(T.replayError);
     $('#loader .lbar').style.display = 'none';
     return;
   }
@@ -246,31 +283,33 @@ async function boot() {
 
   if (replay) return runReplay(replay);
   ambience('base');
+  // a round left open on the RGS: Resume plays it from the start, Skip (bonus rounds) goes straight to its result
   if (init.round) {
+    const r = init.round, mode = r.mode || 'base';
+    const isBonus = r.events.some(e => e.type === 'freeSpinTrigger' || e.type === 'maxAttack') || (mode !== 'base' && !app.hunt[mode]);
     app.busy = true; app.ui.setBusy(true);
-    await app.playRound(init.round, app.bet, init.round.mode, false);
-    app.busy = false; app.ui.setBusy(false);
+    const finish = () => { app.hud.resume(null); app.busy = false; app.ui.setBusy(false); };
+    app.hud.resume({
+      title: MODE_NAMES[mode] || 'Unfinished round', bet: app.bet,
+      onresume: async () => { app.hud.resume(null); await app.playRound(r, app.bet, mode, false); finish(); },
+      onskip: isBonus ? async () => {
+        app.hud.resume(null);
+        const win = r.payout ?? 0;
+        if (r.payoutMultiplier > 0 || win > 0) {
+          try { const end = await app.client.endRound(); app.balance = end.balance; } catch (e) { await app.showError(e); }
+        }
+        app.ui.setBalance(app.balance); app.ui.setWin(win);
+        app.ui.winMsg(win > 0 ? `${T.win} <b>${money(win)}</b>` : '');
+        finish();
+      } : undefined,
+    });
   }
 }
 
-async function runReplay(rep) {
-  const stage = $('#stage');
-  stage.classList.add('replay');
-  const bet = rep.amount || 1;
-  const cost = COSTS[rep.mode] || 1;
-  $('#replayHead').textContent = T.replayHead(MODE_NAMES[rep.mode] || rep.mode, money(bet), cost !== 1 ? money(bet * cost) : '');
-  const btn = $('#replayBtn');
-  btn.textContent = T.play;
+// a Stake replay link: the HUD's replay mode (Start Replay, then the result, Replay again)
+function runReplay(rep) {
   ambience('base');
-  const go = async () => {
-    btn.disabled = true;
-    clearFx();
-    const r = new Round({ board: app.board, ui: app.ui, bet, mode: rep.mode, cost: COSTS[rep.mode] || 1 });
-    try { await r.run(rep.events); } catch (e) { /* keep the replay usable */ }
-    btn.textContent = T.playAgain;
-    btn.disabled = false;
-  };
-  btn.onclick = go;
+  app.hud.replayLink({ events: rep.events, bet: rep.amount || 1, mode: rep.mode, win: rep.payout ?? (rep.amount || 1) * (rep.payoutMultiplier || 0) });
 }
 
 if (params.test) window.__sitgsTest = { app, errors: [] };

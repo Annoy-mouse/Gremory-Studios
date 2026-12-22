@@ -93,7 +93,10 @@ export async function fetchReplay() {
 }
 
 // ---- demo -------------------------------------------------------------------------------------------------
-export const DEMO_LEVELS = [0.1, 0.2, 0.4, 0.6, 0.8, 1, 2, 4, 6, 8, 10, 20, 50, 100];
+// Stake's bet ladder, 1c to $1,000 (the same steps Stake's RGS sends; on Stake the levels always come from its
+// authenticate answer, this is only for demo play). Never 1-2-5: there is no 0.50 on Stake.
+export const DEMO_LEVELS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8, 2, 3, 4, 5, 6, 8, 10, 12, 14,
+  16, 18, 20, 30, 40, 50, 60, 80, 100, 120, 140, 160, 180, 200, 300, 400, 500, 600, 800, 1000];
 
 async function loadDemoBooks(mode) {
   // Plain .json where the host can't serve .gz (the preview page); .json.gz in the repo.
@@ -116,12 +119,12 @@ async function loadDemoBooks(mode) {
 }
 
 export class DemoClient {
-  constructor(costs) { this.kind = 'demo'; this.costs = costs; this.cache = {}; this.balance = 100000; this.pending = null; }
+  constructor(costs) { this.kind = 'demo'; this.costs = costs; this.cache = {}; this.balance = 1000; this.pending = null; }
   async init() {
     let saved = null;
-    try { saved = Number(localStorage.getItem('sitgs-demo-balance-100k')); } catch (e) { /* no storage */ }
+    try { saved = Number(localStorage.getItem('zombee-demo-balance-1k')); } catch (e) { /* no storage */ }
     if (saved && saved > 0) this.balance = saved;
-    return { balance: this.balance, currency: params.social ? 'XGC' : (params.currency || 'XGC'), betLevels: DEMO_LEVELS, defaultBet: 1, jurisdiction: {}, round: null };
+    return { balance: this.balance, currency: params.social ? 'XGC' : (params.currency || 'USD'), betLevels: DEMO_LEVELS, defaultBet: 1, jurisdiction: {}, round: null };
   }
   async books(mode) { return (this.cache[mode] ||= loadDemoBooks(mode)); }
   async play(bet, mode) {
@@ -144,6 +147,6 @@ export class DemoClient {
     return { balance: this.balance };
   }
   async event() {}
-  topUp() { this.balance = 100000; this.save(); return this.balance; }
-  save() { try { localStorage.setItem('sitgs-demo-balance-100k', String(this.balance)); } catch (e) { /* no storage */ } }
+  topUp() { this.balance = 1000; this.save(); return this.balance; }
+  save() { try { localStorage.setItem('zombee-demo-balance-1k', String(this.balance)); } catch (e) { /* no storage */ } }
 }

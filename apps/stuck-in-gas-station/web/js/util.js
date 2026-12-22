@@ -1,7 +1,9 @@
 // Small helpers shared by every module.
-export const state = { turbo: false, quick: false };
+export const state = { turbo: false, turboLevel: 0, quick: false };
+// a time for each speed: normal, turbo, super turbo (turboLevel 2, the HUD's second turbo press)
+export const tsp = (normal, turbo, superTurbo) => (state.turboLevel === 2 ? superTurbo : state.turbo ? turbo : normal);
 // Speed factor: turbo plays animations ~2x faster; "quick" (slam-stop) skips the rest of the current reveal.
-export const sp = ms => (state.turbo ? ms * 0.45 : ms);
+export const sp = ms => (state.turboLevel === 2 ? ms * 0.22 : state.turbo ? ms * 0.45 : ms);
 export const wait = ms => new Promise(r => setTimeout(r, sp(ms)));
 export const waitRaw = ms => new Promise(r => setTimeout(r, ms));
 export function h(tag, cls, html) {

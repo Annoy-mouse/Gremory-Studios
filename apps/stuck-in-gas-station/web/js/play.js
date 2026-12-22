@@ -1,5 +1,5 @@
 // Plays one round's book events in order: one handler per event type, each awaiting its animation.
-import { state, wait, waitRaw, h, IMG, anim, countUp, $ } from './util.js';
+import { state, wait, waitRaw, h, IMG, anim, countUp, $, tsp } from './util.js';
 import { sfx, ambience, heartbeat } from './audio.js';
 import { centerOf, splat, burst, shake, flyText, popText, banner, flash, beeFlight, bee, sprite, clearFx } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
@@ -20,7 +20,7 @@ const BONUS_BANNER = {
   shield: { title: 'BEEKEEPER BONUS', img: 'card_shield', sub: '1 Shield · a Bloom on half the spins' },
   bloom: { title: 'BLOOM SEASON', img: 'card_bloom', sub: '1 Shield · a Bloom on every spin' },
   queen: { title: 'HIVE QUEEN', img: 'card_bloom', sub: '2 Shields · the richest Blooms on every spin', cls: 'queen' },
-  laststand: { title: 'LAST STAND', img: 'card_laststand', sub: '3 Shields · the max-win Blooms on every spin', cls: 'laststand' },
+  laststand: { title: 'LAST STAND', img: 'card_laststand', sub: '3 Shields · 3 to 5 Blooms on every spin', cls: 'laststand' },
 };
 
 export function tierOf(x) {
@@ -33,9 +33,8 @@ export function tierOf(x) {
 }
 
 export class Round {
-  constructor({ board, ui, bet, mode, preSpun = false, cost = 1 }) {
+  constructor({ board, ui, bet, mode, preSpun = false }) {
     this.board = board; this.ui = ui; this.bet = bet; this.mode = mode;
-    this.cost = cost > 0 ? cost : 1; // what the round cost, in bets: win call-outs judge the win against this, not the bet
     this.preSpun = preSpun; // reels already spinning (we started them before the server answered)
     this.total = 0; this.bonusStart = 0; this.inBonus = false;
     this.day = 0; this.shields = 0; this.swarm = 0; this.limit = 3;
@@ -43,7 +42,12 @@ export class Round {
   }
   amt(hundredths) { return (hundredths / 100) * this.bet; }
 
+  get bee() { return this.ui.roamBee; }
+
   async run(events) {
+    // the bee's tell: before the first reels stop he dives at the glass, but only when this round really holds a
+    // bonus or a Swarm Breach (never a bluff, so the tell can be trusted)
+    this.tellDue = ['base', 'swarm_spin'].includes(this.mode) && events.some(e => e.type === 'freeSpinTrigger' || e.type === 'breach');
     for (const e of events) {
       const fn = this[`on_${e.type}`];
       if (fn) await fn.call(this, e);
@@ -61,10 +65,17 @@ export class Round {
     if (!this.preSpun) {
       b.spinStart();
       sfx.spin();
-      await waitRaw(state.turbo ? 120 : 380);
+      await waitRaw(tsp(380, 120, 50));
     }
     this.preSpun = false;
     this.ui.setSpinning(true);
+    if (!free && this.tellDue && !state.quick && this.bee?.tell) {
+      this.tellDue = false;
+      sfx.beeTell();
+      await this.bee.tell(tsp(1100, 750, 500));
+      this.bee.roar?.(700);
+      shake(undefined, 6, 220);
+    } else this.bee?.mood?.('watch', 2.2);
     let scat = 0;
     const antic = e.anticipation || [];
     await b.stop(e.board, {
@@ -72,7 +83,12 @@ export class Round {
       onLand: (r, vis) => {
         vis.forEach((c, i) => {
           const el = b.cell(r, i + 1);
-          if (c.name === 'S') { scat++; sfx.scatter(scat); el?.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300 }); }
+          if (c.name === 'S') {
+            // a Broadcast lands with a jolt and sends out one radio ring
+            scat++; sfx.scatter(scat);
+            el?.animate([{ transform: 'scale(1.3) translateY(-6%)' }, { transform: 'scale(.92) translateY(3%)', offset: 0.5 }, { transform: 'scale(1)' }], { duration: 360, easing: 'ease-out' });
+            if (el) { el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping'); setTimeout(() => el.classList.remove('ping'), 800); }
+          }
           if (c.name === 'F') { sfx.bloomLand(); el?.animate([{ transform: 'scale(0.6) rotate(-20deg)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
           if (c.name === 'Z') { sfx.swarmLand(); el?.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 200, iterations: 2 }); }
           if (c.name === 'W') el?.animate([{ transform: 'scale(1.25)', filter: 'brightness(1.8)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 320 });
@@ -86,10 +102,12 @@ export class Round {
   async on_breach(e) {
     const b = this.board;
     const bc = centerOf(b.win);
+    this.bee?.mood?.('scared', 1.4);
+    b.frame?.alarm();
     sfx.glass();
     const cr = h('div', 'cracks');
     b.fx.appendChild(cr);
-    cr.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.1 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0 }], { duration: 1800 / (state.turbo ? 2 : 1), fill: 'forwards' }).finished.then(() => cr.remove());
+    cr.animate([{ opacity: 0 }, { opacity: 0.9, offset: 0.1 }, { opacity: 0.9, offset: 0.7 }, { opacity: 0 }], { duration: tsp(1800, 900, 500), fill: 'forwards' }).finished.then(() => cr.remove());
     shake(undefined, 14, 420);
     burst(bc.x, bc.y - 100, { n: 16, imgs: ['fx_glass', 'fx_splinters'], size: [40, 110], dist: [200, 520] });
     popText(bmHTML('SWARM BREACH!', 'detailed'), bc.x, bc.y - bc.h / 2 + 40, 'poptext', 500);
@@ -154,10 +172,12 @@ export class Round {
     if (!wins.length) return;
     sfx.win(Math.min(4, Math.ceil(wins.length / 3)));
     const top = [...wins].sort((a, z) => z.win - a.win)[0];
+    b.frame?.surge(e.totalWin >= 300 ? 2600 : 1400);
+    if (e.totalWin >= 300) this.bee?.mood?.('excited', e.totalWin >= 1500 ? 3 : 1.6); // 3x the play amount or more
     if (top?.symbol) sfx.sym(top.symbol);
     const all = wins.flatMap(w => w.positions);
     b.highlight(all);
-    wins.forEach(w => w.meta?.lineIndex && b.drawLine(w.meta.lineIndex));
+    wins.forEach(w => w.meta?.lineIndex && b.drawLine(w.meta.lineIndex, w.positions));
     const bc = centerOf(b.win);
     this.lastSpinWin = e.totalWin;
     this.ui.winMsg(`${T.win} <b>${money(this.amt(e.totalWin))}</b>`);
@@ -166,13 +186,13 @@ export class Round {
     // walk through a few lines one by one so the player can read them
     if (!state.turbo && !state.quick && wins.length > 1 && wins.length <= 5) {
       for (const w of wins) {
-        b.clearWins(); b.highlight(w.positions); if (w.meta?.lineIndex) b.drawLine(w.meta.lineIndex);
+        b.clearWins(); b.highlight(w.positions); if (w.meta?.lineIndex) b.drawLine(w.meta.lineIndex, w.positions);
         sfx.sym(w.symbol);
         const m = w.meta?.multiplier > 1 ? ` x${w.meta.multiplier}` : '';
         this.ui.winMsg(`${w.kind} × ${symName(w.symbol)}${m} = <b>${money(this.amt(w.win))}</b>`);
         await wait(520);
       }
-      b.clearWins(); b.highlight(all); wins.forEach(w => w.meta?.lineIndex && b.drawLine(w.meta.lineIndex));
+      b.clearWins(); b.highlight(all); wins.forEach(w => w.meta?.lineIndex && b.drawLine(w.meta.lineIndex, w.positions));
       this.ui.winMsg(`${T.win} <b>${money(this.amt(e.totalWin))}</b>`);
     }
   }
@@ -203,12 +223,10 @@ export class Round {
 
   async on_setWin(e) {
     const x = e.amount / 100;
-    // Judge the win against what the round cost (Bonus Hunt costs 2.7x to 17x a spin, Swarm Spin 20x), so a win
-    // smaller than the round's price never gets a big-win call-out. The max win is always 15,000x the bet.
-    const xr = x / this.cost;
-    const t = x >= 15000 ? tierOf(x) : tierOf(xr);
+    const t = tierOf(x);
     if (t.level < 6) return;
-    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount), xr); return; }
+    this.board.frame?.flash(4000);
+    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount), x); return; }
     // in the bonus, a short call-out instead of the full splash on every big spin
     const bc = centerOf(this.board.win);
     sfx.bigWin();
@@ -254,7 +272,7 @@ export class Round {
       if (+el.dataset.n > e.scatters) break;
       el.classList.add('lit');
       sfx.rung(Math.min(5, +el.dataset.n - 2));
-      await wait(state.turbo ? 120 : 260);
+      await wait(tsp(260, 120, 60));
     }
     const c = centerOf(wrap);
     const t = wrap.querySelector('.tiertitle');
@@ -282,15 +300,20 @@ export class Round {
 
   async on_freeSpinTrigger(e) {
     const b = this.board;
+    this.bee?.mood?.('excited', 3);
+    this.bee?.roar?.(1200);
+    b.frame?.flash(3500);
     for (const p of e.positions) {
       const el = b.cell(p.reel, p.row);
       if (!el) continue;
-      const c = centerOf(el);
-      sprite('glow_burst', c.x, c.y, { size: c.w * 2.2, cls: 'pulseburst' }).animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.4)' }], { duration: 900, fill: 'forwards' });
+      // each Broadcast that started the bonus jumps and blasts out its radio waves (no stock starburst)
+      el.classList.add('trig');
+      el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28) rotate(-6deg)', offset: 0.3 }, { transform: 'scale(1.12) rotate(4deg)', offset: 0.65 }, { transform: 'scale(1)' }], { duration: 700, easing: 'ease-out' });
+      setTimeout(() => el.classList.remove('trig'), 1900);
     }
     // with her trigger sound, hold for its rise so the bonus screen flashes on the slam (about 2 s in)
     const hers = sfx.bonusTrigger();
-    await wait(hers && !state.turbo ? 2000 : 900);
+    await wait(hers && !state.turbo ? 2000 : tsp(900, 900, 450));
     flash('#fff', 400);
     this.inBonus = true;
     this.bonusStart = this.total;
@@ -322,7 +345,7 @@ export class Round {
     await anim(scene, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
     const door = scene.querySelector('.door');
     sfx.knock();
-    for (let i = 0; i < 3; i++) { shake(door, 10, 200); await waitRaw(state.turbo ? 200 : 420); }
+    for (let i = 0; i < 3; i++) { shake(door, 10, 200); await waitRaw(tsp(420, 200, 110)); }
     sfx.door();
     const txt = scene.querySelector('.ktext');
     const c = centerOf(door);
@@ -418,9 +441,7 @@ export class Round {
     // freeSpinEnd carries only the free spins' win; the plaque says "Total paid", so it counts to the whole
     // round's total (the trigger spin's win included), which is what the bar and the book's payout show.
     const paid = Math.max(this.total, e.amount);
-    // Against the round's cost: a bought bonus that pays back less than its price gets a plain total, no celebration.
-    const net = paid / 100 / this.cost;
-    await this.ui.bonusSummary(this.amt(paid), paid / 100 >= 15000 ? tierOf(paid / 100) : tierOf(net), net >= 1);
+    await this.ui.bonusSummary(this.amt(paid), tierOf(paid / 100));
     this.inBonus = false;
     this.board.unsealAll();
     this.board.setBonus(false);

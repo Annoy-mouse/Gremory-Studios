@@ -1,7 +1,7 @@
 // The game's shell: balance / bet / win readouts, buttons, the bonus HUD and every overlay
 // (Get Bonus menu, cost confirmation, autoplay panel, rules, menu, messages, big-win splash, bonus summary).
-import { $, h, IMG, state, countUp, anim, wait } from './util.js';
-import { T, money, mult, MODE_NAMES, MODE_BLURB, SYMBOL_NAMES, social } from './text.js';
+import { $, h, IMG, state, countUp, anim, wait, tsp } from './util.js';
+import { T, money, mult, MODE_NAMES, MODE_BLURB, CARD_BLURB, SYMBOL_NAMES, social } from './text.js';
 import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee } from './fx.js';
 import { burst } from './burst.js';
@@ -17,7 +17,18 @@ const WIN_STEPS = [
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
 const BUY_ORDER = ['get_bonus', 'day_4_start', 'beekeeper_bonus', 'bloom_season', 'last_stand', 'max_mutation', 'swarm_spin'];
-// Buy tiles show the background each feature plays on (tile_<mode>_land|port, art/tools/make_tiles.py);
+// Bonus menu posters (the house style of Funguy / Storm Area 51): the background each feature plays on
+// (tile_<mode>_land) behind a piece of the game's own art, the name, a volatility scale, one or two lines, the price
+// and a pill button. vol: 1-5 from each mode's spread (README-MATH.md); hero: art pictures drawn over the scene.
+const POSTER = {
+  get_bonus: { vol: 4, hero: ['bee_cluster'], tint: '#ffb627' },
+  day_4_start: { vol: 4, hero: ['sym_Z'], tint: '#9b8cff' },
+  beekeeper_bonus: { vol: 3, hero: ['glow_shield'], tint: '#5fd8ff' },
+  bloom_season: { vol: 2, hero: ['sym_F'], tint: '#ff8a3d' },
+  last_stand: { vol: 2, hero: ['glow_shield', 'glow_shield', 'glow_shield'], tint: '#ff5a3a' },
+  max_mutation: { vol: 5, hero: ['hive_queen'], tint: '#a6ff3a' },
+  swarm_spin: { vol: 3, hero: ['sym_W'], tint: '#ffd84a' },
+};
 // the card art (card_*) still backs the bonus button and the feature banners in play.js.
 
 // One background per bonus: <name>_land (1920x1080) and <name>_port (1080x1920) in assets/img. A layout uses a
@@ -41,10 +52,15 @@ export class UI {
     $('#bgBase').src = IMG(this.stage.classList.contains('port') ? 'bg_base_port' : 'bg_base_land');
     this.bonusBg = 'bg_bonus'; this.showBonusBg();
     $('#bigwin .bwglow').src = IMG('glow_ring');
-    // Mascot bee: wanders beside the reels (right of the board in landscape, the strip above it in portrait).
+    // Mascot bee: wanders beside the reels (right of the board in landscape; in portrait the open ground under the
+    // board, clear of the logo and above the HUD).
     this.roamBee = roamingBee($('.world'), () => this.stage.classList.contains('port')
-      ? { x0: 110, x1: 970, y0: 245, y1: 258, size: 140 }
-      : { x0: 1545, x1: 1770, y0: 250, y1: 700, size: 260 });
+      ? { x0: 150, x1: 930, y0: 1445, y1: 1560, size: 190 }
+      : { x0: 1665, x1: 1790, y0: 260, y1: 700, size: 250 });
+    // poke him: he roars, snaps and claws at you, and loops round; a hover gets a snarl
+    const rb = this.roamBee;
+    rb.addEventListener('pointerdown', e => { e.stopPropagation(); rb.mood?.('excited', 1.3); rb.roar?.(950); sfx.swarmLand(); });
+    rb.addEventListener('pointerenter', () => rb.roar?.(420));
     this.refreshSound();
   }
 
@@ -59,7 +75,6 @@ export class UI {
     this.stage.classList.toggle('port', port); this.stage.classList.toggle('land', !port);
     $('#bgBase').src = IMG(port ? 'bg_base_port' : 'bg_base_land');
     this.showBonusBg();
-    fitStat($('#balV')); fitStat($('#winV'));
   }
   // Which bonus background to show: the bonus's own once it exists, otherwise the shared one.
   setBonusBg(kind) {
@@ -93,11 +108,12 @@ export class UI {
       e.preventDefault();
       if (e.repeat) return;
       if (this.modalOpen) return; // nothing happens with a menu open
+      if (document.querySelector('.hud-panel')) return; // or a HUD panel (menu, bonus, resume, replay)
       if (this.bigOpen) { state.skipCount = true; return; }
       if (this.stage.classList.contains('replay')) return;
       A.spinPressed();
     });
-    try { if (localStorage.getItem('sitgs-turbo') === '1') { state.turbo = true; setTurbo(true); $('#turboBtn').classList.add('on'); } } catch (e) { /* */ }
+    try { const lv = Number(localStorage.getItem('sitgs-turbo')) || 0; if (lv) { state.turboLevel = lv === 2 ? 2 : 1; state.turbo = true; setTurbo(true); } } catch (e) { /* */ }
   }
 
   refreshSound() {
@@ -109,7 +125,7 @@ export class UI {
   }
 
   // ---- readouts ----
-  setBalance(v) { const e = $('#balV'); e.textContent = money(v); fitStat(e); }
+  setBalance(v) { $('#balV').textContent = money(v); }
   // the bet shown is the price of one spin: with a Bonus Hunt step on, the base bet times its cost (TOTAL BET, in gold)
   setBet(v, canDown, canUp) {
     const A = this.app, f = A.feature;
@@ -126,7 +142,7 @@ export class UI {
     $('#buyBtn').setAttribute('aria-label', f ? `${T.huntOff}: ${MODE_NAMES[f]}` : T.buyTitle);
     $('#buyLbl').textContent = word;
   }
-  setWin(v) { const w = $('#winV'); w.textContent = money(v); fitStat(w); const r = $('#replayWin'); if (r) r.innerHTML = `${T.win} <b>${money(v)}</b>`; }
+  setWin(v) { $('#winV').textContent = money(v); const r = $('#replayWin'); if (r) r.innerHTML = `${T.win} <b>${money(v)}</b>`; }
   winMsg(html) { $('#winMsg').innerHTML = html; }
   popWin() { const w = $('#winbar'); w.classList.remove('pop'); void w.offsetWidth; w.classList.add('pop'); }
   setBusy(busy) {
@@ -219,6 +235,8 @@ export class UI {
   }
   async bigWin(tier, amount, x = 0) {
     const o = $('#bigwin');
+    this.roamBee?.mood?.('excited', 5);
+    this.roamBee?.roar?.(1100);
     $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
     this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     const bet = x > 0 ? amount / x : 0;
@@ -249,7 +267,7 @@ export class UI {
     buzz?.();
     if (at < steps.length - 1) { at = steps.length - 1; show(steps[at], true); burst.boost(steps[at].level); }
     sfx.ding();
-    await this.holdResult(o, state.turbo ? 900 : 2000);
+    await this.holdResult(o, tsp(2000, 900, 500));
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
     burst.stop();
@@ -257,7 +275,7 @@ export class UI {
     o.className = 'overlay';
     this.bigOpen = false;
   }
-  async bonusSummary(amount, tier, celebrate = true) {
+  async bonusSummary(amount, tier) {
     const lbl = social ? T.totalPaid : T.totalPaid;
     const o = $('#bigwin');
     const lv = Math.max(tier.level, 6);
@@ -269,15 +287,13 @@ export class UI {
     this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     this.setPlaque(lv, true);
     this.bigOpen = true; state.skipCount = false;
-    // A round that paid back less than it cost gets the total with no fanfare (no burst, stinger or ding).
-    const party = celebrate && amount > 0;
-    if (party && !(tier.level >= 6 && music.stinger())) sfx.bigWin();
-    if (party) burst.start(o, Math.max(tier.level, 6));
+    if (!(tier.level >= 6 && amount > 0 && music.stinger())) sfx.bigWin();
+    if (amount > 0) burst.start(o, Math.max(tier.level, 6));
     const buzz = amount > 0 ? sfx.countStart() : null;
     await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
     buzz?.();
-    if (party) sfx.ding();
-    await this.holdResult(o, state.turbo ? 900 : 2200);
+    if (amount > 0) sfx.ding();
+    await this.holdResult(o, tsp(2200, 900, 500));
     o.onclick = () => { state.skipCount = true; };
     state.skipCount = false;
     burst.stop();
@@ -289,6 +305,8 @@ export class UI {
   open(html, cls, closable = true) {
     const d = $('#dialog');
     d.className = `dialog ${cls || ''}`;
+    d.style.transform = '';
+    $('#modal').classList.toggle('buyon', cls === 'buy');
     d.innerHTML = (closable ? `<button class="xbtn" aria-label="${T.close}">×</button>` : '') + html;
     if (closable) d.querySelector('.xbtn').onclick = () => { sfx.click(); this.close(); };
     $('#modal').classList.add('on');
@@ -304,20 +322,66 @@ export class UI {
 
   openBuy() {
     const A = this.app;
+    const marks = v => `<div class="vol" aria-label="volatility ${v} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= v ? 'on' : ''}"></i>`).join('')}</div>`;
     const cards = BUY_ORDER.map(m => {
-      const cost = A.costs[m];
-      const price = A.bet * cost;
-      const afford = A.balance + 1e-9 >= price;
-      return `<button class="buycard m-${m}" data-mode="${m}" ${afford ? '' : 'disabled'}>
-        <img class="tl" src="${IMG(`tile_${m}_land`)}" alt=""><img class="tp" src="${IMG(`tile_${m}_port`)}" alt="">
-        <div class="bn ink">${MODE_NAMES[m]}</div>
-        <div class="bb">${MODE_BLURB[m]}</div>
-        <div class="bp">${money(price)}</div>
-        <div class="bx">${T.buyCard(cost)}</div></button>`;
+      const P = POSTER[m], cost = A.costs[m];
+      const hero = P.hero.map((n, k) => `<img class="hero h${k}" src="${IMG(n)}" alt="">`).join('');
+      return `<div class="poster m-${m}" data-mode="${m}" style="--tint:${P.tint}">
+        <div class="scene"><img class="bgart" src="${IMG(`tile_${m}_land`)}" alt=""><div class="heroes n${P.hero.length}">${hero}</div></div>
+        <div class="pinfo">
+          <div class="pn ink">${MODE_NAMES[m]}</div>
+          ${marks(P.vol)}
+          <div class="pb">${CARD_BLURB[m]}</div>
+          <div class="pp" data-cost="${cost}"></div>
+          <div class="px">${T.xBet(cost)}</div>
+          <div class="pact"><button class="pill buy">${T.bmBuy}</button>
+            <div class="pconfirm" hidden><button class="pill no">${T.bmCancel}</button><button class="pill yes">${T.bmConfirm}</button></div></div>
+        </div></div>`;
     }).join('');
-    const d = this.open(`<h2 class="ink">${T.buyTitle}</h2><div class="buygrid">${this.huntBar()}${cards}</div>`, 'buy');
-    d.querySelectorAll('.buycard').forEach(b => (b.onclick = () => { sfx.click(); this.confirmBuy(b.dataset.mode); }));
+    const d = this.open(`<div class="bmbet"><button class="bmstep" id="bmDown" aria-label="${T.betDown}">−</button>
+        <div class="bmbetv"><span>${T.bet || 'BET'}</span><b id="bmBet"></b></div>
+        <button class="bmstep" id="bmUp" aria-label="${T.betUp}">+</button></div>
+      <div class="posters">${cards}</div>${this.huntBar()}`, 'buy');
+    const refresh = () => {
+      d.querySelector('#bmBet').textContent = money(A.bet);
+      d.querySelector('#bmDown').disabled = !A.canDown();
+      d.querySelector('#bmUp').disabled = !A.canUp();
+      d.querySelectorAll('.poster').forEach(c => {
+        const price = A.bet * A.costs[c.dataset.mode];
+        const pp = c.querySelector('.pp');
+        pp.textContent = money(price);
+        pp.style.fontSize = `${Math.min(52, Math.round(330 / Math.max(5, pp.textContent.length)))}px`;
+        const short = A.balance + 1e-9 < price, buy = c.querySelector('.buy');
+        buy.disabled = short; buy.textContent = short ? T.bmShort : T.bmBuy;
+        c.classList.toggle('short', short);
+      });
+      if (d.querySelector('#huntRange')) d.querySelector('#huntRange').oninput?.({ quiet: true });
+    };
+    const unconfirm = () => d.querySelectorAll('.poster').forEach(c => {
+      c.classList.remove('asking'); c.querySelector('.pconfirm').hidden = true; c.querySelector('.buy').hidden = false;
+    });
+    d.querySelector('#bmDown').onclick = () => { sfx.click(); unconfirm(); A.changeBet(-1); refresh(); };
+    d.querySelector('#bmUp').onclick = () => { sfx.click(); unconfirm(); A.changeBet(1); refresh(); };
+    d.querySelectorAll('.poster').forEach(c => {
+      const mode = c.dataset.mode;
+      c.querySelector('.buy').onclick = () => {
+        sfx.click(); unconfirm();
+        c.classList.add('asking'); c.querySelector('.buy').hidden = true; c.querySelector('.pconfirm').hidden = false;
+      };
+      c.querySelector('.no').onclick = () => { sfx.click(); unconfirm(); };
+      c.querySelector('.yes').onclick = () => { sfx.click(); this.close(); A.play(mode); };
+    });
     this.wireHunt(d);
+    refresh();
+    this.fitBuy(d);
+  }
+  // The menu never scrolls: it is laid out at its design size and scaled down as a whole when the stage is shorter
+  fitBuy(d) {
+    const inner = d;
+    inner.style.transform = '';
+    const st = $('#stage'), H = st.offsetHeight, W = st.offsetWidth;
+    const k = Math.min(1, (H - 40) / inner.offsetHeight, (W - 40) / inner.offsetWidth);
+    inner.style.transform = k < 1 ? `scale(${k.toFixed(4)})` : '';
   }
 
   // ---- Bonus Hunt: one bar with a slider over its four steps (5x, 10x, 20x, 40x as likely); the price and the
@@ -329,7 +393,7 @@ export class UI {
     return `<div class="huntbar" style="--n:${HUNT_ORDER.length}">
       <img class="hicon" src="${IMG('hunt_icon')}" alt="" onerror="this.remove()">
       <div class="hmain">
-        <div class="hhead"><span class="bn ink">${T.huntTitle}</span><span class="hblurb">${T.huntBlurb}</span></div>
+        <div class="hhead"><span class="bn ink">${T.huntTitle}</span><div class="vol" aria-label="volatility 4 of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= 4 ? 'on' : ''}"></i>`).join('')}</div><span class="hblurb">${T.huntBlurb}</span></div>
         <div class="hslider" style="--at:${i / (HUNT_ORDER.length - 1)}">
           <div class="hrail"><div class="hfill"></div></div>
           <div class="hknob" style="background-image:url(${IMG('hunt_knob')})"></div>
@@ -374,7 +438,7 @@ export class UI {
         if (f >= 6) { clearInterval(roll); knob.style.backgroundPositionX = '0%'; }
       }, 45);
     };
-    r.oninput = () => { if (+r.value !== last) { turn(+r.value - last); last = +r.value; sfx.click(); } show(); };
+    r.oninput = (e) => { if (e?.quiet) { show(); return; } if (+r.value !== last) { turn(+r.value - last); last = +r.value; sfx.click(); } show(); };
     d.querySelectorAll('.htick').forEach(t => (t.onclick = () => { r.value = t.dataset.k; r.oninput(); }));
     d.querySelector('#huntGo').onclick = () => { sfx.click(); this.confirmHunt(HUNT_ORDER[+r.value]); };
     d.querySelector('#huntOffBtn').onclick = () => { sfx.click(); A.setFeature(null); this.close(); };
@@ -384,7 +448,7 @@ export class UI {
     const A = this.app;
     const price = money(A.bet * A.costs[mode]);
     const d = this.open(`<img class="hconf" src="${IMG('hunt_icon')}" alt="" onerror="this.remove()"><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.huntConfirm(MODE_NAMES[mode], price)}</p>
-      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes} ${price}</button></div>`, 'confirm');
+      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes}</button></div>`, 'confirm');
     d.querySelector('#cNo').onclick = () => { sfx.click(); this.openBuy(); };
     d.querySelector('#cYes').onclick = () => { sfx.click(); this.close(); A.setFeature(mode); };
   }
@@ -393,7 +457,7 @@ export class UI {
     const A = this.app;
     const price = money(A.bet * A.costs[mode]);
     const d = this.open(`<img class="m-${mode} tl" src="${IMG(`tile_${mode}_land`)}" alt=""><img class="m-${mode} tp" src="${IMG(`tile_${mode}_port`)}" alt=""><h2 class="ink">${MODE_NAMES[mode]}</h2><p>${T.confirm(MODE_NAMES[mode], price)}</p>
-      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes} ${price}</button></div>`, 'confirm');
+      <div class="btnrow"><button class="cta alt" id="cNo">${T.confirmNo}</button><button class="cta" id="cYes">${T.confirmYes}</button></div>`, 'confirm');
     d.querySelector('#cNo').onclick = () => { sfx.click(); this.openBuy(); };
     d.querySelector('#cYes').onclick = () => { sfx.click(); this.close(); A.play(mode); };
   }
@@ -488,7 +552,7 @@ export class UI {
 </ul>
 <h3>${T.buyTitle}</h3>
 <p><b>${T.huntTitle}:</b> the slider at the top of the bonus menu. Each step plays normal spins with every bonus more likely: ${HUNT_ORDER.map(m => `${MODE_NAMES[m]} at ${A.costs[m]}x the ${social ? 'play amount' : 'bet'} per spin${A.hunt[m].every ? ` (a bonus about every ${A.hunt[m].every} spins)` : ''}`).join(', ')}. It stays on, autoplay included, until you switch it off with the OFF tag or Turn off; while it is on the ${social ? 'play amount' : 'bet'} shows the full amount of each spin. Each step asks you to confirm first.</p>
-<p>Every bonus mode is a single round that plays out completely. A confirmation showing its ${social ? 'amount' : 'cost'} appears first. Get Bonus and Day 4 Start show 3 Emergency Broadcasts, Beekeeper Bonus shows 4 and Bloom Season shows 5 and Last Stand shows 6; their Scatter win counts as normal. Last Stand is the max-win bonus: 3 Shields from the start and a Blighted Bloom on every free spin from its own table (x2 to x100). Hive Queen can only be reached with 6 Broadcasts on a spin.</p>
+<p>Every bonus mode is a single round that plays out completely. A confirmation showing its ${social ? 'amount' : 'cost'} appears first. Survive the Week and Day 4 Start show 3 Emergency Broadcasts, Beekeeper Bonus shows 4 and Bloom Season shows 5 and Last Stand shows 6; their Scatter win counts as normal. Last Stand gives 3 Shields from the start and 3 to 5 Blighted Blooms on every free spin, from its own table (x2 to x100). Hive Queen can only be reached with 6 Broadcasts on a spin.</p>
 <table><tr><th>Mode</th><th>${social ? 'Play amount' : 'Cost'}</th><th>At ${money(bet)}</th><th>RTP</th><th>Max win</th></tr>${costRows}</table>
 <p>${BUY_ORDER.map(m => `<b>${MODE_NAMES[m]}:</b> ${MODE_BLURB[m]}`).join('<br>')}</p>
 <p>The maximum win is 15,000x the ${betW} in every mode. A round that reaches it ends at once.</p>
@@ -509,17 +573,3 @@ export class UI {
   }
 }
 export { mult, wait };
-
-// Shrink a balance or win amount until it fits its slot in the dock, so a long amount (100,000.00 GC)
-// never runs into the field beside it. Widths are in the stage's own 1920x1080 / 1080x1920 pixels.
-const STAT_MAX = { land: { balV: 310, winV: 310 }, port: { balV: 460, winV: 440 } };
-export function fitStat(el) {
-  if (!el) return;
-  el.style.fontSize = '';
-  const port = document.querySelector('#stage')?.classList.contains('port');
-  const max = STAT_MAX[port ? 'port' : 'land'][el.id];
-  if (!max) return;
-  const base = parseFloat(getComputedStyle(el).fontSize) || 44;
-  const w = el.scrollWidth;
-  if (w > max) el.style.fontSize = Math.max(18, Math.floor(base * max / w)) + 'px';
-}

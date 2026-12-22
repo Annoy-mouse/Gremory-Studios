@@ -23,6 +23,9 @@ const en = {
   huntOff: 'Turn off', huntIsOn: 'On now',
   huntConfirm: (name, amt) => `Turn on ${name}? Every spin costs ${amt} until you switch it off.`,
   totalBet: 'TOTAL BET', offTag: 'OFF',
+  // bonus menu (posters)
+  bmBuy: 'BUY', bmActivate: 'ACTIVATE', bmConfirm: 'CONFIRM', bmCancel: 'CANCEL', bmShort: 'NOT ENOUGH',
+  bmTurnOff: 'TURN OFF', bmOn: 'ON NOW', xBet: x => `${x}× BET`,
 };
 const sweeps_en = {
   ...en,
@@ -37,10 +40,11 @@ const sweeps_en = {
   huntPrice: (x, amt) => `${amt} per spin (${x}x play amount)`,
   huntConfirm: (name, amt) => `Turn on ${name}? Every spin plays for ${amt} until you switch it off.`,
   totalBet: 'TOTAL PLAY',
+  bmBuy: 'PLAY', xBet: x => `${x}× PLAY`,
 };
 
 export const MODE_NAMES = {
-  base: 'Base', get_bonus: 'Get Bonus', day_4_start: 'Day 4 Start', beekeeper_bonus: 'Beekeeper Bonus',
+  base: 'Base', get_bonus: 'Survive the Week', day_4_start: 'Day 4 Start', beekeeper_bonus: 'Beekeeper Bonus',
   bloom_season: 'Bloom Season', last_stand: 'Last Stand', max_mutation: 'MAX Mutation', swarm_spin: 'Swarm Spin',
   bonus_hunt_5: 'Bonus Hunt 5x', bonus_hunt_10: 'Bonus Hunt 10x', bonus_hunt_20: 'Bonus Hunt 20x', bonus_hunt_40: 'Bonus Hunt 40x',
 };
@@ -49,9 +53,20 @@ export const MODE_BLURB = {
   day_4_start: 'Start on Day 4 at x4, Knock at the Door first, with a Bloom on about a third of the spins. Up to 4 Days.',
   beekeeper_bonus: 'The Super bonus (4 Broadcasts): one Shield from the start and a Bloom on about half the spins.',
   bloom_season: 'The Epic bonus (5 Broadcasts): one Shield and a Blighted Bloom on every free spin, bigger Bloom values.',
-  last_stand: 'The max-win bonus: 3 Shields and a Bloom on every free spin, from a table weighted toward the 15,000x top prize.',
+  last_stand: '3 Shields from the start and 3 to 5 Blighted Blooms on every free spin, from its own table with the biggest Bloom values. The best odds of surviving the Week.',
   max_mutation: 'All or nothing: the swarm attacks the M, A and X. If all three hold, the Zombee mutates into the Hive Queen and pays the 15,000x max win. If one breaks, the round pays nothing.',
   swarm_spin: 'One spin with a guaranteed Swarm Breach of 5 to 8 Wilds.',
+};
+// One or two lines for each bonus menu poster (the full descriptions stay in MODE_BLURB, for the rules)
+export const CARD_BLURB = {
+  get_bonus: 'Hold out at the gas station for 7 Days. 3 free spins a Day, and the Day multiplier climbs from x1 to x10.',
+  day_4_start: 'Skip the quiet days. Start on Day 4 at x4, with someone at the door and Blooms on a third of the spins.',
+  beekeeper_bonus: 'The Beekeeper brings a Shield to block one Overrun, and a Blighted Bloom lands on half the spins.',
+  bloom_season: 'The flowers have turned. A Shield to start, and a Blighted Bloom on every spin with bigger values.',
+  last_stand: 'Barricade the doors. 3 Shields to start and 3 to 5 Blooms on every spin. The safest way to see Day 7.',
+  max_mutation: 'All or nothing. The swarm hits the M, the A and the X. If all three hold, the Hive Queen pays 15,000x.',
+  swarm_spin: 'One spin, one Swarm Breach. 5 to 8 Wilds with multipliers crash onto the reels.',
+  hunt: 'Normal spins with every bonus more likely. Stays on until you switch it off.',
 };
 export const SYMBOL_NAMES = {
   H1: 'Fuel Can', H2: 'Crowbar', H3: 'Flashlight', H4: 'Bug Spray', L1: 'Canned Food', L2: 'Snacks',

@@ -1,9 +1,10 @@
 // The 5x4 reel window: spinning strips, landing with a bounce, symbol badges, Wax seals and win highlights.
 // Book coordinates: reel 0-4, row 1-4 are visible (rows 0 and 5 are the padding rows the math sends).
-import { h, IMG, sp, state, pick, anim } from './util.js';
+import { h, IMG, sp, state, pick, anim, tsp } from './util.js';
 import { sfx } from './audio.js';
 
 export const REELS = 5, ROWS = 4;
+const spinSpeed = () => tsp(15, 24, 34); // symbols a second while a reel spins
 const BASE_FILL = ['H1', 'H2', 'H3', 'H4', 'L1', 'L1', 'L2', 'L2', 'L3', 'L3', 'L4', 'L4', 'W', 'S', 'F'];
 const BONUS_FILL = ['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'L1', 'L2', 'L3', 'L4', 'W', 'Z', 'F'];
 // 20 fixed lines, rows 0-3 from the top (from the math's game_config.py)
@@ -18,6 +19,20 @@ export const LINES = [
 // Symbols with a hand-drawn win strip (art/tools/key_symanim.py): 384px frames side by side in fx/sa_<name>.
 export const SYM_ANIM = { H1: 3, H2: 3, H3: 2, H4: 3, L1: 3, L2: 3, L3: 3, L4: 3, S: 3, W: 3, F: 3, Z: 2 };
 
+// Radio waves for the Emergency Broadcast: three ink-edged arcs fanning out on each side of the radio. They sit
+// in the symbol, hidden until it lands (.ping, once), waits on a bonus (.tease) or starts one (.trig).
+function waves() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'waves'); svg.setAttribute('viewBox', '0 0 200 200'); svg.setAttribute('aria-hidden', 'true');
+  const arc = (r, side) => {
+    const a = (40 * Math.PI) / 180, x = 100 + side * r * Math.cos(a), y1 = 92 - r * Math.sin(a), y2 = 92 + r * Math.sin(a);
+    return `M${x.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 ${side > 0 ? 1 : 0} ${x.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  svg.innerHTML = [44, 58, 72].map((r, i) => `<g class="w w${i + 1}">${[-1, 1].map(sd => `<path class="wi" d="${arc(r, sd)}"/><path class="wg" d="${arc(r, sd)}"/>`).join('')}</g>`).join('');
+  return svg;
+}
+
 export function symEl(cell) {
   const name = typeof cell === 'string' ? cell : cell.name;
   const e = h('div', `sym s-${name}`);
@@ -25,6 +40,7 @@ export function symEl(cell) {
   const img = h('img');
   img.src = IMG(`sym_${name}`); img.alt = ''; img.draggable = false;
   e.appendChild(img);
+  if (name === 'S') e.appendChild(waves());
   const n = SYM_ANIM[name];
   if (n) {
     e.classList.add('hasa', `sa${n}f`);
@@ -55,12 +71,16 @@ export class Board {
     this.current = [];
     this.win = h('div', 'reelwin');
     root.appendChild(this.win);
+    // win plates: a lit honeycomb cell behind each winning symbol (drawn under the reels, so the symbol sits on it)
+    this.under = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.under.setAttribute('class', 'lines under');
+    this.win.appendChild(this.under);
     for (let r = 0; r < REELS; r++) {
       const reel = h('div', 'reel');
       reel.style.left = `${r * 20}%`;
       const strip = h('div', 'strip');
       reel.appendChild(strip);
-      const glow = h('div', 'antic');
+      const glow = h('div', 'antic', '<div class="antlabel ink">ONE MORE!</div>');
       reel.appendChild(glow);
       this.win.appendChild(reel);
       this.reels.push({ el: reel, strip, glow, anim: null, cells: [] });
@@ -108,21 +128,32 @@ export class Board {
     return cells.length;
   }
 
-  // Reels start spinning at once (before the server answers) with a short stagger.
+  // Reels start spinning at once (before the server answers): each one lifts a little, then drops into a steady,
+  // readable spin (no blur), one after another from the left.
   spinStart() {
     this.clearWins();
+    const V = spinSpeed();
     this.reels.forEach((R, r) => {
-      R.anim?.cancel();
+      R.anim?.cancel(); R.wind?.cancel();
       const loop = [];
       for (let i = 0; i < 8; i++) loop.push(fillerCell(this.bonus));
       const n = this.fillStrip(r, [...loop, ...loop.slice(0, 4)], [], 0);
-      R.el.classList.add('spinning');
-      const top = ((n - 4) / n) * 100;
-      // a little lift first, then loop downwards
-      R.anim = R.strip.animate(
-        [{ transform: `translateY(-${top}%)` }, { transform: 'translateY(0%)' }],
-        { duration: state.turbo ? 160 : 260, iterations: Infinity, delay: state.turbo ? 0 : r * 70, easing: 'linear' },
-      );
+      const cell = 100 / n, top = (n - 4) * cell;
+      R.strip.style.transform = `translateY(-${top}%)`;
+      R.wind = R.strip.animate([
+        { transform: `translateY(-${top}%)`, easing: 'cubic-bezier(.2,.8,.4,1)' },
+        { transform: `translateY(-${top + cell * 0.3}%)`, offset: 0.45, easing: 'cubic-bezier(.6,0,1,.6)' },
+        { transform: `translateY(-${top - cell * 0.35}%)` },
+      ], { duration: tsp(230, 140, 90), delay: r * tsp(70, 30, 15), fill: 'forwards' });
+      R.wind.finished.then(() => {
+        R.el.classList.add('spinning');
+        R.anim = R.strip.animate(
+          [{ transform: `translateY(-${top}%)` }, { transform: 'translateY(0%)' }],
+          // picks up where the wind-up left the strip (0.35 of a symbol into the loop of 8)
+          { duration: (8 / V) * 1000, iterations: Infinity, iterationStart: 0.35 / 8, easing: 'linear' },
+        );
+        R.wind = null;
+      }, () => {});
     });
   }
 
@@ -130,17 +161,22 @@ export class Board {
   async stop(board, { anticipation = [], onLand } = {}) {
     this.current = board;
     const quick = () => state.quick;
-    const base = state.turbo ? 120 : 340;
-    const gap = state.turbo ? 55 : 150;
+    const gap = tsp(150, 70, 30);
     const anticOn = r => anticipation[r] > 0 && !state.turbo;
-    // Tension: as soon as the reel before an anticipating reel lands, that reel glows, the landed Scatters
-    // pulse, the rest of the board dims and a riser plays, so the slowdown reads as "one more could do it".
+    // Tension: as the reel before an anticipating reel lands, that reel slows to a crawl inside a framed radio
+    // scanner, the Broadcasts already down send out radio rings, the rest of the board dims and a riser plays.
     const tease = r => {
       if (!anticOn(r) || quick()) return;
+      const R = this.reels[r];
       this.win.classList.add('anticipating');
-      this.reels[r].glow.classList.add('on');
-      this.reels[r].el.classList.add('antreel');
+      R.glow.classList.add('on');
+      R.el.classList.add('antreel');
+      R.anim?.updatePlaybackRate?.(0.4);
       for (let p = 0; p < r; p++) this.reels[p].cells.forEach(c => { if (c?.dataset.s === 'S') c.classList.add('tease'); });
+      // the tag says what the next Broadcast is worth: the bonus itself, then each better tier
+      const down = this.win.querySelectorAll('.sym.tease').length;
+      const lab = R.glow.querySelector('.antlabel');
+      if (lab) lab.textContent = down < 3 ? 'ONE MORE!' : down === 3 ? 'SUPER?' : down === 4 ? 'EPIC?' : '???';
       sfx.anticRise?.(anticipation[r]);
     };
     const landed = (r, vis) => { tease(r + 1); onLand?.(r, vis); };
@@ -149,48 +185,62 @@ export class Board {
     if (anticOn(0)) tease(0);
     for (let r = 0; r < REELS; r++) {
       const ant = anticOn(r);
-      if (ant && !quick()) {
-        t += 900 * Math.min(anticipation[r], 2);
-      }
-      const delay = quick() ? 0 : t;
-      done.push(this.landReel(r, board[r], delay, base, ant && !quick(), landed));
+      if (ant && !quick()) t += 700 * Math.min(anticipation[r], 2);
+      done.push(this.landReel(r, board[r], quick() ? 0 : t, ant && !quick(), landed));
       t += gap;
     }
+    // a slam (spin pressed again) hurries every reel still moving
+    const iv = setInterval(() => { if (quick()) this.reels.forEach(R => R.anim?.updatePlaybackRate?.(4)); }, 40);
     await Promise.all(done);
+    clearInterval(iv);
     this.win.classList.remove('anticipating');
-    this.reels.forEach(R => R.el.classList.remove('antreel'));
+    this.reels.forEach(R => { R.el.classList.remove('antreel'); R.glow.classList.remove('on'); });
     this.win.querySelectorAll('.tease').forEach(c => c.classList.remove('tease'));
   }
 
-  landReel(r, col, delay, dur, ant, onLand) {
+  // One reel runs on at full speed into its stop, eases down a fraction past it and settles back. The landing
+  // (sound, squash, onLand) fires at the bottom of that overshoot, not after the settle.
+  landReel(r, col, delay, ant, onLand) {
     const R = this.reels[r];
     return new Promise(res => {
       const go = () => {
-        if (ant) R.glow.classList.add('on');
+        R.wind?.cancel(); R.wind = null;
+        const fast = state.quick;
+        const V = fast ? 40 : spinSpeed() * (ant ? 0.4 : 1);
+        const k = fast ? 4 : ant ? 9 : tsp(7, 5, 4);
         const filler = [];
-        for (let i = 0; i < (ant ? 14 : 6); i++) filler.push(fillerCell(this.bonus));
+        for (let i = 0; i < k; i++) filler.push(fillerCell(this.bonus));
         const vis = col.slice(1, 5);
-        // strip: [final 4, filler..., previous view 4]; animate from the bottom view up to the final 4
-        const n = this.fillStrip(r, vis, [...filler, ...filler.slice(0, 4)], 0);
+        const n = this.fillStrip(r, vis, filler, 0);
+        const cell = 100 / n;
         R.anim?.cancel();
-        const from = ((n - 4) / n) * 100;
-        const bounce = 6 / n;
-        const d = state.quick ? 90 : dur + (ant ? 900 : 0);
-        R.anim = R.strip.animate(
-          [
-            { transform: `translateY(-${from}%)`, offset: 0 },
-            { transform: `translateY(${bounce}%)`, offset: 0.85 },
-            { transform: 'translateY(0%)', offset: 1 },
-          ],
-          { duration: d, easing: 'cubic-bezier(.2,.6,.35,1)', fill: 'forwards' },
-        );
-        R.anim.finished.catch(() => {}).then(() => {
+        const t1 = ((k - 0.6) / V) * 1000;
+        const t2 = fast ? 60 : ant ? 320 : tsp(170, 110, 80);
+        const t3 = fast ? 50 : tsp(160, 100, 70);
+        const T = t1 + t2 + t3;
+        R.anim = R.strip.animate([
+          { transform: `translateY(-${k * cell}%)`, offset: 0, easing: 'linear' },
+          { transform: `translateY(-${0.6 * cell}%)`, offset: t1 / T, easing: 'cubic-bezier(.25,.75,.5,1)' },
+          { transform: `translateY(${(ant ? 0.2 : 0.14) * cell}%)`, offset: (t1 + t2) / T, easing: 'cubic-bezier(.4,0,.4,1)' },
+          { transform: 'translateY(0%)', offset: 1 },
+        ], { duration: T, fill: 'forwards' });
+        const A = R.anim;
+        let hit = false;
+        const land = () => {
+          if (hit) return; hit = true;
           R.el.classList.remove('spinning');
           R.glow.classList.remove('on');
-          R.strip.style.transform = 'translateY(0%)';
-          R.anim?.cancel(); R.anim = null;
+          R.el.classList.remove('landed'); void R.el.offsetWidth; R.el.classList.add('landed');
+          setTimeout(() => R.el.classList.remove('landed'), 320);
           sfx.reelStop(r);
           onLand?.(r, vis);
+        };
+        const watch = () => { if (hit || A !== R.anim) return; if ((A.currentTime ?? 0) >= t1 + t2 * 0.85) land(); else requestAnimationFrame(watch); };
+        requestAnimationFrame(watch);
+        A.finished.catch(() => {}).then(() => {
+          land();
+          R.strip.style.transform = 'translateY(0%)';
+          A.cancel(); if (R.anim === A) R.anim = null;
           res();
         });
       };
@@ -259,19 +309,75 @@ export class Board {
       this.cell(p.reel, p.row)?.classList.add(cls);
     });
   }
-  drawLine(lineIndex, color = '#ffd34d') {
+  // A win line in the game's own look: a rope of honey with an ink edge and a light top, a shine running along it
+  // and drips hanging off it, drawn on from the left. Each winning symbol sits on a lit honeycomb plate inside a
+  // honeycomb frame, and the line passes behind the frame, so the symbol stays clear.
+  drawLine(lineIndex, positions = []) {
     const L = LINES[lineIndex];
     if (!L) return;
-    const pts = L.map((row, r) => `${r * 100 + 50},${row * 100 + 50}`);
-    pts.unshift(`2,${L[0] * 100 + 50}`); pts.push(`498,${L[4] * 100 + 50}`);
+    const W = this.win.offsetWidth, H = this.win.offsetHeight, cw = W / REELS, ch = H / ROWS;
+    for (const sv of [this.svg, this.under]) { sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.setAttribute('preserveAspectRatio', 'none'); }
     const ns = 'http://www.w3.org/2000/svg';
-    const glow = document.createElementNS(ns, 'polyline');
-    glow.setAttribute('points', pts.join(' ')); glow.setAttribute('class', 'lglow'); glow.style.stroke = color;
-    const line = document.createElementNS(ns, 'polyline');
-    line.setAttribute('points', pts.join(' ')); line.setAttribute('class', 'lmain'); line.style.stroke = color;
-    this.svg.append(glow, line);
+    const el = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+    const pts = L.map((row, r) => [cw * (r + 0.5), ch * (row + 0.5)]);
+    pts.unshift([0, pts[0][1]]); pts.push([W, pts[pts.length - 1][1]]);
+    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const rad = Math.min(cw, ch) * 0.5;
+    const hex = (x, y, k) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return `${(x + Math.cos(a) * rad * k).toFixed(1)},${(y + Math.sin(a) * rad * k).toFixed(1)}`; }).join(' ');
+    // one cut-out shared by every line on show, so no line ever crosses a framed winning symbol
+    let mask = this.svg.querySelector('mask');
+    if (!mask) {
+      const defs = el('defs', {});
+      mask = el('mask', { id: 'lwmask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: W, height: H });
+      mask.append(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#fff' }));
+      defs.append(mask); this.svg.append(defs);
+    }
+    const cells = positions.filter(p => L[p.reel] === p.row - 1);
+    const sw = Math.max(16, ch * 0.14);
+    cells.forEach(p => {
+      const x = cw * (p.reel + 0.5), y = ch * (p.row - 0.5);
+      mask.append(el('polygon', { points: hex(x, y, 0.88), fill: '#000' }));
+      // the plate under the symbol: dark honey with a lighter inner cell
+      this.under.append(el('polygon', { points: hex(x, y, 0.86), class: 'lw-plate' }), el('polygon', { points: hex(x, y, 0.62), class: 'lw-plate2' }));
+    });
+    const g = el('g', { class: 'wline' });
+    const line = el('g', { mask: 'url(#lwmask)' });
+    const hi = el('path', { d, class: 'lw-hi', 'stroke-width': sw * 0.42 });
+    hi.setAttribute('transform', `translate(0 ${(-sw * 0.2).toFixed(1)})`);
+    const shine = el('path', { d, class: 'lw-shine', 'stroke-width': sw * 0.3, pathLength: 1000 });
+    // drips: hang from the line halfway between two reels, where no symbol is framed
+    const drips = el('g', {});
+    for (let r = 0; r < 4; r++) {
+      if ((lineIndex + r) % 2) continue;
+      const [x1, y1] = pts[r + 1], [x2, y2] = pts[r + 2];
+      const x = (x1 + x2) / 2, y = (y1 + y2) / 2 + sw * 0.3, dw = sw * 0.72, dl = sw * (1.5 + ((lineIndex * 7 + r * 3) % 5) * 0.25);
+      const dd = `M${x - dw / 2} ${y} C${x - dw / 2} ${y + dl * 0.55} ${x - dw * 0.62} ${y + dl} ${x} ${y + dl} C${x + dw * 0.62} ${y + dl} ${x + dw / 2} ${y + dl * 0.55} ${x + dw / 2} ${y} Z`;
+      const dg = el('g', { class: 'lw-drip' });
+      dg.style.transformOrigin = `${x}px ${y}px`; dg.style.animationDelay = `${(r * 0.37) % 1.2}s`;
+      dg.append(el('path', { d: dd, class: 'lw-drip-ink', 'stroke-width': 8 }), el('path', { d: dd, class: 'lw-drip-honey' }));
+      drips.append(dg);
+    }
+    line.append(
+      drips,
+      el('path', { d, class: 'lw-ink', 'stroke-width': sw + 10 }),
+      el('path', { d, class: 'lw-honey', 'stroke-width': sw }),
+      hi, shine,
+    );
+    g.append(line);
+    cells.forEach(p => {
+      const x = cw * (p.reel + 0.5), y = ch * (p.row - 0.5);
+      g.append(el('polygon', { points: hex(x, y, 0.88), class: 'lw-cell-ink', 'stroke-width': sw * 0.8 + 9 }));
+      g.append(el('polygon', { points: hex(x, y, 0.88), class: 'lw-cell', 'stroke-width': sw * 0.8 }));
+      g.append(el('polygon', { points: hex(x, y, 0.88), class: 'lw-cell-hi', 'stroke-width': sw * 0.22, transform: `translate(0 ${(-sw * 0.16).toFixed(1)})` }));
+    });
+    this.svg.append(g);
+    const dur = state.turbo ? 160 : 380;
+    for (const n of [g, ...this.under.querySelectorAll('polygon:not(.on)')]) {
+      n.classList?.add('on');
+      n.animate([{ clipPath: `inset(0 ${W}px 0 0)` }, { clipPath: 'inset(0 0px 0 0)' }], { duration: dur, easing: 'cubic-bezier(.3,.6,.4,1)' });
+    }
   }
-  clearLines() { this.svg.innerHTML = ''; }
+  clearLines() { this.svg.innerHTML = ''; this.under.innerHTML = ''; }
   clearWins() {
     this.clearLines();
     this.win.classList.remove('dim');

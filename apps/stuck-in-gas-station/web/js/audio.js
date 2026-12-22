@@ -1,8 +1,8 @@
-// Every sound in the game goes through this module, so the Sound toggle mutes all of it.
+// Every sound in the game goes through this module. The Sound switch mutes the effects; music has its own switch.
 // Jessica's sound effects (assets/audio/sfx, trimmed and levelled by art/tools/make_sfx.py) play where they exist;
 // everything else, and any file that fails to load, is made here with Web Audio as before.
 import { music } from './music.js';
-let ctx = null, master = null, muted = false, turbo = false;
+let ctx = null, master = null, out = null, muted = false, turbo = false; // master: the effects' bus
 const loops = {};
 
 export function unlock() {
@@ -10,20 +10,24 @@ export function unlock() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     ctx = new AC();
+    // two separate volumes into one output: the Sound switch only turns the effects down (sfxBus), the Music switch
+    // only the music (music.js's own bus, straight into out). Before, music ran through the effects' volume, so
+    // muting the sound silenced the music too
+    out = ctx.createGain(); out.gain.value = 0.55; out.connect(ctx.destination);
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.55;
-    master.connect(ctx.destination);
+    master.gain.value = muted ? 0 : 1;
+    master.connect(out);
     loadSamples();
   }
   if (ctx.state === 'suspended') ctx.resume();
 }
 export function setMuted(m) {
   muted = !!m;
-  if (master) master.gain.setTargetAtTime(muted ? 0 : 0.55, ctx.currentTime, 0.02);
+  if (master) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.02);
   try { localStorage.setItem('sitgs-muted', muted ? '1' : '0'); } catch (e) { /* no storage */ }
 }
 export function isMuted() { return muted; }
-export function audioOut() { return ctx ? { ctx, master } : null; }
+export function audioOut() { return ctx ? { ctx, master: out } : null; }
 export function setTurbo(t) { turbo = t; }
 try { muted = localStorage.getItem('sitgs-muted') === '1'; } catch (e) { /* no storage */ }
 
@@ -148,6 +152,8 @@ export const sfx = {
   bigWin() { if (!ok()) return; music.duck(4); [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
   // a wild landing (Swarm Breach wild, Wax Spill, Sticky Wax): her honey drip, else the synth splat
   wax() { if (!ok()) return; if (playS('wildLand')) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },
+  // the bee's tell: a buzz that winds up while he freezes, then the smack of him hitting the glass
+  beeTell() { if (!ok()) return; buzz(0.5, 0.1); tone({ f: 140, f2: 420, type: 'sawtooth', d: 0.5, v: 0.05, a: 0.3 }); tone({ f: 95, f2: 45, d: 0.25, v: 0.55, t: 0.62 }); noise({ d: 0.12, v: 0.25, hp: 2200, t: 0.62 }); },
   slam() { if (!ok()) return; tone({ f: 90, f2: 40, d: 0.35, v: 0.5 }); noise({ d: 0.15, v: 0.2, lp: 900 }); },
   glass() { if (!ok()) return; noise({ d: 0.5, v: 0.25, hp: 2500 }); for (let i = 0; i < 6; i++) tone({ f: 2500 + Math.random() * 3000, d: 0.15, v: 0.05, t: 0.05 + i * 0.05 }); },
   bloom() { if (!ok()) return; [330, 440, 554, 660].forEach((f, i) => tone({ f, f2: f * 1.5, d: 0.25, v: 0.1, t: i * 0.06 })); },
@@ -204,7 +210,7 @@ export const sfx = {
 // Quiet background drone: base game = a fluorescent hum, bonus = a low pad. heartbeat() follows the Swarm meter.
 export function ambience(kind) {
   if (!ctx) return;
-  music.attach({ ctx, master });
+  music.attach({ ctx, master: out }); // the music skips the effects' volume
   music.play(kind);
   stopLoop('amb');
   if (kind === 'none') return;

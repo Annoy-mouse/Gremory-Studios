@@ -80,48 +80,95 @@ export async function popText(text, x, y, cls = 'poptext', hold = 700) {
   e.remove();
 }
 
-// A flapping zombee: three registered frames (wings up, level, down) swapped on a timer.
+// Points on the bee's frame (share of width, height; the frame faces left): the stinger tip and the jaw's drool.
+export const ZB_STING = [0.706, 0.889], ZB_DROOL = [0.226, 0.425];
+
+// The zombee, animated in LLM2D (llm2d/subjects/zombee: every part a mesh bent on its bones, keyed by hand) and
+// baked to frames (assets/img/zb/frames). Played on a canvas: loops idle / watch / excited, one-shots scared / tell /
+// roar that fall back to the mood's loop. The frames face right; the bee's frame (the old parts' box) faces left.
+//   wrap.fps (unused now: the wing beat is in the clips)   classes hype / watch on the wrapper pick the loop
+//   wrap.play(clip)   a one-shot: 'scared', 'tell', 'roar'      wrap.roar(ms)  the roar (a tap, a bonus, a big win)
+const ZBF = { data: null, pages: null, ready: null };
+function zbLoad() {
+  if (ZBF.ready) return ZBF.ready;
+  ZBF.ready = fetch('assets/img/zb/frames/frames.json').then(r => r.json()).then(d => {
+    ZBF.data = d;
+    ZBF.pages = Array.from({ length: d.pages }, (_, i) => { const im = new Image(); im.src = `assets/img/zb/frames/zb_${i}.webp`; return im; });
+    return Promise.all(ZBF.pages.map(im => (im.decode ? im.decode().catch(() => {}) : null)));
+  });
+  return ZBF.ready;
+}
+// The frames' place in the bee's box: doc pixels of the drawn canvas (1536 x 1344); the box (BOX) mirrored.
+const ZB_BOX = [150, 95, 1390, 1282], ZB_ORIGIN = [720, 640];
+const LOOPS = { idle: 1, watch: 1, excited: 1 };
+function zbRig(wrap, host) {
+  const cv = h('canvas', 'zbc'), ctx = cv.getContext('2d');
+  host.appendChild(cv);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shot = null, shotF = 0, loop = 'idle', f = Math.random() * 40, last = performance.now();
+  wrap.play = clip => { shot = clip; shotF = 0; };
+  wrap.roar = () => wrap.play('roar');
+  zbLoad().then(() => {
+    const d = ZBF.data, [W, H] = d.size, k = 1 / d.scale, [bx0, by0, bx1, by1] = ZB_BOX;
+    cv.width = W; cv.height = H;
+    // the canvas's doc rect, then mirrored into the box (fractions of the box's width / height)
+    const dx0 = ZB_ORIGIN[0] - d.anchor[0] * k, dy0 = ZB_ORIGIN[1] - d.anchor[1] * k, bw = bx1 - bx0, bh = by1 - by0;
+    Object.assign(cv.style, { left: `${((bx1 - (dx0 + W * k)) / bw) * 100}%`, top: `${((dy0 - by0) / bh) * 100}%`, width: `${(W * k / bw) * 100}%`, height: `${(H * k / bh) * 100}%` });
+    const draw = fr => {
+      ctx.clearRect(0, 0, W, H);
+      if (!fr) return;
+      const [pg, x, y, w, hh, rot, sx, sy] = fr, im = ZBF.pages[pg];
+      if (!rot) { ctx.drawImage(im, x, y, w, hh, sx, sy, w, hh); return; }
+      ctx.save(); ctx.translate(sx, sy + hh); ctx.rotate(-Math.PI / 2); ctx.drawImage(im, x, y, hh, w, 0, 0, hh, w); ctx.restore();
+    };
+    let shown = -1;
+    const tick = now => {
+      if (!wrap.isConnected) return;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const want = wrap.classList.contains('hype') ? 'excited' : wrap.classList.contains('watch') ? 'watch' : 'idle';
+      if (want !== loop) { loop = want; f = 0; }
+      let clip, i;
+      if (shot && d.clips[shot]) {
+        shotF += dt * d.fps; clip = shot; i = Math.floor(shotF);
+        if (i >= d.clips[shot].length) { shot = null; f = 0; clip = loop; i = 0; }
+      }
+      if (!shot) { f += dt * d.fps; clip = loop; const n = d.clips[loop].length - 1; i = Math.floor(f) % n; }
+      const key = clip.length * 1000 + i + (clip.charCodeAt(0) << 16);
+      if (key !== shown) { shown = key; draw(d.clips[clip][i]); }
+      if (!still) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+// A flapping zombee: three registered frames (wings up, level, down) swapped on a timer; rig: the new parts bee.
 const FRAMES = ['bee_up', 'bee_level', 'bee_down', 'bee_level'];
 export function bee(parent, { size = 200, fps = 18, flip = false, cls = '', rig = false } = {}) {
-  const wrap = h('div', `bee ${cls}`);
+  const wrap = h('div', `bee ${cls}${rig ? ' zbee' : ''}`);
   wrap.style.width = `${size}px`; wrap.style.height = `${size * 0.957}px`;
-  // rig: the mascot is built from Jessica's separate no-blast parts (Dec 16, art/tools/cut_bee_v2.py): the belly on its own layer behind
-  // the body, swinging from the waist, the wing-flap frames drawn without a belly or jaw, the jaw that
-  // snaps shut, and an ooze drip hanging from the stinger. All layers share the wing frames' canvas, so they line up.
-  let host = wrap;
+  wrap.fps = fps; // the wing beat; a mood can change it while he flies
+  if (flip) wrap.style.transform = 'scaleX(-1)';
   if (rig) {
     const tw = h('div', 'tw'), body = h('div', 'rig');
-    tw.appendChild(body); wrap.appendChild(tw); host = body;
-    // the belly swings on its own wrapper, and the stinger's ooze drip rides on it, so the drop stays on the tip
-    const bw = h('div', 'bellyw');
-    const belly = h('img', 'belly'); belly.src = IMG('bee_belly'); belly.alt = ''; belly.draggable = false;
-    bw.appendChild(h('div', 'drip')); bw.appendChild(belly); host.appendChild(bw); // drip behind, so the stinger covers its top
+    tw.appendChild(body); wrap.appendChild(tw);
+    zbRig(wrap, body);
+    parent.appendChild(wrap);
+    return wrap;
   }
-  const names = rig ? ['bee_body_up', 'bee_body_level', 'bee_body_down'] : FRAMES.slice(0, 3);
-  const imgs = names.map((f, i) => {
+  const imgs = FRAMES.slice(0, 3).map((f, i) => {
     const im = h('img'); im.src = IMG(f); im.alt = ''; im.draggable = false;
     if (i) im.style.opacity = 0;
-    host.appendChild(im); return im;
+    wrap.appendChild(im); return im;
   });
-  if (rig) {
-    // the lower jaw on its own layer, hinged at its back tab, gaping and snapping shut now and then;
-    // the head and neck fur are drawn again on top so the jaw's back arm tucks in
-    // the four near-side legs, each pinned at its hip, under the jaw (the jaw overlaps the front claw leg's top)
-    for (const n of ['fa', 'fb', 'mid', 'hind']) {
-      const im = h('img', 'leg ' + n); im.src = IMG(`bee_leg_${n}`); im.alt = ''; im.draggable = false; host.appendChild(im);
-    }
-    for (const n of ['jaw', 'head']) {
-      const im = h('img', n); im.src = IMG(`bee_${n}`); im.alt = ''; im.draggable = false; host.appendChild(im);
-    }
-  }
-  if (flip) wrap.style.transform = 'scaleX(-1)';
   let i = 0;
   const order = [0, 1, 2, 1];
-  const t = setInterval(() => {
-    if (!wrap.isConnected) { clearInterval(t); return; }
+  const flap = () => {
+    if (!wrap.isConnected) return;
     i = (i + 1) % 4;
     imgs.forEach((im, k) => (im.style.opacity = k === order[i] ? 1 : 0));
-  }, 1000 / fps);
+    setTimeout(flap, 1000 / wrap.fps);
+  };
+  setTimeout(flap, 1000 / fps);
   parent.appendChild(wrap);
   return wrap;
 }
@@ -172,40 +219,60 @@ export function roamingBee(parent, zone) {
   const z0 = zone();
   const b = bee(parent, { size: z0.size, fps: 16, cls: 'roam', rig: true });
   const tw = b.querySelector('.tw');
-  // each time the stinger drip lets go (end of its 5 frames), the drop falls on through the stage,
-  // from the tip as the swinging belly holds it right now
-  const bw = b.querySelector('.bellyw');
-  const STING = [0.647, 1.04];
-  const sting = () => {
-    let [fx, fy] = STING;
-    const m = bw && getComputedStyle(bw).transform;
-    if (m && m !== 'none' && window.DOMMatrix) {
-      const M = new DOMMatrix(m), ox = 0.557, oy = 0.467 * 0.957; // transform-origin, in units of the width
-      const p = M.transformPoint({ x: fx - ox, y: fy * 0.957 - oy });
-      fx = p.x + ox; fy = (p.y + oy) / 0.957;
-    }
-    return [fx, fy];
-  };
-  b.querySelector('.drip').addEventListener('animationiteration', () => drip(...sting(), true));
+  const sting = () => ZB_STING;
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x = (z0.x0 + z0.x1) / 2, y = (z0.y0 + z0.y1) / 2, vx = 0, vy = 0, tx = x, ty = y, face = -1, size = z0.size;
   let last = performance.now(), nextPick = 0, t = 0, nextTwitch = rand(1.5, 4), nextDrip = 0.6, tilt = 0, bob = 0;
   const pick = z => { tx = rand(z.x0, z.x1); ty = rand(z.y0, z.y1); nextPick = t + rand(1.6, 3.4); };
+  // ---- moods: what the game is doing decides what he does --------------------------------------------------
+  //   watch:   drifts to the glass beside the board and hovers there, facing the reels, while they spin
+  //   excited: fast loops, chomping and buzzing (wins, a bonus starting, the swarm getting in)
+  //   scared:  recoils away from the board with a spasm (Beeswax sealing reels)
+  //   tell:    freezes, trembles, then dives at the glass. Only played when the round really holds a feature
+  let mood = 'idle', moodT = 0, moodEnd = 0, cx = 0, cy = 0;
+  const port = z => z.x1 - z.x0 > (z.y1 - z.y0) * 3; // portrait: a strip under the board; landscape: a column right of it
+  const glass = z => (port(z) ? { x: (z.x0 + z.x1) / 2 + Math.sin(t * 0.7) * (z.x1 - z.x0) * 0.2, y: z.y0 + size * 0.22 } : { x: z.x0 - size * 0.02, y: (z.y0 + z.y1) / 2 + Math.sin(t * 0.9) * size * 0.35 });
+  const setClass = () => { b.classList.toggle('hype', mood === 'excited'); b.classList.toggle('tell', mood === 'tell' && t - moodT < 0.5); b.classList.toggle('watch', mood === 'watch'); };
+  b.mood = (m, sec = 1.5) => {
+    if (still) return;
+    if (mood === 'tell' && m !== 'tell' && t < moodEnd) return; // a tell always plays out
+    mood = m; moodT = t; moodEnd = t + sec; cx = x; cy = y;
+    b.fps = { excited: 28, tell: 34, scared: 26, watch: 18 }[m] || 16;
+    if (m === 'scared' || m === 'excited') { tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); }
+    if (m === 'scared' || m === 'tell') b.play?.(m);
+    setClass();
+  };
+  // the tell: resolves when he has hit the glass, so the reels can wait for it
+  b.tell = (ms = 1100) => { b.mood('tell', ms / 1000 + 0.6); return new Promise(r => setTimeout(r, ms)); };
   const step = now => {
     if (!b.isConnected) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     const z = zone();
     if (z.size !== size) { size = z.size; b.style.width = `${size}px`; b.style.height = `${size * 0.957}px`; pick(z); x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1); }
+    if (mood !== 'idle' && t > moodEnd) { mood = 'idle'; b.fps = 16; setClass(); pick(z); }
     if (!still) {
-      if (t > nextPick || Math.hypot(tx - x, ty - y) < 20) pick(z);
+      let pull = 2.2, damp = 1.6, max = size * 1.3, slack = 0;
+      const mt = t - moodT, g = glass(z);
+      if (mood === 'idle') { if (t > nextPick || Math.hypot(tx - x, ty - y) < 20) pick(z); }
+      else if (mood === 'watch') { tx = g.x; ty = g.y; pull = 3; damp = 2.6; slack = size * 0.1; }
+      else if (mood === 'excited') { // loops round where he was
+        const R = size * 0.42; tx = cx + Math.cos(mt * 8) * R; ty = cy + Math.sin(mt * 8) * R * 0.75; pull = 9; damp = 3; max = size * 4; slack = size * 0.3;
+      } else if (mood === 'scared') { // straight away from the board
+        tx = port(z) ? x + (x < (z.x0 + z.x1) / 2 ? -1 : 1) * size : z.x1; ty = port(z) ? z.y1 : y + (mt < 0.2 ? -size * 0.4 : 0); pull = 10; damp = 3; max = size * 4;
+      } else if (mood === 'tell') {
+        if (mt < 0.5) { tx = x; ty = y; vx *= 0.2; vy *= 0.2; } // freeze, trembling (the .tell class)
+        else { tx = g.x - (port(z) ? 0 : size * 0.12); ty = port(z) ? g.y - size * 0.35 : g.y; pull = 14; damp = 4; max = size * 6; slack = size * 0.4; }
+        setClass();
+      }
       // steer toward the target with a little damping, so it drifts rather than darts
-      vx += (tx - x) * 2.2 * dt; vy += (ty - y) * 2.2 * dt;
-      vx *= 1 - 1.6 * dt; vy *= 1 - 1.6 * dt;
-      const sp = Math.hypot(vx, vy), max = size * 1.3;
+      vx += (tx - x) * pull * dt; vy += (ty - y) * pull * dt;
+      vx *= 1 - Math.min(0.9, damp * dt); vy *= 1 - Math.min(0.9, damp * dt);
+      const sp = Math.hypot(vx, vy);
       if (sp > max) { vx *= max / sp; vy *= max / sp; }
       x += vx * dt; y += vy * dt;
-      x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1);
-      if (Math.abs(vx) > 25) face = vx > 0 ? 1 : -1;
+      x = Math.min(Math.max(x, z.x0 - slack * (port(z) ? 0 : 1.6)), z.x1 + slack); y = Math.min(Math.max(y, z.y0 - slack * (port(z) ? 1.6 : 1)), z.y1 + slack);
+      if (mood === 'watch' || (mood === 'tell' && !port(z))) face = port(z) ? face : -1; // the art faces left: the reels
+      else if (Math.abs(vx) > 25) face = vx > 0 ? 1 : -1;
     }
     // two bob rhythms out of step with the wing flap, so the body never moves like a metronome
     bob = still ? 0 : Math.sin(t * 5.2) * size * 0.07 + Math.sin(t * 8.9 + 1.3) * size * 0.025;
@@ -221,7 +288,7 @@ export function roamingBee(parent, zone) {
     requestAnimationFrame(step);
   };
   // green ooze falling from the bee: placed in the stage, at a point on the bee as it is drawn right now (default: the jaw)
-  const drip = (fx = 0.27, fy = 0.56, big = false) => {
+  const drip = (fx = ZB_DROOL[0], fy = ZB_DROOL[1], big = false) => {
     if (!b.offsetParent && b.isConnected && getComputedStyle(b).display === 'none') return;
     // fx, fy: where on the frame (share of width and height; the art faces left). Small specks by default.
     let dx = (fx - 0.5) * size, dy = (fy - 0.5) * size * 0.957;

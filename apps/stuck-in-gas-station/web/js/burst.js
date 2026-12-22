@@ -1,6 +1,6 @@
 // Coin, honey and ooze bursts for the big win screens, drawn on one canvas so hundreds of pieces stay smooth.
 // burst.start(host, level) begins a fountain; burst.boost(level) makes it heavier; burst.stop() lets it fall out.
-import { state, IMG } from './util.js';
+import { state, IMG, tsp } from './util.js';
 
 // Jessica's 6-frame coin (skull face, edge, honeycomb back); drawn coins stand in until it loads.
 const coinImg = typeof Image !== 'undefined' ? new Image() : null;
@@ -79,7 +79,7 @@ export const burst = {
     cv.width = W; cv.height = H;
     if (cv.parentNode !== host) host.insertBefore(cv, host.firstChild.nextSibling);
     cv.style.display = 'block';
-    rate = (RATE[level] || 45) * (state.turbo ? 0.6 : 1);
+    rate = (RATE[level] || 45) * tsp(1, 0.6, 0.35);
     running = true;
     // an opening pop
     for (let i = 0; i < rate / 2; i++) spawn(Math.random() < 0.3 ? 'ooze' : 'coin', W / 2, H * 0.55, (Math.random() - 0.5) * 1800, -(400 + Math.random() * 1400));
@@ -87,7 +87,7 @@ export const burst = {
   },
   boost(level) {
     if (!cx || !running) return;
-    rate = (RATE[level] || rate) * (state.turbo ? 0.6 : 1);
+    rate = (RATE[level] || rate) * tsp(1, 0.6, 0.35);
     for (let i = 0; i < rate / 2; i++) spawn(Math.random() < 0.4 ? 'ooze' : 'coin', W / 2, H * 0.5, (Math.random() - 0.5) * 2000, -(500 + Math.random() * 1500));
   },
   stop() { running = false; },
