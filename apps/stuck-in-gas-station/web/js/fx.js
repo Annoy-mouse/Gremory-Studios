@@ -238,6 +238,25 @@ export function flash(color = '#fff', ms = 250) {
   anim(e, [{ opacity: 0.85 }, { opacity: 0 }], { duration: ms }).then(() => e.remove());
 }
 
+// Steel shutters: two hazard-striped doors slam shut over the whole stage (resolves once closed, so the caller can
+// swap the scene behind them), then open() tears them apart. Reduced motion: a short fade instead.
+export function shutters() {
+  const e = h('div', 'shutters');
+  e.innerHTML = '<div class="sh top"><i></i></div><div class="sh bot"><i></i></div>';
+  layer.appendChild(e);
+  const red = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const [t, b] = e.children;
+  const close = red ? anim(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 200 })
+    : Promise.all([anim(t, [{ transform: 'translateY(-102%)' }, { transform: 'translateY(0)' }], { duration: sp(260), easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' }),
+      anim(b, [{ transform: 'translateY(102%)' }, { transform: 'translateY(0)' }], { duration: sp(260), easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' })]);
+  return close.then(() => ({
+    open: () => (red ? anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 250 })
+      : Promise.all([anim(t, [{ transform: 'translateY(0)' }, { transform: 'translateY(4%)', offset: .25 }, { transform: 'translateY(-104%)' }], { duration: sp(560), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }),
+        anim(b, [{ transform: 'translateY(0)' }, { transform: 'translateY(-4%)', offset: .25 }, { transform: 'translateY(104%)' }], { duration: sp(560), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' })])
+    ).then(() => e.remove()),
+  }));
+}
+
 export function clearFx() { if (layer) layer.innerHTML = ''; }
 export { sp };
 

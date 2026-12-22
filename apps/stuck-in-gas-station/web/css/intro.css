@@ -2,8 +2,15 @@
 .gintro { position: fixed; inset: 0; z-index: 999; overflow: hidden; background: #060405; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: opacity var(--out) ease; }
 .gintro.leaving { opacity: 0; }
 .gintro:not(.running) *:not(.tap) { animation-play-state: paused !important; }
-.gintro .tap { position: absolute; left: 50%; bottom: 12%; z-index: 3; transform: translateX(-50%); padding: 10px 24px; border: 1px solid rgba(255,255,255,.35); color: rgba(255,255,255,.85); font-family: 'Segoe UI', system-ui, sans-serif; font-size: clamp(11px, 1.8vmin, 14px); letter-spacing: .35em; animation: gi-tap 2s ease-in-out infinite !important; animation-play-state: running !important; }
-@keyframes gi-tap { 0%, 100% { opacity: .9; } 50% { opacity: .4; } }
+.gintro .tap { position: absolute; left: 50%; bottom: 14%; z-index: 3; transform: translateX(-50%); cursor: pointer; padding: 14px 40px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.55); background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.02)); box-shadow: 0 0 0 4px rgba(255,255,255,.05), 0 0 40px rgba(140,20,40,.45);
+  color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; font-weight: 600; font-size: clamp(12px, 2vmin, 16px); letter-spacing: .38em; text-indent: .38em; white-space: nowrap;
+  animation: gi-tap 2.2s ease-in-out infinite !important; animation-play-state: running !important; }
+.gintro .tap:hover, .gintro .tap:focus-visible { background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.06)); outline: none; }
+/* while the tap waits, the studio mark stands in for the logo build, which starts on the tap */
+.gintro .tap::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + min(10vh, 90px)); transform: translateX(-50%); width: min(30vmin, 210px); aspect-ratio: 1;
+  background: url(../assets/img/gremory_mark.png) center / contain no-repeat; filter: drop-shadow(0 0 30px rgba(140,20,40,.5)); pointer-events: none; }
+@keyframes gi-tap { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,255,255,.05), 0 0 40px rgba(140,20,40,.45); } 50% { box-shadow: 0 0 0 8px rgba(255,255,255,.08), 0 0 60px rgba(160,30,50,.7); } }
 .gintro .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.025) 0%, transparent 45%, rgba(0,0,0,.6) 100%); pointer-events: none; }
 .gintro .stage { position: relative; width: min(62vmin, 520px); aspect-ratio: 900 / 871; animation: gi-push 5.6s cubic-bezier(.2,.6,.2,1) both, gi-thud .32s ease-out 3.4s both; }
 .gintro .underglow { position: absolute; inset: -30%; background: radial-gradient(circle at 50% 48%, rgba(142,26,32,.5) 0%, rgba(142,26,32,.14) 30%, transparent 58%); opacity: 0; animation: gi-underglow 1.8s ease-out 3.35s forwards; }

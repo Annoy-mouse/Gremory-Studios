@@ -480,6 +480,17 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .bannertext small { display: block; font-size: 60px; color: var(--paper); }
 :is(#app, #loader) .banner.red .bannertext { color: var(--blood); } :is(#app, #loader) .banner.green .bannertext { color: var(--toxic); }
 :is(#app, #loader) .flash { position: absolute; inset: 0; }
+/* bonus shutters (fx.js shutters): two riveted steel doors with a hazard-striped edge that meet in the middle */
+:is(#app, #loader) .shutters { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+:is(#app, #loader) .shutters .sh { position: absolute; left: -2%; right: -2%; height: 51%;
+  background: radial-gradient(circle at 26px 26px, #8d8170 0 7px, #3b332c 8px 9px, transparent 10px) 0 0 / 180px 120px,
+    repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, #4b4640, #2b2723 60%, #1c1916);
+  box-shadow: inset 0 0 120px rgba(0,0,0,.65); }
+:is(#app, #loader) .shutters .top { top: 0; } :is(#app, #loader) .shutters .bot { bottom: 0; }
+:is(#app, #loader) .shutters .sh i { position: absolute; left: 0; right: 0; height: 64px; border: solid #0d0913; border-width: 8px 0;
+  background: repeating-linear-gradient(-45deg, #ffb627 0 46px, #120c16 46px 92px); box-shadow: 0 0 40px rgba(166,255,58,.35); }
+:is(#app, #loader) .shutters .top i { bottom: 0; } :is(#app, #loader) .shutters .bot i { top: 0; }
 :is(#app, #loader) .bee { position: absolute; pointer-events: none; }
 :is(#app, #loader) .bee img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 /* Mascot bee: dark outline plus a faint toxic glow so it reads against the dusk sky */

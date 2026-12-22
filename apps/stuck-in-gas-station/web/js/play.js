@@ -1,7 +1,7 @@
 // Plays one round's book events in order: one handler per event type, each awaiting its animation.
 import { state, wait, waitRaw, h, IMG, anim, countUp, $, tsp } from './util.js';
 import { sfx, ambience, heartbeat } from './audio.js';
-import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, bee, sprite, clearFx } from './fx.js';
+import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, bee, sprite, clearFx, shutters } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
 import { oneShot } from './winfx.js';
@@ -321,14 +321,18 @@ export class Round {
     // with her trigger sound, hold for its rise so the bonus screen flashes on the slam (about 2 s in)
     const hers = sfx.bonusTrigger();
     await wait(hers && !state.turbo ? 2000 : tsp(900, 900, 450));
-    flash('#fff', 400);
+    // the steel shutters slam over the station, the scene switches to the bonus behind them, and they tear open
+    const sh = await shutters();
+    sfx.slam(); shake(undefined, 12, 260);
     this.inBonus = true;
     this.bonusStart = this.total;
     this.ui.enterBonus(e.totalFs, this.mode, this.bonusKind);
     b.setBonus(true);
     b.clearWins();
     ambience('bonus');
+    await wait(tsp(380, 220, 120));
     sfx.bonusIntro();
+    sh.open();
     const bb = BONUS_BANNER[this.bonusKind] || { title: 'SURVIVE THE WEEK', img: CARD[this.mode] || 'card_bonus', sub: 'up to 7 Days' };
     await banner(`${bmHTML(bb.title, 'detailed')}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { img: bb.img, cls: bb.cls || '', hold: 1500 });
   }
