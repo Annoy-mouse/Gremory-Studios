@@ -440,7 +440,9 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .msgbox { width: 900px; text-align: center; } :is(#app, #loader) .msgbox p { font-size: 44px; }
 
 /* ---- big win ---- */
-#bigwin { background: radial-gradient(circle, rgba(60, 20, 0, .55), rgba(5, 0, 10, .9)); flex-direction: column; }
+/* no backdrop: it only covered the 16:9 stage, so on wider screens it read as a dark box; the plaque carries itself */
+#bigwin { flex-direction: column; }
+:is(#app, #loader) #bigwin.overlay { background: none; backdrop-filter: none; }
 #bigwin .bwtitle { font-size: var(--fit, 18cqw); color: var(--gold); line-height: 1; transform: rotate(-4deg); text-align: center; }
 #bigwin .bwamount { font-size: var(--fit, 15cqw); color: var(--toxic); margin-top: 3cqh; white-space: nowrap; }
 /* plaques: the panel box is where each painted plaque is blank (percent of the plaque image) */
@@ -814,7 +816,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 @keyframes qbreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035) translateY(-6px); } }
 @keyframes qglow { 0% { filter: drop-shadow(0 0 18px rgba(166, 255, 58, .55)) drop-shadow(0 0 50px rgba(166, 255, 58, .25)); }
   100% { filter: drop-shadow(0 0 30px rgba(166, 255, 58, .9)) drop-shadow(0 0 80px rgba(166, 255, 58, .45)); } }
-#stage.maxq #bigwin { background: radial-gradient(circle, rgba(5, 0, 10, 0) 25%, rgba(5, 0, 10, .55) 85%); }
+#stage.maxq #bigwin { background: none; }
 @media (prefers-reduced-motion: reduce) { :is(#app, #loader) .maxqueen.alive .mqimg { animation: none; } }
 
 /* the Gremory HUD (js/hud.js) replaces the game's own bar, top buttons and replay bar */
@@ -910,3 +912,5 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 @keyframes idleBuzz { 0%, 100% { transform: translate(0, 0); } 10%, 50%, 90% { transform: translate(-2px, 1px) rotate(-1deg); } 30%, 70% { transform: translate(2px, -1px) rotate(1deg); } }
 @keyframes idleBreathe { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.06, 1.04); } 70% { transform: scale(.98, 1.01); } }
 @keyframes idleFlicker { 0%, 100% { filter: none; } 15% { filter: brightness(1.5) drop-shadow(0 0 10px #fff3b0); } 25% { filter: none; } 40% { filter: brightness(1.35) drop-shadow(0 0 8px #fff3b0); } 55% { filter: none; } }
+/* dialogs keep their dim, spread past the 16:9 stage to the screen edges (no hard edge on wide or tall screens) */
+:is(#app, #loader) #modal.overlay { box-shadow: 0 0 0 100vmax rgba(5, 0, 10, .72); }
