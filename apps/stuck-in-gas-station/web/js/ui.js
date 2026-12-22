@@ -55,8 +55,8 @@ export class UI {
     // Mascot bee: wanders beside the reels (right of the board in landscape; in portrait the open ground under the
     // board, clear of the logo and above the HUD).
     this.roamBee = roamingBee($('.world'), () => this.stage.classList.contains('port')
-      ? { x0: 150, x1: 930, y0: 1445, y1: 1560, size: 190 }
-      : { x0: 1665, x1: 1790, y0: 260, y1: 700, size: 250 });
+      ? { x0: 200, x1: 880, y0: 1460, y1: 1525, size: 310 }
+      : { x0: 1625, x1: 1735, y0: 300, y1: 640, size: 330 });
     // poke him: he roars, snaps and claws at you, and loops round; a hover gets a snarl
     const rb = this.roamBee;
     rb.addEventListener('pointerdown', e => { e.stopPropagation(); rb.mood?.('excited', 1.3); rb.roar?.(950); sfx.swarmLand(); });

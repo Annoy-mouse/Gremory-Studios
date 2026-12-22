@@ -109,11 +109,16 @@ function zbRig(wrap, host) {
   wrap.play = clip => { shot = clip; shotF = 0; };
   wrap.roar = () => wrap.play('roar');
   zbLoad().then(() => {
-    const d = ZBF.data, [W, H] = d.size, k = 1 / d.scale, [bx0, by0, bx1, by1] = ZB_BOX;
+    const d = ZBF.data, [W, H] = d.size, k = 1 / (d.scale || 1), [bx0, by0, bx1, by1] = ZB_BOX;
     cv.width = W; cv.height = H;
     // the canvas's doc rect, then mirrored into the box (fractions of the box's width / height)
-    const dx0 = ZB_ORIGIN[0] - d.anchor[0] * k, dy0 = ZB_ORIGIN[1] - d.anchor[1] * k, bw = bx1 - bx0, bh = by1 - by0;
-    Object.assign(cv.style, { left: `${((bx1 - (dx0 + W * k)) / bw) * 100}%`, top: `${((dy0 - by0) / bh) * 100}%`, width: `${(W * k / bw) * 100}%`, height: `${(H * k / bh) * 100}%` });
+    if (d.place) { // Dec 22 painted frames (art/tools/key_mascot.py): the canvas's place in the box, in %
+      const [l, t, w, hh] = d.place;
+      Object.assign(cv.style, { left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${hh}%` });
+    } else {
+      const dx0 = ZB_ORIGIN[0] - d.anchor[0] * k, dy0 = ZB_ORIGIN[1] - d.anchor[1] * k, bw = bx1 - bx0, bh = by1 - by0;
+      Object.assign(cv.style, { left: `${((bx1 - (dx0 + W * k)) / bw) * 100}%`, top: `${((dy0 - by0) / bh) * 100}%`, width: `${(W * k / bw) * 100}%`, height: `${(H * k / bh) * 100}%` });
+    }
     const draw = fr => {
       ctx.clearRect(0, 0, W, H);
       if (!fr) return;
