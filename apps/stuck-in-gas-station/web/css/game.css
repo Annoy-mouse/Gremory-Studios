@@ -889,14 +889,21 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .bee.zbee .rig, :is(#app, #loader) .bee.zbee.tell .tw { animation: none; }
 :is(#app, #loader) .bee.zbee.roam { pointer-events: auto; cursor: pointer; }
 
-/* Idle life (board.js startIdle): one resting symbol at a time gives a small move of its own. On the symbol's box,
-   so it never fights the landing bounce on the image; off during wins (.dim). */
-:is(#app, #loader) .reelwin:not(.dim) .sym.idle { animation: idleTilt 1s ease-in-out; transform-origin: 50% 85%; }
-:is(#app, #loader) .reelwin:not(.dim) .sym.idle:is(.s-H2, .s-L4) { animation-name: idleSwing; transform-origin: 35% 18%; }
-:is(#app, #loader) .reelwin:not(.dim) .sym.idle:is(.s-L1, .s-L2) { animation-name: idleHop; transform-origin: 50% 100%; }
-:is(#app, #loader) .reelwin:not(.dim) .sym.idle:is(.s-L3, .s-S, .s-Z) { animation: idleBuzz .7s linear; }
-:is(#app, #loader) .reelwin:not(.dim) .sym.idle:is(.s-W, .s-F) { animation-name: idleBreathe; transform-origin: 50% 90%; }
-:is(#app, #loader) .reelwin:not(.dim) .sym.idle.s-H3 { animation: idleFlicker .9s steps(1, end); }
+/* Idle life. Every resting symbol sways slowly (amb: the translate/rotate properties, so it stacks with the
+   wiggles' transform), each at its own speed and phase (--ad, --dl from board.js symEl). About once a second one
+   symbol also gives a bigger move of its own (.idle, board.js startIdle). Off while its reel spins, during wins
+   (.dim), while the scatter teases, and with reduced motion. */
+:is(#app, #loader) .reelwin:not(.dim) .reel:not(.spinning) .sym:not(.tease) { animation: amb var(--ad, 3s) ease-in-out var(--dl, 0s) infinite alternate; transform-origin: 50% 85%; }
+:is(#app, #loader) .reelwin:not(.dim) .reel:not(.spinning) .sym.idle:not(.tease) { animation: amb var(--ad, 3s) ease-in-out var(--dl, 0s) infinite alternate, var(--idle, idleTilt) var(--idur, 1s) var(--iease, ease-in-out); }
+:is(#app, #loader) .sym:is(.s-H2, .s-L4) { --idle: idleSwing; }
+:is(#app, #loader) .sym:is(.s-L1, .s-L2) { --idle: idleHop; }
+:is(#app, #loader) .sym:is(.s-L3, .s-S, .s-Z) { --idle: idleBuzz; --idur: .7s; --iease: linear; }
+:is(#app, #loader) .sym:is(.s-W, .s-F) { --idle: idleBreathe; }
+:is(#app, #loader) .sym.s-H3 { --idle: idleFlicker; --idur: .9s; --iease: steps(1, end); }
+:is(#app, #loader) .reelwin:not(.dim) .reel:not(.spinning) .sym.idle:is(.s-H2, .s-L4) { transform-origin: 35% 18%; }
+:is(#app, #loader) .reelwin:not(.dim) .reel:not(.spinning) .sym.idle:is(.s-L1, .s-L2) { transform-origin: 50% 100%; }
+@keyframes amb { from { translate: 0 1px; rotate: -1.4deg; } to { translate: 0 -3px; rotate: 1.4deg; } }
+@media (prefers-reduced-motion: reduce) { :is(#app, #loader) .reelwin .sym { animation: none !important; } }
 @keyframes idleTilt { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 55% { transform: rotate(4deg); } 80% { transform: rotate(-1.5deg); } }
 @keyframes idleSwing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(7deg); } 50% { transform: rotate(-5deg); } 78% { transform: rotate(2deg); } }
 @keyframes idleHop { 0%, 100% { transform: translateY(0) scale(1); } 20% { transform: translateY(0) scale(1.05, .95); } 45% { transform: translateY(-7%) scale(.97, 1.04); } 70% { transform: translateY(0) scale(1.03, .97); } }

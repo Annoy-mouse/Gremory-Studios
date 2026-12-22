@@ -37,6 +37,10 @@ export function symEl(cell) {
   const name = typeof cell === 'string' ? cell : cell.name;
   const e = h('div', `sym s-${name}`);
   e.dataset.s = name;
+  // ambient sway (css .sym amb): each symbol gets its own speed and starting point so none move in step
+  const fast = name === 'Z' || name === 'S';
+  e.style.setProperty('--ad', `${(fast ? 1.1 + Math.random() * 0.6 : 2.4 + Math.random() * 1.8).toFixed(2)}s`);
+  e.style.setProperty('--dl', `${(-Math.random() * 4).toFixed(2)}s`);
   const img = h('img');
   img.src = IMG(`sym_${name}`); img.alt = ''; img.draggable = false;
   e.appendChild(img);
@@ -109,12 +113,12 @@ export class Board {
     this.startIdle();
   }
 
-  // Idle life: every second or two one resting symbol gives a small wiggle of its own (css .sym.idle), never
+  // Idle life: besides the slow sway every symbol has (css amb), about once a second one resting symbol gives a small wiggle of its own (css .sym.idle), never
   // during a spin or a win, never under a wax lock, and not at all with reduced motion.
   startIdle() {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const tick = () => {
-      this.idleT = setTimeout(tick, 650 + Math.random() * 1300);
+      this.idleT = setTimeout(tick, 450 + Math.random() * 750);
       if (document.hidden || this.win.classList.contains('dim')) return;
       if (this.reels.some(R => R.el.classList.contains('spinning'))) return;
       const r = Math.floor(Math.random() * REELS);
