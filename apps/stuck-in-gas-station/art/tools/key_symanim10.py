@@ -18,11 +18,21 @@ FADE = {'H3': 70, 'H4': 70, 'L2': 50, 'L3': 50, 'F': 50, 'S': 50, 'W': 40}
 
 # symbols whose sheet is a new drawing: the loop starts at this frame and that frame becomes the reel still
 # (sym_<SYM>.webp, used by the reels, paytable and Game Info). Sized to the old still; the old one is kept
-# in art/png/polish/retired/. Bloom: frame 4, mouth open, so the reel symbol always shows the teeth. Radio: frame 1.
+# in art/png/polish/retired/. Bloom: frame 3, the closed bud, which snaps open on a win. Radio: frame 1.
 # honey-coloured art where the magenta reflected into a drip: recolour pink-tinged pixels to honey
 PINK = {'W'}
 
-STILL = {'F': 3, 'S': 0}
+STILL = {'F': 2, 'S': 0,
+         # Dec 22: every still is the calm 'before' state so a win visibly bursts into action
+         'H1': 9,    # fuel can, no splash
+         'H3': 1,    # flashlight off
+         'H4': 0,    # spray not pressed
+         'L1': 9,    # sealed can (pops open on a win)
+         'L2': 3,    # calmest bag (the sheet has no unopened one)
+         'L3': 0,    # batteries; their sparks are cleaned off the still (CALM)
+         'L4': 9}    # calmest grin (the sheet has no closed mouth)
+# stills drawn with a little of the effect already on: keep only the object itself
+CALM = {'L3'}
 
 SRC = os.path.join(APP, 'art', 'source', 'symanim10')
 OUT = os.path.join(APP, 'web', 'assets', 'img', 'fx')
@@ -71,6 +81,39 @@ def cut(sym):
         out.append(g)
     return out
 
+def place10(frames, ref_path, sym, order):
+    """key_symanim.place, but against a given reference image (the original reel art)."""
+    if not ref_path: return place(frames, sym, order)
+    ref = Image.open(ref_path).convert('RGBA')
+    rb = ref.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    fb = frames[0].getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()
+    sc = min((rb[2] - rb[0]) / (fb[2] - fb[0]), (rb[3] - rb[1]) / (fb[3] - fb[1]))
+    rcx, rcy = (rb[0] + rb[2]) / 2, (rb[1] + rb[3]) / 2
+    fcx, fcy = (fb[0] + fb[2]) / 2, (fb[1] + fb[3]) / 2
+    cells = []
+    for f in frames:
+        g = f.resize((round(f.width * sc), round(f.height * sc)), Image.LANCZOS)
+        c = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
+        x, y = round(rcx - fcx * sc), round(rcy - fcy * sc)
+        c.alpha_composite(g, dest=(max(0, x), max(0, y)), source=(max(0, -x), max(0, -y)))
+        cells.append(c)
+    strip = Image.new('RGBA', (CELL * len(order), CELL), (0, 0, 0, 0))
+    for i, k in enumerate(order): strip.paste(cells[k], (i * CELL, 0))
+    return strip, cells
+
+def calm(img):
+    """Drop sparks: bright green-white pixels and every loose piece apart from the object itself."""
+    from scipy import ndimage
+    a = np.asarray(img).astype(np.int32).copy()
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    a[..., 3][(g > 170) & (g > r + 25)] = 0
+    lab, n = ndimage.label(a[..., 3] > 40)
+    if n > 1:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = 1 + int(np.argmax(sizes))
+        a[..., 3][(lab != keep) & (lab > 0)] = 0
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
 def main(only=None):
     os.makedirs(MASTER, exist_ok=True)
     syms = only or sorted(os.path.splitext(n)[0] for n in os.listdir(SRC) if n.endswith('.jpg'))
@@ -79,11 +122,15 @@ def main(only=None):
         if sym in PINK: frames = [kill_pink(f)[0] for f in frames]
         if sym in FADE: frames = [fade_edges(f, FADE[sym]) for f in frames]
         for i, f in enumerate(frames): f.save(os.path.join(MASTER, f'{sym}_{i + 1}.png'))
+        # Size and place every frame from frame 1 against the original reel art (kept in art/png/polish/retired/
+        # once a still is replaced), so the strip keeps the size it had before; the loop then starts at the
+        # still's frame and that cell becomes the new reel still.
         k = STILL.get(sym, 0)
-        frames = frames[k:] + frames[:k]
-        strip, cells = place(frames, sym, list(range(10)))
+        retired = os.path.join(APP, 'art', 'png', 'polish', 'retired', f'sym_{sym}_before_dec22.webp')
+        strip, cells = place10(frames, retired if os.path.exists(retired) else None, sym, list(range(k, 10)) + list(range(k)))
         if sym in STILL:
-            cells[0].save(os.path.join(APP, 'web', 'assets', 'img', f'sym_{sym}.webp'), quality=90, method=6)
+            still = calm(cells[k]) if sym in CALM else cells[k]
+            still.save(os.path.join(APP, 'web', 'assets', 'img', f'sym_{sym}.webp'), quality=90, method=6)
         strip.save(os.path.join(OUT, f'sa_{sym}.webp'), quality=86, method=6)
         print(sym, strip.size, os.path.getsize(os.path.join(OUT, f'sa_{sym}.webp')) // 1024, 'KB')
 
