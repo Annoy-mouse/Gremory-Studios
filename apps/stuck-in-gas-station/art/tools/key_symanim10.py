@@ -22,7 +22,7 @@ FADE = {'H3': 70, 'H4': 70, 'L2': 50, 'L3': 50, 'F': 50, 'S': 50, 'W': 40}
 # honey-coloured art where the magenta reflected into a drip: recolour pink-tinged pixels to honey
 PINK = {'W'}
 
-STILL = {'F': 2, 'S': 0,
+STILL = {'F': 2, 'S': 0, 'Z': 4,   # Z: the tight trio that matches the old reel symbol
          # Dec 22: every still is the calm 'before' state so a win visibly bursts into action
          'H1': 9,    # fuel can, no splash
          'H3': 1,    # flashlight off

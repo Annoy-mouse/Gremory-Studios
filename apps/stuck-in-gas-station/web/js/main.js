@@ -190,6 +190,11 @@ function fit() {
   // there are no empty bands on screens that are not exactly 16:9 (or 9:16)
   stage.style.setProperty('--bgk', String(Math.max(W / sw, H / sh) / k + 0.002));
   stage.style.transformOrigin = 'center center';
+  // sky above the stage (stage px): with room for a real logo it moves there, top-centre over the reels
+  const sky = (H / k - sh) / 2, logoH = Math.min(210, sky + 30);
+  stage.classList.toggle('sky', !port && logoH >= 120);
+  stage.style.setProperty('--sky', `${Math.max(0, sky).toFixed(1)}px`);
+  stage.style.setProperty('--logoh', `${logoH.toFixed(1)}px`);
   hudZoom(W, H, port);
 }
 
