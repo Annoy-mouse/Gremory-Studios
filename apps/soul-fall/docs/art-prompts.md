@@ -1,19 +1,27 @@
 # Soul Fall: art still needed, with prompts
 
+**Received Dec 22 2026** (sources in `art/fx/source/`, keyed by `art/fx/build_moment_fx.py`):
+The Descent's title, its four gates, the floor breaking and its falling pieces (1, 2, 3), a glowing
+cell frame (7), an Earth strip (5) and a cascade plaque (6). The plaque and the Earth strip need a
+second go: see their sections.
+
+**Still to paint:** 4 (Black Soul), 5 and 6 (again), 8 (win backdrops).
+
 Checked on 2026-12-22 against `src/assets/` and the pieces the game still draws in code. Each prompt is
 written to match the art already in the game: the gold carved lettering and cracked lava stone of the
 moment titles (`src/assets/momentfx/title_*.webp`) and the painterly look of the bonus cards.
 
 Sizes come from `READMEART.md` (about 256 px per board cell). "Transparent" means a PNG with no
-background. Most image tools can't paint true transparency: ask for a plain black background instead
-(the prompts say so where it matters), and Claude can cut it out.
+background. Most image tools can't paint true transparency: a **plain flat green background** works
+best (the Dec 22 pieces came on green and cut out cleanly with `art/fx/build_moment_fx.py`). Where a
+prompt below says black, ask for green instead.
 
 If your tool takes a negative prompt, use this one for every piece unless the piece says otherwise:
 `text, letters, numbers, words, watermark, signature, logo, frame, border, photo, 3d render, blurry, people, faces`.
 
 ## The Descent (needed before the mode ships)
 
-### 1. "THE DESCENT" title banner
+### 1. "THE DESCENT" title banner (received)
 
 Replaces `title_max_or_nothing` (shown when the mode starts). 1536 × 576, transparent.
 Save as `src/assets/momentfx/title_the_descent.png` (or `.webp`).
@@ -33,7 +41,7 @@ Negative prompt for this one: `extra letters, misspelling, frame, border, backgr
 
 Image tools often misspell lettering: check it reads THE DESCENT before sending it.
 
-### 2. The four gate markers
+### 2. The four gate markers (received)
 
 One marker on each prize row the soul falls past (1,000x, 5,000x, 25,000x, 100,000x). The prize
 number is written over it by the game, so the picture has no numbers. 512 × 512 each, transparent,
@@ -54,7 +62,7 @@ fantasy style matching gold carved lettering, soft glow, crisp edges, no text, n
 Paint them one at a time with the same prompt and only the "Gate N" line, if the tool won't make four
 separate images. Save as `art/fx/source/descent_gate_1.png` … `descent_gate_4.png`.
 
-### 3. The floor breaking (Hell)
+### 3. The floor breaking (Hell) (received)
 
 Plays where the soul drops into Hell: the cloud floor under it cracks and falls away. 1024 × 1024,
 transparent. Two pieces from one prompt run twice:
@@ -87,35 +95,59 @@ crimson lightning veins, a faint cold purple rim light, small wisps curling off 
 and lighting as a set of jewel-like glowing soul orbs, painterly, crisp edge, no text.
 ```
 
-### 5. Earth portal (`earth_portal.png`)
+### 5. Earth portal (`earth_portal.png`): second go
 
 256 × 1792, transparent, one long strip: the Earth row between Heaven and Hell. The game turns it on
-the upright board, so it must look right either way round (no up or down in it).
+the upright board, so it must look right either way round.
+
+The Dec 22 strip (`art/fx/source/earth_strip.jpg`) runs from Heaven at one end to Hell at the other.
+In the game the Earth row's length runs *between* Heaven and Hell, not towards them: Heaven is along
+one long side and Hell along the other. It is also about 1 : 3.6, and the row needs 1 : 7. It is kept:
+it would suit The Descent (a soul falling from Heaven through Earth into Hell).
 
 ```
-A long thin vertical strip, 1 to 7 ratio, for a fantasy slot game, on a plain black background: a
-glowing rift between two worlds, a seam of soft green and earthy gold light with drifting dust,
-roots and small stones along both edges, gold light bleeding in from one side and red ember light
-from the other, symmetrical along its length so it can be turned around. Calm in the middle so game
-pieces can sit on it. Painterly, no text, no hard edges at the ends.
+A long thin horizontal band, exactly 7 times as wide as it is tall, for a fantasy slot game, on a
+plain black background, seen from above like a path: a strip of earth with soil, moss, small stones
+and tangled roots running along its whole length, the same all the way along (no start and no end).
+Along the TOP long edge, soft golden Heaven light and wisps of cream cloud. Along the BOTTOM long
+edge, dark cracked stone with thin glowing lava lines. Calm in the middle so game pieces can sit on
+it. Painterly, soft ends, no text.
 ```
 
-### 6. Cascade multiplier plaque
+The game turns this band upright on the sideways board.
 
-The plate on the top bar showing x1 to x6 (the game writes the number). About 2.2 : 1. Paint
-1024 × 464, transparent. Two images: the plain plate and its flaming x6 version.
+### 6. Cascade multiplier plaque: second go
+
+**The math's ladder is ×1, ×2, ×3, ×5, ×8**, not x1 to x6 (`CASCADE_MULTS` in `math/soul/run.py`;
+the rules text says the same). The Dec 22 strip and flaming plaque were painted x1 to x6, from an old
+note in the game's code. The style is right: only the numbers change. Those two are not in the repo.
+
+The game doesn't show this plaque yet (it was never placed on the screen); Claude places it once the
+art is in. Two images:
 
 ```
-A small ornate nameplate for a fantasy slot game, on a plain black background, front view: a dark
-obsidian plate with a carved gold trim, small gold wings at each end, an empty dark centre for a
-number. Wide shape, about twice as wide as tall, centred with margin around it. Painterly, crisp,
-no text, no numbers.
+A long ornate gold and dark bronze plaque for a fantasy slot game, on a plain flat green background,
+front view: five arched slots in a row separated by small gold columns, each slot holding one carved
+gold number, left to right exactly: "x1", "x2", "x3", "x5", "x8". The last slot slightly more ornate,
+with a small blue gem above it. Scroll ends at both sides. Wide, about 4 times as wide as tall.
+Painterly, crisp, no other text.
 ```
 
-For the x6 version, add: `the plate is wreathed in rising red and orange flames, the gold trim glowing
-white hot`. These need a small code change to use (not a drop-in slot yet); send them to Claude.
+```
+A single ornate plaque for a fantasy slot game, on a plain flat green background: a dark cracked
+stone plate with a carved gold frame, gold wings and a blue gem at the top, the carved gold number
+"x8" in the middle, the whole plaque wreathed in rising orange and red flames with glowing lava
+cracks. Centred with margin. Painterly, crisp, no other text.
+```
 
-### 7. Showpiece spotlight (heartbeat cell)
+Check the numbers read x1 x2 x3 x5 x8 and x8 before sending.
+
+### 7. Showpiece spotlight (heartbeat cell): received, placement to decide
+
+A glowing gold cell frame came in on Dec 22 (`src/assets/momentfx/spotlight_frame.webp`). The
+spotlight had its gold rings taken off on Dec 10 2026, so it isn't placed yet: it could go on the
+spotlit cell, or mark the cell a soul lands on.
+
 
 The board goes dark except one cell, which beats like a heart before a late Scatter lands.
 512 × 512, transparent. The burst that follows already has art (`showpiece_burst.png`).

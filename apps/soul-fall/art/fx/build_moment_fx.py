@@ -38,10 +38,25 @@ OUT = {
     "title_hell": ((1536, 576), "title"),
     # the background's weather events (BackgroundDrift.svelte)
     "sunbeam": ((384, 1536), "fx"),
+    # Dec 22 2026, trimmed to the piece. Math rev 8's The Descent (not shown until its client lands):
+    # title, the four gates, the floor breaking into Hell and its falling pieces
+    "title_the_descent": ((1536, 576), "title"),
+    "descent_gate_1": ((640, 640), "trim"),
+    "descent_gate_2": ((640, 640), "trim"),
+    "descent_gate_3": ((640, 640), "trim"),
+    "descent_gate_4": ((640, 640), "trim"),
+    "descent_floor_break": ((1024, 512), "trim"),
+    "descent_floor_debris": ((768, 960), "trim"),
+    # the glowing cell frame: no place in the game yet (the spotlight lost its rings on Dec 10)
+    "spotlight_frame": ((512, 512), "trim"),
 }
 
 
 FIERY = {"ring_hell", "title_burning", "rift", "title_claim", "title_hell"}
+
+# flames painted half see-through over the green come out olive: those pixels are solved again as
+# orange (green at most 0.6 x red) over the key, which gives them back their colour and their fade
+FLAMES: set = set()  # e.g. a flaming plaque
 
 
 def key_colour(a):
@@ -52,17 +67,27 @@ def key_colour(a):
     return np.median(np.concatenate([p.reshape(-1, 3) for p in patches]), axis=0)
 
 
-def unmix(img, fiery=False):
-    a = np.asarray(img.convert("RGB")).astype(np.float32)
-    g = key_colour(a)
-    excess = a[..., 1] - np.maximum(a[..., 0], a[..., 2])        # how green each pixel is
-    key_excess = g[1] - max(g[0], g[2])
+def solve(a, g, k=1.0):
+    """Alpha and colour, taking the art's green to be at most k x its red or blue."""
+    excess = a[..., 1] - k * np.maximum(a[..., 0], a[..., 2])    # how green each pixel is
+    key_excess = g[1] - k * max(g[0], g[2])
     alpha = np.clip(1.0 - excess / key_excess, 0.0, 1.0)
     alpha[alpha < 0.05] = 0.0                                     # JPEG noise in the green
     alpha[alpha > 0.97] = 1.0
     safe = np.maximum(alpha, 1e-3)[..., None]
     rgb = (a - (1.0 - alpha)[..., None] * g) / safe               # the art's own colour
-    rgb = np.clip(rgb, 0, 255)
+    return alpha, np.clip(rgb, 0, 255)
+
+
+def unmix(img, fiery=False, flames=False):
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
+    g = key_colour(a)
+    alpha, rgb = solve(a, g)
+    if flames:
+        olive = (rgb[..., 1] > 0.9 * np.maximum(rgb[..., 0], rgb[..., 2])) & (alpha > 0)
+        alpha2, rgb2 = solve(a, g, 0.6)
+        alpha = np.where(olive, alpha2, alpha)
+        rgb = np.where(olive[..., None], rgb2, rgb)
     # no green in the art: pull any green left in an edge back to its other channels
     rgb[..., 1] = np.minimum(rgb[..., 1], np.maximum(rgb[..., 0], rgb[..., 2]) + 12)
     # in the soft edges (glows, mist) the colour estimate leans green: keep it warm or neutral there
@@ -91,13 +116,13 @@ def main():
     for name, (size, where) in OUT.items():
         if only and name not in only:
             continue
-        im = unmix(Image.open(os.path.join(SRC, name + ".jpg")), fiery=name in FIERY)
+        im = unmix(Image.open(os.path.join(SRC, name + ".jpg")), fiery=name in FIERY, flames=name in FLAMES)
         if where == "card":                                       # trim to the card itself
             im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 128 else 0).getbbox())
             path = os.path.join(APP, "src", "assets", "buycards", name[len("card_"):] + ".webp")
             fit(im, size).save(path, quality=90, alpha_quality=100, method=6)
         else:
-            if where == "title":                                  # trim to the lettering and its glow
+            if where in ("title", "trim"):                        # trim to the piece and its glow
                 im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 10 else 0).getbbox())
             path = os.path.join(FX, name + ".webp")
             fit(im, size).save(path, quality=90, method=6)
