@@ -1,0 +1,156 @@
+/* Zombee's look for the shared Gremory HUD's panels (menu, Game Info & Paytable, history): riveted night-shift metal
+   with a hazard stripe, Bangers headings with an ink outline, bigger and warmer text, framed art. Everything is scoped
+   to #hudRoot, so the bundle (js/hud/gremory-hud.js) and the other games that use it are untouched. The bundle's own
+   class names are stable; its svelte-* hashes are never used here. */
+
+#hudRoot {
+  --zt-ink: #0d0710; --zt-metal: #3b3540; --zt-metal-hi: #6b6370; --zt-plate: #1a1020; --zt-plate2: #24162c;
+  --zt-gold: #ffd84a; --zt-honey: #ffb627; --zt-toxic: #a6ff3a; --zt-cream: #fff4de; --zt-text: #f4e6cb;
+  --zt-muted: rgba(244, 230, 203, .72); --zt-line: rgba(255, 182, 39, .28);
+  --zt-outline: -2px -2px 0 var(--zt-ink), 2px -2px 0 var(--zt-ink), -2px 2px 0 var(--zt-ink), 2px 2px 0 var(--zt-ink), 0 4px 0 var(--zt-ink);
+}
+
+/* ---- the panel: dark plate inside a riveted metal rim, hazard stripe along the top ---- */
+#hudRoot .hud-panel.dialog, #hudRoot .hud-panel.sheet {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border: 4px solid var(--zt-metal); border-radius: 18px;
+  background:
+    radial-gradient(circle at 14px 14px, var(--zt-metal-hi) 0 4px, var(--zt-ink) 4.5px 5.5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 14px) 14px, var(--zt-metal-hi) 0 4px, var(--zt-ink) 4.5px 5.5px, transparent 6px),
+    radial-gradient(circle at 14px calc(100% - 14px), var(--zt-metal-hi) 0 4px, var(--zt-ink) 4.5px 5.5px, transparent 6px),
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px), var(--zt-metal-hi) 0 4px, var(--zt-ink) 4.5px 5.5px, transparent 6px),
+    repeating-linear-gradient(-45deg, var(--zt-honey) 0 14px, var(--zt-ink) 14px 28px) top / 100% 10px no-repeat,
+    radial-gradient(ellipse at 50% 0%, rgba(166, 255, 58, .10), transparent 60%),
+    linear-gradient(180deg, var(--zt-plate2), var(--zt-plate) 40%, #120a17);
+  box-shadow: 0 0 0 2px var(--zt-ink), inset 0 0 0 2px rgba(255, 255, 255, .06), inset 0 2px 0 3px rgba(0, 0, 0, .35),
+    0 0 26px rgba(166, 255, 58, .18), 0 26px 70px rgba(0, 0, 0, .75);
+  color: var(--zt-text);
+}
+#hudRoot .hud-panel .head { padding-top: 22px; border-bottom: 2px solid var(--zt-line); }
+#hudRoot .hud-panel .title {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 26px; letter-spacing: .05em; line-height: 1.1;
+  color: var(--zt-gold); text-transform: uppercase; text-shadow: var(--zt-outline);
+}
+#hudRoot .hud-panel .close {
+  background: radial-gradient(circle at 35% 30%, var(--zt-metal-hi), var(--zt-metal) 60%, #221d26);
+  border: 2px solid var(--zt-ink); box-shadow: 0 3px 0 var(--zt-ink), 0 0 10px rgba(166, 255, 58, .25);
+}
+#hudRoot .hud-panel .close:hover { box-shadow: 0 3px 0 var(--zt-ink), 0 0 16px rgba(166, 255, 58, .6); }
+
+/* ---- Game Info: RTP / max win / bet chips and the tabs ---- */
+#hudRoot .hud-panel .facts span {
+  background: rgba(0, 0, 0, .35); border: 2px solid var(--zt-line); border-radius: 999px; padding: 4px 12px;
+  font-size: 15px; color: var(--zt-cream); font-weight: 700;
+}
+#hudRoot .hud-panel .facts b { color: var(--zt-toxic); font-size: 12px; letter-spacing: .1em; margin-right: 6px; }
+#hudRoot .hud-panel .tabs { gap: 8px; border-bottom: 0; }
+#hudRoot .hud-panel .tabs button {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 20px; letter-spacing: .06em; text-transform: uppercase;
+  padding: 6px 18px 4px; border-radius: 10px; border: 2px solid var(--zt-ink);
+  background: linear-gradient(180deg, #3a2846, #241630); color: var(--zt-muted);
+  box-shadow: 0 3px 0 var(--zt-ink); transition: transform .12s, color .12s, background .12s;
+}
+#hudRoot .hud-panel .tabs button:hover { color: var(--zt-cream); transform: translateY(-1px); }
+#hudRoot .hud-panel .tabs button[aria-selected="true"], #hudRoot .hud-panel .tabs button.active,
+#hudRoot .hud-panel .tabs button.on, #hudRoot .hud-panel .tabs button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #c6ff6a, var(--zt-toxic) 55%, #6fcf1c); color: var(--zt-ink); text-shadow: none;
+}
+#hudRoot .hud-panel .tabs button::after { display: none; }
+
+/* ---- reading text ---- */
+#hudRoot .hud-panel .content { font-size: 15.5px; line-height: 1.55; color: var(--zt-text); }
+#hudRoot .hud-panel .content p { color: var(--zt-text); }
+#hudRoot .hud-panel .content li { color: var(--zt-text); }
+#hudRoot .hud-panel .content ul:not(.pays):not(.guide) li::marker { color: var(--zt-toxic); }
+#hudRoot .hud-panel .content h3 {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 21px; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--zt-toxic); text-shadow: var(--zt-outline); margin-top: 20px;
+}
+#hudRoot .hud-panel .content h3.major {
+  font-size: 30px; color: var(--zt-gold); margin-top: 30px; padding-bottom: 8px;
+  background: repeating-linear-gradient(-45deg, var(--zt-honey) 0 8px, var(--zt-ink) 8px 16px) bottom left / 120px 5px no-repeat;
+}
+#hudRoot .hud-panel .content h3.major:first-child { margin-top: 6px; }
+
+/* ---- paytable: big framed symbol cards ---- */
+#hudRoot .hud-panel .content ul.pays { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+#hudRoot .hud-panel .content li.sym {
+  display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 216, 74, .07), rgba(0, 0, 0, .25));
+  border: 2px solid var(--zt-line); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 0 4px 0 rgba(0, 0, 0, .35);
+}
+#hudRoot .hud-panel .content .sym-art {
+  flex: 0 0 104px; width: 104px; height: 104px; border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, rgba(166, 255, 58, .16), rgba(0, 0, 0, .55) 70%);
+  border: 2px solid var(--zt-ink); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .06);
+}
+#hudRoot .hud-panel .content .sym-art img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .6)); }
+#hudRoot .hud-panel .content .sym-body h4 {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 21px; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--zt-gold); text-shadow: var(--zt-outline); margin: 0 0 6px;
+}
+#hudRoot .hud-panel .content .sym-body table { font-size: 16px; border-collapse: collapse; }
+#hudRoot .hud-panel .content .sym-body td, #hudRoot .hud-panel .content .sym-body th { padding: 1px 0; }
+#hudRoot .hud-panel .content .sym-body td:first-child, #hudRoot .hud-panel .content .sym-body th:first-child {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 18px; color: var(--zt-toxic); padding-right: 16px; width: 1%;
+}
+#hudRoot .hud-panel .content .sym-body td:last-child { color: var(--zt-cream); font-weight: 700; text-align: right; }
+#hudRoot .hud-panel .content p.note { font-size: 13.5px; line-height: 1.45; color: var(--zt-muted); margin-top: 4px; }
+
+/* ---- feature guides: framed pictures beside their text ---- */
+#hudRoot .hud-panel .content ul.guide { display: grid; gap: 12px; }
+#hudRoot .hud-panel .content ul.guide > li {
+  display: flex; gap: 16px; align-items: center; padding: 12px; border-radius: 14px;
+  background: linear-gradient(90deg, rgba(166, 255, 58, .06), rgba(0, 0, 0, .2)); border: 2px solid var(--zt-line);
+}
+#hudRoot .hud-panel .content .g-pic {
+  flex: 0 0 112px; width: 112px; height: 112px; border-radius: 12px; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 182, 39, .14), rgba(0, 0, 0, .6) 72%); border: 2px solid var(--zt-ink);
+}
+#hudRoot .hud-panel .content .g-pic img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, .6)); }
+#hudRoot .hud-panel .content .g-body b {
+  display: block; font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 21px; letter-spacing: .05em;
+  text-transform: uppercase; color: var(--zt-gold); text-shadow: var(--zt-outline); margin-bottom: 4px;
+}
+#hudRoot .hud-panel .content .g-body span { color: var(--zt-text); }
+
+/* ---- figures (board, paylines, HUD captures) ---- */
+#hudRoot .hud-panel .content figure.fig { padding: 10px; border-radius: 14px; background: rgba(0, 0, 0, .35); border: 2px solid var(--zt-line); }
+#hudRoot .hud-panel .content figure.fig img { border-radius: 8px; }
+#hudRoot .hud-panel .content figcaption { font-size: 13.5px; color: var(--zt-muted); margin-top: 8px; }
+
+/* ---- scrollbars ---- */
+#hudRoot .hud-panel * { scrollbar-color: var(--zt-toxic) rgba(0, 0, 0, .35); }
+#hudRoot .hud-panel ::-webkit-scrollbar { width: 10px; }
+#hudRoot .hud-panel ::-webkit-scrollbar-track { background: rgba(0, 0, 0, .35); border-radius: 10px; }
+#hudRoot .hud-panel ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #c6ff6a, #6fcf1c); border-radius: 10px; border: 2px solid var(--zt-ink); }
+
+/* ---- the menu sheet ---- */
+#hudRoot .hud-panel.sheet .label {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 20px; letter-spacing: .06em; color: var(--zt-cream);
+  text-transform: uppercase; text-shadow: var(--zt-outline);
+}
+#hudRoot .hud-panel.sheet .desc { font-size: 13px; color: var(--zt-muted); }
+#hudRoot .hud-panel.sheet .icon {
+  background: linear-gradient(180deg, #3a2846, #241630); border: 2px solid var(--zt-ink); border-radius: 10px; color: var(--zt-honey);
+  box-shadow: 0 3px 0 var(--zt-ink);
+}
+#hudRoot .hud-panel.sheet .link {
+  font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 21px; letter-spacing: .06em; color: var(--zt-gold);
+  text-shadow: var(--zt-outline);
+}
+#hudRoot .hud-panel.sheet .link:hover { color: var(--zt-toxic); }
+#hudRoot .hud-panel.sheet .sep { background: var(--zt-line); height: 2px; }
+#hudRoot .hud-panel.sheet .track { border: 2px solid var(--zt-ink); }
+#hudRoot .hud-panel.sheet .seg { border: 2px solid var(--zt-ink); background: rgba(0, 0, 0, .4); }
+#hudRoot .hud-panel.sheet .opt { font-family: 'Bangers', Impact, sans-serif; font-weight: 400; font-size: 17px; letter-spacing: .05em; }
+
+/* phones: a little tighter, still big enough to read */
+@media (max-width: 600px) {
+  #hudRoot .hud-panel .title { font-size: 21px; }
+  #hudRoot .hud-panel .tabs button { font-size: 17px; padding: 5px 12px 3px; }
+  #hudRoot .hud-panel .content h3.major { font-size: 25px; }
+  #hudRoot .hud-panel .content ul.pays { grid-template-columns: 1fr; }
+  #hudRoot .hud-panel .content .sym-art { flex-basis: 84px; width: 84px; height: 84px; }
+  #hudRoot .hud-panel .content .g-pic { flex-basis: 84px; width: 84px; height: 84px; }
+}
