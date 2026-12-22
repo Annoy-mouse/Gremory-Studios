@@ -13,13 +13,13 @@ from PIL import Image
 from key_polish import key_magenta, unmix, hard, APP
 from key_symanim import longest_run, lines, place, fade_edges, CELL
 
-# art the generator cut off flat at its box (the flashlight beam, the spray cloud, the snack burst, the battery sparks, the bloom's stem): fade the frame edges
-FADE = {'H3': 70, 'H4': 70, 'L2': 50, 'L3': 50, 'F': 50}
+# art the generator cut off flat at its box (the flashlight beam, the spray cloud, the snack burst, the battery sparks, the bloom's stem, the radio's rings): fade the frame edges
+FADE = {'H3': 70, 'H4': 70, 'L2': 50, 'L3': 50, 'F': 50, 'S': 50}
 
 # symbols whose sheet is a new drawing: the loop starts at this frame and that frame becomes the reel still
 # (sym_<SYM>.webp, used by the reels, paytable and Game Info). Sized to the old still; the old one is kept
-# in art/png/polish/retired/. Bloom: frame 4, mouth open, so the reel symbol always shows the teeth.
-STILL = {'F': 3}
+# in art/png/polish/retired/. Bloom: frame 4, mouth open, so the reel symbol always shows the teeth. Radio: frame 1.
+STILL = {'F': 3, 'S': 0}
 
 SRC = os.path.join(APP, 'art', 'source', 'symanim10')
 OUT = os.path.join(APP, 'web', 'assets', 'img', 'fx')
