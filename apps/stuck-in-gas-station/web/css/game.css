@@ -685,7 +685,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* 10-frame strips carry their own drips, beams, puffs and sparks: drop the older code-drawn extras */
 :is(#app, #loader) .reelwin.dim .sym.hit.sa10f::after { content: none; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-W .sa { animation: sa3 .8s steps(1, end) infinite, waxglow .8s ease-in-out infinite; }
-:is(#app, #loader) .reelwin.dim .sym.hit.s-F .sa { animation: sa3 .9s steps(1, end) infinite, fglow .8s ease-in-out infinite alternate; }
+:is(#app, #loader) .reelwin.dim .sym.hit.s-F .sa { animation: sa10 1.2s steps(10, jump-none) infinite; }
 /* Flashlight: frames 1-2 (beam narrow, then wide); the flicker is the code flick, so the CSS beam stays off */
 :is(#app, #loader) .reelwin.dim .sym.hit.s-H3 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-H3.hasa::after { display: none; }
