@@ -17,7 +17,7 @@ export const LINES = [
 ];
 
 // Symbols with a hand-drawn win strip (art/tools/key_symanim.py): 384px frames side by side in fx/sa_<name>.
-export const SYM_ANIM = { H1: 10, H2: 10, H3: 10, H4: 10, L1: 10, L2: 10, L3: 10, L4: 10, S: 10, W: 3, F: 10, Z: 2 };
+export const SYM_ANIM = { H1: 10, H2: 10, H3: 10, H4: 10, L1: 10, L2: 10, L3: 10, L4: 10, S: 10, W: 10, F: 10, Z: 2 };
 
 // Radio waves for the Emergency Broadcast: three ink-edged arcs fanning out on each side of the radio. They sit
 // in the symbol, hidden until it lands (.ping, once), waits on a bonus (.tease) or starts one (.trig).
@@ -106,6 +106,25 @@ export class Board {
     const start = [];
     for (let r = 0; r < REELS; r++) start.push([0, 1, 2, 3, 4, 5].map(() => fillerCell(false)).map(c => (c.name === 'S' || c.name === 'F' ? { name: 'L1' } : c)));
     this.setBoard(start);
+    this.startIdle();
+  }
+
+  // Idle life: every second or two one resting symbol gives a small wiggle of its own (css .sym.idle), never
+  // during a spin or a win, never under a wax lock, and not at all with reduced motion.
+  startIdle() {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const tick = () => {
+      this.idleT = setTimeout(tick, 650 + Math.random() * 1300);
+      if (document.hidden || this.win.classList.contains('dim')) return;
+      if (this.reels.some(R => R.el.classList.contains('spinning'))) return;
+      const r = Math.floor(Math.random() * REELS);
+      if (this.sealed(r)) return;
+      const e = this.reels[r].cells[Math.floor(Math.random() * ROWS)];
+      if (!e || e.classList.contains('idle') || e.classList.contains('hit')) return;
+      e.classList.add('idle');
+      setTimeout(() => e.classList.remove('idle'), 1100);
+    };
+    this.idleT = setTimeout(tick, 1500);
   }
 
   setBonus(on) { this.bonus = on; this.root.classList.toggle('bonus', on); }
