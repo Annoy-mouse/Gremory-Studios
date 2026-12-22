@@ -22,7 +22,7 @@ and the drawing comes back. `src/assets/art/README.md` lists the names.
 |---|---|---|---|---|
 | Symbol (J Q K A, heaven and hell books, whip (M1), sword (M2), Angel, Demon, Scatter) | 1 × 1 cell (90–100% of it) | 512 × 512 master, 256 in game | 512 masters, done | `art/symbols/<SYMBOL>.kra` → `soul art` |
 | Soul orb (Blue, Green, Purple, Golden, Prism, Scatter) | 0.84 cell across | 256 × 256 (paint at 512, glow on black is fine) | done; Blue and Golden are Jessica's (`art/souls/BLUE.kra`, `GOLDEN.kra`) | `src/assets/souls/<ORB>.png` |
-| **Black Soul** | 0.84 cell | 256 × 256 | **missing** (drawn in code) | `src/assets/art/soul_black.png` |
+| Black Soul | 0.84 cell | 256 × 256 (paint at 512) | done (`art/souls`, same set as the others) | `src/assets/souls/BLACK.png` |
 | Heaven picture (always under the board, revealed cell by cell as it opens; whole once all of Heaven is open) | upright board: 6 wide × 7 tall; sideways board: 7 wide × 6 tall | **two images:** 1536 × 1792 (tall) and 1792 × 1536 (wide) | one 414 × 483: too small, and stretched on the sideways board | tall: `src/assets/zones/zone_heaven.jpg`; wide: `src/assets/art/zone_heaven_wide.jpg` |
 | Hell picture | 6 × 6 cells | 1536 × 1536 | 414 × 414: too small | `src/assets/zones/zone_hell.jpg` |
 | Fog tiles (a cloud tile on every locked Heaven cell, a smoke tile on every locked Hell cell, golden puffs blown off as cells open) | 1.4 cells each, overlapping | 384 × 384, transparent | **done**: Jessica's tiles | `src/assets/fogtiles/` (sources `art/incoming/fog_tiles`) |
