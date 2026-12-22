@@ -40,7 +40,7 @@ button:disabled { cursor: default; }
 :is(#app, #loader) #stage.land.sky #title { top: calc(6px - var(--sky)); left: 0; right: 0; width: auto; }
 :is(#app, #loader) #stage.land.sky #title .logo { width: auto; height: var(--logoh); }
 #stage.land.inbonus #title { top: 2px; left: 0; right: 0; width: auto; } #stage.land.inbonus #title .logo { width: auto; height: 130px; }
-:is(#app, #loader) .port #title { top: 8px; z-index: 7; transition: all .5s; } :is(#app, #loader) .port #title .logo { height: 358px; width: auto; }
+:is(#app, #loader) .port #title { top: 8px; z-index: 7; transition: all .5s; } :is(#app, #loader) .port #title .logo { height: 470px; width: auto; }
 #stage.port.inbonus #title .logo { height: 160px; }
 :is(#app, #loader) .logo image { transform-box: fill-box; }
 
