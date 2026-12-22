@@ -31,6 +31,10 @@ STILL = {'F': 2, 'S': 0,
          'L2': 3,    # calmest bag (the sheet has no unopened one)
          'L3': 0,    # batteries; their sparks are cleaned off the still (CALM)
          'L4': 9}    # calmest grin (the sheet has no closed mouth)
+# separately drawn calm art (art/source/symanim10/<SYM>_calm.jpg, one object on magenta) that replaces a sheet
+# frame: rotated, sized and placed to fit that frame's object, so the win starts from it without a jump
+CALM_ART = {'L2': 3}   # the sealed snack bag replaces frame 4 (the still); a win bursts it open
+
 # stills drawn with a little of the effect already on: keep only the object itself
 CALM = {'L3'}
 
@@ -101,6 +105,29 @@ def place10(frames, ref_path, sym, order):
     for i, k in enumerate(order): strip.paste(cells[k], (i * CELL, 0))
     return strip, cells
 
+def fit_calm(tgt, art):
+    """Rotate/scale/shift `art` to overlap `tgt`'s object best (alpha IoU); returns it on a canvas of tgt's size."""
+    art = art.crop(art.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+    T = np.asarray(tgt)[..., 3] > 40; ty, tx = np.nonzero(T)
+    def put(ang, sc, dy):
+        r = art.rotate(ang, resample=Image.BICUBIC, expand=True)
+        r = r.crop(r.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox())
+        s = (tx.max() - tx.min()) * sc / r.width
+        g = r.resize((max(1, round(r.width * s)), max(1, round(r.height * s))), Image.LANCZOS)
+        c = Image.new('RGBA', tgt.size)
+        x = round((tx.min() + tx.max()) / 2 - g.width / 2); y = round(ty.max() - g.height + dy)
+        c.alpha_composite(g, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
+        return c
+    best = None
+    for ang in range(-40, 41, 2):
+        for sc in np.linspace(0.7, 1.15, 10):
+            for dy in range(-30, 31, 10):
+                M = np.asarray(put(ang, sc, dy))[..., 3] > 40
+                iou = (M & T).sum() / (M | T).sum()
+                if best is None or iou > best[0]: best = (iou, ang, sc, dy)
+    print('  calm art fit: overlap %.2f, rotate %d, width x%.2f' % best[:3])
+    return put(*best[1:])
+
 def calm(img):
     """Drop sparks: bright green-white pixels and every loose piece apart from the object itself."""
     from scipy import ndimage
@@ -116,11 +143,14 @@ def calm(img):
 
 def main(only=None):
     os.makedirs(MASTER, exist_ok=True)
-    syms = only or sorted(os.path.splitext(n)[0] for n in os.listdir(SRC) if n.endswith('.jpg'))
+    syms = only or sorted(os.path.splitext(n)[0] for n in os.listdir(SRC) if n.endswith('.jpg') and '_' not in n)
     for sym in syms:
         frames = cut(sym)
         if sym in PINK: frames = [kill_pink(f)[0] for f in frames]
         if sym in FADE: frames = [fade_edges(f, FADE[sym]) for f in frames]
+        if sym in CALM_ART:
+            art = hard(unmix(key_magenta(Image.open(os.path.join(SRC, f'{sym}_calm.jpg')))), 100)
+            frames[CALM_ART[sym]] = fit_calm(frames[CALM_ART[sym]], art)
         for i, f in enumerate(frames): f.save(os.path.join(MASTER, f'{sym}_{i + 1}.png'))
         # Size and place every frame from frame 1 against the original reel art (kept in art/png/polish/retired/
         # once a still is replaced), so the strip keeps the size it had before; the loop then starts at the

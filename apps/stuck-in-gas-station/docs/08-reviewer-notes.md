@@ -1,4 +1,4 @@
-# 8. Reviewer notes for the resubmission (draft, Dec 18 2026)
+# 8. Reviewer notes for the resubmission (draft, updated Dec 22 2026)
 
 Draft text for the notes box when the game is resubmitted (resubmitting opens 21 December 2026, 00:01 UTC).
 Jessica edits and pastes it herself. The replay ids are book ids from the published books (checked Dec 18 in the
@@ -14,10 +14,20 @@ polished, character could be more interactive):
   idle, turns to watch the reels spin, screeches on wins, roars at big moments, charges the glass before a bonus
   or a Swarm Breach, and roars and loops round when tapped. It is larger in both layouts.
 - **Game Info and menus.** Restyled to match the game: riveted steel panels with a hazard-stripe edge, comic
-  headings, framed symbol art in the paytable and framed pictures for each feature.
+  headings, framed symbol art in the paytable and framed pictures for each feature. Every picture shows the art
+  the game uses now (the wax lock, the chained Sticky Wax, the breach cell, the Overrun swarm, the zombee).
+- **Symbols.** Every symbol has a new hand-painted 10-frame win animation (the Zombee Swarm keeps its own). The
+  reels show each symbol in a calm state and a win bursts it into action: the fuel can sloshes, the flashlight
+  fires its beam, the spray can fires a green cloud, the sealed can pops open, the batteries arc with lightning,
+  the Bloom snaps open and blasts. At rest every symbol sways gently on its own timing, and one at a time gives a
+  small wiggle of its own (all of this is off with reduced motion).
+- **Wax.** A sealed reel is now a painted steel wax lock that pours in, with WILD on its crossbar and the
+  multiplier on a plate that runs amber, orange, then toxic green as it climbs. Sticky Wax is chained and
+  padlocked.
 - **Animations.** Each Swarm Breach cell now plays a dripping, splatting, electrified frame before it turns Wild.
   The Overrun builds from a few zombees to the swarm, to the Hive Queen with her swarm, to the swarm bursting
   through the comb. Steel shutters slam shut and tear open into the bonus. Win amounts count up as they pop in.
+  Win plaques sit straight over the scene with no dark box behind them on any screen shape.
 - **Assets.** Reels sit in recessed columns with a honeycomb texture and a glow from below; low-pay symbols are
   drawn closer in size to the high-pays; line wins keep the winning symbols clear. The Tap to Start screen shows
   the studio mark and a proper button.

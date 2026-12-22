@@ -102,14 +102,14 @@ function info(app) {
         head('Beeswax Wild', true),
         guide([
           { src: art('sym_W'), title: 'Beeswax Wild', text: 'Substitutes for every paying symbol (not the Emergency Broadcast, Blighted Bloom or Zombee Swarm) and has no win of its own. Multipliers: x1, x2, x3 or x5 in the base game; up to x10 in Survive the Week. On a winning line the multipliers of all its Wilds are added together.' },
-          { src: art('fx_wax'), title: 'Expanding Wax', text: 'A Wild that lands seals its whole reel (reels 2, 3 and 4 in the base game, every reel in Survive the Week). The sealed reel takes the highest multiplier of the Wilds that landed on it. Emergency Broadcasts and Blooms keep their place.' },
+          { src: art('info/art/wax_lock'), title: 'Expanding Wax', text: 'A Wild that lands seals its whole reel (reels 2, 3 and 4 in the base game, every reel in Survive the Week): honey-wax pours down and sets behind a steel wax lock, with WILD on its crossbar and the multiplier on its plate. The sealed reel takes the highest multiplier of the Wilds that landed on it. Emergency Broadcasts and Blooms keep their place.' },
           { src: art('info/art/wax_spill'), title: 'Wax Spill (base game)', text: 'When a Wild seals reel 2, 3 or 4, the wax can spill onto one neighbouring reel and seal it too, with the same multiplier (or that reel\'s own higher Wild).' },
         ]),
 
         head('Swarm Breach', true),
         guide([
-          { src: art('fx_glass'), title: 'Swarm Breach', text: 'On any base-game spin, zombees can smash through the glass and turn 3 to 6 random symbols into Beeswax Wilds, each with its own multiplier, for that spin only. Breach Wilds don\'t expand. Emergency Broadcasts and Blooms are never turned.' },
-          { src: art('bee_cluster'), title: 'The Zombee\'s warning', text: 'The zombee beside the reels watches every spin. When a round holds a bonus or a Swarm Breach, he freezes and slams into the glass before the reels stop. He only does this when it is true.' },
+          { src: art('info/art/breach'), title: 'Swarm Breach', text: 'On any base-game spin, zombees can smash through the glass: 3 to 6 random symbols crack and crackle, then turn into Beeswax Wilds, each with its own multiplier, for that spin only. Breach Wilds don\'t expand. Emergency Broadcasts and Blooms are never turned.' },
+          { src: art('info/art/zombee'), title: 'The Zombee\'s warning', text: 'The zombee beside the reels watches every spin. When a round holds a bonus or a Swarm Breach, he freezes and slams into the glass before the reels stop. He only does this when it is true.' },
         ]),
 
         head('Blighted Bloom', true),
@@ -215,7 +215,7 @@ function info(app) {
         head('Days and the Day multiplier'),
         txt(`${DAY_MULTS.map((m, i) => `Day ${i + 1} x${m}`).join(' · ')}. Every line win in the free spins is multiplied by the current Day's multiplier. After the third spin of a Day the Swarm meter empties and the next Day starts.`),
         head('Sticky Wax'),
-        guide([{ src: art('fx_wax'), title: 'Sticky Wax', text: 'A sealed reel is marked STICKY and stays sealed for the rest of that Day, keeping its multiplier; a higher Wild landing on it later raises it. Sticky Wax also blocks Swarms. All Wax melts when a new Day starts.' }]),
+        guide([{ src: art('info/art/wax_sticky'), title: 'Sticky Wax', text: 'A sealed reel is chained and padlocked shut and stays sealed for the rest of that Day, keeping its multiplier; a higher Wild landing on it later raises it. Sticky Wax also blocks Swarms. All Wax melts when a new Day starts.' }]),
         head('The Swarm'),
         guide([
           { src: art('sym_Z'), title: 'Zombee Swarm', text: 'Every Swarm that lands adds 1 to the Swarm meter. A Swarm on a reel sealed by Wax is blocked and doesn\'t count. Swarms appear more often from Day 4 and again from Day 6.' },
@@ -224,7 +224,7 @@ function info(app) {
         head('Shields and Overrun'),
         guide([
           { src: art('glow_shield'), title: 'Shield', text: 'When the meter would reach 3, a Shield is used instead and the meter empties. Each Shield works once, and you keep playing the same Day.' },
-          { src: art('fx_splat'), title: 'Overrun', text: 'When the meter reaches 3 in one Day with no Shield to stop it, the bonus ends after that spin\'s wins. Everything already won stays won.' },
+          { src: art('info/art/overrun'), title: 'Overrun', text: 'When the meter reaches 3 in one Day with no Shield to stop it, the swarm bursts through and the bonus ends after that spin\'s wins. Everything already won stays won.' },
         ]),
         head('Day 4: Knock at the Door'),
         guide([
