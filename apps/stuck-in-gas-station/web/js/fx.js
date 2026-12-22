@@ -67,6 +67,29 @@ export async function flyText(text, from, to, cls = 'flytext', ms = 650) {
   e.remove();
 }
 
+// A win amount that counts up from 0 while it pops in (fmt(v) gives the HTML for a value), then holds and fades.
+export async function popCount(fmt, to, x, y, cls = 'poptext', hold = 700, ms = 450) {
+  const e = h('div', cls, fmt(0));
+  e.style.left = `${x}px`; e.style.top = `${y}px`;
+  layer.appendChild(e);
+  const t0 = performance.now(), run = sp(ms);
+  const tick = () => {
+    if (!e.isConnected) return;
+    const k = Math.min(1, (performance.now() - t0) / run);
+    e.innerHTML = fmt(k < 1 ? to * (1 - Math.pow(1 - k, 3)) : to);
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  await anim(e, [
+    { transform: 'translate(-50%,-50%) scale(0.4)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: 0.12 },
+    { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.22 },
+    { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.85 },
+    { transform: 'translate(-50%,-58%) scale(1)', opacity: 0 },
+  ], { duration: run + 450 + hold });
+  e.remove();
+}
+
 export async function popText(text, x, y, cls = 'poptext', hold = 700) {
   const e = h('div', cls, text);
   e.style.left = `${x}px`; e.style.top = `${y}px`;

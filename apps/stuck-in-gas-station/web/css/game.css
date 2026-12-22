@@ -94,7 +94,7 @@ button:disabled { cursor: default; }
 :is(#app, #loader) .sym .waves .w2 { animation-delay: .12s !important; } :is(#app, #loader) .sym .waves .w3 { animation-delay: .24s !important; }
 @keyframes wave { 0% { opacity: 0; transform: scale(.82); } 25% { opacity: 1; } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08); } }
 
-:is(#app, #loader) .reelwin.dim .sym { filter: brightness(0.38) saturate(0.6); }
+:is(#app, #loader) .reelwin.dim .sym { filter: brightness(0.55) saturate(0.7); }
 :is(#app, #loader) .reelwin.dim .sym.hit, :is(#app, #loader) .reelwin.dim .sym.scat { filter: none; z-index: 2; animation: hit 0.6s ease-in-out infinite alternate; }
 @keyframes hit { from { transform: scale(1); } to { transform: scale(1.1); } }
 :is(#app, #loader) .sym.blocked::after { content: ''; position: absolute; inset: 10%; border-radius: 50%; border: 8px solid var(--wax); box-shadow: 0 0 20px var(--wax); }
@@ -130,8 +130,9 @@ svg.lines .lw-drip-ink { fill: #1b1024 !important; stroke: #1b1024; }
 svg.lines .lw-drip-honey { fill: #e08600 !important; }
 svg.lines .lw-drip { animation: lwdrip 1.4s ease-in-out infinite alternate; }
 @keyframes lwdrip { from { transform: scaleY(.75); } to { transform: scaleY(1.12); } }
-svg.lines .lw-plate { fill: rgba(224, 134, 0, .32); stroke: none; }
-svg.lines .lw-plate2 { fill: rgba(255, 201, 60, .26); stroke: none; }
+/* the plate under a winning symbol: dark, so yellow and orange symbols stand out on it, with a soft honey glow */
+svg.lines .lw-plate { fill: rgba(18, 9, 4, .82); stroke: none; }
+svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .boardfx { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
 
 /* ---- side panel: base-game teaser and bonus HUD ---- */
@@ -454,7 +455,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 201, 60, .26); stroke: none; }
 :is(#app, #loader) .fx { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
 :is(#app, #loader) .fxs { position: absolute; pointer-events: none; }
 :is(#app, #loader) .flytext, :is(#app, #loader) .poptext { position: absolute; white-space: nowrap; font-size: 80px; color: var(--gold); z-index: 3; text-shadow: -4px -4px 0 var(--ink), 4px -4px 0 var(--ink), -4px 4px 0 var(--ink), 4px 4px 0 var(--ink), 0 6px 0 var(--ink); }
-:is(#app, #loader) .poptext.win { color: var(--paper); font-size: 90px; } :is(#app, #loader) .poptext.win b { color: var(--gold); font-weight: normal; }
+:is(#app, #loader) .poptext.win { color: var(--paper); font-size: 90px; filter: drop-shadow(0 0 10px rgba(10, 4, 14, .95)) drop-shadow(0 0 26px rgba(255, 182, 39, .55)); } :is(#app, #loader) .poptext.win b { color: var(--gold); font-weight: normal; }
 :is(#app, #loader) .poptext.mult, :is(#app, #loader) .flytext.mult { color: var(--toxic); font-size: 110px; }
 :is(#app, #loader) .poptext.small { font-size: 54px; }
 :is(#app, #loader) .banner { position: absolute; left: 50%; top: 46%; text-align: center; z-index: 5; }

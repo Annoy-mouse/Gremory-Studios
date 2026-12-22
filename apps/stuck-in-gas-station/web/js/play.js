@@ -1,7 +1,7 @@
 // Plays one round's book events in order: one handler per event type, each awaiting its animation.
 import { state, wait, waitRaw, h, IMG, anim, countUp, $, tsp } from './util.js';
 import { sfx, ambience, heartbeat } from './audio.js';
-import { centerOf, splat, burst, shake, flyText, popText, banner, flash, beeFlight, bee, sprite, clearFx } from './fx.js';
+import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, bee, sprite, clearFx } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
 import { oneShot } from './winfx.js';
@@ -181,7 +181,7 @@ export class Round {
     const bc = centerOf(b.win);
     this.lastSpinWin = e.totalWin;
     this.ui.winMsg(`${T.win} <b>${money(this.amt(e.totalWin))}</b>`);
-    popText(bmHTML(money(this.amt(e.totalWin)), 'simple'), bc.x, bc.y, 'poptext win', 500);
+    popCount(v => bmHTML(money(v), 'simple'), this.amt(e.totalWin), bc.x, bc.y, 'poptext win', 600, state.quick ? 120 : 450);
     await wait(state.quick ? 300 : 700);
     // walk through a few lines one by one so the player can read them
     if (!state.turbo && !state.quick && wins.length > 1 && wins.length <= 5) {
