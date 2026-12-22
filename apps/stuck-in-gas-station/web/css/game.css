@@ -679,7 +679,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-H2 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-H4 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-L1 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
-:is(#app, #loader) .reelwin.dim .sym.hit.s-L2 .sa { animation: sa3 .54s steps(1, end) infinite, crinkle .45s ease-in-out infinite; }
+:is(#app, #loader) .reelwin.dim .sym.hit.s-L2 .sa { animation: sa10 1s steps(10, jump-none) infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-L3 .sa { animation: sa3 .36s steps(1, end) infinite, zap .25s ease-in-out infinite; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-L4 .sa { animation: sa3 .48s steps(1, end) infinite, jingle .4s ease-in-out infinite; transform-origin: 50% 10%; }
 :is(#app, #loader) .reelwin.dim .sym.hit.s-W .sa { animation: sa3 .8s steps(1, end) infinite, waxglow .8s ease-in-out infinite; }
