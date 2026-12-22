@@ -38,7 +38,11 @@ OUT = {
     "title_hell": ((1536, 576), "title"),
     # the background's weather events (BackgroundDrift.svelte)
     "sunbeam": ((384, 1536), "fx"),
-    # Dec 22 2026, trimmed to the piece. Math rev 8's The Descent (not shown until its client lands):
+    # Dec 22 2026, trimmed to the piece. The cascade multiplier plaque (CascadePlaque.svelte): the
+    # x1 x2 x3 x5 x8 strip and the flaming x8 it shows at the cap
+    "cascade_strip": ((1536, 384), "trim"),
+    "cascade_x8": ((512, 512), "trim"),
+    # Math rev 8's The Descent (not shown until its client lands):
     # title, the four gates, the floor breaking into Hell and its falling pieces
     "title_the_descent": ((1536, 576), "title"),
     "descent_gate_1": ((640, 640), "trim"),
@@ -56,7 +60,7 @@ FIERY = {"ring_hell", "title_burning", "rift", "title_claim", "title_hell"}
 
 # flames painted half see-through over the green come out olive: those pixels are solved again as
 # orange (green at most 0.6 x red) over the key, which gives them back their colour and their fade
-FLAMES: set = set()  # e.g. a flaming plaque
+FLAMES = {"cascade_x8"}
 
 
 def key_colour(a):
@@ -84,7 +88,8 @@ def unmix(img, fiery=False, flames=False):
     g = key_colour(a)
     alpha, rgb = solve(a, g)
     if flames:
-        olive = (rgb[..., 1] > 0.9 * np.maximum(rgb[..., 0], rgb[..., 2])) & (alpha > 0)
+        # only see-through pixels: solid grey stone with a faint green cast is left alone
+        olive = (rgb[..., 1] > 0.9 * np.maximum(rgb[..., 0], rgb[..., 2])) & (alpha > 0) & (alpha < 1)
         alpha2, rgb2 = solve(a, g, 0.6)
         alpha = np.where(olive, alpha2, alpha)
         rgb = np.where(olive[..., None], rgb2, rgb)

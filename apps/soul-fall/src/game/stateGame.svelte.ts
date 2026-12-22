@@ -163,6 +163,28 @@ const plaqueLayout = () => {
 	};
 };
 
+// The cascade multiplier plaque (CascadePlaque.svelte), base game only: above the rows in view on
+// screen. The phone already keeps room there (padTop, the vial's room in a feature); on the portal
+// board the board fills the height, so the base game keeps a band free above it (CASCADE_ROOM).
+export const CASCADE_H = SYMBOL_SIZE * 0.62; // the strip's painted height
+const CASCADE_GAP = SYMBOL_SIZE * 0.1;
+const CASCADE_ROOM = CASCADE_H + CASCADE_GAP;
+const cascadePlaqueLayout = () => {
+	const b = boardLayout();
+	const left = b.x - b.width / 2;
+	const boardTop = b.y - b.height / 2;
+	const { top, bottom } = viewRows();
+	if (portal()) {
+		// screen up is the board's +x: past the last open column, centred on the rows in view
+		return {
+			x: left + OPEN_COLS * SYMBOL_SIZE + CASCADE_GAP + CASCADE_H / 2,
+			y: boardTop + ((top + bottom + 1) / 2) * SYMBOL_SIZE,
+		};
+	}
+	// the phone: in the room above the rows, clear of the x8 plaque's flames (drawn 1.45x there)
+	return { x: b.x, y: boardTop + top * SYMBOL_SIZE - SYMBOL_SIZE * 0.6 - CASCADE_H * 0.73 };
+};
+
 // --- the camera -----------------------------------------------------------------------------------
 // The layout keeps room for all 14 rows, which left the base game's five rows tiny. So the base game is
 // zoomed in on the rows that are open (growing as cells unlock). In a feature a wide screen does the
@@ -215,14 +237,16 @@ const cameraPortal = () => {
 	const pad = PORTAL_PAD;
 	// in a feature the spins vial sits right of the board on screen, so the frame makes room for it
 	const extra = inFeature() ? VIAL_SIDE : 0;
+	// in the base game the cascade plaque sits above the board on screen (past the last column)
+	const room = inFeature() ? 0 : CASCADE_ROOM;
 	const across = (bottom - top + 1) * SYMBOL_SIZE + extra + pad * 2; // the rows run across the screen
-	const down = cols * SYMBOL_SIZE + pad * 2; // the columns run down it
+	const down = cols * SYMBOL_SIZE + room + pad * 2; // the columns run down it
 	const areaTop = 6;
 	const areaBottom = main.height * (1 - BOARD_BOTTOM_CLEAR);
 	return {
 		x: main.width / 2,
 		y: (areaTop + areaBottom) / 2,
-		focusX: left + (cols * SYMBOL_SIZE) / 2,
+		focusX: left + (cols * SYMBOL_SIZE + room) / 2,
 		focusY: boardTop + ((top + bottom + 1) / 2) * SYMBOL_SIZE + extra / 2,
 		scale: Math.max(
 			0.5,
@@ -332,6 +356,7 @@ export const stateGameDerived = {
 	isFullGrid,
 	boardLayout,
 	plaqueLayout,
+	cascadePlaqueLayout,
 	viewRows,
 	camera,
 	boardSpan,

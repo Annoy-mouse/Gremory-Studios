@@ -27,6 +27,7 @@
 	import MultiplierGrid from './MultiplierGrid.svelte';
 	import Board from './Board.svelte';
 	import SpinsOrb from './SpinsOrb.svelte';
+	import CascadePlaque from './CascadePlaque.svelte';
 	import FeatureOverlay from './FeatureOverlay.svelte';
 	import MomentBanner from './MomentBanner.svelte';
 	import SoulWisps from './SoulWisps.svelte';
@@ -114,6 +115,8 @@
 				<Camera>
 					<Board />
 					<SpinsOrb />
+					<!-- the cascade multiplier, base game: above the rows in view -->
+					<CascadePlaque />
 					<Anticipations />
 					<GlobalMultiplier />
 				</Camera>

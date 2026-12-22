@@ -223,6 +223,9 @@ const momentArt = {
 	'moment.titleClaim': momentFile('title_claim'),
 	'moment.titleRift': momentFile('title_the_rift'),
 	'moment.titleMaxOrNothing': momentFile('title_max_or_nothing'),
+	// the cascade multiplier plaque (CascadePlaque.svelte): the x1 x2 x3 x5 x8 strip, the flaming x8 at the cap
+	'cascade.strip': momentFile('cascade_strip'),
+	'cascade.max': momentFile('cascade_x8'),
 	'moment.titleHeaven': momentFile('title_heaven'),
 	'moment.titleHell': momentFile('title_hell'),
 	// the background's weather events (BackgroundDrift.svelte)

@@ -58,6 +58,26 @@
 />
 
 <!-- queued: the cells open with the next cascade (play "cascade" after it) -->
+<!-- the cascade plaque climbing the math's ladder: the same win at x1, x2, x3, x5 and x8 (the cap) -->
+<Story
+	name="winInfo (plaque x1 to x8)"
+	args={templateArgs({
+		skipLoadingScreen: true,
+		data: events.winInfo,
+		action: async (data) => {
+			await playBookEvent(events.reveal, { bookEvents: [] });
+			for (const [i, m] of [1, 2, 3, 5, 8].entries()) {
+				await playBookEvent(
+					{ ...(data as object), cascadeIndex: i, cascadeMultiplier: m } as typeof data,
+					{ bookEvents: [] },
+				);
+				await new Promise((r) => setTimeout(r, 900));
+			}
+		},
+	})}
+	{template}
+/>
+
 <Story
 	name="unlock"
 	args={templateArgs({
