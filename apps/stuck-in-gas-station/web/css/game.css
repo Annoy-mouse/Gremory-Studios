@@ -559,8 +559,12 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 
 /* knock scene */
 :is(#app, #loader) .knock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-/* no picture (the cover art is for the buy menu only): the door is just the shaking KNOCK KNOCK text over the reels */
-:is(#app, #loader) .knock .door { position: relative; text-align: center; }
+/* Knock at the Door (play.js on_knock): Jessica's door panels, fx/knock.webp (8 cells of 480x880, --f picks one),
+   centred over the reels with the caption across its foot */
+:is(#app, #loader) .knock .door { position: relative; width: 470px; height: 862px; background: url(../assets/img/fx/knock.webp) calc(var(--f, 0) / 7 * 100%) 0 / 800% 100% no-repeat; }
+:is(#app, #loader) .port .knock .door { width: 600px; height: 1100px; }
+:is(#app, #loader) .knock .ktext { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 70px; text-align: center; }
+:is(#app, #loader) .knock .ktext small { font-size: 40px; }
 
 /* replay */
 #replaybar { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; display: none; align-items: center; justify-content: center; gap: 40px; z-index: 30; background: rgba(8, 4, 14, .92); box-shadow: 0 -5px 0 var(--ink); }
