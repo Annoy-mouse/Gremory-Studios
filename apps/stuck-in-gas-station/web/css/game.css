@@ -952,3 +952,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .reelwin.dim .seals { z-index: 6; }
 /* the crowbar's long diagonal reached past its winning frame */
 :is(#app, #loader) .reelwin.dim .sym.hit.s-H2 :is(img, .sa) { scale: .8; }
+/* the rainbow HIDDEN BONUS! title: its lettering is a clipped gradient, which the outline of .bannertext can't
+   frame, so a crisp dark outline from four unblurred offsets keeps it readable over the cracked glass */
+:is(#app, #loader) .tierreveal.t-hidden .tiertitle { text-shadow: none; -webkit-text-stroke: 0; filter: drop-shadow(4px 0 0 #0b0612) drop-shadow(-4px 0 0 #0b0612) drop-shadow(0 4px 0 #0b0612) drop-shadow(0 -4px 0 #0b0612); }
+:is(#app, #loader) .tierreveal.t-hidden .tiertitle small { color: #fff; -webkit-text-fill-color: #fff; }

@@ -1,4 +1,4 @@
-# 8. Reviewer notes for the resubmission (draft, updated Dec 22 2026)
+# 8. Reviewer notes for the resubmission (draft, updated Dec 23 2026)
 
 Draft text for the notes box when the game is resubmitted (resubmitting opens 21 December 2026, 00:01 UTC).
 Jessica edits and pastes it herself. The replay ids are book ids from the published books (checked Dec 18 in the
@@ -10,9 +10,14 @@ build container). Open one in Studio's replay first to confirm Stake takes book 
 
 **Changes since the last review** (feedback: low quality assets, poor animations, Game Info could be more
 polished, character could be more interactive):
-- **Character.** The zombee beside the reels is new painted animation with six moods: it hovers and drools while
-  idle, turns to watch the reels spin, screeches on wins, roars at big moments, charges the glass before a bonus
-  or a Swarm Breach, and roars and loops round when tapped. It is larger in both layouts.
+- **Character.** The zombee beside the reels is new painted animation (nine clips) that reacts to the whole game.
+  It hovers and drools while idle and drifts after the player's pointer or finger, turns to watch the reels spin,
+  charges the glass before a bonus or a Swarm Breach, and celebrates big wins with a slime-spraying loop-the-loop.
+  In the bonus it cheers each Swarm hit and goes into a frenzy against the glass one hit from an Overrun, cowers in
+  the corner at the Day 4 knock (then cheers a zombee in, or flinches at a survivor), is knocked spinning by a
+  Shield's blue blast, snarls when a Day is survived and hides from the rescue helicopter. Left alone it nods off
+  with rising Zzz and wakes with a start. Taps escalate: one roars, three make it flinch, five make it lose it and
+  shake the screen. It is larger in both layouts.
 - **Game Info and menus.** Restyled to match the game: riveted steel panels with a hazard-stripe edge, comic
   headings, framed symbol art in the paytable and framed pictures for each feature. Every picture shows the art
   the game uses now (the wax lock, the chained Sticky Wax, the breach cell, the Overrun swarm, the zombee).
@@ -25,12 +30,18 @@ polished, character could be more interactive):
   multiplier on a plate that runs amber, orange, then toxic green as it climbs. Sticky Wax is chained and
   padlocked.
 - **Animations.** Each Swarm Breach cell now plays a dripping, splatting, electrified frame before it turns Wild.
-  The Overrun builds from a few zombees to the swarm, to the Hive Queen with her swarm, to the swarm bursting
-  through the comb. Steel shutters slam shut and tear open into the bonus. Win amounts count up as they pop in.
-  Win plaques sit straight over the scene with no dark box behind them on any screen shape.
+  The Overrun builds from a few zombees to the swarm, to the Hive Queen with her swarm, then a painted comb wall
+  bursts in over the whole screen with the reels showing through the hole. The Day 4 Knock at the Door is a
+  painted door that slams in over the reels and shakes with each knock (a nail pops, the door bulges, the padlock
+  snaps) before the outcome: it holds, a survivor's Shield appears in the blown-open door, or a zombee bursts
+  through. Steel shutters slam shut and tear open into the bonus. Win amounts count up as they pop in.
+  Win plaques, banners and the bonus tier reveal sit straight over the scene with no dark box or haze behind
+  them on any screen shape; feature banners are lettering only (the cover art stays in the bonus menu).
 - **Assets.** Reels sit in recessed columns with a honeycomb texture and a glow from below; low-pay symbols are
   drawn closer in size to the high-pays; line wins keep the winning symbols clear. The Tap to Start screen shows
-  the studio mark and a proper button.
+  the studio mark and a proper button. The game logo sits top-centre above the reels and grows to fill the space
+  there on taller screens. Every painted effect was cleaned of the grey haze and pink fringe the art generator
+  left around it. Every bonus card in the menu has its own painted picture.
 
 **Math.** 12 modes, all 96.30% RTP, max win 15,000x the bet in every mode. Stateless: every round starts fresh,
 no jackpot, no gamble, no carry-over between rounds. Day 4's "Knock at the Door" has no player choice; its result
