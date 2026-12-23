@@ -248,8 +248,7 @@ export class UI {
   }
   async bigWin(tier, amount, x = 0) {
     const o = $('#bigwin');
-    this.roamBee?.mood?.('excited', 5);
-    this.roamBee?.roar?.(1100);
+    this.roamBee?.mood?.('excited', 5);   // he cheers (the cheer clip plays for any excited mood of 2.4 s or more)
     $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
     this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     const bet = x > 0 ? amount / x : 0;

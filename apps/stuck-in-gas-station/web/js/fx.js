@@ -123,7 +123,7 @@ function zbLoad() {
 }
 // The frames' place in the bee's box: doc pixels of the drawn canvas (1536 x 1344); the box (BOX) mirrored.
 const ZB_BOX = [150, 95, 1390, 1282], ZB_ORIGIN = [720, 640];
-const LOOPS = { idle: 1, watch: 1, excited: 1 };
+const LOOPS = { idle: 1, watch: 1, excited: 1, doze: 1 };
 function zbRig(wrap, host) {
   const cv = h('canvas', 'zbc'), ctx = cv.getContext('2d');
   host.appendChild(cv);
@@ -153,7 +153,8 @@ function zbRig(wrap, host) {
     const tick = now => {
       if (!wrap.isConnected) return;
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      const want = wrap.classList.contains('hype') ? 'excited' : wrap.classList.contains('watch') ? 'watch' : 'idle';
+      const want = wrap.classList.contains('hype') ? 'excited' : wrap.classList.contains('watch') ? 'watch'
+        : wrap.classList.contains('dozing') && d.clips.doze ? 'doze' : 'idle';
       if (want !== loop) { loop = want; f = 0; }
       let clip, i;
       if (shot && d.clips[shot]) {
@@ -286,7 +287,7 @@ export function roamingBee(parent, zone) {
   const glass = z => (port(z) ? { x: (z.x0 + z.x1) / 2 + Math.sin(t * 0.7) * (z.x1 - z.x0) * 0.2, y: z.y0 + size * 0.22 } : { x: z.x0 - size * 0.02, y: (z.y0 + z.y1) / 2 + Math.sin(t * 0.9) * size * 0.35 });
   const setClass = () => {
     b.classList.toggle('hype', mood === 'excited' || mood === 'frenzy'); b.classList.toggle('tell', mood === 'tell' && t - moodT < 0.5); b.classList.toggle('watch', mood === 'watch');
-    b.classList.toggle('tremble', mood === 'hide' || mood === 'frenzy'); zzz.classList.toggle('on', mood === 'doze');
+    b.classList.toggle('tremble', mood === 'hide' || mood === 'frenzy'); b.classList.toggle('dozing', mood === 'doze'); zzz.classList.toggle('on', mood === 'doze');
   };
   const startle = () => { if (mood === 'doze') { mood = 'idle'; b.play?.('scared'); tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); } };
   b.mood = (m, sec = 1.5) => {
@@ -299,8 +300,10 @@ export function roamingBee(parent, zone) {
     b.fps = { excited: 28, tell: 34, scared: 26, watch: 18, frenzy: 36, hide: 30 }[m] || 16;
     if (m === 'scared' || m === 'excited') { tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); }
     if (m === 'scared' || m === 'tell') b.play?.(m);
+    if (m === 'excited' && sec >= 2.4) b.play?.('cheer');   // a big moment: legs up, slime, a loop-the-loop
     setClass();
   };
+  b.blast = () => { b.mood('scared', 1.8); b.play?.('blast'); };   // a Shield's blue flash knocks him spinning
   // the tell: resolves when he has hit the glass, so the reels can wait for it
   b.calm = () => { if (mood !== 'tell') moodEnd = Math.min(moodEnd, t); };
   b.poke = () => { lastAct = t; startle(); };

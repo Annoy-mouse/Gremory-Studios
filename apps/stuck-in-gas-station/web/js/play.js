@@ -385,7 +385,7 @@ export class Round {
       beeFlight({ x: c.x, y: c.y }, { x: c.x + 1100, y: c.y - 400 }, { size: 220, ms: 1000 });
       sfx.swarmLand();
       this.swarm = 1; this.ui.setMeter(1, this.limit); heartbeat(1);
-      this.bee?.calm?.(); this.bee?.mood?.('excited', 2.6); this.bee?.roar?.(900);   // the zombee stays in the doorway until the scene fades
+      this.bee?.calm?.(); this.bee?.mood?.('excited', 2.6);   // the zombee stays in the doorway until the scene fades
     } else {
       show(4); shake(door, 6, 200);
       txt.innerHTML = 'THE DOOR HOLDS<small>Nothing gets in</small>';
@@ -428,7 +428,7 @@ export class Round {
     const bc = centerOf(this.board.win);
     sprite('glow_shield', bc.x, bc.y, { size: 700 }).animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 1300, fill: 'forwards' });
     this.shields = e.shields; this.ui.setShields(this.shields);
-    this.bee?.calm?.(); this.bee?.mood?.('scared', 1.5); // the Shield blasts him off the glass
+    this.bee?.calm?.(); this.bee?.blast?.(); // the Shield blasts him off the glass
     this.swarm = 0; this.ui.setMeter(0, this.limit); heartbeat(0);
     await banner('THE SHIELD HOLDS!<small>Swarm meter emptied</small>', { cls: 'green', hold: 900 });
   }

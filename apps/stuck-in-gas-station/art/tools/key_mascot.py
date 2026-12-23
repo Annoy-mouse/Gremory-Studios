@@ -1,10 +1,14 @@
 """Cut Jessica's painted zombee clips (Dec 22, Gemini video on #FF00FF) into the mascot's frame pages.
 
-  python3 key_mascot.py [main_clip.mp4 charge_clip.mp4]   (default: art/video/mascot/zombee_main.mp4, zombee_charge.mp4)
+  python3 key_mascot.py   (reads art/video/mascot/zombee_*.mp4, SOURCES below)
 
   main clip (12 s, 1280x720, 24 fps): 0-1.5 s side-on hover, drooling; 2-3.75 s lightning screech, side-on;
       4-6 s lightning screech facing out; 6-9 s front hover, snarling; 9-12 s a swarm ring (not used here).
   charge clip (3 s): he flies at the screen, crackling.
+  Dec 23 clips: doze (3 s, he nods off, eyes dimming), cheer (6 s: legs up, slime spray, a loop-the-loop spin),
+      blast (13 s: a blue flash knocks him spinning, lightning crackling). zombee_extra.mp4 (17 s) is kept, unused.
+  The shared crop box is the original clips' (main, charge) plus a margin, so the spin and the flash, which reach
+  the video's edges, don't shrink him; their edges are feathered so nothing ends in a hard line.
 
 Out: web/assets/img/zb/frames/zb_<page>.webp + frames.json, the same format js/fx.js (zbRig) already plays:
   {fps, size: [W, H], pages, place: [left, top, width, height] (% of the bee's box), clips: {name: [[page, x, y, w, h,
@@ -33,7 +37,14 @@ CLIPS = {
     'roar':    ('main', 98, 144, False, 1),
     'watch':   ('main', 146, 214, True, 2),
     'tell':    ('charge', 14, 72, False, 1),
+    'doze':    ('doze', 16, 66, True, 2),
+    'cheer':   ('cheer', 88, 136, False, 1),
+    'blast':   ('blast', 246, 292, False, 1),
 }
+SOURCES = {'main': 'zombee_main.mp4', 'charge': 'zombee_charge.mp4', 'doze': 'zombee_doze.mp4', 'cheer': 'zombee_cheer.mp4', 'blast': 'zombee_blast.mp4'}
+BASE = ('main', 'charge')   # the clips whose drawn area sets the crop box
+MARGIN = (0.2, 0.1)         # added to that box (share of its width, height) for the new clips' spins and flashes
+FEATHER = 28                # px at the box's edges where the alpha fades out
 
 def frames(video, tmp, tag):
     d = os.path.join(tmp, tag); os.makedirs(d, exist_ok=True)
@@ -55,21 +66,31 @@ def key(path):
     out[..., 3] = np.where(out[..., 3] < 24, 0, out[..., 3])  # compression speckle in the backdrop
     return unmix(Image.fromarray(out, 'RGBA'))
 
-def main(main_clip, charge_clip):
+def main():
     tmp = tempfile.mkdtemp()
     try:
-        src = {'main': frames(main_clip, tmp, 'main'), 'charge': frames(charge_clip, tmp, 'charge')}
+        src = {k: frames(os.path.join(SRC, f), tmp, k) for k, f in SOURCES.items()}
         need = sorted({(s, i) for s, a, b, _, st in CLIPS.values() for i in range(a, b, st)})
         keyed = {k: key(src[k[0]][k[1]]) for k in need}
         # one crop box for every frame (the union of what is drawn), so he never jumps between frames
-        boxes = [im.getbbox() for im in keyed.values() if im.getbbox()]
-        x0, y0 = min(b[0] for b in boxes) - 6, min(b[1] for b in boxes) - 6
-        x1, y1 = max(b[2] for b in boxes) + 6, max(b[3] for b in boxes) + 6
-        k = LONG / max(x1 - x0, y1 - y0)
+        boxes = [im.getbbox() for q, im in keyed.items() if q[0] in BASE and im.getbbox()]
+        bx0, by0 = min(b[0] for b in boxes) - 6, min(b[1] for b in boxes) - 6
+        bx1, by1 = max(b[2] for b in boxes) + 6, max(b[3] for b in boxes) + 6
+        vw, vh = next(iter(keyed.values())).size
+        mx, my = round((bx1 - bx0) * MARGIN[0]), round((by1 - by0) * MARGIN[1])
+        x0, y0, x1, y1 = max(0, bx0 - mx), max(0, by0 - my), min(vw, bx1 + mx), min(vh, by1 + my)
+        long = round(LONG * max(x1 - x0, y1 - y0) / max(bx1 - bx0, by1 - by0))   # the bee keeps his resolution
+        k = long / max(x1 - x0, y1 - y0)
         W, H = round((x1 - x0) * k), round((y1 - y0) * k)
+        ramp = np.ones((y1 - y0, x1 - x0), np.float32)
+        for ax, n in ((0, y1 - y0), (1, x1 - x0)):
+            r = np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / FEATHER, 0, 1)
+            ramp *= r[:, None] if ax == 0 else r[None, :]
         cells = {}
         for (s, i), im in keyed.items():
-            c = im.crop((x0, y0, x1, y1)).resize((W, H), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT)
+            c = np.asarray(im.crop((x0, y0, x1, y1))).copy()
+            c[..., 3] = (c[..., 3] * ramp).astype(np.uint8)
+            c = Image.fromarray(c).resize((W, H), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT)
             bb = c.getbbox() or (0, 0, 1, 1)
             cells[(s, i)] = (c.crop(bb), bb[0], bb[1])
         # shelf-pack the trimmed frames into square pages
@@ -97,9 +118,15 @@ def main(main_clip, charge_clip):
             p.save(os.path.join(OUT, f'zb_{n}.webp'), quality=80, method=6)
         # place: the canvas over the bee's box (the roaming wrapper), in % of it. Taller than the box, centred,
         # so the wings and drips can poke out of it.
-        wpct = 150.0; hpct = wpct * (H / W) / 0.957
+        # The original clips' box keeps its old place (150% of the box's width, centred); the margin around it
+        # extends past that (mirrored: the right margin is drawn on the left).
+        bw, bh = bx1 - bx0, by1 - by0
+        bwp = 150.0; bhp = bwp * (bh / bw) / 0.957
+        px_w, px_h = bwp / bw, bhp / bh
+        left = 50 - bwp / 2 - (x1 - bx1) * px_w; top = 52 - bhp / 2 - (by0 - y0) * px_h
+        wpct, hpct = (x1 - x0) * px_w, (y1 - y0) * px_h
         data = {'fps': FPS, 'size': [W, H], 'pages': len(pages),
-                'place': [round(50 - wpct / 2, 2), round(52 - hpct / 2, 2), round(wpct, 2), round(hpct, 2)],
+                'place': [round(left, 2), round(top, 2), round(wpct, 2), round(hpct, 2)],
                 'clips': clips}
         json.dump(data, open(os.path.join(OUT, 'frames.json'), 'w'), separators=(',', ':'))
         kb = sum(os.path.getsize(os.path.join(OUT, f'zb_{n}.webp')) for n in range(len(pages))) // 1024
@@ -108,5 +135,4 @@ def main(main_clip, charge_clip):
         shutil.rmtree(tmp)
 
 if __name__ == '__main__':
-    a = sys.argv[1:] or [os.path.join(SRC, 'zombee_main.mp4'), os.path.join(SRC, 'zombee_charge.mp4')]
-    main(*a)
+    main()
