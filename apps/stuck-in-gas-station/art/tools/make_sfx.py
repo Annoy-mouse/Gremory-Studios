@@ -14,6 +14,12 @@ SR, TARGET_RMS, PEAK, TH = 44100, -19.0, -3.0, -50.0
 NAMES = ['spin_start', 'reel_stop', 'scatter_radio', 'anticipation', 'small_win_plucks', 'zombee_hit',
          'button_click', 'loud_quick_buzzing', 'horror_ambient', 'honey_drip_landing', 'quick_win_tally',
          'bonus_trigger_creepy', 'satisfying_ding']
+# the Dec 23 pack (art/source/sfx_pack): python3 art/tools/make_sfx.py art/source/sfx_pack web/assets/audio/sfx $(PACK)
+PACK = ['big_win', 'tier_big', 'tier_mega', 'tier_super', 'tier_hidden', 'bloom_land', 'win_fuel_can', 'win_crowbar',
+        'win_flashlight', 'win_radio', 'win_canned_food', 'win_snacks', 'win_batteries', 'win_keys', 'win_beeswax_wild',
+        'win_bloom', 'day_start', 'day_survived', 'multiplier_up', 'swarm_meter', 'zombee_tell', 'door_slam', 'glass_break',
+        'shield_zap', 'overrun', 'door_knock_one', 'door_creak', 'helicopter', 'zombee_poke', 'zombee_snore', 'zombee_cheer',
+        'zombee_zapped', 'zombee_whimper', 'zombee_frenzy', 'power_flicker']
 
 def db(a): return 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-12)
 
@@ -43,5 +49,9 @@ def one(src, dst):
 if __name__ == '__main__':
     src, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    only = sys.argv[3:]   # optional: just these names
-    for n in (only or NAMES): one(os.path.join(src, n + '.mp3'), os.path.join(out, n + '.mp3'))
+    only = sys.argv[3:]   # optional: just these names, or 'pack' for the Dec 23 pack
+    if only == ['pack']: only = PACK
+    for n in (only or NAMES):
+        f = next((os.path.join(src, n + e) for e in ('.mp3', '.wav') if os.path.exists(os.path.join(src, n + e))), None)
+        if f: one(f, os.path.join(out, n + '.mp3'))
+        else: print(f'{n}: no source file')

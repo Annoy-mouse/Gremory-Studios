@@ -1,12 +1,15 @@
-# Zombee: audio still needed
+# Zombee: audio
 
-Every slot below is already wired in the code (`web/js/audio.js`, the commented list under `SAMPLE_FILES`).
-Drop the file in `web/assets/audio/sfx/` with the name given, and move its line into the active list.
-Until then the moment plays a stand-in beep generated in code, or nothing where marked "silent now".
+**Status (Dec 23):** the 36-sound pack is in the game (`art/source/sfx_pack`, levelled into `web/assets/audio/sfx`
+by `art/tools/make_sfx.py art/source/sfx_pack web/assets/audio/sfx pack`). Two adjustments:
+- The knock plays one knock per door shake: `door_knock_one` is the first knock cut from `door_knock.wav`.
+- `rain_loop` is kept as a 22 kHz WAV (1.1 MB) so its loop stays seamless; it plays under the base game only.
 
-**Format:** MP3 or WAV, 44.1 kHz, trimmed tight at the start (no silence before the hit), normalised to
-about the same loudness as the existing sounds. One-shots under 2 s unless the length says otherwise.
-Loops must loop cleanly (end flows into start).
+**Still needed:** one file, `win_bug_spray` for the fourth high symbol (Bug Spray): an aerosol hiss with a rattle
+of the can, about 0.6 s. Until then that symbol plays its code hiss. (The first version of this list wrongly
+named the fourth high symbol the Radio; the pack's `win_radio` plays when the Emergency Broadcast pays, just after its landing sound.)
+
+The briefs below are kept for reference.
 
 ## Priority 1: heard every session
 

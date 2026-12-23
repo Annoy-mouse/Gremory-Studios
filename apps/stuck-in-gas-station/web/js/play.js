@@ -255,7 +255,7 @@ export class Round {
     b.win.classList.add('dim');
     let n = 0;
     b.current.forEach((col, r) => col.slice(1, 5).forEach((c, i) => { if (c.name === 'S') { b.cell(r, i + 1)?.classList.add('scat'); n++; } }));
-    sfx.scatter(Math.min(5, n));
+    sfx.scatter(Math.min(5, n)); setTimeout(() => sfx.sym('S'), 350);   // then the Broadcast's own win static
     const bc = centerOf(b.win);
     popText(`${e.count} BROADCASTS · <b>${money(this.amt(e.amount))}</b>`, bc.x, bc.y, 'poptext win', 700);
     this.ui.winMsg(`${T.win} <b>${money(this.amt(e.amount))}</b>`);
@@ -363,8 +363,7 @@ export class Round {
     await waitRaw(tsp(300, 160, 90));
     const shut = e.outcome !== 'survivor' && e.outcome !== 'zombie';
     this.bee?.mood?.('hide', 20);   // he cowers in the corner until the door decides
-    sfx.knock();
-    for (const f of [1, 2, shut ? 2 : 3]) { show(f); shake(door, f === 3 ? 18 : 10, 220); await waitRaw(tsp(440, 220, 120)); show(f === 3 ? 3 : 0); await waitRaw(tsp(80, 50, 30)); }
+    for (const f of [1, 2, shut ? 2 : 3]) { show(f); sfx.knock(); shake(door, f === 3 ? 18 : 10, 220); await waitRaw(tsp(440, 220, 120)); show(f === 3 ? 3 : 0); await waitRaw(tsp(80, 50, 30)); }
     sfx.door();
     const c = centerOf(door);
     if (e.outcome === 'survivor') {

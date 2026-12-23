@@ -41,24 +41,26 @@ const SAMPLE_FILES = {
   win: 'small_win_plucks', zombee: 'zombee_hit', click: 'button_click', countUp: 'loud_quick_buzzing',
   bonusSting: 'horror_ambient', wildLand: 'honey_drip_landing', tally: 'quick_win_tally',
   trigger: 'bonus_trigger_creepy', ding: 'satisfying_ding',
-  // Slots waiting for recordings (docs/09-audio-list.md has the brief for each). Until a file is listed here the
-  // moment plays its code beep, or stays silent where it never had one. To add one: put <file>.mp3 in
-  // assets/audio/sfx (art/tools/make_sfx.py levels it) and move its line up into the list above.
-  // bloomLand: 'bloom_land', bloom: 'bloom_open', mult: 'multiplier_up', meter: 'swarm_meter', shield: 'shield_zap',
-  // overrun: 'overrun', knock: 'door_knock', door: 'door_creak', slam: 'door_slam', glass: 'glass_break',
-  // beeTell: 'zombee_tell', day: 'day_start', dawn: 'day_survived', heli: 'helicopter', bigWin: 'big_win',
-  // tier1: 'tier_big', tier2: 'tier_mega', tier3: 'tier_super', tier4: 'tier_hidden',
-  // sym_H1 .. sym_L4, sym_W, sym_F: 'win_<symbol>',
-  // zbSnore: 'zombee_snore', zbCheer: 'zombee_cheer', zbBlast: 'zombee_zapped', zbCower: 'zombee_whimper',
-  // zbPoke: 'zombee_poke', zbFrenzy: 'zombee_frenzy', brownout: 'power_flicker', rain: 'rain_loop' (a loop)
+  // the Dec 23 pack (art/source/sfx_pack, levelled by art/tools/make_sfx.py ... pack)
+  bigWin: 'big_win', tier1: 'tier_big', tier2: 'tier_mega', tier3: 'tier_super', tier4: 'tier_hidden',
+  bloomLand: 'bloom_land', bloom: 'win_bloom', mult: 'multiplier_up', meter: 'swarm_meter', shield: 'shield_zap',
+  overrun: 'overrun', knock: 'door_knock_one', door: 'door_creak', slam: 'door_slam', glass: 'glass_break',
+  beeTell: 'zombee_tell', day: 'day_start', dawn: 'day_survived', heli: 'helicopter',
+  sym_H1: 'win_fuel_can', sym_H2: 'win_crowbar', sym_H3: 'win_flashlight', sym_S: 'win_radio',
+  sym_L1: 'win_canned_food', sym_L2: 'win_snacks', sym_L3: 'win_batteries', sym_L4: 'win_keys',
+  sym_W: 'win_beeswax_wild', sym_F: 'win_bloom',
+  zbSnore: 'zombee_snore', zbCheer: 'zombee_cheer', zbBlast: 'zombee_zapped', zbCower: 'zombee_whimper',
+  zbPoke: 'zombee_poke', zbFrenzy: 'zombee_frenzy', brownout: 'power_flicker',
+  rain: 'rain_loop.wav',   // a seamless 26 s loop, kept as WAV: an mp3 would click at the seam
+  // still to come: sym_H4 (Bug Spray: a spray hiss); until then it plays its code hiss
 };
 const samples = {};
 function loadSamples() {
   if (typeof fetch !== 'function') return;
   for (const [k, f] of Object.entries(SAMPLE_FILES)) {
-    fetch(`assets/audio/sfx/${f}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    fetch(`assets/audio/sfx/${f.includes('.') ? f : f + '.mp3'}`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
-      .then(buf => { samples[k] = buf; })
+      .then(buf => { samples[k] = buf; if (k === 'rain') rainSync(); })
       .catch(() => { /* keep the synth sound */ });
   }
 }
@@ -169,7 +171,7 @@ export const sfx = {
   glass() { if (!ok()) return; if (playS('glass')) return; noise({ d: 0.5, v: 0.25, hp: 2500 }); for (let i = 0; i < 6; i++) tone({ f: 2500 + Math.random() * 3000, d: 0.15, v: 0.05, t: 0.05 + i * 0.05 }); },
   bloom() { if (!ok()) return; if (playS('bloom')) return; [330, 440, 554, 660].forEach((f, i) => tone({ f, f2: f * 1.5, d: 0.25, v: 0.1, t: i * 0.06 })); },
   mult() { if (!ok()) return; if (playS('mult')) return; tone({ f: 600, f2: 1200, type: 'square', d: 0.2, v: 0.08 }); },
-  knock() { if (!ok()) return; if (playS('knock')) return; for (let i = 0; i < 3; i++) { tone({ f: 85, f2: 50, d: 0.18, v: 0.6, t: i * 0.42 }); noise({ d: 0.08, v: 0.25, lp: 400, t: i * 0.42 }); } },
+  knock() { if (!ok()) return; if (playS('knock')) return; tone({ f: 85, f2: 50, d: 0.18, v: 0.6 }); noise({ d: 0.08, v: 0.25, lp: 400 }); },
   door() { if (!ok()) return; if (playS('door')) return; tone({ f: 200, f2: 120, type: 'sawtooth', d: 0.9, v: 0.05 }); noise({ d: 0.6, v: 0.08, bp: 400, q: 3 }); },
   alarm() { if (!ok()) return; for (let i = 0; i < 4; i++) { tone({ f: 880, type: 'square', d: 0.18, v: 0.07, t: i * 0.36 }); tone({ f: 660, type: 'square', d: 0.18, v: 0.07, t: i * 0.36 + 0.18 }); } },
   shield() { if (!ok()) return; if (playS('shield')) return; tone({ f: 440, f2: 880, d: 0.4, v: 0.15 }); tone({ f: 660, f2: 1320, d: 0.4, v: 0.1, t: 0.05 }); },
@@ -227,8 +229,23 @@ export const sfx = {
 };
 
 // Quiet background drone: base game = a fluorescent hum, bonus = a low pad. heartbeat() follows the Swarm meter.
+// Rain under the base game (the rain drawn in js/scene.js): starts with the base ambience, or as soon as its file
+// arrives if that is later; fades out for the bonus.
+let ambKind = 'none';
+function rainSync() {
+  if (!ctx) return;
+  if (ambKind === 'base' && samples.rain && !loops.rain) {
+    const s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = samples.rain; s.loop = true;
+    g.gain.value = 0.0001; g.gain.setTargetAtTime(SFX_VOL * 0.7, now(), 0.6);
+    s.connect(g).connect(master); s.start();
+    loops.rain = { g, nodes: [s] };
+  } else if (ambKind !== 'base' && loops.rain) stopLoop('rain');
+}
+
 export function ambience(kind) {
   if (!ctx) return;
+  ambKind = kind; rainSync();
   music.attach({ ctx, master: out }); // the music skips the effects' volume
   music.play(kind);
   stopLoop('amb');
