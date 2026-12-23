@@ -35,8 +35,13 @@ polished, character could be more interactive):
   painted door that slams in over the reels and shakes with each knock (a nail pops, the door bulges, the padlock
   snaps) before the outcome: it holds, a survivor's Shield appears in the blown-open door, or a zombee bursts
   through. Steel shutters slam shut and tear open into the bonus. Win amounts count up as they pop in.
-  Win plaques, banners and the bonus tier reveal sit straight over the scene with no dark box or haze behind
-  them on any screen shape; feature banners are lettering only (the cover art stays in the bonus menu).
+  Win plaques, banners, the MAX Mutation letters and the bonus tier reveal sit straight over the scene with no
+  dark box or haze behind them on any screen shape; feature banners are lettering only (the cover art stays in
+  the bonus menu). Symbols squash and rebound as each reel stops; the Radio, Wild, Bloom and Swarm land heavier,
+  with a flash of their own colour. The base game has night rain over the lot, and every so often the station's
+  power stutters and the lights blink.
+- **Loading.** The base game loads first (about 15 MB; playable in about 13 s on a 9 Mbps phone connection,
+  down from 29 s). The bonus art and the zombee's rarer clips then load in the background.
 - **Assets.** Reels sit in recessed columns with a honeycomb texture and a glow from below; low-pay symbols are
   drawn closer in size to the high-pays; line wins keep the winning symbols clear. The Tap to Start screen shows
   the studio mark and a proper button. The game logo sits top-centre above the reels and grows to fill the space

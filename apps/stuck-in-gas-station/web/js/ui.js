@@ -63,7 +63,7 @@ export class UI {
     let taps = [];
     rb.addEventListener('pointerdown', e => {
       e.stopPropagation();
-      const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
+      const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now); rb.tapped?.();
       if (taps.length >= 5) { taps = []; rb.mood?.('excited', 2.4); rb.roar?.(1100); shake(undefined, 12, 450); flash('#a6ff3a', 200); sfx.swarmLand(); }
       else if (taps.length >= 3) { rb.mood?.('scared', 0.9); rb.play?.('scared'); sfx.meter?.(); }
       else { rb.mood?.('excited', 1.3); rb.roar?.(950); sfx.swarmLand(); }

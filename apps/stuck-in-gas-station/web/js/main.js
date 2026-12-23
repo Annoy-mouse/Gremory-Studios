@@ -8,7 +8,7 @@ import { params, RgsClient, DemoClient, fetchReplay, RgsError } from './net.js';
 import { unlock, ambience, sfx } from './audio.js';
 import { Board } from './board.js';
 import { boardFrame } from './frame.js';
-import { initFx, clearFx } from './fx.js';
+import { initFx, clearFx, zbLoad, zbLoadRest } from './fx.js';
 import { UI } from './ui.js';
 import { Round } from './play.js';
 import { logoSVG } from './logo.js';
@@ -41,14 +41,30 @@ const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of t
   H1: [0.5, 2, 7.5], H2: [0.4, 1.5, 5], H3: [0.3, 1, 4], H4: [0.3, 0.8, 3],
   L1: [0.2, 0.4, 1.5], L2: [0.1, 0.3, 1.2], L3: [0.1, 0.2, 1], L4: [0.1, 0.2, 0.8], S: [1, 5, 25, 50],
 };
+// What the loading bar waits for: the base game (symbols and their win strips, the frame, the wax, the base effects;
+// the mascot's everyday clips load with it, js/fx.js zbLoad). Everything else, the bonus menu's cards, the bonus,
+// Overrun, knock and MAX art and the mascot's rarer clips, loads in the background once the game has started, in
+// parallel (LATER, and zbLoadRest); if a player gets there first the browser fetches it on the spot.
 const PRELOAD = [
   'sym_H1', 'sym_H2', 'sym_H3', 'sym_H4', 'sym_L1', 'sym_L2', 'sym_L3', 'sym_L4', 'sym_W', 'sym_F', 'sym_S', 'sym_Z',
-  'bee_up', 'bee_level', 'bee_down', ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => `zb/frames/zb_${i}`), 'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach', 'fx/swarm_stages', 'fx/swarm_break_land', 'fx/knock', 'fx/swarm_break_port', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
-  'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand', 'card_max', 'max_letters', 'hive_queen',
-  ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]), 'fx/logo_backing',
-  ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),
+  'bee_up', 'bee_level', 'bee_down', 'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach',
+  'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
+  'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'fx/logo_backing',
   ...['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
 ];
+const LATER = [
+  ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]),
+  'hero_last_stand', 'hero_bloom_season', 'bee_cluster', 'hunt_icon_wide', 'hunt_knob_face',
+  'fx/swarm_stages', 'fx/swarm_break_land', 'fx/swarm_break_port', 'fx/knock',
+  'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand', 'card_max', 'max_letters', 'hive_queen',
+  ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),
+  ...['bonus', 'getbonus', 'day4', 'beekeeper', 'bloom', 'laststand', 'queen'].flatMap(n => [`bg_${n}_land`, `bg_${n}_port`]),
+];
+// two quiet streams side by side, one file at a time each: the bonus art, and the mascot's other clips
+function loadLater() {
+  (async () => { for (const n of LATER) await new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = IMG(n); }); })();
+  zbLoadRest();
+}
 
 const app = {
   costs: COSTS, hunt: HUNT, rtp: RTP, paytable: PAYTABLE,
@@ -264,7 +280,7 @@ async function boot() {
     $('#loader .lbar').style.display = 'none';
     return;
   }
-  await pre;
+  await Promise.all([pre, zbLoad().catch(() => {})]);   // the mascot's everyday clips too, so he's there at once
 
   if (init) {
     setCurrency(init.currency);
@@ -290,6 +306,7 @@ async function boot() {
 
   const loader = $('#loader');
   loader.classList.add('ready');
+  loadLater();   // the rest starts downloading while the Tap to Start screen waits
   if (replay) $('#goBtn').textContent = T.play;
   await new Promise(res => ($('#goBtn').onclick = res));
   unlock();

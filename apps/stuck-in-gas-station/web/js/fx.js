@@ -1,5 +1,6 @@
 // Stage-level effects: splats, particles, screen shake, flying numbers, banners and the flapping zombees.
 import { h, IMG, sp, rand, anim, wait } from './util.js';
+import { sfx } from './audio.js';
 
 let layer = null, stage = null;
 export function initFx(stageEl) {
@@ -111,16 +112,29 @@ export const ZB_STING = [0.706, 0.889], ZB_DROOL = [0.226, 0.425];
 // roar that fall back to the mood's loop. The frames face right; the bee's frame (the old parts' box) faces left.
 //   wrap.fps (unused now: the wing beat is in the clips)   classes hype / watch on the wrapper pick the loop
 //   wrap.play(clip)   a one-shot: 'scared', 'tell', 'roar'      wrap.roar(ms)  the roar (a tap, a bonus, a big win)
-const ZBF = { data: null, pages: null, ready: null };
-function zbLoad() {
+// Pages 0..core-1 hold the everyday clips: the bee waits only for those. The rarer clips' pages load after
+// (zbLoadRest, called once the game has started); a clip plays only once every page it uses has arrived.
+const ZBF = { data: null, pages: null, ready: null, have: new Set() };
+const zbPage = i => {
+  if (ZBF.pages[i]) return ZBF.pages[i].done;
+  const im = new Image(); ZBF.pages[i] = im;
+  im.done = new Promise(res => { im.onload = () => { ZBF.have.add(i); res(); }; im.onerror = () => res(); });
+  im.src = `assets/img/zb/frames/zb_${i}.webp`;
+  return im.done;
+};
+export function zbLoad() {
   if (ZBF.ready) return ZBF.ready;
   ZBF.ready = fetch('assets/img/zb/frames/frames.json').then(r => r.json()).then(d => {
-    ZBF.data = d;
-    ZBF.pages = Array.from({ length: d.pages }, (_, i) => { const im = new Image(); im.src = `assets/img/zb/frames/zb_${i}.webp`; return im; });
-    return Promise.all(ZBF.pages.map(im => (im.decode ? im.decode().catch(() => {}) : null)));
+    ZBF.data = d; ZBF.pages = new Array(d.pages);
+    const core = d.core || d.pages;
+    return Promise.all(Array.from({ length: core }, (_, i) => zbPage(i)));
   });
   return ZBF.ready;
 }
+export function zbLoadRest() {
+  return zbLoad().then(async () => { for (let i = 0; i < ZBF.data.pages; i++) await zbPage(i); });   // one at a time
+}
+const zbHas = clip => { const c = ZBF.data?.clips[clip]; return !!c && c.every(f => ZBF.have.has(f[0])); };
 // The frames' place in the bee's box: doc pixels of the drawn canvas (1536 x 1344); the box (BOX) mirrored.
 const ZB_BOX = [150, 95, 1390, 1282], ZB_ORIGIN = [720, 640];
 const LOOPS = { idle: 1, watch: 1, excited: 1, doze: 1, cower: 1 };
@@ -129,7 +143,7 @@ function zbRig(wrap, host) {
   host.appendChild(cv);
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let shot = null, shotF = 0, loop = 'idle', f = Math.random() * 40, last = performance.now();
-  wrap.play = clip => { shot = clip; shotF = 0; };
+  wrap.play = clip => { if (ZBF.data && !zbHas(clip)) return; shot = clip; shotF = 0; };
   wrap.roar = () => wrap.play('roar');
   zbLoad().then(() => {
     const d = ZBF.data, [W, H] = d.size, k = 1 / (d.scale || 1), [bx0, by0, bx1, by1] = ZB_BOX;
@@ -154,8 +168,8 @@ function zbRig(wrap, host) {
       if (!wrap.isConnected) return;
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       const want = wrap.classList.contains('hype') ? 'excited' : wrap.classList.contains('watch') ? 'watch'
-        : wrap.classList.contains('hiding') && d.clips.cower ? 'cower'
-        : wrap.classList.contains('dozing') && d.clips.doze ? 'doze' : 'idle';   // doze: until its clip exists, the hover
+        : wrap.classList.contains('hiding') && zbHas('cower') ? 'cower'
+        : wrap.classList.contains('dozing') && zbHas('doze') ? 'doze' : 'idle';   // doze: until its clip exists, the hover
       if (want !== loop) { loop = want; f = 0; }
       let clip, i;
       if (shot && d.clips[shot]) {
@@ -290,6 +304,7 @@ export function roamingBee(parent, zone) {
     b.classList.toggle('hype', mood === 'excited' || mood === 'frenzy'); b.classList.toggle('tell', mood === 'tell' && t - moodT < 0.5); b.classList.toggle('watch', mood === 'watch');
     b.classList.toggle('tremble', mood === 'hide' || mood === 'frenzy'); b.classList.toggle('dozing', mood === 'doze'); b.classList.toggle('hiding', mood === 'hide'); zzz.classList.toggle('on', mood === 'doze');
   };
+  let snoreT = 0;
   const startle = () => { if (mood === 'doze') { mood = 'idle'; b.play?.('scared'); tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); } };
   b.mood = (m, sec = 1.5) => {
     if (still) return;
@@ -301,13 +316,16 @@ export function roamingBee(parent, zone) {
     b.fps = { excited: 28, tell: 34, scared: 26, watch: 18, frenzy: 36, hide: 30 }[m] || 16;
     if (m === 'scared' || m === 'excited') { tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); }
     if (m === 'scared' || m === 'tell') b.play?.(m);
-    if (m === 'excited' && sec >= 2.4) b.play?.('cheer');   // a big moment: legs up, slime, a loop-the-loop
+    if (m === 'excited' && sec >= 2.4) { b.play?.('cheer'); sfx.zbCheer(); }   // a big moment: legs up, slime, a loop-the-loop
+    if (m === 'hide') sfx.zbCower();
+    if (m === 'frenzy') sfx.zbFrenzy();
     setClass();
   };
-  b.blast = () => { b.mood('scared', 1.8); b.play?.('blast'); };   // a Shield's blue flash knocks him spinning
+  b.blast = () => { b.mood('scared', 1.8); b.play?.('blast'); sfx.zbBlast(); };   // a Shield's blue flash knocks him spinning
   // the tell: resolves when he has hit the glass, so the reels can wait for it
   b.calm = () => { if (mood !== 'tell') moodEnd = Math.min(moodEnd, t); };
   b.poke = () => { lastAct = t; startle(); };
+  b.tapped = () => sfx.zbPoke();   // a player's tap (ui.js), not the pointer passing by
   // the pointer, in stage pixels: idle, he drifts toward it now and then (and it wakes him)
   b.look = (px, py) => { lookX = px; lookY = py; if (t - lookT > 0.4) b.poke(); lookT = t; };
   b.tell = (ms = 1100) => { b.mood('tell', ms / 1000 + 0.6); return new Promise(r => setTimeout(r, ms)); };
@@ -317,7 +335,8 @@ export function roamingBee(parent, zone) {
     const z = zone();
     if (z.size !== size) { size = z.size; b.style.width = `${size}px`; b.style.height = `${size * 0.957}px`; pick(z); x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1); }
     if (mood !== 'idle' && mood !== 'doze' && t > moodEnd) { mood = 'idle'; b.fps = 16; setClass(); pick(z); }
-    if (!still && mood === 'idle' && t - lastAct > 16) { mood = 'doze'; moodT = t; b.fps = 5; setClass(); }
+    if (!still && mood === 'idle' && t - lastAct > 16) { mood = 'doze'; moodT = t; snoreT = t + 1.5; b.fps = 5; setClass(); }
+    if (mood === 'doze' && t > snoreT) { snoreT = t + 3.6; sfx.zbSnore(); }   // a snore every breath of the doze loop
     if (!still) {
       let pull = 2.2, damp = 1.6, max = size * 1.3, slack = 0;
       const mt = t - moodT, g = glass(z);

@@ -41,6 +41,16 @@ const SAMPLE_FILES = {
   win: 'small_win_plucks', zombee: 'zombee_hit', click: 'button_click', countUp: 'loud_quick_buzzing',
   bonusSting: 'horror_ambient', wildLand: 'honey_drip_landing', tally: 'quick_win_tally',
   trigger: 'bonus_trigger_creepy', ding: 'satisfying_ding',
+  // Slots waiting for recordings (docs/09-audio-list.md has the brief for each). Until a file is listed here the
+  // moment plays its code beep, or stays silent where it never had one. To add one: put <file>.mp3 in
+  // assets/audio/sfx (art/tools/make_sfx.py levels it) and move its line up into the list above.
+  // bloomLand: 'bloom_land', bloom: 'bloom_open', mult: 'multiplier_up', meter: 'swarm_meter', shield: 'shield_zap',
+  // overrun: 'overrun', knock: 'door_knock', door: 'door_creak', slam: 'door_slam', glass: 'glass_break',
+  // beeTell: 'zombee_tell', day: 'day_start', dawn: 'day_survived', heli: 'helicopter', bigWin: 'big_win',
+  // tier1: 'tier_big', tier2: 'tier_mega', tier3: 'tier_super', tier4: 'tier_hidden',
+  // sym_H1 .. sym_L4, sym_W, sym_F: 'win_<symbol>',
+  // zbSnore: 'zombee_snore', zbCheer: 'zombee_cheer', zbBlast: 'zombee_zapped', zbCower: 'zombee_whimper',
+  // zbPoke: 'zombee_poke', zbFrenzy: 'zombee_frenzy', brownout: 'power_flicker', rain: 'rain_loop' (a loop)
 };
 const samples = {};
 function loadSamples() {
@@ -116,7 +126,7 @@ export const sfx = {
   scatter(n) { if (!ok()) return; if (playS('scatter', { rate: 1 + (Math.min(n, 6) - 1) * 0.06 })) return; sfx.rung(n); },
   // the bonus ladder's rungs (quick steps, too close together for the radio sound)
   rung(n) { if (!ok()) return; const f = [523, 659, 784, 988, 1175][Math.min(n, 5) - 1] || 523; tone({ f, type: 'square', d: 0.25, v: 0.12 }); tone({ f: f * 2, d: 0.3, v: 0.08, t: 0.02 }); noise({ d: 0.3, v: 0.05, bp: 3000, q: 4 }); },
-  bloomLand() { if (!ok()) return; tone({ f: 220, f2: 110, type: 'sawtooth', d: 0.3, v: 0.08 }); noise({ d: 0.2, v: 0.06, lp: 600 }); },
+  bloomLand() { if (!ok()) return; if (playS('bloomLand')) return; tone({ f: 220, f2: 110, type: 'sawtooth', d: 0.3, v: 0.08 }); noise({ d: 0.2, v: 0.06, lp: 600 }); },
   swarmLand() { if (!ok()) return; if (playS('zombee')) return; buzz(0.5, 0.12); tone({ f: 70, f2: 50, d: 0.3, v: 0.3 }); },
   anticRise(n = 1) { if (!ok()) return; if (playS('anticipation', { v: 0.9 })) return; const d = 0.9 * Math.min(n, 2) + 0.6; tone({ f: 180, f2: 720, type: 'sawtooth', d, v: 0.05, a: 0.3 }); tone({ f: 90, f2: 360, type: 'triangle', d, v: 0.08, a: 0.3 }); noise({ d, v: 0.05, bp: 1800, q: 4, a: 0.4 }); },
   anticipation() { if (!ok()) return; for (let i = 0; i < 8; i++) tone({ f: 300 + i * 40, type: 'triangle', d: 0.1, v: 0.06, t: i * 0.09 }); },
@@ -128,7 +138,7 @@ export const sfx = {
     for (let i = 0; i < n; i++) tone({ f: notes[i], type: 'triangle', d: 0.18, v: 0.12, t: i * (turbo ? 0.04 : 0.07) });
   },
   tick() { if (!ok()) return; tone({ f: 1400, type: 'square', d: 0.025, v: 0.03 }); },
-  tierUp(n) { if (!ok()) return; const b = 392 * Math.pow(1.26, n); [1, 1.26, 1.5, 2].forEach((m, i) => tone({ f: b * m, type: 'square', d: 0.22, v: 0.07, t: i * 0.06 })); tone({ f: 80, f2: 40, d: 0.4, v: 0.4 }); noise({ d: 0.3, v: 0.12, hp: 3000 }); },
+  tierUp(n) { if (!ok()) return; if (playS(`tier${Math.min(Math.max(n, 1), 4)}`)) return; const b = 392 * Math.pow(1.26, n); [1, 1.26, 1.5, 2].forEach((m, i) => tone({ f: b * m, type: 'square', d: 0.22, v: 0.07, t: i * 0.06 })); tone({ f: 80, f2: 40, d: 0.4, v: 0.4 }); noise({ d: 0.3, v: 0.12, hp: 3000 }); },
   // one short sound per paying symbol, played with its win animation
   sym(name) {
     if (!ok()) return;
@@ -144,29 +154,30 @@ export const sfx = {
       W: () => { tone({ f: 220, f2: 330, d: 0.3, v: 0.12 }); tone({ f: 440, f2: 660, d: 0.3, v: 0.05 }); },
       F: () => { [660, 880, 1320].forEach((f, i) => tone({ f, d: 0.4, v: 0.06, t: i * 0.05 })); },
     };
+    if (playS(`sym_${name}`, { v: 0.8 })) return;
     (S[name] || S.L1)();
   },
   // the bottom bar's quick win tally: her tally file, else synth coins
   tally() { if (!ok()) return; if (!playS('tally', { v: 0.9 })) sfx.coins(); },
   coins() { if (!ok()) return; for (let i = 0; i < 6; i++) tone({ f: 1800 + Math.random() * 900, type: 'square', d: 0.05, v: 0.03, t: i * 0.05 }); },
-  bigWin() { if (!ok()) return; music.duck(4); [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
+  bigWin() { if (!ok()) return; if (playS('bigWin')) { music.duck(4); return; } music.duck(4); [392, 523, 659, 784, 1047].forEach((f, i) => { tone({ f, type: 'sawtooth', d: 0.5, v: 0.07, t: i * 0.12 }); tone({ f: f / 2, type: 'square', d: 0.5, v: 0.04, t: i * 0.12 }); }); },
   // a wild landing (Swarm Breach wild, Wax Spill, Sticky Wax): her honey drip, else the synth splat
   wax() { if (!ok()) return; if (playS('wildLand')) return; noise({ d: 0.25, v: 0.22, lp: 700 }); tone({ f: 120, f2: 55, d: 0.3, v: 0.35 }); },
   // the bee's tell: a buzz that winds up while he freezes, then the smack of him hitting the glass
-  beeTell() { if (!ok()) return; buzz(0.5, 0.1); tone({ f: 140, f2: 420, type: 'sawtooth', d: 0.5, v: 0.05, a: 0.3 }); tone({ f: 95, f2: 45, d: 0.25, v: 0.55, t: 0.62 }); noise({ d: 0.12, v: 0.25, hp: 2200, t: 0.62 }); },
-  slam() { if (!ok()) return; tone({ f: 90, f2: 40, d: 0.35, v: 0.5 }); noise({ d: 0.15, v: 0.2, lp: 900 }); },
-  glass() { if (!ok()) return; noise({ d: 0.5, v: 0.25, hp: 2500 }); for (let i = 0; i < 6; i++) tone({ f: 2500 + Math.random() * 3000, d: 0.15, v: 0.05, t: 0.05 + i * 0.05 }); },
-  bloom() { if (!ok()) return; [330, 440, 554, 660].forEach((f, i) => tone({ f, f2: f * 1.5, d: 0.25, v: 0.1, t: i * 0.06 })); },
-  mult() { if (!ok()) return; tone({ f: 600, f2: 1200, type: 'square', d: 0.2, v: 0.08 }); },
-  knock() { if (!ok()) return; for (let i = 0; i < 3; i++) { tone({ f: 85, f2: 50, d: 0.18, v: 0.6, t: i * 0.42 }); noise({ d: 0.08, v: 0.25, lp: 400, t: i * 0.42 }); } },
-  door() { if (!ok()) return; tone({ f: 200, f2: 120, type: 'sawtooth', d: 0.9, v: 0.05 }); noise({ d: 0.6, v: 0.08, bp: 400, q: 3 }); },
+  beeTell() { if (!ok()) return; if (playS('beeTell')) return; buzz(0.5, 0.1); tone({ f: 140, f2: 420, type: 'sawtooth', d: 0.5, v: 0.05, a: 0.3 }); tone({ f: 95, f2: 45, d: 0.25, v: 0.55, t: 0.62 }); noise({ d: 0.12, v: 0.25, hp: 2200, t: 0.62 }); },
+  slam() { if (!ok()) return; if (playS('slam')) return; tone({ f: 90, f2: 40, d: 0.35, v: 0.5 }); noise({ d: 0.15, v: 0.2, lp: 900 }); },
+  glass() { if (!ok()) return; if (playS('glass')) return; noise({ d: 0.5, v: 0.25, hp: 2500 }); for (let i = 0; i < 6; i++) tone({ f: 2500 + Math.random() * 3000, d: 0.15, v: 0.05, t: 0.05 + i * 0.05 }); },
+  bloom() { if (!ok()) return; if (playS('bloom')) return; [330, 440, 554, 660].forEach((f, i) => tone({ f, f2: f * 1.5, d: 0.25, v: 0.1, t: i * 0.06 })); },
+  mult() { if (!ok()) return; if (playS('mult')) return; tone({ f: 600, f2: 1200, type: 'square', d: 0.2, v: 0.08 }); },
+  knock() { if (!ok()) return; if (playS('knock')) return; for (let i = 0; i < 3; i++) { tone({ f: 85, f2: 50, d: 0.18, v: 0.6, t: i * 0.42 }); noise({ d: 0.08, v: 0.25, lp: 400, t: i * 0.42 }); } },
+  door() { if (!ok()) return; if (playS('door')) return; tone({ f: 200, f2: 120, type: 'sawtooth', d: 0.9, v: 0.05 }); noise({ d: 0.6, v: 0.08, bp: 400, q: 3 }); },
   alarm() { if (!ok()) return; for (let i = 0; i < 4; i++) { tone({ f: 880, type: 'square', d: 0.18, v: 0.07, t: i * 0.36 }); tone({ f: 660, type: 'square', d: 0.18, v: 0.07, t: i * 0.36 + 0.18 }); } },
-  shield() { if (!ok()) return; tone({ f: 440, f2: 880, d: 0.4, v: 0.15 }); tone({ f: 660, f2: 1320, d: 0.4, v: 0.1, t: 0.05 }); },
-  meter() { if (!ok()) return; tone({ f: 110, type: 'square', d: 0.15, v: 0.12 }); tone({ f: 104, type: 'square', d: 0.15, v: 0.12, t: 0.18 }); },
-  dawn() { if (!ok()) return; [262, 330, 392, 523].forEach((f, i) => tone({ f, d: 1.2, v: 0.06, t: i * 0.15 })); },
-  day() { if (!ok()) return; tone({ f: 70, f2: 45, d: 0.6, v: 0.5 }); noise({ d: 0.3, v: 0.12, lp: 500 }); tone({ f: 220, type: 'sawtooth', d: 0.5, v: 0.04, t: 0.1 }); },
-  heli() { if (!ok()) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
-  overrun() { if (!ok()) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
+  shield() { if (!ok()) return; if (playS('shield')) return; tone({ f: 440, f2: 880, d: 0.4, v: 0.15 }); tone({ f: 660, f2: 1320, d: 0.4, v: 0.1, t: 0.05 }); },
+  meter() { if (!ok()) return; if (playS('meter')) return; tone({ f: 110, type: 'square', d: 0.15, v: 0.12 }); tone({ f: 104, type: 'square', d: 0.15, v: 0.12, t: 0.18 }); },
+  dawn() { if (!ok()) return; if (playS('dawn')) return; [262, 330, 392, 523].forEach((f, i) => tone({ f, d: 1.2, v: 0.06, t: i * 0.15 })); },
+  day() { if (!ok()) return; if (playS('day')) return; tone({ f: 70, f2: 45, d: 0.6, v: 0.5 }); noise({ d: 0.3, v: 0.12, lp: 500 }); tone({ f: 220, type: 'sawtooth', d: 0.5, v: 0.04, t: 0.1 }); },
+  heli() { if (!ok()) return; if (playS('heli')) return; for (let i = 0; i < 18; i++) noise({ d: 0.08, v: 0.25, lp: 300, t: i * 0.11 }); tone({ f: 600, f2: 900, d: 2, v: 0.03 }); },
+  overrun() { if (!ok()) return; if (playS('overrun')) return; buzz(1.6, 0.25); tone({ f: 60, f2: 30, type: 'sawtooth', d: 1.4, v: 0.15 }); noise({ d: 0.6, v: 0.2, hp: 2500, t: 0.1 }); },
   // a bonus is triggered: her buzzing swarm (falls back to the alarm)
   // A bonus is triggered: her creepy rising drone with the zap and door slam (3 s), the music dipped under it.
   // Returns true when her sound played, so the round can hold the bonus screen until the slam. The bonus
@@ -204,6 +215,14 @@ export const sfx = {
   },
   // the bonus intro banner: her horror sting, with the music dipped under it
   bonusIntro() { if (!ok()) return; triggerTail?.(); if (playS('bonusSting', { v: 0.9 })) music.duck(2.6); },
+  // the zombee and the lot: recordings only, no beep stand-ins
+  zbSnore() { if (ok()) playS('zbSnore', { v: 0.7 }); },
+  zbCheer() { if (ok()) playS('zbCheer'); },
+  zbBlast() { if (ok()) playS('zbBlast'); },
+  zbCower() { if (ok()) playS('zbCower', { v: 0.8 }); },
+  zbPoke() { if (ok()) playS('zbPoke', { v: 0.8, rate: 0.94 + Math.random() * 0.12 }); },
+  zbFrenzy() { if (ok()) playS('zbFrenzy'); },
+  brownout() { if (ok()) playS('brownout', { v: 0.5 }); },
   wincap() { if (!ok()) return; if (!music.stinger(8)) { music.duck(8); sfx.bigWin(); } sfx.heli(); },
 };
 

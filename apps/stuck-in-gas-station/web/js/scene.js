@@ -6,6 +6,7 @@
 // Positions are percentages of the stage, matched to each painting. Anything matched to the default bonus
 // painting carries .tied and hides when a bonus uses its own background (see ui.setBonusBg).
 import { h, IMG } from './util.js';
+import { sfx } from './audio.js';
 
 // Sprite strips: [file, frames, cell width, cell height]
 const FX = {
@@ -142,6 +143,7 @@ function buildSet(kind, orient, S) {
     e.dataset.bg = bg;
   });
   if (kind === 'bonus') set.appendChild(h('div', 'lightning'));   // Day 4's storm: flashes over its painted bolts
+  if (kind === 'base') rain(add(h('canvas', 'rain'), false), orient);
   const motes = kind === 'bonus' ? 20 : 14;
   for (let i = 0; i < motes; i++) {   // drifting pollen specks (Set 2 sheet) and glowing spores
     const pollen = Math.random() < 0.6;
@@ -154,7 +156,63 @@ function buildSet(kind, orient, S) {
   return set;
 }
 
+// Night rain over the base scene, drawn on one canvas: three depths of slanted streaks (far ones short, faint and
+// slow; near ones longer, brighter, quicker) and small splashes on the ground. Draws only while its scene and
+// orientation are showing, never in the bonus, never with reduced motion.
+function rain(cv, orient) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { cv.remove(); return; }
+  const W = orient === 'land' ? 1920 : 1080, H = orient === 'land' ? 1080 : 1920, ground = H * (orient === 'land' ? 0.8 : 0.86);
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), stage = document.getElementById('stage');
+  const LAYERS = [ // count, length, speed px/s, width, alpha
+    [110, 24, 950, 1.4, 0.24], [70, 40, 1350, 1.8, 0.36], [30, 64, 1850, 2.4, 0.5]];
+  const slant = 0.18;  // wind from the left
+  const drops = LAYERS.flatMap(([n, len, v, w, a], d) => Array.from({ length: n }, () => ({ x: rnd(-200, W), y: rnd(-H, H), len, v: v * rnd(0.85, 1.15), w, a, d })));
+  const splashes = [];
+  let last = performance.now();
+  const tick = now => {
+    if (!cv.isConnected) return;
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (document.hidden || stage.classList.contains('inbonus') || !cv.getClientRects().length) return;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    for (const p of drops) {
+      p.y += p.v * dt; p.x += p.v * slant * dt;
+      const floor = p.d >= 1 ? ground + rnd(0, H - ground) : H;
+      if (p.y > floor || p.x > W + 50) {
+        if (p.d >= 1 && p.y > ground && splashes.length < 40) splashes.push({ x: p.x, y: p.y, t: 0 });
+        p.y = rnd(-120, -20); p.x = rnd(-200, W);
+      }
+      ctx.strokeStyle = `rgba(205,215,255,${p.a})`; ctx.lineWidth = p.w;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.len * slant, p.y - p.len); ctx.stroke();
+    }
+    for (let i = splashes.length - 1; i >= 0; i--) {   // a little ring that widens and fades
+      const s = splashes[i]; s.t += dt;
+      if (s.t > 0.35) { splashes.splice(i, 1); continue; }
+      const k = s.t / 0.35;
+      ctx.strokeStyle = `rgba(215,225,255,${0.45 * (1 - k)})`; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(s.x, s.y, 4 + k * 14, 1.5 + k * 4, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  };
+  requestAnimationFrame(tick);
+}
+
+// The station's power stutters every 14-28 s in the base game: the lot dims and blinks twice (#stage.brownout).
+function brownouts(stage) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const next = () => setTimeout(() => {
+    if (!document.hidden && !stage.classList.contains('inbonus')) {
+      stage.classList.remove('brownout'); void stage.offsetWidth; stage.classList.add('brownout'); sfx.brownout();
+      setTimeout(() => stage.classList.remove('brownout'), 900);
+    }
+    next();
+  }, rnd(14000, 28000));
+  next();
+}
+
 export function initScene(stage) {
+  brownouts(stage);
   const world = stage.querySelector('.world');
   const after = world.querySelector('#bgBonus');
   ['bonus', 'base'].forEach(kind => {

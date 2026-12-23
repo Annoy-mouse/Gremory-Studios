@@ -45,7 +45,10 @@ CLIPS = {
     'doze':    ('doze', 0, 104, True, 1),
 }
 SOURCES = {'main': 'zombee_main.mp4', 'charge': 'zombee_charge.mp4', 'cower': 'zombee_cower.mp4', 'cheer': 'zombee_cheer.mp4', 'blast': 'zombee_blast.mp4', 'doze': 'zombee_doze.mp4'}
-ALIGN = {'doze': 'idle'}    # source -> clip whose drawn box it is moved and scaled onto
+ALIGN = {'doze': 'idle'}
+# The everyday clips are packed on the first pages ('core' in frames.json): the game waits only for those, and
+# loads the rest (the rarer moments) in the background after it starts.
+CORE = ('idle', 'watch', 'excited', 'scared')   # roar and tell come early but not at once: they load first in the rest    # source -> clip whose drawn box it is moved and scaled onto
 BASE = ('main', 'charge')   # the clips whose drawn area sets the crop box
 MARGIN = (0.2, 0.1)         # added to that box (share of its width, height) for the new clips' spins and flashes
 FEATHER = 28                # px at the box's edges where the alpha fades out
@@ -109,16 +112,21 @@ def main():
             c = Image.fromarray(c).resize((W, H), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT)
             bb = c.getbbox() or (0, 0, 1, 1)
             cells[(s, i)] = (c.crop(bb), bb[0], bb[1])
-        # shelf-pack the trimmed frames into square pages
-        order = sorted(cells, key=lambda q: -cells[q][0].height)
-        pages, rects, px, py, shelf = [Image.new('RGBA', (PAGE, PAGE))], {}, 2, 2, 0
-        for q in order:
-            im, sx, sy = cells[q]
-            if px + im.width + 2 > PAGE: px, py, shelf = 2, py + shelf + 2, 0
-            if py + im.height + 2 > PAGE: pages.append(Image.new('RGBA', (PAGE, PAGE))); px, py, shelf = 2, 2, 0
-            pages[-1].paste(im, (px, py))
-            rects[q] = [len(pages) - 1, px, py, im.width, im.height, 0, sx, sy]
-            px += im.width + 2; shelf = max(shelf, im.height)
+        # shelf-pack the trimmed frames into square pages: the core clips' frames first, then the rest on new pages
+        core_q = {(CLIPS[c][0], i) for c in CORE for i in range(CLIPS[c][1], CLIPS[c][2], CLIPS[c][4])}
+        pages, rects = [], {}
+        n_core = 0
+        for group in (sorted(q for q in cells if q in core_q), sorted(q for q in cells if q not in core_q)):
+            order = sorted(group, key=lambda q: -cells[q][0].height)
+            pages.append(Image.new('RGBA', (PAGE, PAGE))); px, py, shelf = 2, 2, 0
+            for q in order:
+                im, sx, sy = cells[q]
+                if px + im.width + 2 > PAGE: px, py, shelf = 2, py + shelf + 2, 0
+                if py + im.height + 2 > PAGE: pages.append(Image.new('RGBA', (PAGE, PAGE))); px, py, shelf = 2, 2, 0
+                pages[-1].paste(im, (px, py))
+                rects[q] = [len(pages) - 1, px, py, im.width, im.height, 0, sx, sy]
+                px += im.width + 2; shelf = max(shelf, im.height)
+            if not n_core: n_core = len(pages)
         clips = {}
         for name, (s, a, b, loop, st) in CLIPS.items():
             seq = list(range(a, b, st))
@@ -141,7 +149,7 @@ def main():
         px_w, px_h = bwp / bw, bhp / bh
         left = 50 - bwp / 2 - (x1 - bx1) * px_w; top = 52 - bhp / 2 - (by0 - y0) * px_h
         wpct, hpct = (x1 - x0) * px_w, (y1 - y0) * px_h
-        data = {'fps': FPS, 'size': [W, H], 'pages': len(pages),
+        data = {'fps': FPS, 'size': [W, H], 'pages': len(pages), 'core': n_core,
                 'place': [round(left, 2), round(top, 2), round(wpct, 2), round(hpct, 2)],
                 'clips': clips}
         json.dump(data, open(os.path.join(OUT, 'frames.json'), 'w'), separators=(',', ':'))

@@ -74,8 +74,21 @@ button:disabled { cursor: default; }
 :is(#app, #loader) .sym.s-L1 img, :is(#app, #loader) .sym.s-L2 img, :is(#app, #loader) .sym.s-L3 img, :is(#app, #loader) .sym.s-L4 img { width: 82%; height: 82%; }
 :is(#app, #loader) .reel::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .25s; background: linear-gradient(180deg, rgba(12, 6, 18, .7) 0, rgba(12, 6, 18, 0) 18%, rgba(12, 6, 18, 0) 82%, rgba(12, 6, 18, .7) 100%); }
 :is(#app, #loader) .reel.spinning::after { opacity: 1; }
-:is(#app, #loader) .reel.landed .sym img { animation: symland .3s cubic-bezier(.3, 1.5, .5, 1); }
-@keyframes symland { 0% { transform: translateY(5%) scale(1.04, .86); } 100% { transform: none; } }
+:is(#app, #loader) .reel.landed .sym img { animation: symland .42s ease-out; transform-origin: 50% 88%; }
+/* squash on impact, stretch on the rebound, a small settle */
+@keyframes symland { 0% { transform: translateY(6%) scale(1.1, .82); } 30% { transform: translateY(-4%) scale(.95, 1.07); }
+  58% { transform: translateY(1%) scale(1.02, .97); } 100% { transform: none; } }
+/* the feature symbols land heavier: a bigger squash, a pop past full size and a flash of their colour behind them */
+:is(#app, #loader) .reel.landed :is(.s-S, .s-W, .s-F, .s-Z) img { animation: symlandbig .6s ease-out; }
+:is(#app, #loader) .reel.landed :is(.s-S, .s-W, .s-F, .s-Z) { isolation: isolate; }
+@keyframes symlandbig { 0% { transform: translateY(8%) scale(1.18, .74); } 26% { transform: translateY(-7%) scale(1.12, 1.16); }
+  52% { transform: translateY(1%) scale(.97, .99); } 74% { transform: scale(1.03); } 100% { transform: none; } }
+:is(#app, #loader) .reel.landed :is(.s-S, .s-W, .s-F, .s-Z)::before { content: ''; position: absolute; inset: -6%; border-radius: 50%;
+  background: radial-gradient(circle, var(--landc, rgba(166,255,58,.75)) 0%, transparent 62%); animation: landflash .55s ease-out forwards; pointer-events: none; z-index: -1; }
+:is(#app, #loader) .s-S { --landc: rgba(120, 220, 255, .8); } :is(#app, #loader) .s-W { --landc: rgba(255, 190, 60, .8); }
+:is(#app, #loader) .s-F { --landc: rgba(255, 110, 200, .75); } :is(#app, #loader) .s-Z { --landc: rgba(166, 255, 58, .75); }
+@keyframes landflash { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { :is(#app, #loader) .reel.landed .sym img, :is(#app, #loader) .reel.landed .sym::before { animation: none !important; } }
 :is(#app, #loader) .badge { position: absolute; right: 6%; bottom: 6%; min-width: 34%; padding: 2px 8px 0; border-radius: 14px; font-size: 34px; text-align: center; color: #fff; background: #b35a00; box-shadow: 0 0 0 3px var(--ink); line-height: 1.1; }
 :is(#app, #loader) .badge.bloom { background: #6b2a8a; left: 6%; right: auto; top: 6%; bottom: auto; }
 :is(#app, #loader) .badge.hot { background: #d71f3a; animation: pulse 0.9s infinite; }
@@ -745,6 +758,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 @keyframes lflash { 0%, 61%, 63.5%, 66%, 100% { opacity: 0; } 62% { opacity: 1; } 64.5% { opacity: .75; } 65% { opacity: .2; } }
 :is(#app, #loader) .scset { position: absolute; inset: 0; }
 :is(#app, #loader) .land .scset.port, :is(#app, #loader) .port .scset.land { display: none; }
+:is(#app, #loader) .scset canvas.rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 :is(#app, #loader) .spr { position: absolute; background-repeat: no-repeat; background-position: 0 0; }
 :is(#app, #loader) .skylayer { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 :is(#app, #loader) .skylayer.land { -webkit-mask-image: url(../assets/img/sky_mask_land.webp); mask-image: url(../assets/img/sky_mask_land.webp); }
@@ -812,7 +826,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* MAX Mutation (Dec 16): the M, A, X tiles, the swarm attack, the Hive Queen (Jessica's art) */
 :is(#app, #loader) .maxshow { position: absolute; inset: 0; z-index: 39;   /* under the fx layer (40), so the diving zombees, shards and drips show on top */
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(11, 6, 18, .55) 0%, rgba(11, 6, 18, .88) 70%); }
+  background: none; }   /* no dark veil: the letters sit straight over the reels (Dec 23) */
 :is(#app, #loader) .maxrow { display: flex; gap: 40px; }
 :is(#app, #loader) .maxtile { width: 300px; height: 300px; background: url(../assets/img/max_letters.webp) no-repeat; background-size: 300% 400%;
   background-position: calc(var(--col) * 50%) calc(var(--st, 0) * 33.333%); }
@@ -956,3 +970,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
    frame, so a crisp dark outline from four unblurred offsets keeps it readable over the cracked glass */
 :is(#app, #loader) .tierreveal.t-hidden .tiertitle { text-shadow: none; -webkit-text-stroke: 0; filter: drop-shadow(4px 0 0 #0b0612) drop-shadow(-4px 0 0 #0b0612) drop-shadow(0 4px 0 #0b0612) drop-shadow(0 -4px 0 #0b0612); }
 :is(#app, #loader) .tierreveal.t-hidden .tiertitle small { color: #fff; -webkit-text-fill-color: #fff; }
+/* the power stutters (js/scene.js brownouts): the painted lot and its lights blink down twice; reels and HUD stay lit */
+#stage.brownout .world > .bg:not(#bgBonus), #stage.brownout .scene.sc-base { animation: brownout .9s linear; }
+@keyframes brownout { 0%, 100% { filter: none; } 8% { filter: brightness(.55) saturate(.8); } 16% { filter: brightness(1.08); }
+  24% { filter: brightness(.62) saturate(.8); } 40% { filter: brightness(.7); } 62% { filter: none; } }
