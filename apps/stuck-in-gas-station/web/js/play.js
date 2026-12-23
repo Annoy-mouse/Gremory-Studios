@@ -351,7 +351,8 @@ export class Round {
 
   async on_knock(e) {
     // Jessica's door panels (fx/knock.webp, 8 cells): 0 still, 1-2 the first knocks, 3 the padlock snaps; 4 the door
-    // holds, 5 blown open, 6 a zombee bursts through, 7 the empty doorway. The outcome comes from the round's result.
+    // holds, 5 blown open (a survivor's Shield hangs in it), 6 a zombee bursts through (7, the empty doorway, is unused).
+    // The outcome comes from the round's result.
     const stage = $('#stage .fx');
     const scene = h('div', 'knock');
     scene.innerHTML = `<div class="door" style="--f:0"><div class="ktext bannertext">KNOCK KNOCK…</div></div>`;
@@ -368,11 +369,13 @@ export class Round {
     if (e.outcome === 'survivor') {
       show(5); shake(door, 14, 300);
       txt.innerHTML = 'A SURVIVOR GETS IN!<small>+1 Shield</small>'; txt.style.color = 'var(--toxic)';
-      const sh = sprite('glow_shield', c.x, c.y, { size: 300 });
-      sh.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.1)', offset: .35 }, { opacity: 1, transform: 'scale(1)', offset: .7 }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 1400, fill: 'forwards' }).finished.then(() => sh.remove());
+      // no survivor art: the Shield they bring hangs in the blown-open doorway until the scene fades
+      const sh = sprite('glow_shield', c.x, c.y - 40, { size: 340 });
+      sh.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, transform: 'scale(1.12)', offset: .6 }, { opacity: 1, transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
+      sh.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)' }], { duration: 600, delay: 520, direction: 'alternate', iterations: Infinity });
+      scene.addEventListener('knockdone', () => sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => sh.remove()), { once: true });
       this.shields++; this.ui.setShields(this.shields, true);
       sfx.shield();
-      await waitRaw(tsp(700, 400, 200)); show(7);
     } else if (e.outcome === 'zombie') {
       show(6); shake(door, 22, 500); flash('#a6ff3a', 200);
       txt.innerHTML = 'A ZOMBEE GETS IN!<small>The Swarm meter starts at 1</small>'; txt.style.color = 'var(--blood)';
@@ -385,6 +388,7 @@ export class Round {
       txt.innerHTML = 'THE DOOR HOLDS<small>Nothing gets in</small>';
     }
     await wait(1500);
+    scene.dispatchEvent(new Event('knockdone'));
     await anim(scene, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
     scene.remove();
   }
