@@ -229,18 +229,20 @@ export const sfx = {
 };
 
 // Quiet background drone: base game = a fluorescent hum, bonus = a low pad. heartbeat() follows the Swarm meter.
-// Rain under the base game (the rain drawn in js/scene.js): starts with the base ambience, or as soon as its file
+// Rain under the base game (the rain drawn in js/scene.js), during its showers only: starts with a shower, or as soon as its file
 // arrives if that is later; fades out for the bonus.
-let ambKind = 'none';
+let ambKind = 'none', rainOn = false;
+export function setRain(on) { rainOn = !!on; rainSync(); }   // js/scene.js's showers
 function rainSync() {
   if (!ctx) return;
-  if (ambKind === 'base' && samples.rain && !loops.rain) {
+  const want = ambKind === 'base' && rainOn;
+  if (want && samples.rain && !loops.rain) {
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = samples.rain; s.loop = true;
-    g.gain.value = 0.0001; g.gain.setTargetAtTime(SFX_VOL * 0.7, now(), 0.6);
+    g.gain.value = 0.0001; g.gain.setTargetAtTime(SFX_VOL * 0.32, now(), 0.6);   // quietly under the music
     s.connect(g).connect(master); s.start();
     loops.rain = { g, nodes: [s] };
-  } else if (ambKind !== 'base' && loops.rain) stopLoop('rain');
+  } else if (!want && loops.rain) stopLoop('rain');
 }
 
 export function ambience(kind) {

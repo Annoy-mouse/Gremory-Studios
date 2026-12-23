@@ -4,6 +4,7 @@ import { $, h, IMG, state, countUp, anim, wait, tsp } from './util.js';
 import { T, money, mult, MODE_NAMES, MODE_BLURB, CARD_BLURB, SYMBOL_NAMES, social } from './text.js';
 import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee, shake, flash } from './fx.js';
+import { weather } from './scene.js';
 import { burst } from './burst.js';
 import { sparkles, splats, swarmPass } from './winfx.js';
 import { bmText, bmWidth, bmHTML } from './bmfont.js';
@@ -62,6 +63,7 @@ export class UI {
     const rb = this.roamBee;
     let taps = [];
     rb.addEventListener('pointerdown', e => {
+      if (weather.raining) return;   // he's gone while it rains
       e.stopPropagation();
       const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now); rb.tapped?.();
       if (taps.length >= 5) { taps = []; rb.mood?.('excited', 2.4); rb.roar?.(1100); shake(undefined, 12, 450); flash('#a6ff3a', 200); sfx.swarmLand(); }
@@ -264,6 +266,7 @@ export class UI {
     show(steps[0] || tier, false);
     this.bigOpen = true;
     state.skipCount = false;
+    weather.clear();   // he comes back to cheer
     if (!music.stinger()) sfx.bigWin();
     burst.start(o, (steps[0] || tier).level);
     o.onclick = () => { state.skipCount = true; };
@@ -299,6 +302,7 @@ export class UI {
     this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     this.setPlaque(lv, true);
     this.bigOpen = true; state.skipCount = false;
+    weather.clear();
     if (!(tier.level >= 6 && amount > 0 && music.stinger())) sfx.bigWin();
     if (amount > 0) burst.start(o, Math.max(tier.level, 6));
     const buzz = amount > 0 ? sfx.countStart() : null;

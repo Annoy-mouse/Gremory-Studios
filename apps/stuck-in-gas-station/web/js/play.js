@@ -5,6 +5,7 @@ import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flas
 import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
 import { oneShot } from './winfx.js';
+import { weather } from './scene.js';
 function oneShotOoze(host, c) { oneShot(host.querySelector('.fx') || host, 'ooze', 300, c.x, c.y + 40, 620); }
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
@@ -48,10 +49,15 @@ export class Round {
     // the bee's tell: before the first reels stop he dives at the glass, but only when this round really holds a
     // bonus or a Swarm Breach (never a bluff, so the tell can be trusted)
     this.tellDue = ['base', 'swarm_spin'].includes(this.mode) && events.some(e => e.type === 'freeSpinTrigger' || e.type === 'breach');
-    for (const e of events) {
-      const fn = this[`on_${e.type}`];
-      if (fn) await fn.call(this, e);
-    }
+    // a shower ends the moment he's needed: his warning, a bonus, or any bought feature
+    if (this.tellDue || this.mode !== 'base' || events.some(e => e.type === 'freeSpinTrigger' || e.type === 'maxAttack')) weather.clear();
+    weather.busy = true;   // no shower starts mid-round
+    try {
+      for (const e of events) {
+        const fn = this[`on_${e.type}`];
+        if (fn) await fn.call(this, e);
+      }
+    } finally { weather.busy = false; }
     return this.total;
   }
 

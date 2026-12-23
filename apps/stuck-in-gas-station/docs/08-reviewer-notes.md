@@ -19,8 +19,10 @@ polished, character could be more interactive):
   with rising Zzz and wakes with a start. Taps escalate: one roars, three make it flinch, five make it lose it and
   shake the screen. It is larger in both layouts.
 - **Game Info and menus.** Restyled to match the game: riveted steel panels with a hazard-stripe edge, comic
-  headings, framed symbol art in the paytable and framed pictures for each feature. Every picture shows the art
-  the game uses now (the wax lock, the chained Sticky Wax, the breach cell, the Overrun swarm, the zombee).
+  headings and framed symbol art in the paytable. Twelve features now have a looping example clip cut from real
+  rounds of the game: Expanding Wax, Wax Spill, Swarm Breach, the zombee's warning, the Blighted Bloom, a Day
+  survived and its multiplier going up, Sticky Wax, a Shield, an Overrun, the Day 4 knock, and MAX Mutation
+  holding and breaking. In social mode the clips are recorded in social mode, so they show GC amounts.
 - **Symbols.** Every symbol has a new hand-painted 10-frame win animation (the Zombee Swarm keeps its own). The
   reels show each symbol in a calm state and a win bursts it into action: the fuel can sloshes, the flashlight
   fires its beam, the spray can fires a green cloud, the sealed can pops open, the batteries arc with lightning,
@@ -38,8 +40,13 @@ polished, character could be more interactive):
   Win plaques, banners, the MAX Mutation letters and the bonus tier reveal sit straight over the scene with no
   dark box or haze behind them on any screen shape; feature banners are lettering only (the cover art stays in
   the bonus menu). Symbols squash and rebound as each reel stops; the Radio, Wild, Bloom and Swarm land heavier,
-  with a flash of their own colour. The base game has night rain over the lot, and every so often the station's
-  power stutters and the lights blink.
+  with a flash of their own colour. Between spells with the zombee out, toxic green rain falls over the lot while he's away; the
+  shower ends the moment he's needed (his warning, a bonus, a big win). Every so often the station's power
+  stutters and the lights blink.
+- **Sound.** Every moment now has its own sound: win tiers, the big win, a win sound per symbol, each bonus
+  moment (Day start and survived, multiplier, Swarm meter, glass, Shield, Overrun, the knock and the door, the
+  helicopter) and the zombee's reactions (tap, snore, cheer, zap, cower, frenzy), plus the rain and the power
+  stutter.
 - **Loading.** The base game loads first (about 15 MB; playable in about 13 s on a 9 Mbps phone connection,
   down from 29 s). The bonus art and the zombee's rarer clips then load in the background.
 - **Assets.** Reels sit in recessed columns with a honeycomb texture and a glow from below; low-pay symbols are

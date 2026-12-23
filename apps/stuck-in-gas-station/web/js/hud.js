@@ -66,6 +66,9 @@ function info(app) {
   const guide = items => ({ type: 'guide', items });
   // pictures: the game's own art (symbols, cards, effects), the board, and captures of the HUD in both registers
   const art = n => IMG(n);
+  // looping clips cut from real rounds (assets/img/info/demo, social/ with play-money amounts; css/hud-theme.css shows
+  // them full width)
+  const demo = n => IMG(social ? `info/demo/social/${n}` : `info/demo/${n}`);
   const hud = name => ({ src: IMG(`info/en/${name}`), socialSrc: IMG(`info/social/${name}`) });
   const hudImg = (name, alt, caption, wide = true) => ({ type: 'image', ...hud(name), alt, caption, wide });
   const cost = m => `${app.costs[m]}x the ${betW}`;
@@ -104,19 +107,19 @@ function info(app) {
         head('Beeswax Wild', true),
         guide([
           { src: art('sym_W'), title: 'Beeswax Wild', text: 'Substitutes for every paying symbol (not the Emergency Broadcast, Blighted Bloom or Zombee Swarm) and has no win of its own. Multipliers: x1, x2, x3 or x5 in the base game; up to x10 in Survive the Week. On a winning line the multipliers of all its Wilds are added together.' },
-          { src: art('info/art/wax_lock'), title: 'Expanding Wax', text: 'A Wild that lands seals its whole reel (reels 2, 3 and 4 in the base game, every reel in Survive the Week): honey-wax pours down and sets behind a steel wax lock, with WILD on its crossbar and the multiplier on its plate. The sealed reel takes the highest multiplier of the Wilds that landed on it. Emergency Broadcasts and Blooms keep their place.' },
-          { src: art('info/art/wax_spill'), title: 'Wax Spill (base game)', text: 'When a Wild seals reel 2, 3 or 4, the wax can spill onto one neighbouring reel and seal it too, with the same multiplier (or that reel\'s own higher Wild).' },
+          { src: demo('wax_lock'), title: 'Expanding Wax', text: 'A Wild that lands seals its whole reel (reels 2, 3 and 4 in the base game, every reel in Survive the Week): honey-wax pours down and sets behind a steel wax lock, with WILD on its crossbar and the multiplier on its plate. The sealed reel takes the highest multiplier of the Wilds that landed on it. Emergency Broadcasts and Blooms keep their place.' },
+          { src: demo('wax_spill'), title: 'Wax Spill (base game)', text: 'When a Wild seals reel 2, 3 or 4, the wax can spill onto one neighbouring reel and seal it too, with the same multiplier (or that reel\'s own higher Wild).' },
         ]),
 
         head('Swarm Breach', true),
         guide([
-          { src: art('info/art/breach'), title: 'Swarm Breach', text: 'On any base-game spin, zombees can smash through the glass: 3 to 6 random symbols crack and crackle, then turn into Beeswax Wilds, each with its own multiplier, for that spin only. Breach Wilds don\'t expand. Emergency Broadcasts and Blooms are never turned.' },
-          { src: art('info/art/zombee'), title: 'The Zombee\'s warning', text: 'The zombee beside the reels watches every spin. When a round holds a bonus or a Swarm Breach, he freezes and slams into the glass before the reels stop. He only does this when it is true.' },
+          { src: demo('breach'), title: 'Swarm Breach', text: 'On any base-game spin, zombees can smash through the glass: 3 to 6 random symbols crack and crackle, then turn into Beeswax Wilds, each with its own multiplier, for that spin only. Breach Wilds don\'t expand. Emergency Broadcasts and Blooms are never turned.' },
+          { src: demo('zombee'), title: 'The Zombee\'s warning', text: 'The zombee beside the reels watches every spin. When a round holds a bonus or a Swarm Breach, he freezes and slams into the glass before the reels stop. He only does this when it is true.' },
         ]),
 
         head('Blighted Bloom', true),
         guide([
-          { src: art('sym_F'), title: 'Blighted Bloom', text: 'Lands on any reel and has no win of its own. Multipliers: x2, x3, x5, x10 or x25 in the base game; x2 up to x100 in Survive the Week and the bonus modes. If the spin has a line win, all Blooms on screen are added together and multiply the spin\'s total line win. With no line win, Blooms do nothing.' },
+          { src: demo('bloom'), title: 'Blighted Bloom', text: 'Lands on any reel and has no win of its own. Multipliers: x2, x3, x5, x10 or x25 in the base game; x2 up to x100 in Survive the Week and the bonus modes. If the spin has a line win, all Blooms on screen are added together and multiply the spin\'s total line win. With no line win, Blooms do nothing.' },
         ]),
 
         head('Win celebrations', true),
@@ -209,7 +212,7 @@ function info(app) {
         txt(`Each Day is 3 free spins, for up to 7 Days (21 free spins), at the ${betW} that started the bonus.`),
         txt('Beside the reels, the bonus panel shows how the Week is going:'),
         guide([
-          { src: art('info/art/panel_days'), title: 'Days', text: 'Day 1 to Day 7 with their multipliers. Done Days are ticked off and today is lit.' },
+          { src: demo('days'), title: 'Days', text: 'Day 1 to Day 7 with their multipliers. Done Days are ticked off and today is lit.' },
           { src: art('info/art/panel_meter'), title: 'Swarm meter', text: '3 slots. Each Swarm that counts fills one.' },
           { src: art('info/art/panel_shields'), title: 'Shields', text: 'One shield for each Shield you hold.' },
           { src: art('info/art/panel_spins'), title: 'Free spins and bonus win', text: 'The free spins played out of 21, and everything won in the free spins so far.' },
@@ -217,7 +220,7 @@ function info(app) {
         head('Days and the Day multiplier'),
         txt(`${DAY_MULTS.map((m, i) => `Day ${i + 1} x${m}`).join(' · ')}. Every line win in the free spins is multiplied by the current Day's multiplier. After the third spin of a Day the Swarm meter empties and the next Day starts.`),
         head('Sticky Wax'),
-        guide([{ src: art('info/art/wax_sticky'), title: 'Sticky Wax', text: 'A sealed reel is chained and padlocked shut and stays sealed for the rest of that Day, keeping its multiplier; a higher Wild landing on it later raises it. Sticky Wax also blocks Swarms. All Wax melts when a new Day starts.' }]),
+        guide([{ src: demo('sticky'), title: 'Sticky Wax', text: 'A sealed reel is chained and padlocked shut and stays sealed for the rest of that Day, keeping its multiplier; a higher Wild landing on it later raises it. Sticky Wax also blocks Swarms. All Wax melts when a new Day starts.' }]),
         head('The Swarm'),
         guide([
           { src: art('sym_Z'), title: 'Zombee Swarm', text: 'Every Swarm that lands adds 1 to the Swarm meter. A Swarm on a reel sealed by Wax is blocked and doesn\'t count. Swarms appear more often from Day 4 and again from Day 6.' },
@@ -225,12 +228,12 @@ function info(app) {
         ]),
         head('Shields and Overrun'),
         guide([
-          { src: art('glow_shield'), title: 'Shield', text: 'When the meter would reach 3, a Shield is used instead and the meter empties. Each Shield works once, and you keep playing the same Day.' },
-          { src: art('info/art/overrun'), title: 'Overrun', text: 'When the meter reaches 3 in one Day with no Shield to stop it, the swarm bursts through and the bonus ends after that spin\'s wins. Everything already won stays won.' },
+          { src: demo('shield'), title: 'Shield', text: 'When the meter would reach 3, a Shield is used instead and the meter empties. Each Shield works once, and you keep playing the same Day.' },
+          { src: demo('overrun'), title: 'Overrun', text: 'When the meter reaches 3 in one Day with no Shield to stop it, the swarm bursts through and the bonus ends after that spin\'s wins. Everything already won stays won.' },
         ]),
         head('Day 4: Knock at the Door'),
         guide([
-          { src: art('card_day4'), title: 'Someone knocks', text: 'At the start of Day 4 someone knocks. The round\'s result decides who; there is no choice to make. The door stays shut (nothing changes), a survivor gets in (you gain 1 Shield), or a zombee gets in (Day 4 starts with 1 on the Swarm meter).' },
+          { src: demo('knock'), title: 'Someone knocks', text: 'At the start of Day 4 someone knocks. The round\'s result decides who; there is no choice to make. The door stays shut (nothing changes), a survivor gets in (you gain 1 Shield), or a zombee gets in (Day 4 starts with 1 on the Swarm meter).' },
         ]),
         head('Rescue Helicopter'),
         txt('Survive all 7 Days and the helicopter arrives: everything won in the free spins is doubled.'),
@@ -252,8 +255,8 @@ function info(app) {
         head(MODE_NAMES.max_mutation, true),
         guide([
           { src: art('card_max'), title: `${MODE_NAMES.max_mutation} · ${cost('max_mutation')}`, text: 'All or nothing, with no reels. The swarm attacks the letters M, A and X one at a time.' },
-          { src: art('info/art/max_hold'), title: 'All three hold', text: `The Zombee mutates into the Hive Queen and ${P}s the 15,000x maximum win.` },
-          { src: art('info/art/max_broke'), title: 'A letter breaks', text: `The round ends and ${w('pays', 'wins')} nothing.` },
+          { src: demo('max_hold'), title: 'All three hold', text: `The Zombee mutates into the Hive Queen and ${P}s the 15,000x maximum win.` },
+          { src: demo('max_broke'), title: 'A letter breaks', text: `The round ends and ${w('pays', 'wins')} nothing.` },
         ]),
         head(T.huntTitle, true),
         guide([{ src: art('hunt_icon'), title: T.huntTitle, text: `Normal spins with every bonus more likely. Pick a level with the slider: ${HUNT_ORDER.map(m => `${app.hunt[m].x}x at ${cost(m)} per spin (a bonus about every ${app.hunt[m].every} spins)`).join('; ')}. ACTIVATE then confirm switches it on. It stays on for every spin, autoplay included, until you switch it off with TURN OFF or the OFF tag on the BONUS button.` }]),

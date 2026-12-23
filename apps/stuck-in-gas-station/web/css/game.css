@@ -974,3 +974,6 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 #stage.brownout .world > .bg:not(#bgBonus), #stage.brownout .scene.sc-base { animation: brownout .9s linear; }
 @keyframes brownout { 0%, 100% { filter: none; } 8% { filter: brightness(.55) saturate(.8); } 16% { filter: brightness(1.08); }
   24% { filter: brightness(.62) saturate(.8); } 40% { filter: brightness(.7); } 62% { filter: none; } }
+/* the zombee leaves while it rains and comes back when it clears (js/scene.js weather) */
+:is(#app, #loader) .bee.roam { transition: opacity 1.4s ease; }
+#stage.raining:not(.inbonus) .bee.roam { opacity: 0; }

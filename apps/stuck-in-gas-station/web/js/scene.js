@@ -6,7 +6,7 @@
 // Positions are percentages of the stage, matched to each painting. Anything matched to the default bonus
 // painting carries .tied and hides when a bonus uses its own background (see ui.setBonusBg).
 import { h, IMG } from './util.js';
-import { sfx } from './audio.js';
+import { sfx, setRain } from './audio.js';
 
 // Sprite strips: [file, frames, cell width, cell height]
 const FX = {
@@ -156,6 +156,23 @@ function buildSet(kind, orient, S) {
   return set;
 }
 
+// The weather (base game): dry spells with the zombee out, and showers of toxic green rain while he's gone.
+// weather.clear() ends a shower at once; the game calls it whenever he's needed (his warning, a bonus, a big win).
+export const weather = { raining: false, busy: false, k: 0, clear() {} };   // busy: a round is playing (js/play.js)
+function weatherCycle(stage) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;   // no rain, he stays
+  let timer = 0;
+  const set = on => { weather.raining = on; stage.classList.toggle('raining', on); setRain(on); };
+  const dry = () => { set(false); clearTimeout(timer); timer = setTimeout(wet, rnd(30000, 50000)); };
+  const wet = () => {
+    if (document.hidden || stage.classList.contains('inbonus') || weather.busy) { timer = setTimeout(wet, 4000); return; }
+    set(true); timer = setTimeout(dry, rnd(18000, 28000));
+  };
+  weather.clear = () => { if (weather.raining) dry(); };
+  weather.start = () => { clearTimeout(timer); wet(); };   // (tests)
+  timer = setTimeout(wet, rnd(30000, 50000));
+}
+
 // Night rain over the base scene, drawn on one canvas: three depths of slanted streaks (far ones short, faint and
 // slow; near ones longer, brighter, quicker) and small splashes on the ground. Draws only while its scene and
 // orientation are showing, never in the bonus, never with reduced motion.
@@ -175,7 +192,10 @@ function rain(cv, orient) {
     requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (document.hidden || stage.classList.contains('inbonus') || !cv.getClientRects().length) return;
+    weather.k = Math.max(0, Math.min(1, weather.k + (weather.raining ? dt / 1.5 : -dt / 2)));   // 1.5 s in, 2 s out
     ctx.clearRect(0, 0, W, H);
+    if (!weather.k) return;
+    ctx.globalAlpha = weather.k;
     ctx.lineCap = 'round';
     for (const p of drops) {
       p.y += p.v * dt; p.x += p.v * slant * dt;
@@ -184,14 +204,14 @@ function rain(cv, orient) {
         if (p.d >= 1 && p.y > ground && splashes.length < 40) splashes.push({ x: p.x, y: p.y, t: 0 });
         p.y = rnd(-120, -20); p.x = rnd(-200, W);
       }
-      ctx.strokeStyle = `rgba(205,215,255,${p.a})`; ctx.lineWidth = p.w;
+      ctx.strokeStyle = `rgba(166,255,58,${p.a})`; ctx.lineWidth = p.w;   // toxic green
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.len * slant, p.y - p.len); ctx.stroke();
     }
     for (let i = splashes.length - 1; i >= 0; i--) {   // a little ring that widens and fades
       const s = splashes[i]; s.t += dt;
       if (s.t > 0.35) { splashes.splice(i, 1); continue; }
       const k = s.t / 0.35;
-      ctx.strokeStyle = `rgba(215,225,255,${0.45 * (1 - k)})`; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = `rgba(190,255,110,${0.5 * (1 - k)})`; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(s.x, s.y, 4 + k * 14, 1.5 + k * 4, 0, 0, Math.PI * 2); ctx.stroke();
     }
   };
@@ -213,6 +233,7 @@ function brownouts(stage) {
 
 export function initScene(stage) {
   brownouts(stage);
+  weatherCycle(stage);
   const world = stage.querySelector('.world');
   const after = world.querySelector('#bgBonus');
   ['bonus', 'base'].forEach(kind => {
