@@ -276,31 +276,60 @@ export function roamingBee(parent, zone) {
   //   excited: fast loops, chomping and buzzing (wins, a bonus starting, the swarm getting in)
   //   scared:  recoils away from the board with a spasm (Beeswax sealing reels)
   //   tell:    freezes, trembles, then dives at the glass. Only played when the round really holds a feature
-  let mood = 'idle', moodT = 0, moodEnd = 0, cx = 0, cy = 0;
+  //   frenzy:  one Swarm hit from an Overrun: pressed to the glass, shaking and banging, until calm() (bonus)
+  //   hide:    cowers in the far corner, smaller and trembling (the knock, the rescue helicopter)
+  //   doze:    nothing has happened for a while: slow wings, sinks, Zzz; anything at all wakes him with a start
+  // and when idle he drifts toward the player's pointer or finger now and then.
+  let mood = 'idle', moodT = 0, moodEnd = 0, cx = 0, cy = 0, lastAct = 0, nextBang = 0, sc = 1, lookX = 0, lookY = 0, lookT = -9;
+  const zzz = h('div', 'zzz', '<i>z</i><i>z</i><i>Z</i>'); parent.appendChild(zzz);
   const port = z => z.x1 - z.x0 > (z.y1 - z.y0) * 3; // portrait: a strip under the board; landscape: a column right of it
   const glass = z => (port(z) ? { x: (z.x0 + z.x1) / 2 + Math.sin(t * 0.7) * (z.x1 - z.x0) * 0.2, y: z.y0 + size * 0.22 } : { x: z.x0 - size * 0.02, y: (z.y0 + z.y1) / 2 + Math.sin(t * 0.9) * size * 0.35 });
-  const setClass = () => { b.classList.toggle('hype', mood === 'excited'); b.classList.toggle('tell', mood === 'tell' && t - moodT < 0.5); b.classList.toggle('watch', mood === 'watch'); };
+  const setClass = () => {
+    b.classList.toggle('hype', mood === 'excited' || mood === 'frenzy'); b.classList.toggle('tell', mood === 'tell' && t - moodT < 0.5); b.classList.toggle('watch', mood === 'watch');
+    b.classList.toggle('tremble', mood === 'hide' || mood === 'frenzy'); zzz.classList.toggle('on', mood === 'doze');
+  };
+  const startle = () => { if (mood === 'doze') { mood = 'idle'; b.play?.('scared'); tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); } };
   b.mood = (m, sec = 1.5) => {
     if (still) return;
+    lastAct = t;
     if (mood === 'tell' && m !== 'tell' && t < moodEnd) return; // a tell always plays out
+    if (mood === 'frenzy' && t < moodEnd && (m === 'watch' || m === 'excited')) return; // the frenzy holds until calm()
+    startle();
     mood = m; moodT = t; moodEnd = t + sec; cx = x; cy = y;
-    b.fps = { excited: 28, tell: 34, scared: 26, watch: 18 }[m] || 16;
+    b.fps = { excited: 28, tell: 34, scared: 26, watch: 18, frenzy: 36, hide: 30 }[m] || 16;
     if (m === 'scared' || m === 'excited') { tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); }
     if (m === 'scared' || m === 'tell') b.play?.(m);
     setClass();
   };
   // the tell: resolves when he has hit the glass, so the reels can wait for it
+  b.calm = () => { if (mood !== 'tell') moodEnd = Math.min(moodEnd, t); };
+  b.poke = () => { lastAct = t; startle(); };
+  // the pointer, in stage pixels: idle, he drifts toward it now and then (and it wakes him)
+  b.look = (px, py) => { lookX = px; lookY = py; if (t - lookT > 0.4) b.poke(); lookT = t; };
   b.tell = (ms = 1100) => { b.mood('tell', ms / 1000 + 0.6); return new Promise(r => setTimeout(r, ms)); };
   const step = now => {
     if (!b.isConnected) return;
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     const z = zone();
     if (z.size !== size) { size = z.size; b.style.width = `${size}px`; b.style.height = `${size * 0.957}px`; pick(z); x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1); }
-    if (mood !== 'idle' && t > moodEnd) { mood = 'idle'; b.fps = 16; setClass(); pick(z); }
+    if (mood !== 'idle' && mood !== 'doze' && t > moodEnd) { mood = 'idle'; b.fps = 16; setClass(); pick(z); }
+    if (!still && mood === 'idle' && t - lastAct > 16) { mood = 'doze'; moodT = t; b.fps = 5; setClass(); }
     if (!still) {
       let pull = 2.2, damp = 1.6, max = size * 1.3, slack = 0;
       const mt = t - moodT, g = glass(z);
-      if (mood === 'idle') { if (t > nextPick || Math.hypot(tx - x, ty - y) < 20) pick(z); }
+      if (mood === 'idle') {
+        if (t - lookT < 1.6) { // curious: toward the pointer, kept to his zone
+          tx = Math.min(Math.max(lookX, z.x0), z.x1); ty = Math.min(Math.max(lookY, z.y0), z.y1); pull = 1.6;
+          if (Math.abs(lookX - x) > size * 0.3) face = lookX > x ? 1 : -1;
+        } else if (t > nextPick || Math.hypot(tx - x, ty - y) < 20) pick(z);
+      }
+      else if (mood === 'doze') { tx = x; ty = z.y1 + size * 0.12; pull = 0.5; damp = 2.2; slack = size * 0.15; }
+      else if (mood === 'frenzy') { // at the glass, juddering and banging on it
+        tx = g.x + (port(z) ? Math.sin(mt * 9) * size * 0.25 : -size * 0.08); ty = g.y + Math.sin(mt * 21) * size * 0.07; pull = 8; damp = 3; max = size * 3; slack = size * 0.35;
+        if (t > nextBang) { b.play?.(Math.random() < 0.6 ? 'scared' : 'roar'); vx += (port(z) ? 0 : -size * 1.6); vy += port(z) ? -size * 1.6 : 0; nextBang = t + rand(0.8, 1.5); }
+      } else if (mood === 'hide') { // the far corner of his zone, away from the board
+        tx = port(z) ? (x < (z.x0 + z.x1) / 2 ? z.x0 - size * 0.25 : z.x1 + size * 0.25) : z.x1 + size * 0.28; ty = z.y1 + size * 0.15; pull = 7; damp = 3; max = size * 4; slack = size * 0.45;
+      }
       else if (mood === 'watch') { tx = g.x; ty = g.y; pull = 3; damp = 2.6; slack = size * 0.1; }
       else if (mood === 'excited') { // loops round where he was
         const R = size * 0.42; tx = cx + Math.cos(mt * 8) * R; ty = cy + Math.sin(mt * 8) * R * 0.75; pull = 9; damp = 3; max = size * 4; slack = size * 0.3;
@@ -318,20 +347,25 @@ export function roamingBee(parent, zone) {
       if (sp > max) { vx *= max / sp; vy *= max / sp; }
       x += vx * dt; y += vy * dt;
       x = Math.min(Math.max(x, z.x0 - slack * (port(z) ? 0 : 1.6)), z.x1 + slack); y = Math.min(Math.max(y, z.y0 - slack * (port(z) ? 1.6 : 1)), z.y1 + slack);
-      if (mood === 'watch' || (mood === 'tell' && !port(z))) face = port(z) ? face : -1; // the art faces left: the reels
+      if (mood === 'watch' || mood === 'frenzy' || (mood === 'tell' && !port(z))) face = port(z) ? face : -1; // the art faces left: the reels
+      else if (mood === 'hide') face = port(z) ? (x < (z.x0 + z.x1) / 2 ? 1 : -1) : -1; // peeking back at the board
+      else if (mood === 'idle' && t - lookT < 1.6) { /* faces the pointer (set above) */ }
       else if (Math.abs(vx) > 25) face = vx > 0 ? 1 : -1;
     }
     // two bob rhythms out of step with the wing flap, so the body never moves like a metronome
-    bob = still ? 0 : Math.sin(t * 5.2) * size * 0.07 + Math.sin(t * 8.9 + 1.3) * size * 0.025;
+    const slow = mood === 'doze' ? 0.35 : 1;
+    bob = still ? 0 : Math.sin(t * 5.2 * slow) * size * 0.07 + Math.sin(t * 8.9 * slow + 1.3) * size * 0.025;
+    sc += ((mood === 'hide' ? 0.74 : 1) - sc) * Math.min(1, dt * 6);
     tilt = still ? 0 : Math.max(-18, Math.min(18, vy * 0.06 + vx * 0.03));
-    if (!still && t > nextTwitch) { // a jerky zombie spasm now and then
+    if (!still && t > nextTwitch && mood !== 'doze') { // a jerky zombie spasm now and then
       tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch');
       nextTwitch = t + rand(1.8, 5);
     }
     // small specks: mostly off the stinger, now and then a little drool from the jaw
     if (!still && t > nextDrip) { if (Math.random() < 0.75) drip(...sting()); else drip(); nextDrip = t + rand(0.6, 1.5); }
     b.style.left = `${x - size / 2}px`; b.style.top = `${y + bob - size * 0.48}px`;
-    b.style.transform = `rotate(${tilt}deg) scaleX(${face > 0 ? -1 : 1})`;
+    b.style.transform = `rotate(${mood === 'doze' ? 8 * -face : tilt}deg) scale(${sc}) scaleX(${face > 0 ? -1 : 1})`;
+    if (mood === 'doze') { zzz.style.left = `${x + face * size * 0.28}px`; zzz.style.top = `${y + bob - size * 0.62}px`; }
     requestAnimationFrame(step);
   };
   // green ooze falling from the bee: placed in the stage, at a point on the bee as it is drawn right now (default: the jaw)

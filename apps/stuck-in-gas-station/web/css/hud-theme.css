@@ -156,3 +156,8 @@
 }
 /* a bonus price stays on one line (its size comes from --len, set in js/hud.js) */
 #hudRoot .pprice .amount { white-space: nowrap; }
+
+/* Bonus menu card pictures: the Last Stand planks are thin and spread to the picture's edges, so at the cards'
+   shared size they read smaller than the others; scaled up to match (scale, not transform: the HUD floats them). */
+#hudRoot .scene img.hero[src*="hero_last_stand"] { scale: 1.32; transform-origin: 50% 60%; }
+#hudRoot .scene img.hero[src*="hero_bloom_season"] { scale: 1.12; transform-origin: 50% 70%; }

@@ -340,7 +340,7 @@ export class Round {
 
   async on_dayStart(e) {
     this.board.unsealAll();
-    this.day = e.day; this.swarm = 0;
+    this.day = e.day; this.swarm = 0; this.bee?.calm?.();
     this.ui.setDay(e.day, e.multiplier);
     this.ui.setMeter(0, this.limit);
     heartbeat(0);
@@ -362,6 +362,7 @@ export class Round {
     await anim(door, [{ opacity: 0, transform: 'scale(.6) rotate(-3deg)' }, { opacity: 1, transform: 'scale(1.04) rotate(1deg)', offset: .7 }, { opacity: 1, transform: 'scale(1)' }], { duration: tsp(380, 240, 140), easing: 'cubic-bezier(.3,1.3,.5,1)' });
     await waitRaw(tsp(300, 160, 90));
     const shut = e.outcome !== 'survivor' && e.outcome !== 'zombie';
+    this.bee?.mood?.('hide', 20);   // he cowers in the corner until the door decides
     sfx.knock();
     for (const f of [1, 2, shut ? 2 : 3]) { show(f); shake(door, f === 3 ? 18 : 10, 220); await waitRaw(tsp(440, 220, 120)); show(f === 3 ? 3 : 0); await waitRaw(tsp(80, 50, 30)); }
     sfx.door();
@@ -375,6 +376,7 @@ export class Round {
       sh.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)' }], { duration: 600, delay: 520, direction: 'alternate', iterations: Infinity });
       scene.addEventListener('knockdone', () => sh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => sh.remove()), { once: true });
       this.shields++; this.ui.setShields(this.shields, true);
+      this.bee?.calm?.(); this.bee?.mood?.('scared', 1.4);
       sfx.shield();
     } else if (e.outcome === 'zombie') {
       show(6); shake(door, 22, 500); flash('#a6ff3a', 200);
@@ -382,10 +384,12 @@ export class Round {
       splat('fx_splat', c.x, c.y + 260, 300, 500);
       beeFlight({ x: c.x, y: c.y }, { x: c.x + 1100, y: c.y - 400 }, { size: 220, ms: 1000 });
       sfx.swarmLand();
-      this.swarm = 1; this.ui.setMeter(1, this.limit); heartbeat(1);   // the zombee stays in the doorway until the scene fades
+      this.swarm = 1; this.ui.setMeter(1, this.limit); heartbeat(1);
+      this.bee?.calm?.(); this.bee?.mood?.('excited', 2.6); this.bee?.roar?.(900);   // the zombee stays in the doorway until the scene fades
     } else {
       show(4); shake(door, 6, 200);
       txt.innerHTML = 'THE DOOR HOLDS<small>Nothing gets in</small>';
+      this.bee?.calm?.();
     }
     await wait(1500);
     scene.dispatchEvent(new Event('knockdone'));
@@ -412,7 +416,8 @@ export class Round {
     this.swarm = e.count; this.limit = e.limit;
     this.ui.setMeter(Math.min(e.count, e.limit), e.limit);
     heartbeat(Math.min(e.count, 3));
-    if (e.count >= e.limit - 1 && e.count < e.limit) popText('ONE MORE AND THEY’RE IN!', centerOf(b.win).x, centerOf(b.win).y, 'poptext small', 500);
+    if (e.count >= e.limit - 1 && e.count < e.limit) { popText('ONE MORE AND THEY’RE IN!', centerOf(b.win).x, centerOf(b.win).y, 'poptext small', 500); this.bee?.mood?.('frenzy', 90); }
+    else if ((e.landed || []).length) this.bee?.mood?.('excited', 1.2); // another zombee got closer: he loves it
     await wait(300);
   }
 
@@ -423,6 +428,7 @@ export class Round {
     const bc = centerOf(this.board.win);
     sprite('glow_shield', bc.x, bc.y, { size: 700 }).animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 1300, fill: 'forwards' });
     this.shields = e.shields; this.ui.setShields(this.shields);
+    this.bee?.calm?.(); this.bee?.mood?.('scared', 1.5); // the Shield blasts him off the glass
     this.swarm = 0; this.ui.setMeter(0, this.limit); heartbeat(0);
     await banner('THE SHIELD HOLDS!<small>Swarm meter emptied</small>', { cls: 'green', hold: 900 });
   }
@@ -450,6 +456,7 @@ export class Round {
     splat('fx_splat', bc.x - 200, bc.y, 500, 900);
     splat('fx_slime', bc.x + 220, bc.y + 60, 420, 900);
     this.ui.loseDay(e.day);
+    this.bee?.calm?.(); this.bee?.mood?.('excited', 4);  // they're in: he celebrates
     await banner(`OVERRUN!<small>The swarm broke in on Day ${e.day}</small>`, { cls: 'red', hold: 1300 });
     brk.animate([{ opacity: 1 }, { opacity: 0, scale: '1.06' }], { duration: tsp(420, 260, 140), fill: 'forwards' }).finished.then(() => brk.remove());
     heartbeat(0);
@@ -458,6 +465,7 @@ export class Round {
   async on_daySurvived(e) {
     sfx.dawn();
     this.ui.surviveDay(e.day);
+    this.bee?.calm?.(); this.bee?.roar?.(900);   // the player made it through the night: he snarls
     heartbeat(0);
     await banner(`DAY ${e.day} SURVIVED<small>You made it through the night.</small>`, { cls: 'green', hold: 700 });
   }
@@ -465,6 +473,7 @@ export class Round {
   async on_rescue(e) {
     const bc = centerOf(this.board.win);
     sfx.heli();
+    this.bee?.mood?.('hide', 3.2);   // the helicopter: he hides
     const s = sprite('glow_search', bc.x, bc.y - 200, { size: 900 });
     s.animate([{ transform: 'translateX(-600px) rotate(-20deg)', opacity: 0 }, { transform: 'translateX(0) rotate(0)', opacity: 0.9, offset: 0.5 }, { transform: 'translateX(500px) rotate(15deg)', opacity: 0 }], { duration: 2400, fill: 'forwards' }).finished.then(() => s.remove());
     await banner(`RESCUE!<small>The helicopter doubles your bonus win</small>`, { cls: 'green', hold: 900 });
@@ -481,6 +490,7 @@ export class Round {
     const paid = Math.max(this.total, e.amount);
     await this.ui.bonusSummary(this.amt(paid), tierOf(paid / 100));
     this.inBonus = false;
+    this.bee?.calm?.();
     this.board.unsealAll();
     this.board.setBonus(false);
     this.ui.exitBonus();

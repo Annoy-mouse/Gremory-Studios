@@ -907,6 +907,17 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .bee.zbee canvas.zbc { position: absolute; transform: scaleX(-1); pointer-events: none; }
 :is(#app, #loader) .bee.zbee .rig, :is(#app, #loader) .bee.zbee.tell .tw { animation: none; }
 :is(#app, #loader) .bee.zbee.roam { pointer-events: auto; cursor: pointer; }
+/* the mascot's moods (js/fx.js roamingBee): trembling when hiding or in a frenzy; Zzz when he dozes off */
+:is(#app, #loader) .bee.zbee.tremble .tw { animation: zbTremble .08s linear infinite; }
+@keyframes zbTremble { 0% { translate: 0 0; } 25% { translate: 3px -2px; } 50% { translate: -3px 1px; } 75% { translate: 2px 2px; } 100% { translate: 0 0; } }
+:is(#app, #loader) .zzz { position: absolute; z-index: 7; pointer-events: none; opacity: 0; transition: opacity .6s; font: 900 72px/1 'Bangers', 'Luckiest Guy', sans-serif; color: #e8ffd0; -webkit-text-stroke: 5px #1a0f24; paint-order: stroke fill; }
+:is(#app, #loader) .zzz.on { opacity: 1; }
+:is(#app, #loader) .zzz i { position: absolute; font-style: normal; opacity: 0; }
+:is(#app, #loader) .zzz.on i { animation: zbZ 2.4s ease-out infinite; }
+:is(#app, #loader) .zzz.on i:nth-child(2) { animation-delay: .8s; font-size: 92px; }
+:is(#app, #loader) .zzz.on i:nth-child(3) { animation-delay: 1.6s; font-size: 116px; }
+@keyframes zbZ { 0% { opacity: 0; transform: translate(0, 0) scale(.5) rotate(-10deg); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(70px, -170px) scale(1.1) rotate(12deg); } }
+#stage.port.inbonus .zzz { display: none; }
 
 /* Idle life. Every resting symbol sways slowly (amb: the translate/rotate properties, so it stacks with the
    wiggles' transform), each at its own speed and phase (--ad, --dl from board.js symEl). About once a second one

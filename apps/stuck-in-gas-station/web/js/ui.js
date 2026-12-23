@@ -3,7 +3,7 @@
 import { $, h, IMG, state, countUp, anim, wait, tsp } from './util.js';
 import { T, money, mult, MODE_NAMES, MODE_BLURB, CARD_BLURB, SYMBOL_NAMES, social } from './text.js';
 import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
-import { roamingBee } from './fx.js';
+import { roamingBee, shake, flash } from './fx.js';
 import { burst } from './burst.js';
 import { sparkles, splats, swarmPass } from './winfx.js';
 import { bmText, bmWidth, bmHTML } from './bmfont.js';
@@ -57,10 +57,23 @@ export class UI {
     this.roamBee = roamingBee($('.world'), () => this.stage.classList.contains('port')
       ? { x0: 200, x1: 880, y0: 1460, y1: 1525, size: 310 }
       : { x0: 1625, x1: 1735, y0: 300, y1: 640, size: 330 });
-    // poke him: he roars, snaps and claws at you, and loops round; a hover gets a snarl
+    // poke him: one tap, he roars and loops round; three quick taps, he flinches away; five, he loses it and
+    // shakes the screen. A hover gets a snarl, and when idle he drifts after the pointer (or finger).
     const rb = this.roamBee;
-    rb.addEventListener('pointerdown', e => { e.stopPropagation(); rb.mood?.('excited', 1.3); rb.roar?.(950); sfx.swarmLand(); });
+    let taps = [];
+    rb.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now);
+      if (taps.length >= 5) { taps = []; rb.mood?.('excited', 2.4); rb.roar?.(1100); shake(undefined, 12, 450); flash('#a6ff3a', 200); sfx.swarmLand(); }
+      else if (taps.length >= 3) { rb.mood?.('scared', 0.9); rb.play?.('scared'); sfx.meter?.(); }
+      else { rb.mood?.('excited', 1.3); rb.roar?.(950); sfx.swarmLand(); }
+    });
     rb.addEventListener('pointerenter', () => rb.roar?.(420));
+    const world = $('.world');
+    this.stage.addEventListener('pointermove', e => {
+      const r = world.getBoundingClientRect(), k = r.width / world.offsetWidth;
+      if (k > 0) rb.look?.((e.clientX - r.left) / k, (e.clientY - r.top) / k);
+    }, { passive: true });
     this.refreshSound();
   }
 
