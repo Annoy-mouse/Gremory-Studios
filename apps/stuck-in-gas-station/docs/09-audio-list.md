@@ -5,9 +5,9 @@ by `art/tools/make_sfx.py art/source/sfx_pack web/assets/audio/sfx pack`). Two a
 - The knock plays one knock per door shake: `door_knock_one` is the first knock cut from `door_knock.wav`.
 - `rain_loop` is kept as a 22 kHz WAV (1.1 MB) so its loop stays seamless; it plays under the base game only.
 
-**Still needed:** one file, `win_bug_spray` for the fourth high symbol (Bug Spray): an aerosol hiss with a rattle
-of the can, about 0.6 s. Until then that symbol plays its code hiss. (The first version of this list wrongly
-named the fourth high symbol the Radio; the pack's `win_radio` plays when the Emergency Broadcast pays, just after its landing sound.)
+**Complete:** `win_bug_spray` (the Bug Spray's win, a shaken can and a hiss) arrived after the pack and is in the
+same folder, so every symbol has a recorded win sound. (The first version of this list wrongly named the fourth
+high symbol the Radio; the pack's `win_radio` plays when the Emergency Broadcast pays, just after its landing sound.)
 
 The briefs below are kept for reference.
 

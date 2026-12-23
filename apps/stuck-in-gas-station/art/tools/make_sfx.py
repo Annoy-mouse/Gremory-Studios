@@ -15,7 +15,7 @@ NAMES = ['spin_start', 'reel_stop', 'scatter_radio', 'anticipation', 'small_win_
          'button_click', 'loud_quick_buzzing', 'horror_ambient', 'honey_drip_landing', 'quick_win_tally',
          'bonus_trigger_creepy', 'satisfying_ding']
 # the Dec 23 pack (art/source/sfx_pack): python3 art/tools/make_sfx.py art/source/sfx_pack web/assets/audio/sfx $(PACK)
-PACK = ['big_win', 'tier_big', 'tier_mega', 'tier_super', 'tier_hidden', 'bloom_land', 'win_fuel_can', 'win_crowbar',
+PACK = ['win_bug_spray', 'big_win', 'tier_big', 'tier_mega', 'tier_super', 'tier_hidden', 'bloom_land', 'win_fuel_can', 'win_crowbar',
         'win_flashlight', 'win_radio', 'win_canned_food', 'win_snacks', 'win_batteries', 'win_keys', 'win_beeswax_wild',
         'win_bloom', 'day_start', 'day_survived', 'multiplier_up', 'swarm_meter', 'zombee_tell', 'door_slam', 'glass_break',
         'shield_zap', 'overrun', 'door_knock_one', 'door_creak', 'helicopter', 'zombee_poke', 'zombee_snore', 'zombee_cheer',

@@ -977,3 +977,10 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* the zombee leaves while it rains and comes back when it clears (js/scene.js weather) */
 :is(#app, #loader) .bee.roam { transition: opacity 1.4s ease; }
 #stage.raining:not(.inbonus) .bee.roam { opacity: 0; }
+/* the Rescue helicopter (js/fx.js helicopter): over the reels and the banner's backdrop, under the banner text */
+:is(#app, #loader) .fxheli { position: absolute; pointer-events: none; background-repeat: no-repeat; z-index: 3;
+  filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); will-change: transform; }
+/* the reminder under the Swarm meter, and the warning line in the bonus's opening banner */
+:is(#app, #loader) .hudnote { font-size: 22px; line-height: 1.1; color: #ff8f6b; letter-spacing: .5px; margin-top: 4px; }
+:is(#app, #loader) .port .hudnote { font-size: 19px; max-width: 300px; white-space: nowrap; }
+:is(#app, #loader) .banner small .warn { color: #ffb08f; }

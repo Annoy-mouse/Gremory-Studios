@@ -209,7 +209,9 @@ export class UI {
     for (let i = 0; i < n; i++) { const im = h('img'); im.src = IMG('glow_shield'); im.alt = 'Shield'; el.appendChild(im); }
     if (gained && el.lastChild) el.lastChild.animate([{ transform: 'scale(2.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.3,1.5,.5,1)' });
   }
-  setSpins(a, t) { $('#fsLeft').textContent = `${a} / ${t}`; }
+  // spins played so far, counting up (no "of 21": the bonus can end early on an Overrun, and "14 / 21" reads like
+  // spins the player was owed)
+  setSpins(a) { $('#fsLeft').textContent = `${a}`; }
   bonusWin(v) { bmText($('#bonusWin'), money(v), 'simple'); }
 
   // ---- big win & bonus summary ----

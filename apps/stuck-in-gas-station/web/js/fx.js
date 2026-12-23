@@ -25,6 +25,32 @@ export function sprite(name, x, y, { size = 200, rot = 0, cls = '' } = {}) {
   return e;
 }
 
+// The Rescue helicopter (assets/img/fx/heli.webp, a strip of 8 frames 439x353: 0-3 flying, 4-7 with the
+// rope ladder down; art/tools/key_heli.py). It flies in from the right, hovers over the reels with its searchlight
+// on them and drops the ladder, then flies off to the left. Resolves when it has gone.
+export function helicopter(x, y, { width = 720, stageW = 1920 } = {}) {
+  const FW = 439, FH = 353, N = 8;
+  const w = width, hgt = Math.round(w * FH / FW);
+  const e = h('div', 'fxheli');
+  Object.assign(e.style, { width: `${w}px`, height: `${hgt}px`, left: `${x - w / 2}px`, top: `${y - hgt / 2}px`,
+    backgroundImage: `url(${IMG('fx/heli')})`, backgroundSize: `${N * 100}% 100%` });
+  layer.appendChild(e);
+  let f = 0, ladder = false;
+  const tick = setInterval(() => { f = (f + 1) % 4; e.style.backgroundPosition = `${((ladder ? 4 : 0) + f) * 100 / (N - 1)}% 0`; }, 70);
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const inX = stageW - x + w, outX = -(x + w);
+  const a = e.animate(still
+    ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }]
+    : [{ transform: `translate(${inX}px, -140px) rotate(-6deg)`, easing: 'cubic-bezier(.2,.7,.3,1)' },
+       { transform: 'translate(0, 0) rotate(2deg)', offset: 0.32 },
+       { transform: 'translate(-10px, 12px) rotate(-1deg)', offset: 0.5 },
+       { transform: 'translate(8px, -6px) rotate(1deg)', offset: 0.66, easing: 'cubic-bezier(.6,0,.9,.6)' },
+       { transform: `translate(${outX}px, -180px) rotate(-9deg)` }],
+    { duration: 3600, fill: 'forwards' });
+  const drop = setTimeout(() => (ladder = true), 1250);   // over the reels: the ladder comes down
+  return a.finished.catch(() => {}).then(() => { clearInterval(tick); clearTimeout(drop); e.remove(); });
+}
+
 // A splat that pops in and fades.
 export async function splat(name, x, y, size = 220, hold = 350) {
   const e = sprite(name, x, y, { size, rot: rand(-30, 30) });

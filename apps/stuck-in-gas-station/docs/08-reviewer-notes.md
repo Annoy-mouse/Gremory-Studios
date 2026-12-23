@@ -37,6 +37,11 @@ polished, character could be more interactive):
   painted door that slams in over the reels and shakes with each knock (a nail pops, the door bulges, the padlock
   snaps) before the outcome: it holds, a survivor's Shield appears in the blown-open door, or a zombee bursts
   through. Steel shutters slam shut and tear open into the bonus. Win amounts count up as they pop in.
+  Surviving all 7 Days brings the Rescue: a painted helicopter flies in over the reels with its searchlight on
+  them, drops a rope ladder and flies off as the bonus win doubles.
+  In Survive the Week the free spins counter counts up from 0 with no total, since an Overrun can end the bonus
+  early; the opening banner says "Up to 21 free spins" and that 3 Swarms in one Day end them, and the same
+  reminder stays under the Swarm meter for the whole bonus.
   Win plaques, banners, the MAX Mutation letters and the bonus tier reveal sit straight over the scene with no
   dark box or haze behind them on any screen shape; feature banners are lettering only (the cover art stays in
   the bonus menu). Symbols squash and rebound as each reel stops; the Radio, Wild, Bloom and Swarm land heavier,

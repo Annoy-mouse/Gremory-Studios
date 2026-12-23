@@ -55,7 +55,7 @@ const PRELOAD = [
 const LATER = [
   ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]),
   'hero_last_stand', 'hero_bloom_season', 'bee_cluster', 'hunt_icon_wide', 'hunt_knob_face',
-  'fx/swarm_stages', 'fx/swarm_break_land', 'fx/swarm_break_port', 'fx/knock',
+  'fx/swarm_stages', 'fx/swarm_break_land', 'fx/swarm_break_port', 'fx/knock', 'fx/heli',
   'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand', 'card_max', 'max_letters', 'hive_queen',
   ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),
   ...['bonus', 'getbonus', 'day4', 'beekeeper', 'bloom', 'laststand', 'queen'].flatMap(n => [`bg_${n}_land`, `bg_${n}_port`]),

@@ -47,12 +47,11 @@ const SAMPLE_FILES = {
   overrun: 'overrun', knock: 'door_knock_one', door: 'door_creak', slam: 'door_slam', glass: 'glass_break',
   beeTell: 'zombee_tell', day: 'day_start', dawn: 'day_survived', heli: 'helicopter',
   sym_H1: 'win_fuel_can', sym_H2: 'win_crowbar', sym_H3: 'win_flashlight', sym_S: 'win_radio',
-  sym_L1: 'win_canned_food', sym_L2: 'win_snacks', sym_L3: 'win_batteries', sym_L4: 'win_keys',
+  sym_H4: 'win_bug_spray', sym_L1: 'win_canned_food', sym_L2: 'win_snacks', sym_L3: 'win_batteries', sym_L4: 'win_keys',
   sym_W: 'win_beeswax_wild', sym_F: 'win_bloom',
   zbSnore: 'zombee_snore', zbCheer: 'zombee_cheer', zbBlast: 'zombee_zapped', zbCower: 'zombee_whimper',
   zbPoke: 'zombee_poke', zbFrenzy: 'zombee_frenzy', brownout: 'power_flicker',
   rain: 'rain_loop.wav',   // a seamless 26 s loop, kept as WAV: an mp3 would click at the seam
-  // still to come: sym_H4 (Bug Spray: a spray hiss); until then it plays its code hiss
 };
 const samples = {};
 function loadSamples() {

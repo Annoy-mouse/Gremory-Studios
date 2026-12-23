@@ -1,7 +1,7 @@
 // Plays one round's book events in order: one handler per event type, each awaiting its animation.
 import { state, wait, waitRaw, h, IMG, anim, countUp, $, tsp } from './util.js';
 import { sfx, ambience, heartbeat } from './audio.js';
-import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, bee, sprite, clearFx, shutters } from './fx.js';
+import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, bee, sprite, clearFx, shutters, helicopter } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
 import { oneShot } from './winfx.js';
@@ -341,7 +341,7 @@ export class Round {
     sh.open();
     const bb = BONUS_BANNER[this.bonusKind] || { title: 'SURVIVE THE WEEK', sub: 'up to 7 Days' };
     // the feature's cover art is for the buy menu only; on screen the banner is just its title
-    await banner(`${bmHTML(bb.title, 'detailed')}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { cls: bb.cls || '', hold: 1500 });
+    await banner(`${bmHTML(bb.title, 'detailed')}<small>Up to ${e.totalFs} free spins · ${bb.sub}<br><span class="warn">3 Swarms in one Day end the free spins</span></small>`, { cls: bb.cls || '', hold: 1500 });
   }
 
   async on_dayStart(e) {
@@ -479,8 +479,8 @@ export class Round {
     const bc = centerOf(this.board.win);
     sfx.heli();
     this.bee?.mood?.('hide', 3.2);   // the helicopter: he hides
-    const s = sprite('glow_search', bc.x, bc.y - 200, { size: 900 });
-    s.animate([{ transform: 'translateX(-600px) rotate(-20deg)', opacity: 0 }, { transform: 'translateX(0) rotate(0)', opacity: 0.9, offset: 0.5 }, { transform: 'translateX(500px) rotate(15deg)', opacity: 0 }], { duration: 2400, fill: 'forwards' }).finished.then(() => s.remove());
+    const port = this.ui.stage.classList.contains('port');
+    helicopter(bc.x, bc.y - bc.h * 0.3, { width: port ? 640 : 760, stageW: port ? 1080 : 1920 });   // flies over the reels
     await banner(`RESCUE!<small>The helicopter doubles your bonus win</small>`, { cls: 'green', hold: 900 });
     const before = this.amt(e.bonusWin), after = this.amt(e.bonusWin + e.rescueWin);
     const buzz = sfx.countStart();
