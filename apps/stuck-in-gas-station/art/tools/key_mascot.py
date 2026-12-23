@@ -6,7 +6,9 @@
       4-6 s lightning screech facing out; 6-9 s front hover, snarling; 9-12 s a swarm ring (not used here).
   charge clip (3 s): he flies at the screen, crackling.
   Dec 23 clips: cower (3 s, he shrinks back, eyes dimming, trembling), cheer (6 s: legs up, slime spray, a loop-the-loop spin),
-      blast (13 s: a blue flash knocks him spinning, lightning crackling). zombee_extra.mp4 (17 s) is kept, unused.
+      blast (13 s: a blue flash knocks him spinning, lightning crackling).
+      doze (4.3 s, 1920x1080 at 30 fps: asleep, eyes shut, slumped, drooling): scaled to 1280x720 at 24 fps, then
+      moved and sized so his body lines up with the idle hover (ALIGN), so he doesn't jump as he nods off. zombee_extra.mp4 (17 s) is kept, unused.
   The shared crop box is the original clips' (main, charge) plus a margin, so the spin and the flash, which reach
   the video's edges, don't shrink him; their edges are feathered so nothing ends in a hard line.
 
@@ -40,15 +42,17 @@ CLIPS = {
     'cower':   ('cower', 0, 72, True, 1),
     'cheer':   ('cheer', 88, 136, False, 1),
     'blast':   ('blast', 246, 292, False, 1),
+    'doze':    ('doze', 0, 104, True, 1),
 }
-SOURCES = {'main': 'zombee_main.mp4', 'charge': 'zombee_charge.mp4', 'cower': 'zombee_cower.mp4', 'cheer': 'zombee_cheer.mp4', 'blast': 'zombee_blast.mp4'}
+SOURCES = {'main': 'zombee_main.mp4', 'charge': 'zombee_charge.mp4', 'cower': 'zombee_cower.mp4', 'cheer': 'zombee_cheer.mp4', 'blast': 'zombee_blast.mp4', 'doze': 'zombee_doze.mp4'}
+ALIGN = {'doze': 'idle'}    # source -> clip whose drawn box it is moved and scaled onto
 BASE = ('main', 'charge')   # the clips whose drawn area sets the crop box
 MARGIN = (0.2, 0.1)         # added to that box (share of its width, height) for the new clips' spins and flashes
 FEATHER = 28                # px at the box's edges where the alpha fades out
 
 def frames(video, tmp, tag):
     d = os.path.join(tmp, tag); os.makedirs(d, exist_ok=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-vf', f'fps={FPS}', os.path.join(d, '%04d.png')], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-i', video, '-vf', f'fps={FPS},scale=1280:720', os.path.join(d, '%04d.png')], check=True)
     return [os.path.join(d, f) for f in sorted(os.listdir(d))]
 
 def key(path):
@@ -72,6 +76,18 @@ def main():
         src = {k: frames(os.path.join(SRC, f), tmp, k) for k, f in SOURCES.items()}
         need = sorted({(s, i) for s, a, b, _, st in CLIPS.values() for i in range(a, b, st)})
         keyed = {k: key(src[k[0]][k[1]]) for k in need}
+        for s_, ref in ALIGN.items():   # move and size a source's frames onto a reference clip's median box
+            med = lambda bbs: [float(np.median([b[j] for b in bbs])) for j in range(4)]
+            rs, ra, rb, _, rst = CLIPS[ref]
+            R = med([keyed[(rs, i)].getbbox() for i in range(ra, rb, rst)])
+            mine = [q for q in keyed if q[0] == s_]
+            M = med([keyed[q].getbbox() for q in mine])
+            k_ = (R[3] - R[1]) / (M[3] - M[1])
+            for q in mine:
+                im = keyed[q]; im2 = im.resize((round(im.width * k_), round(im.height * k_)), Image.LANCZOS)
+                out = Image.new('RGBA', im.size)
+                out.alpha_composite(im2, (round((R[0] + R[2]) / 2 - (M[0] + M[2]) / 2 * k_), round(R[3] - M[3] * k_)))
+                keyed[q] = out
         # one crop box for every frame (the union of what is drawn), so he never jumps between frames
         boxes = [im.getbbox() for q, im in keyed.items() if q[0] in BASE and im.getbbox()]
         bx0, by0 = min(b[0] for b in boxes) - 6, min(b[1] for b in boxes) - 6
