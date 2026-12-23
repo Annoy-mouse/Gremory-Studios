@@ -43,7 +43,7 @@ const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of t
 };
 const PRELOAD = [
   'sym_H1', 'sym_H2', 'sym_H3', 'sym_H4', 'sym_L1', 'sym_L2', 'sym_L3', 'sym_L4', 'sym_W', 'sym_F', 'sym_S', 'sym_Z',
-  'bee_up', 'bee_level', 'bee_down', ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `zb/frames/zb_${i}`), 'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach', 'fx/swarm_stages', 'fx/swarm_break_land', 'fx/knock', 'fx/swarm_break_port', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
+  'bee_up', 'bee_level', 'bee_down', ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `zb/frames/zb_${i}`), 'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach', 'fx/swarm_stages', 'fx/swarm_break_land', 'fx/knock', 'fx/swarm_break_port', 'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
   'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand', 'card_max', 'max_letters', 'hive_queen',
   ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]), 'fx/logo_backing',
   ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),

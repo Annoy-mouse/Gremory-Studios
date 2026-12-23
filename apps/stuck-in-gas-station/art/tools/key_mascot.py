@@ -5,7 +5,7 @@
   main clip (12 s, 1280x720, 24 fps): 0-1.5 s side-on hover, drooling; 2-3.75 s lightning screech, side-on;
       4-6 s lightning screech facing out; 6-9 s front hover, snarling; 9-12 s a swarm ring (not used here).
   charge clip (3 s): he flies at the screen, crackling.
-  Dec 23 clips: doze (3 s, he nods off, eyes dimming), cheer (6 s: legs up, slime spray, a loop-the-loop spin),
+  Dec 23 clips: cower (3 s, he shrinks back, eyes dimming, trembling), cheer (6 s: legs up, slime spray, a loop-the-loop spin),
       blast (13 s: a blue flash knocks him spinning, lightning crackling). zombee_extra.mp4 (17 s) is kept, unused.
   The shared crop box is the original clips' (main, charge) plus a margin, so the spin and the flash, which reach
   the video's edges, don't shrink him; their edges are feathered so nothing ends in a hard line.
@@ -37,11 +37,11 @@ CLIPS = {
     'roar':    ('main', 98, 144, False, 1),
     'watch':   ('main', 146, 214, True, 2),
     'tell':    ('charge', 14, 72, False, 1),
-    'doze':    ('doze', 16, 66, True, 2),
+    'cower':   ('cower', 0, 72, True, 1),
     'cheer':   ('cheer', 88, 136, False, 1),
     'blast':   ('blast', 246, 292, False, 1),
 }
-SOURCES = {'main': 'zombee_main.mp4', 'charge': 'zombee_charge.mp4', 'doze': 'zombee_doze.mp4', 'cheer': 'zombee_cheer.mp4', 'blast': 'zombee_blast.mp4'}
+SOURCES = {'main': 'zombee_main.mp4', 'charge': 'zombee_charge.mp4', 'cower': 'zombee_cower.mp4', 'cheer': 'zombee_cheer.mp4', 'blast': 'zombee_blast.mp4'}
 BASE = ('main', 'charge')   # the clips whose drawn area sets the crop box
 MARGIN = (0.2, 0.1)         # added to that box (share of its width, height) for the new clips' spins and flashes
 FEATHER = 28                # px at the box's edges where the alpha fades out
