@@ -185,13 +185,20 @@ function fit() {
   if (app.ui) app.ui.setLayout(port); else { stage.classList.toggle('port', port); stage.classList.toggle('land', !port); }
   const sw = port ? 1080 : 1920, sh = port ? 1920 : 1080;
   const k = Math.min(W / sw, H / sh);
-  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
-  // the game itself fits inside the screen; its painted background is scaled up to cover the whole screen, so
-  // there are no empty bands on screens that are not exactly 16:9 (or 9:16)
-  stage.style.setProperty('--bgk', String(Math.max(W / sw, H / sh) / k + 0.002));
+  // a landscape window taller than 16:9: the game moves down so 3/4 of the spare height is above it (room for the
+  // logo) and 1/4 below; centred otherwise
+  const dy = port ? 0 : Math.max(0, H - sh * k) / 4;
+  stage.style.transform = `translate(-50%, calc(-50% + ${dy.toFixed(1)}px)) scale(${k})`;
+  // the game itself fits inside the screen; its painted background is scaled up to cover the whole screen (including
+  // the extra height above a game moved down), so there are no empty bands on screens that are not exactly 16:9
+  stage.style.setProperty('--bgk', String(Math.max(W / sw, (H + 2 * dy) / sh) / k + 0.002));
   stage.style.transformOrigin = 'center center';
-  // sky above the stage (stage px): with room for a real logo it moves there, top-centre over the reels
-  const sky = (H / k - sh) / 2, logoH = Math.min(210, sky + 30);
+  // sky above the stage (stage px): with room for a real logo it moves there, top-centre over the reels, and fills the
+  // whole gap from the top of the screen down to the reel frame (8px clear of it), up to 520 stage px tall
+  const sky = (H / k - sh) / 2 + dy / k;
+  const frame = $('#board .bframe')?.getBoundingClientRect();
+  const room = frame && frame.height ? (frame.top - 6 * k - 8) / k : sky + 30;
+  const logoH = Math.min(520, room);
   stage.classList.toggle('sky', !port && logoH >= 120);
   stage.style.setProperty('--sky', `${Math.max(0, sky).toFixed(1)}px`);
   stage.style.setProperty('--logoh', `${logoH.toFixed(1)}px`);
