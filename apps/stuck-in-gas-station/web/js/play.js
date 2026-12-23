@@ -15,12 +15,12 @@ const TIER_LADDER = [
   { n: 5, tier: 'epic', name: 'EPIC' }, { n: 6, tier: 'hidden', name: 'HIDDEN', secret: '???' },
 ];
 const BONUS_BANNER = {
-  week: { title: 'SURVIVE THE WEEK', img: 'card_bonus', sub: 'up to 7 Days' },
-  day4: { title: 'SURVIVE THE WEEK', img: 'card_day4', sub: 'from Day 4 · extra Blooms' },
-  shield: { title: 'BEEKEEPER BONUS', img: 'card_shield', sub: '1 Shield · a Bloom on half the spins' },
-  bloom: { title: 'BLOOM SEASON', img: 'card_bloom', sub: '1 Shield · a Bloom on every spin' },
-  queen: { title: 'HIVE QUEEN', img: 'card_bloom', sub: '2 Shields · the richest Blooms on every spin', cls: 'queen' },
-  laststand: { title: 'LAST STAND', img: 'card_laststand', sub: '3 Shields · 3 to 5 Blooms on every spin', cls: 'laststand' },
+  week: { title: 'SURVIVE THE WEEK', sub: 'up to 7 Days' },
+  day4: { title: 'SURVIVE THE WEEK', sub: 'from Day 4 · extra Blooms' },
+  shield: { title: 'BEEKEEPER BONUS', sub: '1 Shield · a Bloom on half the spins' },
+  bloom: { title: 'BLOOM SEASON', sub: '1 Shield · a Bloom on every spin' },
+  queen: { title: 'HIVE QUEEN', sub: '2 Shields · the richest Blooms on every spin', cls: 'queen' },
+  laststand: { title: 'LAST STAND', sub: '3 Shields · 3 to 5 Blooms on every spin', cls: 'laststand' },
 };
 
 export function tierOf(x) {
@@ -333,8 +333,9 @@ export class Round {
     await wait(tsp(380, 220, 120));
     sfx.bonusIntro();
     sh.open();
-    const bb = BONUS_BANNER[this.bonusKind] || { title: 'SURVIVE THE WEEK', img: CARD[this.mode] || 'card_bonus', sub: 'up to 7 Days' };
-    await banner(`${bmHTML(bb.title, 'detailed')}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { img: bb.img, cls: bb.cls || '', hold: 1500 });
+    const bb = BONUS_BANNER[this.bonusKind] || { title: 'SURVIVE THE WEEK', sub: 'up to 7 Days' };
+    // the feature's cover art is for the buy menu only; on screen the banner is just its title
+    await banner(`${bmHTML(bb.title, 'detailed')}<small>${e.totalFs} free spins · ${bb.sub}</small>`, { cls: bb.cls || '', hold: 1500 });
   }
 
   async on_dayStart(e) {
@@ -351,7 +352,7 @@ export class Round {
   async on_knock(e) {
     const stage = $('#stage .fx');
     const scene = h('div', 'knock');
-    scene.innerHTML = `<div class="door"><img src="${IMG('card_day4')}" alt=""><div class="ktext bannertext" style="font-size:70px">KNOCK KNOCK…</div></div>`;
+    scene.innerHTML = `<div class="door"><div class="ktext bannertext" style="font-size:70px">KNOCK KNOCK…</div></div>`;
     stage.appendChild(scene);
     await anim(scene, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
     const door = scene.querySelector('.door');

@@ -500,6 +500,8 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .port .bannerimg { width: 640px; }
 :is(#app, #loader) .bannertext { position: relative; font-size: 120px; line-height: .95; color: var(--gold); text-shadow: -5px -5px 0 var(--ink), 5px -5px 0 var(--ink), -5px 5px 0 var(--ink), 5px 5px 0 var(--ink), 0 8px 0 var(--ink); white-space: nowrap; }
 :is(#app, #loader) .bannertext small { display: block; font-size: 60px; color: var(--paper); }
+/* portrait is 1080 wide: long titles (BEEKEEPER BONUS) and their line under them must fit with a margin */
+:is(#app, #loader) .port .bannertext { font-size: 92px; } :is(#app, #loader) .port .bannertext small { font-size: 44px; }
 :is(#app, #loader) .banner.red .bannertext { color: var(--blood); } :is(#app, #loader) .banner.green .bannertext { color: var(--toxic); }
 :is(#app, #loader) .flash { position: absolute; inset: 0; }
 /* bonus shutters (fx.js shutters): two riveted steel doors with a hazard-striped edge that meet in the middle */
@@ -556,11 +558,9 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .cracks { position: absolute; inset: 0; background-image: url('../assets/img/fx_glass.webp'); background-size: cover; background-position: center; mix-blend-mode: screen; }
 
 /* knock scene */
-:is(#app, #loader) .knock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5, 0, 10, .8); }
-:is(#app, #loader) .knock .door { position: relative; width: 520px; }
-:is(#app, #loader) .port .knock .door { width: 700px; }
-:is(#app, #loader) .knock .door img { width: 100%; border-radius: 24px; box-shadow: 0 0 0 6px var(--ink); display: block; }
-:is(#app, #loader) .knock .ktext { position: absolute; left: 50%; bottom: -40px; transform: translateX(-50%); }
+:is(#app, #loader) .knock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* no picture (the cover art is for the buy menu only): the door is just the shaking KNOCK KNOCK text over the reels */
+:is(#app, #loader) .knock .door { position: relative; text-align: center; }
 
 /* replay */
 #replaybar { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; display: none; align-items: center; justify-content: center; gap: 40px; z-index: 30; background: rgba(8, 4, 14, .92); box-shadow: 0 -5px 0 var(--ink); }
