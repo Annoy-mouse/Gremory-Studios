@@ -42,15 +42,6 @@ OUT = {
     # x1 x2 x3 x5 x8 strip and the flaming x8 it shows at the cap
     "cascade_strip": ((1536, 384), "trim"),
     "cascade_x8": ((512, 512), "trim"),
-    # Math rev 8's The Descent (not shown until its client lands):
-    # title, the four gates, the floor breaking into Hell and its falling pieces
-    "title_the_descent": ((1536, 576), "title"),
-    "descent_gate_1": ((640, 640), "trim"),
-    "descent_gate_2": ((640, 640), "trim"),
-    "descent_gate_3": ((640, 640), "trim"),
-    "descent_gate_4": ((640, 640), "trim"),
-    "descent_floor_break": ((1024, 512), "trim"),
-    "descent_floor_debris": ((768, 960), "trim"),
     # the glowing cell frame: no place in the game yet (the spotlight lost its rings on Dec 10)
     "spotlight_frame": ((512, 512), "trim"),
 }

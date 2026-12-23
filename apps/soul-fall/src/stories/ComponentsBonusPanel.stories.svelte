@@ -48,37 +48,7 @@
 		}));
 	const galleryAdapter = createDemoHudAdapter({ bonuses: allBonuses });
 	const galleryTheme = { ...theme, bonusLayout: 'gallery' as const };
-
-	// Revision 8: The Descent's card (art/buy_cards/make_moment_cards.py), not on a mode yet: the game still
-	// plays Max or Nothing until the math is rebuilt (math/PLAN-rev8.md). Shown here in place of that card.
-	const descentCard = (name: string) => new URL(`../assets/buycards/${name}.webp`, import.meta.url).href;
-	const descentBonuses: HudBonus[] = allBonuses.map((b) =>
-		b.id !== 'max_or_nothing'
-			? b
-			: {
-					...b,
-					id: 'the_descent',
-					title: 'THE DESCENT',
-					description: 'Four gates. How far will it fall?',
-					details:
-						'One spin at 2000x. A soul falls through four gates in Heaven: it can stop at 1,000x, 5,000x, 25,000x or the 100,000x max win, or fall through into Hell for nothing. RTP 96.40%.',
-					icon: descentCard('the_descent'),
-					posterLive: {
-						frame: descentCard('the_descent_frame'),
-						picture: descentCard('the_descent_picture'),
-						window: [0.0544, 0.0728, 0.9456, 0.9498],
-						at: [0.01, 0.029, 0.9801],
-					},
-				},
-	);
-	const descentAdapter = createDemoHudAdapter({ bonuses: descentBonuses });
 </script>
-
-<Story name="gallery with The Descent (rev 8 preview)">
-	<div style="position:fixed;inset:0;background:#120c18">
-		<GremoryHud adapter={descentAdapter} theme={galleryTheme} initialPanel="bonus" />
-	</div>
-</Story>
 
 <Story name="gallery (the game)">
 	<div style="position:fixed;inset:0;background:#120c18">

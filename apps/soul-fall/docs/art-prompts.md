@@ -1,8 +1,8 @@
 # Soul Fall: art still needed, with prompts
 
 **Received Dec 22 2026** (sources in `art/fx/source/`, keyed by `art/fx/build_moment_fx.py`):
-The Descent's title, its four gates, the floor breaking and its falling pieces (1, 2, 3), a glowing
-cell frame (7), an Earth strip (5) and a cascade plaque (6). Later the same day: the cascade plaque
+A glowing cell frame (7), an Earth strip (5) and a cascade plaque (6). (Art for The Descent came
+too; that mode was dropped on Dec 23, so Max or Nothing stays as it is and the art was taken out.) Later the same day: the cascade plaque
 again with the right ladder (now in the game), a Black Soul (4) and the Heaven big-win backdrop (8).
 
 **Still to paint:** 5 (Earth portal, again) and the Hell big-win backdrop (8).
@@ -18,66 +18,6 @@ prompt below says black, ask for green instead.
 
 If your tool takes a negative prompt, use this one for every piece unless the piece says otherwise:
 `text, letters, numbers, words, watermark, signature, logo, frame, border, photo, 3d render, blurry, people, faces`.
-
-## The Descent (needed before the mode ships)
-
-### 1. "THE DESCENT" title banner (received)
-
-Replaces `title_max_or_nothing` (shown when the mode starts). 1536 × 576, transparent.
-Save as `src/assets/momentfx/title_the_descent.png` (or `.webp`).
-
-```
-Fantasy slot game title lettering that reads exactly "THE DESCENT", on a plain flat black background.
-"THE" small, in polished ornate gold with fine engraved filigree and a soft holy glow, sitting above
-the left of the main word. "DESCENT" large, in tall pointed gothic display capitals. The letters
-change as they go: the first letters are carved gold with a warm halo, the middle letters darken into
-weathered stone with gold edges, and the last letters are charred black stone split by glowing lava
-cracks with embers. One continuous word, evenly spaced, all letters sharp and fully legible, centred,
-with empty margin on every side. Matching the style of a premium fantasy slot logo, crisp edges, high
-detail, no other text.
-```
-
-Negative prompt for this one: `extra letters, misspelling, frame, border, background scenery, watermark, signature, photo, blurry`.
-
-Image tools often misspell lettering: check it reads THE DESCENT before sending it.
-
-### 2. The four gate markers (received)
-
-One marker on each prize row the soul falls past (1,000x, 5,000x, 25,000x, 100,000x). The prize
-number is written over it by the game, so the picture has no numbers. 512 × 512 each, transparent,
-each about one board cell. Four images that look like one set, getting grander from first to last.
-
-```
-A set of four small ornate Heaven gate emblems for a fantasy slot game, each on its own plain black
-background, each centred and filling about 80% of a square image, front view, no perspective.
-Gate 1: a simple arch of pale cream stone with a thin gold rim and a faint glow.
-Gate 2: a carved white marble arch with gold inlay and small wings at the top.
-Gate 3: a tall gold arch with feathered wings spread wide, a crown at the top, bright halo light.
-Gate 4: a radiant golden gate of pure light with a large sunburst behind it, great white wings and
-glowing gems, clearly the grandest of the four.
-Every gate has an empty dark opening in the middle (a number will be written there). Painterly
-fantasy style matching gold carved lettering, soft glow, crisp edges, no text, no numbers.
-```
-
-Paint them one at a time with the same prompt and only the "Gate N" line, if the tool won't make four
-separate images. Save as `art/fx/source/descent_gate_1.png` … `descent_gate_4.png`.
-
-### 3. The floor breaking (Hell) (received)
-
-Plays where the soul drops into Hell: the cloud floor under it cracks and falls away. 1024 × 1024,
-transparent. Two pieces from one prompt run twice:
-
-```
-Visual effect for a fantasy slot game, on a plain black background, viewed straight on: a round
-platform of soft gold-lit cloud and pale stone shattering apart from the centre. Jagged cracks glowing
-red and orange spread outward, chunks of cloud-stone break off and fly outwards, fire and embers
-burst up through the hole in the middle, dark smoke at the edges. Centred, filling about 70% of the
-square, nothing touching the edges. Painterly, dramatic, high contrast, no text.
-```
-
-Second run, the same prompt ending with: `only the falling debris pieces, separated with space
-between them, no fire, no smoke` (the game spins those pieces as they fall).
-Save as `art/fx/source/descent_floor_break.png` and `descent_floor_debris.png`.
 
 ## Pieces still drawn in code
 
@@ -107,8 +47,8 @@ the upright board, so it must look right either way round.
 
 The Dec 22 strip (`art/fx/source/earth_strip.jpg`) runs from Heaven at one end to Hell at the other.
 In the game the Earth row's length runs *between* Heaven and Hell, not towards them: Heaven is along
-one long side and Hell along the other. It is also about 1 : 3.6, and the row needs 1 : 7. It is kept:
-it would suit The Descent (a soul falling from Heaven through Earth into Hell).
+one long side and Hell along the other. It is also about 1 : 3.6, and the row needs 1 : 7. It is kept
+in case a use comes up.
 
 ```
 A long thin horizontal band, exactly 7 times as wide as it is tall, for a fantasy slot game, on a

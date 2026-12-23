@@ -9,7 +9,7 @@ in the bonus panel. For each card this writes, in src/assets/buycards:
 and prints the window / placement fractions hudInfo.ts passes as posterLive.
 
     python art/buy_cards/make_moment_cards.py                 (from apps/soul-fall; every card)
-    python art/buy_cards/make_moment_cards.py the_descent     (only the cards named)
+    python art/buy_cards/make_moment_cards.py rift_spin       (only the cards named)
 """
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
@@ -24,8 +24,6 @@ CARDS = {
     'rift_spin': ('picture_rift', 'THE  RIFT', 'THE EARTH ROW TEARS OPEN'),
     'scales_spin': ('picture_scales', 'THE  SCALES', 'JUDGEMENT ALWAYS FALLS'),
     'max_or_nothing': ('picture_max_or_nothing', 'MAX  OR  NOTHING', 'HEAVEN OR HELL'),
-    # revision 8 (Jessica, Dec 20 2026): Max or Nothing becomes The Descent, four gates down through Heaven
-    'the_descent': ('picture_the_descent', 'THE  DESCENT', 'FOUR GATES · 100,000×'),
 }
 OUT = M.A('src/assets/buycards')
 FW, FH = M.FRAME.size
