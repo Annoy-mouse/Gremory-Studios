@@ -415,8 +415,9 @@ export class Round {
   async on_overrun(e) {
     const bc = centerOf(this.board.win);
     sfx.overrun();
-    // Jessica's swarm stages (fx/swarm_stages.webp): a few zombees, the swarm, the Queen with her swarm, then the
-    // swarm bursting out through the comb over the board
+    // Jessica's swarm stages (fx/swarm_stages.webp): a few zombees, the swarm, the Queen with her swarm, then the Queen
+    // bursts outward. The strip's 4th cell (the swarm breaking through the comb) is square and too small to fill the
+    // screen, so it isn't shown until full-screen art (landscape and portrait) replaces it.
     const st = stripFx('swarm_stages', 4, bc.x, bc.y, Math.min(bc.w, bc.h) * 1.05, 669 / 660, 'swarmstage');
     if (st) {
       st.animate([{ transform: 'translate(-50%,-50%) scale(.45)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.8)', opacity: 1 }], { duration: tsp(360, 220, 120), easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
@@ -424,7 +425,7 @@ export class Round {
       st.animate([{ transform: 'translate(-50%,-50%) scale(.8)' }, { transform: 'translate(-50%,-50%) scale(.95)' }], { duration: tsp(400, 240, 120), fill: 'forwards' });
       await wait(tsp(420, 260, 140)); st.dataset.f = '2'; this.bee?.roar?.(900); flash('#a6ff3a', 260);
       st.animate([{ transform: 'translate(-50%,-50%) scale(.95)' }, { transform: 'translate(-50%,-50%) scale(1.05)' }], { duration: tsp(560, 320, 160), fill: 'forwards' });
-      await wait(tsp(600, 360, 180)); st.dataset.f = '3'; shake(undefined, 18, 700);
+      await wait(tsp(600, 360, 180)); shake(undefined, 18, 700);
       st.animate([{ transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.35)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: tsp(1500, 900, 500), fill: 'forwards' }).finished.then(() => st.remove());
     } else shake(undefined, 18, 700);
     splat('fx_splat', bc.x - 200, bc.y, 500, 900);
