@@ -415,9 +415,9 @@ export class Round {
   async on_overrun(e) {
     const bc = centerOf(this.board.win);
     sfx.overrun();
-    // Jessica's swarm stages (fx/swarm_stages.webp): a few zombees, the swarm, the Queen with her swarm, then the Queen
-    // bursts outward. The strip's 4th cell (the swarm breaking through the comb) is square and too small to fill the
-    // screen, so it isn't shown until full-screen art (landscape and portrait) replaces it.
+    // Jessica's swarm stages (fx/swarm_stages.webp): a few zombees, the swarm, the Queen with her swarm; then the comb
+    // wall bursts in over the whole screen (fx/swarm_break_land / _port, the reels show through its hole) while the
+    // OVERRUN banner plays, and fades away after it. (The strip's 4th, square cell isn't used.)
     const st = stripFx('swarm_stages', 4, bc.x, bc.y, Math.min(bc.w, bc.h) * 1.05, 669 / 660, 'swarmstage');
     if (st) {
       st.animate([{ transform: 'translate(-50%,-50%) scale(.45)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.8)', opacity: 1 }], { duration: tsp(360, 220, 120), easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
@@ -426,20 +426,22 @@ export class Round {
       await wait(tsp(420, 260, 140)); st.dataset.f = '2'; this.bee?.roar?.(900); flash('#a6ff3a', 260);
       st.animate([{ transform: 'translate(-50%,-50%) scale(.95)' }, { transform: 'translate(-50%,-50%) scale(1.05)' }], { duration: tsp(560, 320, 160), fill: 'forwards' });
       await wait(tsp(600, 360, 180)); shake(undefined, 18, 700);
-      st.animate([{ transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.35)', opacity: 1, offset: .6 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: tsp(1500, 900, 500), fill: 'forwards' }).finished.then(() => st.remove());
+      st.animate([{ transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: tsp(500, 320, 180), fill: 'forwards' }).finished.then(() => st.remove());
     } else shake(undefined, 18, 700);
+    const brk = h('div', 'swarmbreak');
+    brk.style.backgroundImage = `url(${IMG($('#stage').classList.contains('port') ? 'fx/swarm_break_port' : 'fx/swarm_break_land')})`;
+    $('#stage').appendChild(brk);   // its own layer under .fx (z 40, which clips to the stage) so it covers the whole screen
+    brk.animate([{ opacity: 0, scale: '1.25' }, { opacity: 1, scale: '.98', offset: .7 }, { opacity: 1, scale: '1' }], { duration: tsp(380, 240, 140), easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' });
     splat('fx_splat', bc.x - 200, bc.y, 500, 900);
     splat('fx_slime', bc.x + 220, bc.y + 60, 420, 900);
     this.ui.loseDay(e.day);
     await banner(`OVERRUN!<small>The swarm broke in on Day ${e.day}</small>`, { cls: 'red', hold: 1300 });
+    brk.animate([{ opacity: 1 }, { opacity: 0, scale: '1.06' }], { duration: tsp(420, 260, 140), fill: 'forwards' }).finished.then(() => brk.remove());
     heartbeat(0);
   }
 
   async on_daySurvived(e) {
-    const d = h('div', 'dawn');
-    $('#stage .fx').appendChild(d);
     sfx.dawn();
-    anim(d, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 1600 }).then(() => d.remove());
     this.ui.surviveDay(e.day);
     heartbeat(0);
     await banner(`DAY ${e.day} SURVIVED<small>You made it through the night.</small>`, { cls: 'green', hold: 700 });

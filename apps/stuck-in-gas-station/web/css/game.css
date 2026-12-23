@@ -166,6 +166,9 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
   background-position: calc(var(--f, 0) / var(--n, 3) * 100%) 0; }
 :is(#app, #loader) .stripfx[data-f="1"] { --f: 1; } :is(#app, #loader) .stripfx[data-f="2"] { --f: 2; } :is(#app, #loader) .stripfx[data-f="3"] { --f: 3; }
 :is(#app, #loader) .stripfx.swarmstage { z-index: 9; }
+/* Overrun: the comb wall bursting in (play.js on_overrun), over the whole screen like the painted background (--bgk),
+   under the effects layer and so the OVERRUN banner */
+:is(#app, #loader) .swarmbreak { position: absolute; inset: 0; z-index: 39; pointer-events: none; background: center / 100% 100% no-repeat; transform: scale(var(--bgk, 1)); transform-origin: 50% 50%; }
 
 /* ---- side panel: base-game teaser and bonus HUD ---- */
 #side { position: absolute; }
@@ -550,7 +553,6 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 @keyframes legMid { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 63% { transform: rotate(3deg); } 66% { transform: rotate(-1deg); } }
 @keyframes legHind { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } 70% { transform: rotate(5deg); } 73% { transform: rotate(-2deg); } 76% { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { :is(#app, #loader) .bee .rig, :is(#app, #loader) .bee .bellyw, :is(#app, #loader) .bee .drip, :is(#app, #loader) .bee .tw.twitch, :is(#app, #loader) .bee img.jaw, :is(#app, #loader) .bee img.leg { animation: none; } }
-:is(#app, #loader) .dawn { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 170, 80, .55), rgba(255, 220, 160, 0) 70%); mix-blend-mode: screen; }
 :is(#app, #loader) .cracks { position: absolute; inset: 0; background-image: url('../assets/img/fx_glass.webp'); background-size: cover; background-position: center; mix-blend-mode: screen; }
 
 /* knock scene */
