@@ -99,9 +99,10 @@ export const DEMO_LEVELS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1
   16, 18, 20, 30, 40, 50, 60, 80, 100, 120, 140, 160, 180, 200, 300, 400, 500, 600, 800, 1000];
 
 async function loadDemoBooks(mode) {
-  // Plain .json where the host can't serve .gz (the preview page); .json.gz in the repo.
-  let res = await fetch(`demo/${mode}.json`).catch(() => null);
-  if (!res || !res.ok) res = await fetch(`demo/${mode}.json.gz`);
+  // .json.gz is what the build ships, so ask for it first (no 404 in the console); plain .json is the fallback for a
+  // host that can't serve .gz.
+  let res = await fetch(`demo/${mode}.json.gz`).catch(() => null);
+  if (!res || !res.ok) res = await fetch(`demo/${mode}.json`);
   if (!res.ok) throw new RgsError('ERR_DEMO');
   // The file is gzip, but a host may already have unzipped it in transit (Content-Encoding), so check the magic bytes.
   const buf = new Uint8Array(await res.arrayBuffer());

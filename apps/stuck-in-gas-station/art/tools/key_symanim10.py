@@ -14,7 +14,8 @@ from key_polish import key_magenta, unmix, hard, kill_pink, APP
 from key_symanim import longest_run, lines, place, fade_edges, CELL
 
 # art the generator cut off flat at its box (the flashlight beam, the spray cloud, the snack burst, the battery sparks, the bloom's stem, the radio's rings, the wax drips): fade the frame edges
-FADE = {'H3': 70, 'H4': 70, 'L2': 50, 'L3': 50, 'F': 50, 'S': 50, 'W': 40}
+CELL_FADE = {'H1': 36, 'H3': 48, 'H4': 48, 'L1': 40}   # px of the 384 cell, after placing
+FADE = {'H1': 60, 'L1': 80, 'H3': 110, 'H4': 110, 'L2': 50, 'L3': 50, 'F': 50, 'S': 50, 'W': 40}
 
 # symbols whose sheet is a new drawing: the loop starts at this frame and that frame becomes the reel still
 # (sym_<SYM>.webp, used by the reels, paytable and Game Info). Sized to the old still; the old one is kept
@@ -162,6 +163,10 @@ def main(only=None):
         if sym in STILL:
             still = calm(cells[k], CALM[sym]) if sym in CALM else cells[k]
             still.save(os.path.join(APP, 'web', 'assets', 'img', f'sym_{sym}.webp'), quality=90, method=6)
+        if sym in CELL_FADE:   # effects the placing cropped at the cell's edge fade out instead of stopping dead
+            for i in range(strip.width // CELL):
+                box = (i * CELL, 0, (i + 1) * CELL, CELL)
+                strip.paste(fade_edges(strip.crop(box), CELL_FADE[sym]), box)
         strip.save(os.path.join(OUT, f'sa_{sym}.webp'), quality=86, method=6)
         print(sym, strip.size, os.path.getsize(os.path.join(OUT, f'sa_{sym}.webp')) // 1024, 'KB')
 

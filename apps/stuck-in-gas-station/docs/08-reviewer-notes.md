@@ -58,6 +58,9 @@ Every feature, symbol pay, mode RTP and max win is on the rules screen (i button
 
 **Presentation.** Every mode above 2x asks to confirm, with the price on the button. Big-win call-outs are judged
 against the round's cost, and a bought bonus that pays back less than its price ends with a plain total.
+A bought bonus stays selected after its round, like a Bonus Hunt: the bar shows its total price as the bet and each
+spin plays it again until the player presses OFF on the BONUS button. The price is confirmed when it is chosen.
+Winning symbols play their animation above the win lines.
 Space bar spins. Sound can be turned off. Layouts checked at 1024x576, 800x450, 400x225 and 425x812.
 
 **Social mode.** stake.us wording (play, play amount, GC/SC) throughout, including replay. Wording list in

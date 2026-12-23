@@ -154,3 +154,5 @@
   #hudRoot .hud-panel .content .sym-art { flex-basis: 84px; width: 84px; height: 84px; }
   #hudRoot .hud-panel .content .g-pic { flex-basis: 84px; width: 84px; height: 84px; }
 }
+/* a bonus price stays on one line (its size comes from --len, set in js/hud.js) */
+#hudRoot .pprice .amount { white-space: nowrap; }

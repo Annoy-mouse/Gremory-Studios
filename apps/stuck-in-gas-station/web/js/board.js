@@ -336,6 +336,8 @@ export class Board {
     positions.forEach(p => {
       if (this.sealed(p.reel)) this.sealEls[p.reel].classList.add('hit');
       this.cell(p.reel, p.row)?.classList.add(cls);
+      // the reel rises over the gold win lines, so the winning symbol's animation plays on top of its frame
+      this.reels[p.reel]?.el.classList.add('wintop');
     });
   }
   // A win line in the game's own look: a rope of honey with an ink edge and a light top, a shine running along it
@@ -432,5 +434,6 @@ export class Board {
     this.clearLines();
     this.win.classList.remove('dim');
     this.win.querySelectorAll('.hit,.scat,.blocked').forEach(e => e.classList.remove('hit', 'scat', 'blocked'));
+    this.reels.forEach(R => R.el.classList.remove('wintop'));
   }
 }

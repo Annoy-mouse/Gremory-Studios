@@ -928,3 +928,10 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* a Swarm that counts toward the meter (.scat, js/play.js on_hordeUpdate) plays its painted lunge like a win */
 :is(#app, #loader) .reelwin.dim .sym.scat.s-Z.hasa img { visibility: hidden; }
 :is(#app, #loader) .reelwin.dim .sym.scat.s-Z.hasa .sa { display: block; animation: sa10 1.1s steps(10, jump-none) infinite; }
+/* winning symbols play on top of the gold win lines and their frames (svg.lines is z 5; the board's effects
+   layer, z 6 and later in the page, stays above): a reel holding a winning symbol rises over the lines, and so
+   do the wax locks, which sit after the reels */
+:is(#app, #loader) .reelwin.dim .reel.wintop:not(.spinning) { z-index: 6; overflow: visible; }
+:is(#app, #loader) .reelwin.dim .seals { z-index: 6; }
+/* the crowbar's long diagonal reached past its winning frame */
+:is(#app, #loader) .reelwin.dim .sym.hit.s-H2 :is(img, .sa) { scale: .8; }

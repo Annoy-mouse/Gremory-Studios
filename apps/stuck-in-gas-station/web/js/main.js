@@ -52,11 +52,11 @@ const PRELOAD = [
 
 const app = {
   costs: COSTS, hunt: HUNT, rtp: RTP, paytable: PAYTABLE,
-  feature: null,   // the Bonus Hunt step that is on (every spin plays that mode), or null
+  feature: null,   // the mode every spin plays: a Bonus Hunt step, or a bonus bought from the menu; null for base
   get spinMode() { return this.feature || 'base'; },
   setFeature(m) {
     if (this.busy || this.auto) return;
-    this.feature = m && HUNT[m] ? m : null;
+    this.feature = m && m !== 'base' && COSTS[m] != null ? m : null;
     this.ui.setFeature(this.feature);
     this.ui.setBet(this.bet, this.canDown(), this.canUp());
   },
@@ -207,7 +207,9 @@ function hudZoom(W, H, port) {
   if (port) zoom = W < 600 ? 1 : Math.min(1, (W - 24) / 880);
   else {
     const below = H - $('#board').getBoundingClientRect().bottom;
-    zoom = Math.max(0.55, Math.min(1.6, (below - 6) / HUD_BAR_H, W / 1250));
+    // as big as the room under the reels allows (never under 0.55), but never wider than the screen: on very small
+    // landscape screens (400 x 225) the width wins, or the spin, autoplay and turbo buttons fall off the right edge
+    zoom = Math.min(Math.max(0.55, Math.min(1.6, (below - 6) / HUD_BAR_H)), W / 1250);
   }
   document.documentElement.style.setProperty('--hud-zoom', String(Math.round(zoom * 1000) / 1000));
 }

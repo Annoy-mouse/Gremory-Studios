@@ -313,11 +313,16 @@ export class UI {
     this.modalOpen = true; this.closable = closable;
     return d;
   }
-  close() { $('#modal').classList.remove('on'); this.modalOpen = false; }
+  close() {
+    $('#modal').classList.remove('on'); this.modalOpen = false;
+    // a message closed any way (OK, the X, Esc, a tap outside) lets whatever waits on it carry on
+    const r = this.msgDone; this.msgDone = null; r?.();
+  }
 
   message(text, { closable = true, button = null } = {}) {
     const d = this.open(`<p>${text}</p>${button ? `<div class="btnrow"><button class="cta" id="msgOk">${button}</button></div>` : ''}`, 'msgbox', closable);
-    return new Promise(res => { const b = d.querySelector('#msgOk'); if (b) b.onclick = () => { this.close(); res(); }; else res(); });
+    this.msgDone?.(); this.msgDone = null;
+    return new Promise(res => { const b = d.querySelector('#msgOk'); if (b) { this.msgDone = res; b.onclick = () => this.close(); } else res(); });
   }
 
   openBuy() {

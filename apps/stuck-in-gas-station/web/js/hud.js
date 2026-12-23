@@ -38,6 +38,8 @@ function bonuses(app) {
   const buys = BUY_ORDER.map((id, k) => ({
     id, title: MODE_NAMES[id], description: CARD_BLURB[id], costMultiplier: app.costs[id], type: 'buy',
     volatility: CARD[id].volatility, icon: IMG(CARD[id].icon), accent: CARD[id].accent, order: k, layout: 'poster',
+    // a bought bonus stays the spin mode until it is switched off; reported as active so the bar shows OFF
+    ...(app.feature === id ? { type: 'activate', active: true } : {}),
     backdrop: IMG(`tile_${id}_land`), backdropFocus: CARD[id].focus,
   }));
   const hunt = HUNT_ORDER.map(id => ({
@@ -139,7 +141,7 @@ function info(app) {
         hudImg('bar', 'The control bar', 'The control bar along the bottom of the screen.'),
         head('The bar'),
         guide([
-          { ...hud('btn_bonus'), title: 'Bonus', text: 'Opens the bonus menu. While Bonus Hunt is on, the button shows an OFF tag; press it to switch Bonus Hunt off.' },
+          { ...hud('btn_bonus'), title: 'Bonus', text: 'Opens the bonus menu. While a bought bonus or Bonus Hunt is selected, the button shows OFF; press it to go back to normal spins.' },
           { ...hud('btn_menu'), title: 'Menu', text: 'Opens the menu: sound, music, turbo, this game info and your history.' },
           { ...hud('readout_balance'), title: 'Balance', text: 'What you have to play with.' },
           { ...hud('readout_win'), title: 'Win', text: 'What the current round has won so far. It is added to your balance when the round ends.' },
@@ -238,6 +240,7 @@ function info(app) {
         head('Bonus menu', true),
         hudImg('panel_bonus', 'The bonus menu', w(`Press BONUS on the bar to open this menu. Every card shows its art, its volatility, what it does, its price and the BUY button. The ${betW} at the top changes every price.`, `Press BONUS on the bar to open this menu. Every card shows its art, its volatility, what it does, its amount and the PLAY button. The ${betW} at the top changes every card.`)),
         txt(`Each bonus is a single round that plays out completely, and asks you to confirm its ${w('price', 'amount')} first. The volatility marks on each card (1 to 5) show how swingy it is. If your balance can't cover a card, its button reads BALANCE TOO LOW.`),
+        txt(`A bonus you ${w('buy', 'get')} stays selected after its round: the bar shows TOTAL ${w('BET', 'PLAY')} at its ${w('price', 'amount')}, and every spin, autoplay included, plays that bonus again. Press OFF on the BONUS button to go back to normal spins.`),
         guide([
           { src: art('card_bonus'), title: `${MODE_NAMES.get_bonus} · ${cost('get_bonus')}`, text: 'The Basic bonus: Survive the Week from Day 1. It starts with 3 Emergency Broadcasts on the reels.' },
           { src: art('card_day4'), title: `${MODE_NAMES.day_4_start} · ${cost('day_4_start')}`, text: 'Starts on Day 4 at x4: Knock at the Door first, then up to 4 Days (12 free spins), with a Blighted Bloom on about a third of the spins.' },
@@ -299,7 +302,9 @@ export function initHud(app, root) {
       setTurboLevel: lv => setLevel(lv),
       setSound: on => { setMuted(!on); sync(); },
       setMusic: on => { music.setEnabled(on); sync(); },
-      buyBonus: id => { if (app.hunt[id]) app.setFeature(id); else app.play(id); },
+      // a bought bonus becomes the spin mode: it plays now, and every spin after plays it again at its cost until
+      // the player switches it off (OFF on the BONUS button) or picks another
+      buyBonus: id => { app.setFeature(id); if (!app.hunt[id]) app.play(id); },
       deactivateBonus: () => app.setFeature(null),
       replayRound: id => watch(id),
       soundPress: () => sfx.click(),
@@ -313,6 +318,14 @@ export function initHud(app, root) {
     try { localStorage.setItem('sitgs-turbo', String(lv)); } catch (e) { /* */ }
     sync();
   }
+
+  // The bundle sizes each bonus price from --len (its length in characters) but never sets it, so every price was
+  // sized as 9 characters and long ones (1,000.00 GC, $10,000.00) broke onto two lines. Set it from the text.
+  const fitPrices = () => root.querySelectorAll('.pprice .amount').forEach(el => {
+    const n = [...el.childNodes].filter(c => c.nodeType === 3 || !c.classList?.contains('sr')).map(c => c.textContent).join('').trim().length;
+    if (n && el.style.getPropertyValue('--len') !== String(n)) el.style.setProperty('--len', String(n));
+  });
+  new MutationObserver(fitPrices).observe(root, { childList: true, characterData: true, subtree: true });
 
   // every readout the game sets also updates the HUD
   for (const k of ['setBalance', 'setBet', 'setBusy', 'setFeature']) {
