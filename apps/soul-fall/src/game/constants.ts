@@ -167,11 +167,14 @@ export const HIGH_SYMBOLS = ['H1', 'H2'];
 
 export const INITIAL_SYMBOL_STATE: SymbolState = 'static';
 
+// timing pass (Dec 23 2026): the columns follow each other closer (fall-out 145 -> 95 ms apart,
+// fall-in 80 -> 65 ms) and the rows ripple quicker (below), so a losing spin is quicker. A spin with two
+// Scatters keeps its long anticipation (reelPaddingMultiplierAnticipated).
 const SPIN_OPTIONS_SHARED = {
-	reelFallInDelay: 80,
+	reelFallInDelay: 65,
 	reelPaddingMultiplierNormal: 1.25,
 	reelPaddingMultiplierAnticipated: 18,
-	reelFallOutDelay: 145,
+	reelFallOutDelay: 95,
 };
 
 // Symbols fall like things with weight (animation audit, Dec 16 2026: falls were linear with an abrupt
@@ -194,11 +197,12 @@ export const SPIN_OPTIONS_DEFAULT = {
 	...SPIN_OPTIONS_SHARED,
 	...FALL_MOTION,
 	symbolFallInSpeed: 3.5,
-	symbolFallInInterval: 30,
+	// row after row: the reel is 15 rows tall (locked rows included), so this sets most of a spin
+	symbolFallInInterval: 20,
 	symbolFallInBounceSpeed: 0.15,
 	symbolFallInBounceSizeMulti: 0.5,
 	symbolFallOutSpeed: 3.5,
-	symbolFallOutInterval: 20,
+	symbolFallOutInterval: 12,
 };
 
 export const SPIN_OPTIONS_FAST = {

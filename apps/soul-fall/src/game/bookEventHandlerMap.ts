@@ -23,6 +23,7 @@ import { key, type HeldSoul } from './soulFeature';
 import { replayRound } from './soulReplay';
 import { featureBed, soulSfx } from './soulSfx';
 import { isSkipping, skippableWait } from './skip';
+import { SMALL_WIN_PACE, setWinPace } from './winPace';
 import { pushIn, release, shakeBoard } from './juice.svelte';
 import { characterSideOf } from './characterSide';
 import {
@@ -455,10 +456,16 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'soulWisps', clusters: bookEvent.wins.map((w) => w.positions) });
 		// the round's win so far counts up in the HUD's Win field (there is no win bar on the board)
 		stateBet.winBookEventAmount = bookEvent.runningRoundPayout;
-		await eventEmitter.broadcastAsync({
-			type: 'boardWithAnimateSymbols',
-			symbolPositions: _.flatten(bookEvent.wins.map((w) => w.positions)).map(toSlot),
-		});
+		// timing pass (Dec 23 2026): a first win that leaves the round under 1x the bet plays quicker
+		setWinPace(step === 0 && bookEvent.runningRoundPayout < 100 ? SMALL_WIN_PACE : 1);
+		try {
+			await eventEmitter.broadcastAsync({
+				type: 'boardWithAnimateSymbols',
+				symbolPositions: _.flatten(bookEvent.wins.map((w) => w.positions)).map(toSlot),
+			});
+		} finally {
+			setWinPace(1);
+		}
 	},
 
 	unlock: async (bookEvent: BookEventOfType<'unlock'>) => {
@@ -538,14 +545,17 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	finalWin: async (bookEvent: BookEventOfType<'finalWin'>) => {
 		await revealMysteries();
 		flushUnlock();
-		// two Scatters and no third: the Angel and the Demon react to the near miss (BaseCharacters)
-		if (stateGame.anticipation === 2 && !stateGame.featureActive) eventEmitter.broadcast({ type: 'nearMiss' });
+		// two Scatters and no third: the Angel and the Demon react to the near miss (BaseCharacters), and
+		// the board holds a beat so the miss lands before the next spin can start (timing pass, Dec 23)
+		const nearMiss = stateGame.anticipation === 2 && !stateGame.featureActive;
+		if (nearMiss) eventEmitter.broadcast({ type: 'nearMiss' });
 		// a dead spin: matching symbols one or two short of a win glow softly (display only)
 		if (bookEvent.amount === 0 && !stateGame.featureActive && stateGame.mathBoard) {
 			const groups = nearMisses(stateGame.mathBoard).map((g) => g.cells);
 			if (groups.length) eventEmitter.broadcast({ type: 'nearMissGlow', groups });
 		}
 		await presentWin(bookEvent.amount);
+		if (nearMiss && bookEvent.amount < 100 && !isSkipping()) await beat(650);
 	},
 
 	// --- features (step 2) ---

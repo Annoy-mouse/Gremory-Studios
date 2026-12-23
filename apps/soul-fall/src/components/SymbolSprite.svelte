@@ -23,6 +23,7 @@
 	import { SYMBOL_SIZE } from '../game/constants';
 	import ShardMesh from './ShardMesh.svelte';
 	import { isSkipping } from '../game/skip';
+	import { winPace } from '../game/winPace';
 	import { fxKindOf, fxLight, symbolScale, symbolShiftY, royalSide, zoneAt, WING_ROOTS, bookFrameKey, whipFrameKey } from '../game/symbolFx';
 	import { WHIP_FRAMES, WHIP_CRACK_FRAME, WHIP_TIP } from '../game/whipFrames';
 	import { BOOK_FRAMES, BOOK_COVER_FRAMES } from '../game/bookFrames';
@@ -48,7 +49,8 @@
 	const H = $derived(SYMBOL_SIZE * props.symbolInfo.sizeRatios.height);
 
 	const quick = () => stateBet.isTurbo || isSkipping();
-	const ms = (n: number) => (quick() ? Math.round(n * 0.35) : n);
+	// a small win plays its symbols quicker (winPace.ts); turbo and a skip are quicker still
+	const ms = (n: number) => Math.round(n * (quick() ? 0.35 : props.state === 'win' ? winPace() : 1));
 	const wait = (n: number) => new Promise((r) => setTimeout(r, ms(n)));
 
 	// shared motion: overall size, a horizontal squash (coin flip, book opening), a lift, a tilt
