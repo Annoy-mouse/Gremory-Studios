@@ -45,9 +45,9 @@ polished, character could be more interactive):
   Win plaques, banners, the MAX Mutation letters and the bonus tier reveal sit straight over the scene with no
   dark box or haze behind them on any screen shape; feature banners are lettering only (the cover art stays in
   the bonus menu). Symbols squash and rebound as each reel stops; the Radio, Wild, Bloom and Swarm land heavier,
-  with a flash of their own colour. Between spells with the zombee out, toxic green rain falls over the lot while he's away; the
-  shower ends the moment he's needed (his warning, a bonus, a big win). Every so often the station's power
-  stutters and the lights blink.
+  with a flash of their own colour. The base game's weather alternates with the zombee: while he's away, toxic
+  green rain falls over the lot, and the shower ends the moment he's needed (his warning, a bonus, a big win).
+  Every so often the station's power stutters and the lights blink.
 - **Sound.** Every moment now has its own sound: win tiers, the big win, a win sound per symbol, each bonus
   moment (Day start and survived, multiplier, Swarm meter, glass, Shield, Overrun, the knock and the door, the
   helicopter) and the zombee's reactions (tap, snore, cheer, zap, cower, frenzy), plus the rain and the power
