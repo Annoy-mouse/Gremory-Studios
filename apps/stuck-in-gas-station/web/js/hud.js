@@ -28,8 +28,8 @@ const CARD = {
   get_bonus: { icon: 'bee_cluster', accent: '#ffb627', volatility: 4, focus: { x: 40, y: 60 } },
   day_4_start: { icon: 'sym_Z', accent: '#9b8cff', volatility: 4, focus: { x: 50, y: 55 } },
   beekeeper_bonus: { icon: 'glow_shield', accent: '#5fd8ff', volatility: 3, focus: { x: 50, y: 60 } },
-  bloom_season: { icon: 'sym_F', accent: '#ff8a3d', volatility: 2, focus: { x: 55, y: 60 } },
-  last_stand: { icon: 'glow_shield', accent: '#ff5a3a', volatility: 2, focus: { x: 50, y: 55 } },
+  bloom_season: { icon: 'hero_bloom_season', accent: '#ff8a3d', volatility: 2, focus: { x: 55, y: 60 } },
+  last_stand: { icon: 'hero_last_stand', accent: '#ff5a3a', volatility: 2, focus: { x: 50, y: 55 } },
   max_mutation: { icon: 'hive_queen', accent: '#a6ff3a', volatility: 5, focus: { x: 50, y: 50 } },
   swarm_spin: { icon: 'sym_W', accent: '#ffd84a', volatility: 3, focus: { x: 50, y: 60 } },
 };

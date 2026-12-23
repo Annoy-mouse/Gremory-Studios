@@ -24,8 +24,8 @@ const POSTER = {
   get_bonus: { vol: 4, hero: ['bee_cluster'], tint: '#ffb627' },
   day_4_start: { vol: 4, hero: ['sym_Z'], tint: '#9b8cff' },
   beekeeper_bonus: { vol: 3, hero: ['glow_shield'], tint: '#5fd8ff' },
-  bloom_season: { vol: 2, hero: ['sym_F'], tint: '#ff8a3d' },
-  last_stand: { vol: 2, hero: ['glow_shield', 'glow_shield', 'glow_shield'], tint: '#ff5a3a' },
+  bloom_season: { vol: 2, hero: ['hero_bloom_season'], tint: '#ff8a3d' },
+  last_stand: { vol: 2, hero: ['hero_last_stand'], tint: '#ff5a3a' },
   max_mutation: { vol: 5, hero: ['hive_queen'], tint: '#a6ff3a' },
   swarm_spin: { vol: 3, hero: ['sym_W'], tint: '#ffd84a' },
 };
