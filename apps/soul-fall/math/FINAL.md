@@ -5,6 +5,11 @@ moments (the Soul Fall, the Scales, the Rift); revision 7b adds them as one-spin
 mode a 100,000x max win and adds Max or Nothing; revision 7d baits the x500 Wild in the base game. Revision 6 is in git
 history (this file before revision 7).
 
+**Dec 23 2026: Max or Nothing removed** (Jessica: the game doesn't need more modes). Its books, lookup table
+and `index.json` entry are gone and `run.py` no longer builds it. No other mode was regenerated: their books,
+lookup tables and checksums below are unchanged, so the figures in this file still hold for the 15 modes left.
+The checks below were run on the 16-mode build.
+
 **Checks:** all 16 modes return exactly 96.400% (`report.py`); `check_buys.py` passes on every mode;
 `soul diff` against the math's own `config_fe_soul.json` shows no differences apart from the mode
 descriptions (the math has none); `check_books.py`: ALL MODES OK (every book matches its lookup table, nothing
@@ -30,8 +35,8 @@ are exactly as in revision 7c.
 - **Every mode can reach the 100,000x max win.** Soul Link, Soul's Choice 125x / 250x and the three moment
   spins now have their own max-win rounds (about 1 in 1,000,000 buys). A moment spin's max win comes from the
   moment itself: x500 Wilds (`W500`, the jackpot Wild) inside a planted cluster of one top symbol.
-- **Max or Nothing** (2000x): one soul falls down a column. It stops in Heaven for the 100,000x max win (1 in
-  52) or falls into Hell and pays nothing.
+- **Max or Nothing** (2000x, removed Dec 23 2026): one soul fell down a column, stopping in Heaven for the
+  100,000x max win (1 in 52) or falling into Hell for nothing.
 - **The Scales judge after the cascades:** Judgement falls only once every win of the chain has paid, so a
   Blessing's Wilds start new wins and a Burning ends the spin.
 - The base game is unchanged in feel: wins 1 in 5.05, max win 1 in 4,000,000.
@@ -91,7 +96,6 @@ are exactly as in revision 7c.
 | soul_fall_spin | 25x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
 | rift_spin | 50x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
 | scales_spin | 100x | 96.40% | every buy | 100,000x | 1 in 1,000,000 |
-| max_or_nothing | 2000x | 96.40% | 1 in 51.9 | 100,000x | 1 in 52 |
 
 ## Base game
 
@@ -148,7 +152,7 @@ Card odds are exact (30/30/30/10). A card is worth the same in every tier it app
 The richness comes from `CHOICE_PROFILES` in `run.py` (Blue and Green Soul values tilted up), calibrated by
 `calibrate_profiles.py`.
 
-## Published files (`soul/library/publish_files/`, 908.9 MB in all)
+## Published files (`soul/library/publish_files/`, 907.2 MB in all)
 
 | File | Size |
 |---|---|
@@ -159,7 +163,6 @@ The richness comes from `CHOICE_PROFILES` in `run.py` (Blue and Green Soul value
 | `books_enhancer_7.jsonl.zst` | 76.3 MB |
 | `books_enhancer_max.jsonl.zst` | 76.3 MB |
 | `books_eternal_soul_collect.jsonl.zst` | 72.2 MB |
-| `books_max_or_nothing.jsonl.zst` | 1.2 MB |
 | `books_rift_spin.jsonl.zst` | 17.4 MB |
 | `books_scales_spin.jsonl.zst` | 37.6 MB |
 | `books_soul_fall_spin.jsonl.zst` | 18.7 MB |
@@ -187,7 +190,6 @@ b06ee5ee7038edef  books_enhancer_5.jsonl.zst
 f5c9f3406a294206  books_enhancer_7.jsonl.zst
 8cf6adeab991bd62  books_enhancer_max.jsonl.zst
 ed79fc496d34f72f  books_eternal_soul_collect.jsonl.zst
-a332b6cbca8b061b  books_max_or_nothing.jsonl.zst
 26a114ab8b85f1a7  books_rift_spin.jsonl.zst
 ba62fa9ccc281aea  books_scales_spin.jsonl.zst
 b56ae613efdb53ac  books_soul_fall_spin.jsonl.zst
@@ -203,7 +205,6 @@ e4de450aa9cd844f  lookUpTable_enhancer_5_0.csv
 4343deadb7bd152b  lookUpTable_enhancer_7_0.csv
 5e491f6243b8726f  lookUpTable_enhancer_max_0.csv
 d6fbf8b68e7a264c  lookUpTable_eternal_soul_collect_0.csv
-a70abd1a6466ea9e  lookUpTable_max_or_nothing_0.csv
 ec7fce8b26447cda  lookUpTable_rift_spin_0.csv
 df2a062b9172e9e0  lookUpTable_scales_spin_0.csv
 bebfe8e05b3b94de  lookUpTable_soul_fall_spin_0.csv

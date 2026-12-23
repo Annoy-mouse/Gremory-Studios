@@ -171,11 +171,10 @@ RIFT_SYMBOL_W = {**{s: 2 for s in ("J", "Q", "K", "A")},
 # scales and rift", round prices with stronger moments). Each buy is one base spin where its moment
 # always happens and always pays; the optimizer sets how often each outcome comes.
 MOMENT_BUYS = {"soul_fall_spin": 25.0, "rift_spin": 50.0, "scales_spin": 100.0}
-# revision 7c (Jessica, 2026-12-16: "add a max win to these as well and one more buy for max or
-# nothing"). Every mode can now reach the 100,000x cap. A moment spin's max win comes from the moment
-# itself: its Wilds are x100 (JACKPOT_WILD) and the round replays until it reaches the cap.
-# MAX OR NOTHING: one soul falls; it stops in Heaven (100,000x) or falls into Hell (nothing).
-MAX_OR_NOTHING = {"max_or_nothing": 2000.0}
+# revision 7c (Jessica, 2026-12-16: "add a max win to these as well"). Every mode can now reach the
+# 100,000x cap. A moment spin's max win comes from the moment itself: its Wilds are x100 (JACKPOT_WILD)
+# and the round replays until it reaches the cap. (7c's Max or Nothing buy was removed on 2026-12-23:
+# Jessica, "the game doesn't need more" modes.)
 RIFT_JACKPOT_RUN = (2, 3)
 JACKPOT_CLUSTER = (22, 26)          # cells of the max win's planted top-symbol cluster             # x100 Wilds the Earth row starts with on a Rift max win
 # the bought Soul Fall: two souls fall, in two columns; bigger Claims, longer Mercies
@@ -378,7 +377,6 @@ BUY_COSTS = {
     "souls_choice_250": 250.0,
     "souls_choice_500": 500.0,
     **MOMENT_BUYS,
-    **MAX_OR_NOTHING,
 }
 
 # BONUS ENHANCERS: the base game with every feature (and the max win) exactly k times as likely,
@@ -726,12 +724,6 @@ class GameConfig(Config):
                   "min_cluster": 6, "max_cluster": 7,
                   "chain": SCALES_BUY_WAVES, "scales_plant": True,
                   "boost": True, "exclude_features": True}))],
-            # revision 7c: MAX OR NOTHING, one soul decides (book coverage; the optimizer sets the odds)
-            buy_mode("max_or_nothing", [
-                SoulDistribution(criteria="max_or_nothing_heaven", quota=0.5, win_criteria=WINCAP,
-                                 conditions={"max_or_nothing": True, "verdict": "heaven"}),
-                SoulDistribution(criteria="max_or_nothing_hell", quota=0.5, win_criteria=0.0,
-                                 conditions={"max_or_nothing": True, "verdict": "hell"})]),
         ]
 
     def tier_spec(self):
@@ -1606,8 +1598,6 @@ class GameState(BaseGameState):
         book = Book(book_id=getattr(sim, "id", 0), criteria=crit)
         self._jackpot = bool(cond.get("jackpot"))
         self._jackpot_sym = None   # a moment spin's max win (revision 7c)
-        if cond.get("max_or_nothing"):
-            return self._max_or_nothing(book, rng, cond)
         boost = bool(cond.get("boost"))   # a bought moment (MOMENT_BUYS): the stronger version
         if cond.get("scales_plant"):     # base_scales: one side's symbols (and royals) chain up
             heaven = rng.random() < 0.5 or bool(cond.get("jackpot"))   # a max win is a Blessing
@@ -2254,44 +2244,6 @@ class GameState(BaseGameState):
                     board[rr][cc] = rng.choice(others)
 
     # -- criterion validation --------------------------------------------
-    def _max_or_nothing(self, book, rng, cond):
-        """MAX OR NOTHING (revision 7c): a quiet board (no win, no feature), then one soul falls
-        down one column. It stops in Heaven (the max win, WINCAP) or falls into Hell (nothing)."""
-        mask = self._initial_mask()
-        for _ in range(200):
-            board = self._deal(mask, rng, SCAT_WEIGHTS)
-            if not self._clusters(board, mask) and len(self._scatter_cells(board, mask)) < 3:
-                break
-        heaven = cond.get("verdict") == "heaven"
-        book.add_event({"index": 0, "type": "reveal",
-                        "board": self._snapshot(board, mask),
-                        "scatterPositions": [[r, c] for r, c in self._scatter_cells(board, mask)],
-                        "unlockedPositions": self._count_open(mask)})
-        cols = [c for c in range(OPEN_COLS) if any(mask[r][c] for r in range(MAX_ROWS))]
-        c = rng.choice(cols)
-        rows = [r for r in range(MAX_ROWS) if mask[r][c]]
-        stop = rng.choice([r for r in rows if r < EARTH_ROW] or rows[:1]) if heaven else rows[-1]
-        payout = _c(WINCAP) if heaven else 0
-        book.add_event({"index": 1, "type": "maxOrNothing",
-                        "column": c,
-                        "path": [[r, c] for r in rows if r <= stop],
-                        "stopRow": stop,
-                        "outcome": "heaven" if heaven else "hell",
-                        "amount": payout})
-        book.add_event({"index": 2, "type": "setTotalWin", "amount": payout})
-        book.add_event({"index": 3, "type": "finalWin", "amount": payout})
-        book.payout_multiplier = payout
-        book.tier = "none"
-        book.triggered_feature = book.final_feature = None
-        book.late_unmet = False
-        book.mystery_selected_branch = None
-        book.trigger_scatters = len(self._scatter_cells(board, mask))
-        book.triggering_spins = 0
-        book.open_tiles = self._count_open(mask)
-        book.basegame_payout = WINCAP if heaven else 0.0
-        book.freegame_payout = 0.0
-        return book
-
     def _round_satisfies(self, book, crit, cond):
         """Post-round validation. Mismatched rounds are RETRIED, never mutated."""
         crit = base_criterion(crit)
@@ -2334,11 +2286,7 @@ class GameState(BaseGameState):
             return feature == "ETERNAL_SOUL_COLLECT" and self._wincap_ok(book)
 
         judged = bool(_events(book, "scales"))
-        # revision 7c: max wins in the buys that had none, and Max or Nothing
-        if crit == "max_or_nothing_heaven":
-            return book.payout_multiplier == capped and bool(_events(book, "maxOrNothing"))
-        if crit == "max_or_nothing_hell":
-            return book.payout_multiplier == 0 and bool(_events(book, "maxOrNothing"))
+        # revision 7c: max wins in the buys that had none
         if crit == "buy_soul_link_wincap":
             return feature == "SOUL_COLLECT_3" and self._wincap_ok(book)
         if crit == "buy_soul_fall_wincap":
@@ -2425,7 +2373,6 @@ SIMS = {                                   # trial bytes/book -> file size at th
     "soul_fall_spin": 60000,
     "rift_spin": 60000,
     "scales_spin": 60000,
-    "max_or_nothing": 20000,                # two kinds of book; the optimizer sets the 1-in-52 odds
 }
 
 

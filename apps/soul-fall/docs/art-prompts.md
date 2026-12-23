@@ -2,7 +2,7 @@
 
 **Received Dec 22 2026** (sources in `art/fx/source/`, keyed by `art/fx/build_moment_fx.py`):
 A glowing cell frame (7), an Earth strip (5) and a cascade plaque (6). (Art for The Descent came
-too; that mode was dropped on Dec 23, so Max or Nothing stays as it is and the art was taken out.) Later the same day: the cascade plaque
+too; that mode was dropped on Dec 23, and Max or Nothing was removed the same day, so the art was taken out.) Later the same day: the cascade plaque
 again with the right ladder (now in the game), a Black Soul (4) and the Heaven big-win backdrop (8).
 
 **Still to paint:** 5 (Earth portal, again) and the Hell big-win backdrop (8).

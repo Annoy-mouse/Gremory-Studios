@@ -2,7 +2,7 @@
 // Source of truth: soul/games/soul-fall.json (inherits base)
 // To change it, edit the game file and run: node soul/cli.mjs build soul-fall
 // The next build detects hand edits here and refuses to overwrite them.
-// soul-body-sha256: a3178d66620c91c0ab4571fd4b567b50a14c1531856a824b0e7dd7f1971f522f
+// soul-body-sha256: e31037e2ff3ded5198fadee3a9b59fa114133299fcac68a1887778a31050a421
 export default {
 	providerName: 'gremory_studios',
 	gameName: 'Soul Fall',
@@ -123,14 +123,6 @@ export default {
 			rtp: 0.964,
 			max_win: 100000,
 			description: 'The Scales: one spin where Judgement always falls, always a win',
-		},
-		max_or_nothing: {
-			cost: 2000,
-			feature: false,
-			buyBonus: true,
-			rtp: 0.964,
-			max_win: 100000,
-			description: 'Max or Nothing: one soul falls. Heaven brings the 100,000x max win, Hell brings nothing',
 		},
 	},
 	symbols: {

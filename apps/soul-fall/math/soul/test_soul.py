@@ -996,8 +996,7 @@ class TestCriticalFixes(unittest.TestCase):
                                        "souls_choice_500": 500.0,
                                        "soul_fall_spin": 25.0,
                                        "rift_spin": 50.0,
-                                       "scales_spin": 100.0,
-                                       "max_or_nothing": 2000.0})
+                                       "scales_spin": 100.0})
 
     def test_no_soul_mult_cap_constant(self):
         """SOUL_MULT_CAP should be removed (was unused)."""
@@ -1231,8 +1230,7 @@ class TestRev2(unittest.TestCase):
                           ("soul_link", 20.0), ("soul_tied", 80.0),
                           ("eternal_soul_collect", 500.0), ("souls_choice_125", 125.0),
                           ("souls_choice_250", 250.0), ("souls_choice_500", 500.0),
-                          ("soul_fall_spin", 25.0), ("rift_spin", 50.0), ("scales_spin", 100.0),
-                          ("max_or_nothing", 2000.0)])
+                          ("soul_fall_spin", 25.0), ("rift_spin", 50.0), ("scales_spin", 100.0)])
         import modes
         self.assertEqual(modes.MODE_COST, {m.name: m.cost for m in cfg.bet_modes})
         self.assertEqual(modes.WINCAP, R.WINCAP)
@@ -2228,26 +2226,11 @@ class TestRev7Moments(unittest.TestCase):
             self.assertFalse(any(e["type"] in ("scales", "soulFall", "rift") for e in b.events))
 
 class TestRev7c(unittest.TestCase):
-    """Revision 7c: every buy can reach the max win; Max or Nothing."""
+    """Revision 7c: every buy can reach the max win."""
 
     @classmethod
     def setUpClass(cls):
         cls.gs = fresh()
-
-    def test_max_or_nothing_pays_exactly_the_cap_or_nothing(self):
-        for crit, want in (("max_or_nothing_heaven", int(R.WINCAP * 100)), ("max_or_nothing_hell", 0)):
-            d = _dist("max_or_nothing", crit)
-            rng = random.Random(71)
-            for i in range(20):
-                b = self.gs.validated_round(_spec(crit, d.conditions, i), rng=rng)
-                self.assertFalse(getattr(b, "criterion_unsatisfied", False))
-                self.assertEqual(b.payout_multiplier, want)
-                ev = [e for e in b.events if e["type"] == "maxOrNothing"]
-                self.assertEqual(len(ev), 1)
-                self.assertEqual(ev[0]["outcome"], "heaven" if want else "hell")
-                self.assertEqual(ev[0]["path"][-1], [ev[0]["stopRow"], ev[0]["column"]])
-                self.assertEqual(ev[0]["stopRow"] < R.EARTH_ROW, bool(want))
-                self.assertIsNone(b.triggered_feature)
 
     def test_moment_spins_reach_the_cap_with_x500_wilds(self):
         for mode, crit in (("soul_fall_spin", "buy_soul_fall_wincap"), ("rift_spin", "buy_rift_wincap"),

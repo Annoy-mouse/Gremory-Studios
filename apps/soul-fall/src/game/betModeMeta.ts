@@ -1,6 +1,6 @@
 // Soul Fall bet modes for the bet / buy-bonus menu (replaces the engine's demo entries in state-shared).
 // Keys are the published math mode names (index.json, revision 6): base, enhancer_3/5/7/10/max, soul_link,
-// soul_tied, eternal_soul_collect, souls_choice_125/250/500, soul_fall_spin, rift_spin, scales_spin, max_or_nothing. Costs, RTP and max wins follow math/FINAL.md.
+// soul_tied, eternal_soul_collect, souls_choice_125/250/500, soul_fall_spin, rift_spin, scales_spin. Costs, RTP and max wins follow math/FINAL.md.
 // No external assets: Stake allows no outside requests.
 //
 // The dialog and description texts follow docs/rules-text.md.
@@ -122,15 +122,5 @@ export const SOUL_FALL_BET_MODE_META: BetModeMeta = {
 		'THE SCALES',
 		`One spin at 100x where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of x2, x3, x5 or x10, or Hell's Burning burns every royal away twice as new symbols fall in. Always a win; no feature can start. RTP ${RTP}.`,
 		'Judgement always falls. Always a win.',
-	),
-	// revision 7c: one soul falls. Heaven: exactly the max win. Hell: nothing.
-	max_or_nothing: mode(
-		'max_or_nothing',
-		2000,
-		MAX,
-		'buy',
-		'MAX OR NOTHING',
-		`One spin at 2000x. A single soul falls down one column: if it stops in Heaven, the spin wins the 100,000x max win; if it falls into Hell, it wins nothing. About 1 in 52 souls stop in Heaven. RTP ${RTP}.`,
-		'Heaven or Hell. All or nothing.',
 	),
 };

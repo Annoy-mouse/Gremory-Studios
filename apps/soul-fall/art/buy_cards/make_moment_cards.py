@@ -23,7 +23,6 @@ CARDS = {
     'soul_fall_spin': ('picture_soul_fall', 'SOUL  FALL', 'TWO SOULS FALL'),
     'rift_spin': ('picture_rift', 'THE  RIFT', 'THE EARTH ROW TEARS OPEN'),
     'scales_spin': ('picture_scales', 'THE  SCALES', 'JUDGEMENT ALWAYS FALLS'),
-    'max_or_nothing': ('picture_max_or_nothing', 'MAX  OR  NOTHING', 'HEAVEN OR HELL'),
 }
 OUT = M.A('src/assets/buycards')
 FW, FH = M.FRAME.size

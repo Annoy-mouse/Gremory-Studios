@@ -2,7 +2,7 @@
 
 Plays real rounds with the math (math/soul/run.py, through the test suite's SDK stubs) from fixed
 seeds, one round per case: Soul Fall Mercy and Claim, a Soul Fall tease, Scales Blessing and
-Burning, the Rift; revision 7c: Max or Nothing (Heaven and Hell) and a Soul Fall spin's max win.
+Burning, the Rift; revision 7c: a Soul Fall spin's max win.
 Run from apps/soul-fall:
     python scripts/make_moment_books.py
 """
@@ -39,8 +39,6 @@ cases = {
     "scalesBlessing": ("base_scales", lambda b: ev(b, "scales")[0]["effect"] == "blessing"),
     "scalesBurning": ("base_scales", lambda b: ev(b, "scales")[0]["effect"] == "burning"),
     "rift": ("base_rift", lambda b: len(ev(b, "rift")[0]["positions"]) >= 8),
-    "maxOrNothingHeaven": ("max_or_nothing_heaven", lambda b: True, "max_or_nothing"),
-    "maxOrNothingHell": ("max_or_nothing_hell", lambda b: True, "max_or_nothing"),
     "soulFallMaxWin": ("buy_soul_fall_wincap", lambda b: b.payout_multiplier >= 10_000_000, "soul_fall_spin"),
 }
 books = {name: find(c[0], c[1], 700 + n, *c[2:]) for n, (name, c) in enumerate(cases.items())}

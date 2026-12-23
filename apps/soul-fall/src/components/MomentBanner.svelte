@@ -37,9 +37,6 @@
 		MERCY: 'moment.titleMercy',
 		CLAIM: 'moment.titleClaim',
 		'THE RIFT': 'moment.titleRift',
-		'MAX OR NOTHING': 'moment.titleMaxOrNothing',
-		HEAVEN: 'moment.titleHeaven',
-		HELL: 'moment.titleHell',
 		BLESSING: 'moment.titleBlessing',
 		BURNING: 'moment.titleBurning',
 	};

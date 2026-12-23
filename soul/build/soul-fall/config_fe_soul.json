@@ -4,7 +4,7 @@
         "Source of truth: soul/games/soul-fall.json (inherits base)",
         "To change it, edit the game file and run: node soul/cli.mjs build soul-fall",
         "The next build detects hand edits here and refuses to overwrite them.",
-        "soul-body-sha256: 3a8a8479b9e7a2fd309b363ebc3c70f089d76aff3e44324e394185faec90278b"
+        "soul-body-sha256: 4770b78346cd53d1a232d241a81d93478335b7eafa02be81b243721ebd5d15e7"
     ],
     "providerName": "gremory_studios",
     "gameName": "Soul Fall",
@@ -139,14 +139,6 @@
             "rtp": 0.964,
             "max_win": 100000,
             "description": "The Scales: one spin where Judgement always falls, always a win"
-        },
-        "max_or_nothing": {
-            "cost": 2000,
-            "feature": false,
-            "buyBonus": true,
-            "rtp": 0.964,
-            "max_win": 100000,
-            "description": "Max or Nothing: one soul falls. Heaven brings the 100,000x max win, Hell brings nothing"
         }
     },
     "symbols": [

@@ -113,7 +113,6 @@ Each of these is one base game spin in which its moment always happens. No featu
 - **Soul Fall:** 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win. Max win 100,000× bet: on a max win the Claim's Wilds carry ×500.
 - **The Rift:** 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win. Max win 100,000× bet: on a max win the run starts with Wilds of ×500.
 - **The Scales:** 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win. Max win 100,000× bet: on a max win the Blessing's Wilds carry ×500.
-- **Max or Nothing:** 2000× bet. One soul falls down one column. If it stops in Heaven the spin wins exactly the 100,000× max win; if it falls into Hell it wins nothing. About 1 in 52 souls stop in Heaven.
 
 ## Soul's Choice
 Soul's Choice turns over one card, and the card decides the feature. The features on its cards land richer

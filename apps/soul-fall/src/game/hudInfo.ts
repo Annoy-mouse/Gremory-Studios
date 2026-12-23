@@ -203,7 +203,6 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 						"Soul Fall: 25× bet. One spin with two Soul Falls, in two different columns. A Claim's Wilds carry ×2, ×3, ×5 or ×10. Always a win. Max win 100,000× bet: on a max win the Claim's Wilds carry ×500.",
 						'The Rift: 50× bet. One spin where a run of 3 to 6 matching symbols lands on the Earth row and the Rift copies the row two rows up and two rows down. Always a win. Max win 100,000× bet: on a max win the run starts with Wilds of ×500.',
 						"The Scales: 100× bet. One spin where Judgement always falls. Heaven's Blessing turns 3 to 6 symbols into Wilds of ×2, ×3, ×5 or ×10; Hell's Burning burns the royals away twice. Always a win. Max win 100,000× bet: on a max win the Blessing's Wilds carry ×500.",
-						'Max or Nothing: 2000× bet. One soul falls down one column. If it stops in Heaven the spin wins exactly the 100,000× max win; if it falls into Hell it wins nothing. About 1 in 52 souls stop in Heaven.',
 					],
 				},
 				{ type: 'heading', text: "Soul's Choice" },
@@ -305,7 +304,6 @@ export const SOUL_FALL_BONUS_EXTRAS: Record<
 	soul_fall_spin: { icon: buyCard('soul_fall_spin'), posterLive: live('soul_fall_spin', LIVE_WINDOW, LIVE_AT) },
 	rift_spin: { icon: buyCard('rift_spin'), posterLive: live('rift_spin', LIVE_WINDOW, LIVE_AT) },
 	scales_spin: { icon: buyCard('scales_spin'), posterLive: live('scales_spin', LIVE_WINDOW, LIVE_AT) },
-	max_or_nothing: { icon: buyCard('max_or_nothing'), posterLive: live('max_or_nothing', LIVE_WINDOW, LIVE_AT) },
 };
 
 // Social mode (stake.us): the rules must not use Stake's restricted phrases (soul/lib/model.mjs

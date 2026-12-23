@@ -22,8 +22,6 @@ MODE_COST = {
     "soul_fall_spin": 25.0,
     "rift_spin": 50.0,
     "scales_spin": 100.0,
-    # revision 7c: one soul falls; Heaven pays the max win, Hell pays nothing
-    "max_or_nothing": 2000.0,
 }
 MODES = list(MODE_COST)
 WINCAP = 100000.0

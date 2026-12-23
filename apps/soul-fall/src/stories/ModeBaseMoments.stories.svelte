@@ -2,7 +2,7 @@
 	import { defineMeta } from '@storybook/addon-svelte-csf';
 
 	// math rev 7: the base game's three moments (math/PLAN-rev7.md), one real round each;
-	// rev 7c: Max or Nothing and a Soul Fall spin's max win
+	// rev 7c: a Soul Fall spin's max win
 	const { Story } = defineMeta({
 		title: 'MODE_BASE/moments',
 	});
@@ -23,9 +23,6 @@
 		{ type: 'momentBanner', title: 'MERCY', line: 'THE ANGEL UPGRADES THE COLUMN', side: 'heaven' },
 		{ type: 'momentBanner', title: 'CLAIM', line: "THE DEMON'S WILDS ×3", side: 'hell' },
 		{ type: 'momentBanner', title: 'THE RIFT', side: 'both' },
-		{ type: 'momentBanner', title: 'MAX OR NOTHING', line: 'HEAVEN OR HELL?', side: 'both' },
-		{ type: 'momentBanner', title: 'HEAVEN', line: 'THE MAX WIN', side: 'heaven' },
-		{ type: 'momentBanner', title: 'HELL', line: 'THE DEMON KEEPS THIS SOUL', side: 'hell' },
 	] as const;
 </script>
 
@@ -114,32 +111,6 @@
 		data: {},
 		action: async () => {
 			const data = books['rift'];
-			await playBet({ ...data, state: data.events });
-		},
-	})}
-	{template}
-/>
-
-<Story
-	name="Max or Nothing: Heaven (max win)"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: {},
-		action: async () => {
-			const data = books['maxOrNothingHeaven'];
-			await playBet({ ...data, state: data.events });
-		},
-	})}
-	{template}
-/>
-
-<Story
-	name="Max or Nothing: Hell (nothing)"
-	args={templateArgs({
-		skipLoadingScreen: true,
-		data: {},
-		action: async () => {
-			const data = books['maxOrNothingHell'];
 			await playBet({ ...data, state: data.events });
 		},
 	})}

@@ -27,8 +27,7 @@
 		"souls_choice_500": { "cost": 500, "feature": false, "buyBonus": true, "description": "Soul's Choice tier 3: Earth Bound, five Scatters, five Scatters with Judgement or Six to Heaven" },
 		"soul_fall_spin": { "cost": 25, "feature": false, "buyBonus": true, "description": "Soul Fall: one spin with two Soul Falls, always a win" },
 		"rift_spin": { "cost": 50, "feature": false, "buyBonus": true, "description": "The Rift: one spin where the Earth row tears open, always a win" },
-		"scales_spin": { "cost": 100, "feature": false, "buyBonus": true, "description": "The Scales: one spin where Judgement always falls, always a win" },
-		"max_or_nothing": { "cost": 2000, "feature": false, "buyBonus": true, "description": "Max or Nothing: one soul falls. Heaven brings the 100,000x max win, Hell brings nothing" }
+		"scales_spin": { "cost": 100, "feature": false, "buyBonus": true, "description": "The Scales: one spin where Judgement always falls, always a win" }
 	},
 	"symbols": {
 		"J": {},

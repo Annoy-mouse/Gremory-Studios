@@ -33,9 +33,6 @@ OUT = {
     "title_mercy": ((1536, 576), "title"),
     "title_claim": ((1536, 576), "title"),
     "title_the_rift": ((1536, 576), "title"),
-    "title_max_or_nothing": ((1536, 576), "title"),
-    "title_heaven": ((1536, 576), "title"),
-    "title_hell": ((1536, 576), "title"),
     # the background's weather events (BackgroundDrift.svelte)
     "sunbeam": ((384, 1536), "fx"),
     # Dec 22 2026, trimmed to the piece. The cascade multiplier plaque (CascadePlaque.svelte): the
@@ -47,7 +44,7 @@ OUT = {
 }
 
 
-FIERY = {"ring_hell", "title_burning", "rift", "title_claim", "title_hell"}
+FIERY = {"ring_hell", "title_burning", "rift", "title_claim"}
 
 # flames painted half see-through over the green come out olive: those pixels are solved again as
 # orange (green at most 0.6 x red) over the key, which gives them back their colour and their fade

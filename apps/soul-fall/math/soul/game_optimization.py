@@ -241,7 +241,6 @@ BUY_WINCAP_RTP = {"soul_link": Decimal("0.005"),        # 1 in 1,000,000 at 20x
                   "soul_fall_spin": Decimal("0.004"),  # at 25x
                   "rift_spin": Decimal("0.002"),        # at 50x
                   "scales_spin": Decimal("0.001")}       # at 100x
-MAX_OR_NOTHING_COST = 2000.0
 
 
 def buy_mode(mode):
@@ -254,15 +253,6 @@ def buy_mode(mode):
         f"{target['criterion']}_wincap": _cond(
             rtp=float(BUY_WINCAP_RTP[mode]), av_win=WINCAP, search_conditions=WINCAP),
         **banded_fences(target, MODE_RTP - BUY_WINCAP_RTP[mode]),
-    })
-
-
-def max_or_nothing_mode():
-    """Max or Nothing (revision 7c): exactly 100000x or exactly 0. The max win takes the whole RTP,
-    so it comes 1 in 2000 / (100000 * 0.964) ~ 1 in 52 buys."""
-    return _mode({
-        "max_or_nothing_heaven": _cond(rtp=float(MODE_RTP), av_win=WINCAP, search_conditions=WINCAP),
-        "max_or_nothing_hell": _cond(rtp=0, av_win=0, search_conditions=0),
     })
 
 
@@ -357,7 +347,6 @@ def build_opt_params():
         "soul_fall_spin": buy_mode("soul_fall_spin"),
         "rift_spin": buy_mode("rift_spin"),
         "scales_spin": buy_mode("scales_spin"),
-        "max_or_nothing": max_or_nothing_mode(),
         "eternal_soul_collect": eternal_mode(),
         **{m: souls_choice_mode(m) for m in CHOICE_ODDS},
     }
