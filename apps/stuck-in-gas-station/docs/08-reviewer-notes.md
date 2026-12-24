@@ -1,6 +1,6 @@
-# 8. Reviewer notes for the resubmission (draft, updated Dec 23 2026)
+# 8. Reviewer notes for the resubmission (draft, updated Dec 24 2026)
 
-Draft text for the notes box when the game is resubmitted (resubmitting opens 21 December 2026, 00:01 UTC).
+Draft text for the notes box when the game is resubmitted (resubmitting opens 26 December 2026, 07:20 UTC).
 Jessica edits and pastes it herself. The replay ids are book ids from the published books (checked Dec 18 in the
 build container). Open one in Studio's replay first to confirm Stake takes book ids as event ids.
 
@@ -8,7 +8,19 @@ build container). Open one in Studio's replay first to confirm Stake takes book 
 
 **Zombee: Stuck In: The Gas Station**, 5x4, 20 fixed lines, by Gremory Studios.
 
-**Changes since the last review** (feedback: low quality assets, poor animations, Game Info could be more
+**Changes since the Dec 23 review** (feedback: poor animations, given twice, and low quality assets):
+- **Smoothness.** The reel frame's moving slime, bubbles and glint now move on the GPU in layers cut to the parts of
+  the frame they use; before, the idle screen made the browser composite about 35 screens' worth of layers every
+  frame, now about 18. Hidden effects no longer animate in the background.
+- **Symbol wins.** Winning symbols pop and breathe with smooth motion while their painted win frames play.
+- **Win display.** The WIN readout now keeps the round's whole win until the next spin (it used to stall part-way
+  and then drain to 0.00 while the balance counted up).
+- **Symbol art.** See-through holes that background removal left inside eleven symbols and their win frames are
+  filled (the fuel can, flashlight, can, spray can, batteries, radio and others).
+- **Effects and layout.** Full-screen flashes are now a glow from the middle instead of a flat wash of colour. In
+  the bonus the logo and the Day panel no longer sit under the reel frame.
+
+**Earlier changes**, for the Dec 23 review (feedback: low quality assets, poor animations, Game Info could be more
 polished, character could be more interactive):
 - **Character.** The zombee beside the reels is new painted animation (nine clips) that reacts to the whole game.
   It hovers and drools while idle and drifts after the player's pointer or finger, turns to watch the reels spin,
