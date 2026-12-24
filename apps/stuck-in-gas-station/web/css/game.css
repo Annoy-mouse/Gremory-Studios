@@ -40,6 +40,13 @@ button:disabled { cursor: default; }
 :is(#app, #loader) #stage.land.sky #title { top: calc(6px - var(--sky)); left: 0; right: 0; width: auto; }
 :is(#app, #loader) #stage.land.sky #title .logo { width: auto; height: var(--logoh); }
 #stage.land.inbonus #title { top: 2px; left: 0; right: 0; width: auto; } #stage.land.inbonus #title .logo { width: auto; height: 130px; }
+/* Dec 24: at 16:9 there is no room above the reels in the bonus (the logo hid behind the frame's top, only its edge
+   showing), and the Day panel ran in under the frame's left tube. The logo now sits top-left and the panel below
+   it, a little smaller, clear of the frame. */
+#stage.land.inbonus:not(.sky) #title { top: 14px; left: 34px; right: auto; width: 320px; }
+#stage.land.inbonus:not(.sky) #title .logo { width: 100%; height: auto; }
+#stage.land.inbonus #side { transform: scale(.78); transform-origin: 0 0; left: 30px; top: 250px; }
+#stage.land.inbonus.sky #side { top: 150px; }
 :is(#app, #loader) .port #title { top: 8px; z-index: 7; transition: all .5s; } :is(#app, #loader) .port #title .logo { height: 470px; width: auto; }
 #stage.port.inbonus #title .logo { height: 160px; }
 :is(#app, #loader) .logo image { transform-box: fill-box; }
@@ -520,7 +527,8 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* portrait is 1080 wide: long titles (BEEKEEPER BONUS) and their line under them must fit with a margin */
 :is(#app, #loader) .port .bannertext { font-size: 92px; } :is(#app, #loader) .port .bannertext small { font-size: 44px; }
 :is(#app, #loader) .banner.red .bannertext { color: var(--blood); } :is(#app, #loader) .banner.green .bannertext { color: var(--toxic); }
-:is(#app, #loader) .flash { position: absolute; inset: 0; }
+:is(#app, #loader) .flash { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; will-change: opacity;
+  background: radial-gradient(ellipse 70% 65% at 50% 45%, var(--fc, #fff) 0%, color-mix(in srgb, var(--fc, #fff) 55%, transparent) 45%, transparent 85%); }
 /* bonus shutters (fx.js shutters): two riveted steel doors with a hazard-striped edge that meet in the middle */
 :is(#app, #loader) .shutters { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
 :is(#app, #loader) .shutters .sh { position: absolute; left: -2%; right: -2%; height: 51%;

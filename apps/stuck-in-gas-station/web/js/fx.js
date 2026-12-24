@@ -273,11 +273,13 @@ export async function banner(html, { cls = '', hold = 1100, img = null } = {}) {
   e.remove();
 }
 
+// A burst of light over the stage. Dec 24: a glow from the middle that lightens the scene (screen blend) and falls off
+// toward the edges, easing out, instead of a flat sheet of colour at 85% that washed the whole screen out.
 export function flash(color = '#fff', ms = 250) {
   const e = h('div', 'flash');
-  e.style.background = color;
+  e.style.setProperty('--fc', color);
   layer.appendChild(e);
-  anim(e, [{ opacity: 0.85 }, { opacity: 0 }], { duration: ms }).then(() => e.remove());
+  anim(e, [{ opacity: 0.9 }, { opacity: 0.55, offset: 0.35 }, { opacity: 0 }], { duration: ms * 1.3, easing: 'ease-out' }).then(() => e.remove());
 }
 
 // Steel shutters: two hazard-striped doors slam shut over the whole stage (resolves once closed, so the caller can
