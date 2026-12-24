@@ -6503,7 +6503,8 @@ function ap(n, e) {
     Me == null || Me.kill(), Ce == null || Ce.kill();
     const K = z > I && nr(() => e.adapter.win()) > 0;
     if (!K || !A(ee) || !Ie || ln()) {
-      K && (le == null || le.kill(), ae(de, 0)), ae(ke, fe(z)), ae($, !1);
+      // Zombee (Dec 24): the round's win stays in the WIN readout until the next spin (it used to drop to 0 here)
+      K && (le == null || le.kill(), ae(de, fe(nr(() => e.adapter.win())))), ae(ke, fe(z)), ae($, !1);
       return;
     }
     const se = le != null && le.isActive() ? le.duration() - le.time() : 0;
@@ -6512,16 +6513,10 @@ function ap(n, e) {
   const ge = (z, I) => {
     ae($, !0), re();
     const K = Le(Math.min(1.1, 0.55 + (I - z) / (e.adapter.bet() * 40 || 1)));
-    le == null || le.kill(), le = ve.to({ v: nr(() => A(de)) }, {
-      v: 0,
-      delay: Le(0.32),
-      duration: K,
-      ease: "power2.out",
-      onUpdate() {
-        ae(de, fe(this.targets()[0].v));
-      },
-      onComplete: () => ae(de, 0)
-    }), Me = ve.to({ v: z }, {
+    // Zombee (Dec 24): the balance counts up with its sparks, but the WIN readout keeps showing the round's whole win
+    // until the next spin. It used to drain to 0 at the same time, stalling part-way through its own count-up and
+    // flashing sub-cent amounts on the way down.
+    le == null || le.kill(), ae(de, fe(nr(() => e.adapter.win()))), Me = ve.to({ v: z }, {
       v: I,
       delay: Le(0.32),
       duration: K,

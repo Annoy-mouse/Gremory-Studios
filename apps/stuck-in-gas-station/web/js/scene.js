@@ -186,15 +186,17 @@ function rain(cv, orient) {
   const slant = 0.18;  // wind from the left
   const drops = LAYERS.flatMap(([n, len, v, w, a], d) => Array.from({ length: n }, () => ({ x: rnd(-200, W), y: rnd(-H, H), len, v: v * rnd(0.85, 1.15), w, a, d })));
   const splashes = [];
-  let last = performance.now();
+  let last = performance.now(), cleared = false;
   const tick = now => {
     if (!cv.isConnected) return;
     requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (document.hidden || stage.classList.contains('inbonus') || !cv.getClientRects().length) return;
     weather.k = Math.max(0, Math.min(1, weather.k + (weather.raining ? dt / 1.5 : -dt / 2)));   // 1.5 s in, 2 s out
-    ctx.clearRect(0, 0, W, H);
-    if (!weather.k) return;
+    // dry: clear once and then leave the canvas alone (clearing a full-stage canvas every frame made the browser
+    // upload it again each frame for nothing)
+    if (!weather.k) { if (!cleared) { ctx.clearRect(0, 0, W, H); cleared = true; } return; }
+    ctx.clearRect(0, 0, W, H); cleared = false;
     ctx.globalAlpha = weather.k;
     ctx.lineCap = 'round';
     for (const p of drops) {

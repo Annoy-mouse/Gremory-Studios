@@ -19,8 +19,29 @@ const TIPS = [[361, 157], [429, 122], [616, 170], [769, 168], [835, 142], [970, 
 
 export function boardFrame(board) {
   const el = h('div', 'bframe');
+  // Each moving layer covers only the parts of the frame its mask uses (the two side tubes, the lamps...), not the
+  // whole frame picture: full-size masked, blended layers made the browser composite the frame many times over each
+  // frame, which is what made the screen stutter on slower devices. WINS are frame px (x0, y0, x1, y1).
+  const W2 = (L, R) => [L, R];
+  const WINS = {
+    tube: W2([86, 229, 190, 741], [1195, 229, 1302, 772]),
+    bub: W2([86, 229, 190, 741], [1195, 229, 1302, 772]),
+    sign: [[612, 0, 787, 118]],
+    leds: W2([69, 146, 149, 827], [1240, 148, 1325, 827]),
+    bulbs: W2([93, 873, 177, 940], [1211, 873, 1295, 957]),
+    rad: W2([91, 449, 172, 521], [1216, 449, 1297, 521]),
+  };
+  const INNER = { tube: '<b></b>', bub: '<b class="b1"></b><b class="b2"></b><b class="b3"></b>' };
+  const win = (n, [x0, y0, x1, y1]) => {
+    const w = x1 - x0, hh = y1 - y0, pc = v => `${(v * 100).toFixed(3)}%`;
+    const ms = `${pc(FW / w)} ${pc(FH / hh)}`, mp = `${pc(x0 / (FW - w))} ${pc(y0 / (FH - hh))}`;
+    return `<i class="fr-l fr-${n} fr-w" style="left:${pc(x0 / FW)};top:${pc(y0 / FH)};width:${pc(w / FW)};height:${pc(hh / FH)};`
+      + `-webkit-mask-size:${ms};mask-size:${ms};-webkit-mask-position:${mp};mask-position:${mp}">${INNER[n] || ''}</i>`;
+  };
   el.innerHTML = `<img class="fr-art" src="${ART('frame')}" alt="" draggable="false">`
-    + ['tube', 'bub', 'goo', 'sign', 'leds', 'bulbs', 'rad'].map(n => `<i class="fr-l fr-${n}"></i>`).join('')
+    + ['tube', 'bub'].flatMap(n => WINS[n].map(r => win(n, r))).join('')
+    + '<i class="fr-l fr-goo"><b></b></i>'
+    + ['sign', 'leds', 'bulbs', 'rad'].flatMap(n => WINS[n].map(r => win(n, r))).join('')
     + '<div class="fr-drips"></div>';
   board.appendChild(el);
   const drips = el.querySelector('.fr-drips');
