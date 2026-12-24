@@ -273,22 +273,9 @@ export const SOUL_FALL_HUD_INFO: HudGameInfo = {
 const buyCard = (mode: string) => new URL(`../assets/buycards/${mode}.webp`, import.meta.url).href;
 // group + step: the Enhancers and the Soul's Choice tiers each share one card with a level slider
 // (PanelBonus.svelte), the way other games show a boost ladder (Jessica, 2026-12-14)
-// a card whose painting drifts behind its frame (art/buy_cards/make_live_cards.py prints these numbers)
-const live = (mode: string, window: [number, number, number, number], at: [number, number, number]) => ({
-	frame: buyCard(`${mode}_frame`),
-	picture: buyCard(`${mode}_picture`),
-	window,
-	at,
-});
-// the moment and Enhancer cards are live in the winged frame (art/buy_cards/make_moment_cards.py)
-const LIVE_WINDOW = [0.0544, 0.0728, 0.9456, 0.9498] as [number, number, number, number];
-const LIVE_AT = [0.01, 0.029, 0.9801] as [number, number, number];
-const enhancer = (step: string) => ({ icon: buyCard('enhancer'), posterLive: live('enhancer', LIVE_WINDOW, LIVE_AT), group: 'enhancer', groupTitle: 'ENHANCER', step });
-const choice = (step: string) => ({ icon: buyCard('souls_choice'), group: 'souls_choice', groupTitle: "SOUL'S CHOICE", step });
-export const SOUL_FALL_BONUS_EXTRAS: Record<
-	string,
-	{ icon?: string; volatility?: number; group?: string; groupTitle?: string; step?: string; posterLive?: HudBonus['posterLive'] }
-> = {
+const enhancer = (step: string) => ({ icon: buyCard('enhancer'), group: 'enhancer', step });
+const choice = (step: string) => ({ icon: buyCard('souls_choice'), group: 'souls_choice', step });
+export const SOUL_FALL_BONUS_EXTRAS: Record<string, Partial<HudBonus>> = {
 	enhancer_3: enhancer('3×'),
 	enhancer_5: enhancer('5×'),
 	enhancer_7: enhancer('7×'),
@@ -301,9 +288,9 @@ export const SOUL_FALL_BONUS_EXTRAS: Record<
 	souls_choice_500: choice('500×'),
 	eternal_soul_collect: { icon: buyCard('eternal_soul_collect') }, // Celestial Ascension (six beams)
 	// rev 7b: the three moment spins (Jessica's cards, art/fx/source/card_*.jpg)
-	soul_fall_spin: { icon: buyCard('soul_fall_spin'), posterLive: live('soul_fall_spin', LIVE_WINDOW, LIVE_AT) },
-	rift_spin: { icon: buyCard('rift_spin'), posterLive: live('rift_spin', LIVE_WINDOW, LIVE_AT) },
-	scales_spin: { icon: buyCard('scales_spin'), posterLive: live('scales_spin', LIVE_WINDOW, LIVE_AT) },
+	soul_fall_spin: { icon: buyCard('soul_fall_spin') },
+	rift_spin: { icon: buyCard('rift_spin') },
+	scales_spin: { icon: buyCard('scales_spin') },
 };
 
 // Social mode (stake.us): the rules must not use Stake's restricted phrases (soul/lib/model.mjs

@@ -20,18 +20,23 @@ import {
 } from 'state-shared';
 import { getContextEventEmitter } from 'utils-event-emitter';
 import { getContextXstate } from 'utils-xstate';
-import { bookEventAmountToNormalisedAmount, numberToCurrencyString } from 'utils-shared/amount';
+import { balanceDecimals, bookEventAmountToNormalisedAmount, numberToCurrencyString } from 'utils-shared/amount';
 
 import type { HudAdapter, HudBonus, HudCapabilities, HudRound } from '../types';
 
 type EngineHudOptions = {
 	/** the game calls adapter.notifyFeature() when a feature triggers */
 	stopOnFeature?: boolean;
-	/** map bet-mode keys to card art / volatility (1-5) */
-	bonusExtras?: Record<string, Pick<HudBonus, 'icon' | 'volatility' | 'group' | 'groupTitle' | 'step' | 'posterLive'>>;
+	/** map bet-mode keys to their cards' picture, badge, volatility (1-5) and so on */
+	bonusExtras?: Record<string, Partial<HudBonus>>;
 	/** sessionStorage key for this title's round history; omit to keep it in memory only */
 	historyKey?: string;
+	/** History replays: `capture` returns what the game needs to play the round that just ended (or null), and
+	 *  `play` plays it back. The adapter keeps the captures (the last REPLAY_KEEP rounds) */
+	replay?: { capture: () => unknown; play: (data: unknown, round: HudRound) => void };
 };
+
+const REPLAY_KEEP = 30;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyEmitter = { broadcast: (e: any) => void; subscribeOnMount: (m: Record<string, (e: any) => void>) => void };
@@ -67,23 +72,96 @@ export const createEngineHudAdapter = (options: EngineHudOptions = {}): HudAdapt
 	let history = $state<HudRound[]>(load());
 	let pending: { bet: number; mode: string; time: number } | null = null;
 	const winNow = () => bookEventAmountToNormalisedAmount(stateBet.winBookEventAmount);
-	$effect(() => {
-		const idle = stateXstateDerived.isIdle();
-		if (!idle && !pending) {
-			pending = { bet: stateBetDerived.betCost(), mode: modeTitle(stateBet.activeBetModeKey), time: Date.now() };
-		} else if (idle && pending) {
-			const round: HudRound = { id: `${pending.time}`, ...pending, win: winNow() };
-			pending = null;
-			history = [round, ...history].slice(0, 200);
-			if (options.historyKey) {
-				try {
-					sessionStorage.setItem(options.historyKey, JSON.stringify(history));
-				} catch {
-					/* storage unavailable: keep in memory */
-				}
+
+	// replay captures, by round id (memory, and sessionStorage when it fits)
+	const replayKey = options.historyKey ? `${options.historyKey}-replays` : '';
+	const replays: Record<string, unknown> = (() => {
+		if (!replayKey) return {};
+		try {
+			return JSON.parse(sessionStorage.getItem(replayKey) ?? '{}');
+		} catch {
+			return {};
+		}
+	})();
+	const keepReplay = (id: string, data: unknown) => {
+		replays[id] = data;
+		const ids = Object.keys(replays).sort((a, b) => Number(b) - Number(a));
+		for (const old of ids.slice(REPLAY_KEEP)) delete replays[old];
+		if (!replayKey) return;
+		// big bonus rounds may not all fit: drop the oldest until it does
+		for (let n = Math.min(ids.length, REPLAY_KEEP); n > 0; n--) {
+			try {
+				const keep = Object.fromEntries(ids.slice(0, n).map((k) => [k, replays[k]]));
+				sessionStorage.setItem(replayKey, JSON.stringify(keep));
+				return;
+			} catch {
+				/* too big: try with fewer */
 			}
 		}
+	};
+
+	const startRound = () => {
+		// what the round cost: the bet times its mode's price (bought bonuses too, which betCost() leaves at 1x)
+		const cost = stateBet.betAmount * (stateBetDerived.activeBetMode()?.costMultiplier ?? 1);
+		pending = { bet: cost, mode: modeTitle(stateBet.activeBetModeKey), time: Date.now() };
+	};
+	const finishRound = () => {
+		if (!pending) return;
+		const id = `${pending.time}`;
+		const data = options.replay?.capture() ?? null;
+		// with captures on, no capture means no round was played (the start-up resume check passes through here)
+		if (options.replay && !data) {
+			pending = null;
+			return;
+		}
+		if (data) keepReplay(id, data);
+		const round: HudRound = { id, ...pending, win: winNow(), replayable: !!data };
+		pending = null;
+		history = [round, ...history].slice(0, 200);
+		if (options.historyKey) {
+			try {
+				sessionStorage.setItem(options.historyKey, JSON.stringify(history));
+			} catch {
+				/* storage unavailable: keep in memory */
+			}
+		}
+	};
+	// a game that announces its rounds (roundStart / roundPlayed) gets every round recorded, autoplay included:
+	// autoplay goes straight from one round to the next without the engine ever going idle in between
+	let roundEvents = false;
+	eventEmitter.subscribeOnMount({
+		roundStart: () => {
+			roundEvents = true;
+			if (stateUrlDerived.replay()) return;
+			// anything still pending here never finished (the first round of a session is also started by the idle
+			// watcher below, before the game has announced it). It is dropped, not recorded: recording it now would
+			// log it with no win and use up this round's replay capture, so the real entry at roundPlayed was lost
+			pending = null;
+			startRound();
+		},
+		roundPlayed: () => {
+			roundEvents = true;
+			if (stateUrlDerived.replay()) {
+				pending = null;
+				return;
+			}
+			finishRound();
+		},
 	});
+	// other games: one entry each time the engine goes busy and back to idle
+	$effect(() => {
+		const idle = stateXstateDerived.isIdle();
+		if (roundEvents) return;
+		// replays (Stake replay links, History replays) aren't new rounds
+		if (stateUrlDerived.replay()) {
+			pending = null;
+			return;
+		}
+		if (!idle && !pending) startRound();
+		else if (idle && pending) finishRound();
+	});
+	// a round whose capture was dropped (storage, age) can't be replayed any more
+	const historyView = () => history.map((r) => (r.replayable && !(r.id in replays) ? { ...r, replayable: false } : r));
 
 	const modeTitle = (key: string) => {
 		const meta = stateMeta.betModeMeta?.[key] ?? stateMeta.betModeMeta?.[key.toUpperCase()];
@@ -97,7 +175,6 @@ export const createEngineHudAdapter = (options: EngineHudOptions = {}): HudAdapt
 				id: key,
 				title: m.text?.title ?? key,
 				description: m.text?.description ?? m.text?.dialog ?? '',
-				details: m.text?.dialog || undefined,
 				costMultiplier: m.costMultiplier,
 				type: m.type as 'buy' | 'activate',
 				active: m.type === 'activate' && stateBet.activeBetModeKey.toUpperCase() === key.toUpperCase(),
@@ -132,17 +209,29 @@ export const createEngineHudAdapter = (options: EngineHudOptions = {}): HudAdapt
 		bet: () => stateBet.betAmount,
 		betOptions: () => [...stateConfig.betAmountOptions].sort((a, b) => a - b),
 		format: numberToCurrencyString,
+		balanceDecimals,
 		spinState,
 		isIdle: () => stateXstateDerived.isIdle(),
 		insufficientBalance: () => !stateBetDerived.isBetCostAvailable(),
 		autoplayRemaining: () => stateBet.autoSpinsCounter,
 		autoplayTotal: () => autoplayTotal,
 		turbo: () => stateBet.isTurbo,
+		turboLevel: () => stateBet.turboLevel,
 		sound: () => stateSound.volumeValueSoundEffect > 0,
 		music: () => stateSound.volumeValueMusic > 0,
+		// the engine's volumes run 0 to 100
+		soundVolume: () => stateSound.volumeValueSoundEffect / 100,
+		musicVolume: () => stateSound.volumeValueMusic / 100,
 		bonuses,
 		spinCostMultiplier: () => (stateBet.betAmount > 0 ? stateBetDerived.betCost() / stateBet.betAmount : 1),
-		history: () => history,
+		history: historyView,
+		replayRound: options.replay
+			? (id) => {
+					const round = history.find((r) => r.id === id);
+					if (!round || !(id in replays) || !stateXstateDerived.isIdle() || stateBet.autoSpinsCounter > 0) return;
+					options.replay!.play(replays[id], round);
+				}
+			: undefined,
 		capabilities,
 		social: () => stateUrlDerived.social() || stateConfig.jurisdiction.socialCasino,
 
@@ -173,6 +262,7 @@ export const createEngineHudAdapter = (options: EngineHudOptions = {}): HudAdapt
 			stopOnFeatureArmed = false;
 		},
 		setTurbo: (on) => stateBetDerived.updateIsTurbo(on, { persistent: true }),
+		setTurboLevel: (level) => stateBetDerived.setTurboLevel(level, { persistent: true }),
 		setSound: (on) => {
 			if (!on) lastSfx = stateSound.volumeValueSoundEffect || lastSfx;
 			stateSound.volumeValueSoundEffect = on ? lastSfx : 0;
@@ -181,6 +271,8 @@ export const createEngineHudAdapter = (options: EngineHudOptions = {}): HudAdapt
 			if (!on) lastMusic = stateSound.volumeValueMusic || lastMusic;
 			stateSound.volumeValueMusic = on ? lastMusic : 0;
 		},
+		setSoundVolume: (v) => (stateSound.volumeValueSoundEffect = Math.round(v * 100)),
+		setMusicVolume: (v) => (stateSound.volumeValueMusic = Math.round(v * 100)),
 		buyBonus: (id) => {
 			if (!stateXstateDerived.isIdle()) return;
 			const meta = stateMeta.betModeMeta?.[id];

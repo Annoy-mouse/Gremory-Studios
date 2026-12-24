@@ -36,9 +36,8 @@
 			title: title(bet.mode ?? 'BASE', bonus),
 			bet: stateBet.betAmount,
 			onresume: go,
-			// every interrupted round offers both: Resume plays it from where it stopped, Collect goes
+			// every interrupted round offers both: Resume plays it from where it stopped, Skip to result goes
 			// straight to its result (the same payout either way)
-			skipLabel: 'Collect',
 			onskip: () => {
 				const skipped = skipToResult(bet);
 				// show the round's final grid under its result

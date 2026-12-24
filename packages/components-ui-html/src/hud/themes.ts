@@ -1,10 +1,10 @@
 // Reusable HUD themes. A theme is a handful of colours; `themeStyle()` turns one into CSS variables on the HUD root.
-// Pick by name (`theme="ember"`) or pass your own object with the same fields.
+// Pick by name (`theme="gremory"`) or pass your own object with the same fields.
 import type { HudTheme } from './types';
 
 // Gremory's house theme. Games can still pass their own HudTheme object (same fields) if a title needs one.
 export const HUD_THEMES = {
-	/** Gremory house style: glowing white on near-black glass; the white spin arrow flashes crimson while pressed or spinning */
+	/** Gremory house style: white on near-black, with a crimson BONUS button */
 	gremory: {
 		name: 'gremory',
 		accent: '#f4f1f7',
@@ -21,7 +21,9 @@ export const HUD_THEMES = {
 		neon: '#ffffff',
 		glyph: '#ffffff',
 		glyphActive: '#e0163f',
-		spinFace: 'radial-gradient(circle at 50% 30%, #2b2833 0%, #141218 55%, #07060a 100%)',
+		tile: '#e0263f',
+		tileInk: '#ffffff',
+		on: '#b81d33',
 	},
 } satisfies Record<string, HudTheme>;
 
@@ -46,6 +48,14 @@ export const themeStyle = (t: HudTheme) =>
 		`--hud-neon:${t.neon ?? t.accent}`,
 		`--hud-glyph:${t.glyph ?? t.accentInk}`,
 		`--hud-glyph-active:${t.glyphActive ?? t.glyph ?? t.accentInk}`,
-		...(t.spinFace ? [`--hud-spin-face:${t.spinFace}`] : []),
-		...(t.bonusArt ? [`--hud-bonus-art-w:${t.bonusArt.width}`, `--hud-bonus-art-h:${t.bonusArt.height}`] : []),
+		...(t.titleFont ? [`--hud-title-font:'${t.titleFont}'`, `--hud-title-weight:${t.titleWeight ?? 400}`] : []),
+		`--gh-font:${t.titleFont ? `'${t.titleFont}',` : ''}'Arial Black','Segoe UI Black',Impact,sans-serif`,
+		`--gh-font-k:${t.titleScale ?? 1}`,
+		`--gh-font-w:${t.titleWidth ?? 0.82}`,
+		`--gh-tile:${t.tile ?? t.accent}`,
+		`--gh-tile-ink:${t.tileInk ?? '#08070a'}`,
+		`--gh-card:${t.card ?? '#0f0d13'}`,
+		`--gh-edge:${t.edge ?? '#ffffff'}`,
+		`--gh-on:${t.on ?? '#35617f'}`,
+		`--gh-buy:${t.buy ?? '#ffcf4a'}`,
 	].join(';');

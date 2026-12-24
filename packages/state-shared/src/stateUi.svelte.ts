@@ -67,5 +67,11 @@ export const stateUi = $state({
 	drawerButtonShow: false,
 	config: {
 		mode: 'default' as UIConfigMode,
-	}
+	},
+	/** the round being replayed (Stake replay link): what the RGS returned for it */
+	replay: {
+		costMultiplier: 1,
+		payoutMultiplier: 0,
+		error: null as null | string,
+	},
 });

@@ -47,9 +47,9 @@ export const createDemoHudAdapter = (o: DemoHudOptions = {}) => {
 		stopLocked: false,
 		auto: o.autoplay ?? 0,
 		autoTotal: o.autoplay ?? 0,
-		turbo: o.turbo ?? false,
-		sound: true,
-		music: true,
+		turbo: (o.turbo ? 1 : 0) as 0 | 1 | 2,
+		sound: 1,
+		music: 0.6,
 		active: (o.active ?? null) as string | null,
 		history: [] as HudRound[],
 	});
@@ -68,7 +68,7 @@ export const createDemoHudAdapter = (o: DemoHudOptions = {}) => {
 	}
 
 	const cost = () => s.bet * (bonuses.find((b) => b.id === s.active)?.costMultiplier ?? 1);
-	const roundMs = () => (s.turbo ? 500 : 1300);
+	const roundMs = () => (s.turbo === 2 ? 250 : s.turbo === 1 ? 500 : 1300);
 
 	const finish = (mode: string, paid: number) => {
 		const roll = Math.random();
@@ -116,9 +116,12 @@ export const createDemoHudAdapter = (o: DemoHudOptions = {}) => {
 		insufficientBalance: () => cost() > s.balance,
 		autoplayRemaining: () => s.auto,
 		autoplayTotal: () => s.autoTotal,
-		turbo: () => s.turbo,
-		sound: () => s.sound,
-		music: () => s.music,
+		turbo: () => s.turbo > 0,
+		turboLevel: () => s.turbo,
+		sound: () => s.sound > 0,
+		music: () => s.music > 0,
+		soundVolume: () => s.sound,
+		musicVolume: () => s.music,
 		bonuses: () => bonuses.map((b) => ({ ...b, active: b.id === s.active })),
 		spinCostMultiplier: () => cost() / s.bet,
 		history: () => s.history,
@@ -156,9 +159,12 @@ export const createDemoHudAdapter = (o: DemoHudOptions = {}) => {
 		stopAutoplay: () => {
 			s.auto = 0;
 		},
-		setTurbo: (v) => (s.turbo = v),
-		setSound: (v) => (s.sound = v),
-		setMusic: (v) => (s.music = v),
+		setTurbo: (v) => (s.turbo = v ? 1 : 0),
+		setTurboLevel: (v) => (s.turbo = v),
+		setSound: (v) => (s.sound = v ? 1 : 0),
+		setMusic: (v) => (s.music = v ? 1 : 0),
+		setSoundVolume: (v) => (s.sound = v),
+		setMusicVolume: (v) => (s.music = v),
 		buyBonus: (id) => {
 			const b = bonuses.find((x) => x.id === id);
 			if (!b || !s.idle) return;

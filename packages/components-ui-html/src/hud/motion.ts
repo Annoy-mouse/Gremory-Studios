@@ -16,18 +16,18 @@ export const dur = (seconds: number) => (prefersReducedMotion() ? 0 : seconds);
 export const panelIn = (node: HTMLElement, from: 'bottom' | 'scale' = 'bottom') => {
 	const tween =
 		from === 'bottom'
-			? gsap.fromTo(node, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: dur(0.28), ease: 'power3.out' })
+			? gsap.fromTo(node, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: dur(0.28), ease: 'power3.out', clearProps: 'transform' })
 			: gsap.fromTo(
 					node,
 					{ scale: 0.94, opacity: 0 },
-					{ scale: 1, opacity: 1, duration: dur(0.3), ease: 'back.out(1.6)' },
+					{ scale: 1, opacity: 1, duration: dur(0.3), ease: 'back.out(1.6)', clearProps: 'transform' },
 				);
 	const kids = node.querySelectorAll('[data-stagger]');
 	const stagger = kids.length
 		? gsap.fromTo(
 				kids,
 				{ y: 14, opacity: 0 },
-				{ y: 0, opacity: 1, duration: dur(0.32), ease: 'power2.out', stagger: dur(0.045), delay: dur(0.08) },
+				{ y: 0, opacity: 1, duration: dur(0.32), ease: 'power2.out', stagger: dur(0.045), delay: dur(0.08), clearProps: 'transform' },
 			)
 		: undefined;
 	return {
@@ -40,7 +40,7 @@ export const panelIn = (node: HTMLElement, from: 'bottom' | 'scale' = 'bottom') 
 
 /** quick squash on press */
 export const pressPop = (node: Element, scale = 0.92) => {
-	gsap.fromTo(node, { scale }, { scale: 1, duration: dur(0.35), ease: 'back.out(3)', overwrite: true });
+	gsap.fromTo(node, { scale }, { scale: 1, duration: dur(0.35), ease: 'back.out(3)', overwrite: true, clearProps: 'transform' });
 };
 
 /** count a number up/down, calling `onUpdate` with the current value; returns the tween for cleanup */

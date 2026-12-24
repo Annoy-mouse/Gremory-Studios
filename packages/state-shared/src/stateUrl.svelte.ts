@@ -30,8 +30,18 @@ const sessionID = () => getUrlSearchParam('sessionID') || '';
 const rgsUrl = () => getUrlSearchParam('rgs_url') || '';
 const social = () => getUrlSearchParam('social') === 'true';
 
+const currency = () => getUrlSearchParam('currency') || '';
+
 // params for replay
-const replay = () => getUrlSearchParam('replay') === 'true';
+// a replay is either a Stake replay link (?replay=true&game=&version=&mode=&event=&amount=&currency=) or a round from
+// the in-game history played back on the spot (setLocalReplay). Either way nothing is sent to the RGS while it plays.
+const replayOverride = $state({ on: false });
+export const setLocalReplay = (on: boolean) => {
+	replayOverride.on = on;
+};
+const replay = () => replayOverride.on || getUrlSearchParam('replay') === 'true';
+/** a Stake replay link (not an in-game history replay) */
+const replayLink = () => getUrlSearchParam('replay') === 'true';
 const amount = () => Number(getUrlSearchParam('amount')) || 0;
 const game = () => getUrlSearchParam('game') || '';
 const version = () => getUrlSearchParam('version') || '';
@@ -44,8 +54,10 @@ export const stateUrlDerived = {
 	sessionID,
 	rgsUrl,
 	social,
+	currency,
 	// states for replay
 	replay,
+	replayLink,
 	amount,
 	game,
 	mode,

@@ -106,20 +106,31 @@
 		}
 	};
 
+	// Stake replay link. Stake's rules: show the mode and what was spent (base bet x cost multiplier) with the currency
+	// symbol; with no currency/amount given, show a 1 USD bet (1 SC on social); never place bets or call the wallet.
 	const handleReplay = async () => {
-		stateBet.betAmount = (stateUrlDerived.amount() / API_AMOUNT_MULTIPLIER) || 0;
-		stateBet.wageredBetAmount = (stateUrlDerived.amount() / API_AMOUNT_MULTIPLIER) || 0;
+		const social = stateUrlDerived.social();
+		stateBet.currency = stateUrlDerived.currency() || (social ? 'XSC' : 'USD');
+		// amount comes in RGS units (x1,000,000); tolerate a plain major-unit value too (e.g. amount=1.00)
+		const raw = stateUrlDerived.amount();
+		const amount = raw >= 1000 ? raw / API_AMOUNT_MULTIPLIER : raw;
+		stateBet.betAmount = amount > 0 ? amount : 1;
+		stateBet.wageredBetAmount = stateBet.betAmount;
+		stateBet.balanceAmount = 0;
 		stateBet.activeBetModeKey = stateUrlDerived.mode();
 
-		const data = await requestReplay({
-			rgsUrl: stateUrlDerived.rgsUrl(),
-			game: stateUrlDerived.game(),
-			mode: stateUrlDerived.mode(),
-			version: stateUrlDerived.version(),
-			event: stateUrlDerived.event(),
-		});
-
-		if(data) {
+		try {
+			const data = (await requestReplay({
+				rgsUrl: stateUrlDerived.rgsUrl(),
+				game: stateUrlDerived.game(),
+				mode: stateUrlDerived.mode(),
+				version: stateUrlDerived.version(),
+				event: stateUrlDerived.event(),
+			})) as { state?: unknown[]; error?: string; costMultiplier?: number; payoutMultiplier?: number } | null;
+			if (!data || data.error || !data.state?.length) throw data ?? { error: 'ERR_REPLAY', message: 'empty replay' };
+			stateUi.replay.costMultiplier = Number(data.costMultiplier) || 1;
+			stateUi.replay.payoutMultiplier = Number(data.payoutMultiplier) || 0;
+			stateUi.replay.error = null;
 			// @ts-ignore
 			stateBet.betToResume = {
 				...data,
@@ -127,6 +138,10 @@
 				active: true,
 				mode: stateUrlDerived.mode(),
 			};
+		} catch (error) {
+			console.error(error);
+			const e = error as { message?: string; error?: string } | null;
+			stateUi.replay.error = e?.message || e?.error || 'This round could not be loaded.';
 		}
 	};
 

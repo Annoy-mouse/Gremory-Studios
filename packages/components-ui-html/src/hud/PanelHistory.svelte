@@ -1,131 +1,118 @@
 <script lang="ts">
+	// The player's history, the last part of the game info page: the biggest wins, then the latest rounds.
 	import type { HudAdapter, HudRound } from './types';
-	import HudPanel from './HudPanel.svelte';
 
-	type Props = { adapter: HudAdapter; onclose: () => void; returnFocus?: HTMLElement | null };
-	const { adapter, onclose, returnFocus }: Props = $props();
+	type Props = { adapter: HudAdapter; onclose: () => void };
+	const { adapter, onclose }: Props = $props();
 
-	let tab = $state<'recent' | 'biggest'>('recent');
-	const rows = $derived.by(() => {
-		const list = [...adapter.history()];
-		return tab === 'recent' ? list.sort((a, b) => b.time - a.time) : list.filter((r) => r.win > 0).sort((a, b) => b.win - a.win);
-	});
+	const all = $derived([...adapter.history()]);
+	const biggest = $derived(all.filter((r) => r.win > 0).sort((a, b) => b.win - a.win).slice(0, 5));
+	const recent = $derived([...all].sort((a, b) => b.time - a.time).slice(0, 50));
 
 	const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 	const mult = (r: HudRound) => (r.bet > 0 ? r.win / r.bet : 0);
-	const TABS = [
-		{ id: 'recent', label: 'Recent rounds' },
-		{ id: 'biggest', label: 'Biggest wins' },
-	] as const;
+	const canReplay = $derived(!!adapter.replayRound && adapter.isIdle() && adapter.autoplayRemaining() === 0);
+	const watch = (r: HudRound) => {
+		if (!canReplay || !r.replayable) return;
+		adapter.soundPress?.();
+		onclose();
+		adapter.replayRound!(r.id);
+	};
 </script>
 
-<HudPanel id="hud-history" title="History" variant="dialog" {onclose} {returnFocus}>
-	<div class="tabs" role="tablist" aria-label="History views" data-stagger>
-		{#each TABS as t, i}
-			<button
-				id="hist-tab-{t.id}"
-				type="button"
-				role="tab"
-				aria-selected={tab === t.id}
-				aria-controls="hist-panel"
-				tabindex={tab === t.id ? 0 : -1}
-				onclick={() => (tab = t.id)}
-				onkeydown={(e) => {
-					if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-						e.preventDefault();
-						tab = TABS[(i + 1) % 2].id;
-						queueMicrotask(() => document.getElementById(`hist-tab-${tab}`)?.focus());
-					}
-				}}
-			>
-				{t.label}
-			</button>
-		{/each}
-	</div>
+{#snippet list(title: string, rows: HudRound[])}
+	<table class="table">
+		<caption>{title}</caption>
+		<thead>
+			<tr><th scope="col">Time</th><th scope="col">Mode</th><th scope="col" class="num">Bet</th><th scope="col" class="num">Win</th><th scope="col" class="num">×</th>{#if adapter.replayRound}<th scope="col" class="act"><span class="sr">Replay</span></th>{/if}</tr>
+		</thead>
+		<tbody>
+			{#each rows as r (r.id)}
+				<tr class:win={r.win > 0}>
+					<td>{time(r.time)}</td>
+					<td class="mode">{r.mode}</td>
+					<td class="num">{adapter.format(r.bet)}</td>
+					<td class="num strong">{adapter.format(r.win)}</td>
+					<td class="num">{mult(r).toFixed(2)}×</td>
+					{#if adapter.replayRound}
+						<td class="act">
+							{#if r.replayable}
+								<button
+									type="button"
+									class="watch"
+									disabled={!canReplay}
+									aria-label="Replay the {r.mode} round from {time(r.time)}"
+									title={canReplay ? 'Replay this round' : 'Available when the reels stop'}
+									onclick={() => watch(r)}
+								>
+									<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor" /></svg>
+								</button>
+							{/if}
+						</td>
+					{/if}
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+{/snippet}
 
-	<div id="hist-panel" role="tabpanel" aria-labelledby="hist-tab-{tab}">
-		{#if rows.length === 0}
-			<p class="empty">{tab === 'recent' ? 'No rounds played yet this session.' : 'No wins yet this session.'}</p>
-		{:else}
-			<table class="table">
-				<caption class="cap">This session · {rows.length} {rows.length === 1 ? 'round' : 'rounds'}</caption>
-				<thead>
-					<tr><th scope="col">Time</th><th scope="col">Mode</th><th scope="col" class="num">Bet</th><th scope="col" class="num">Win</th><th scope="col" class="num">×</th></tr>
-				</thead>
-				<tbody>
-					{#each rows as r (r.id)}
-						<tr class:win={r.win > 0}>
-							<td>{time(r.time)}</td>
-							<td class="mode">{r.mode}</td>
-							<td class="num">{adapter.format(r.bet)}</td>
-							<td class="num strong">{adapter.format(r.win)}</td>
-							<td class="num">{mult(r).toFixed(2)}×</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		{/if}
-	</div>
-</HudPanel>
+<h3>History</h3>
+{#if all.length === 0}
+	<p>No rounds played yet this session.</p>
+{:else}
+	{#if biggest.length}{@render list('Biggest wins', biggest)}{/if}
+	{@render list('Latest rounds', recent)}
+{/if}
 
 <style>
-	.tabs {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 6px;
-		margin-bottom: 14px;
-		padding: 4px;
-		border-radius: 14px;
-		background: rgba(255, 255, 255, 0.05);
-	}
-	.tabs button {
-		height: 40px;
-		border: 0;
-		border-radius: 10px;
-		background: none;
-		color: var(--hud-muted);
-		font: inherit;
-		font-size: 13px;
-		font-weight: 800;
-		letter-spacing: 0.06em;
+	h3 {
+		margin: 52px 0 18px;
+		font-family: var(--gh-font);
+		font-weight: var(--hud-title-weight, 900);
+		font-size: calc(27px * var(--gh-font-k, 1));
+		line-height: 1.1;
+		letter-spacing: 0.02em;
 		text-transform: uppercase;
-		cursor: pointer;
+		color: #fff;
 	}
-	.tabs button[aria-selected='true'] {
-		background: var(--hud-accent);
-		color: var(--hud-accent-ink);
+	h3::after {
+		content: '';
+		display: block;
+		width: 42px;
+		height: 5px;
+		margin: 5px auto 0;
+		background: var(--gh-tile);
 	}
 	.table {
+		margin-top: 26px;
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 13px;
+		font-size: 15px;
 		font-variant-numeric: tabular-nums;
 	}
-	.cap {
-		caption-side: top;
-		text-align: left;
-		padding-bottom: 8px;
-		font-size: 12px;
-		color: var(--hud-muted);
+	caption {
+		padding-bottom: 6px;
+		font-family: var(--gh-font);
+		font-weight: var(--hud-title-weight, 900);
+		font-size: calc(19px * var(--gh-font-k, 1));
+		text-transform: uppercase;
+		color: #fff;
 	}
 	th {
-		position: sticky;
-		top: -16px;
 		padding: 8px 10px;
-		background: var(--hud-raised);
 		text-align: left;
-		font-size: 11px;
+		font-size: 12px;
 		font-weight: 800;
-		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--hud-muted);
 	}
 	td {
 		padding: 10px;
+		text-align: left;
 		border-top: 1px solid var(--hud-line);
 		white-space: nowrap;
 	}
-	.num {
+	.table .num {
 		text-align: right;
 	}
 	.strong {
@@ -140,10 +127,37 @@
 		text-overflow: ellipsis;
 		color: var(--hud-muted);
 	}
-	.empty {
-		margin: 40px 0;
-		text-align: center;
-		color: var(--hud-muted);
+	.act {
+		width: 1%;
+		padding-left: 4px;
+		padding-right: 4px;
+		text-align: right;
+	}
+	.watch {
+		display: inline-grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border: 0;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.08);
+		color: #fff;
+		cursor: pointer;
+	}
+	.watch:hover:not(:disabled) {
+		background: var(--gh-tile);
+		color: var(--gh-tile-ink);
+	}
+	.watch:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
 	}
 	@container hud (max-width: 599px) {
 		th:nth-child(2),
