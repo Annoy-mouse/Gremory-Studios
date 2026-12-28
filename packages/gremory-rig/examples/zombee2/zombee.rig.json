@@ -416,9 +416,9 @@
 		{
 			"id": "mandible-L",
 			"parent": "head-L",
-			"x": -89,
-			"y": -52,
-			"rot": -6,
+			"x": -71,
+			"y": -16,
+			"rot": -4,
 			"sx": 1,
 			"sy": 1
 		},
@@ -463,7 +463,7 @@
 			"parent": "side-L",
 			"x": -175,
 			"y": 115,
-			"rot": 90,
+			"rot": 98,
 			"sx": 1,
 			"sy": 1
 		},
@@ -471,7 +471,7 @@
 			"id": "leg-mid-lower-L",
 			"parent": "leg-mid-upper-L",
 			"y": 164.43,
-			"rot": -64,
+			"rot": -62,
 			"x": 0,
 			"sx": 1,
 			"sy": 1
@@ -479,9 +479,9 @@
 		{
 			"id": "leg-back-upper-L",
 			"parent": "side-L",
-			"x": -135,
-			"y": 190,
-			"rot": 52,
+			"x": -125,
+			"y": 205,
+			"rot": 36,
 			"sx": 1,
 			"sy": 1
 		},
@@ -489,7 +489,7 @@
 			"id": "leg-back-lower-L",
 			"parent": "leg-back-upper-L",
 			"y": 205.39,
-			"rot": -43,
+			"rot": -24,
 			"x": 0,
 			"sx": 1,
 			"sy": 1
@@ -533,9 +533,9 @@
 		{
 			"id": "mandible-R",
 			"parent": "head-R",
-			"x": -89,
-			"y": -52,
-			"rot": -6,
+			"x": -71,
+			"y": -16,
+			"rot": -4,
 			"sx": 1,
 			"sy": 1
 		},
@@ -580,7 +580,7 @@
 			"parent": "side-R",
 			"x": -175,
 			"y": 115,
-			"rot": 90,
+			"rot": 98,
 			"sx": 1,
 			"sy": 1
 		},
@@ -588,7 +588,7 @@
 			"id": "leg-mid-lower-R",
 			"parent": "leg-mid-upper-R",
 			"y": 164.43,
-			"rot": -64,
+			"rot": -62,
 			"x": 0,
 			"sx": 1,
 			"sy": 1
@@ -596,9 +596,9 @@
 		{
 			"id": "leg-back-upper-R",
 			"parent": "side-R",
-			"x": -135,
-			"y": 190,
-			"rot": 52,
+			"x": -125,
+			"y": 205,
+			"rot": 36,
 			"sx": 1,
 			"sy": 1
 		},
@@ -606,7 +606,7 @@
 			"id": "leg-back-lower-R",
 			"parent": "leg-back-upper-R",
 			"y": 205.39,
-			"rot": -43,
+			"rot": -24,
 			"x": 0,
 			"sx": 1,
 			"sy": 1
@@ -993,6 +993,36 @@
 			"alpha": 1
 		},
 		{
+			"id": "mandible-L",
+			"bone": "mandible-L",
+			"image": "mandible",
+			"anchor": [
+				0.62,
+				0.08
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.42,
+			"sy": 0.42,
+			"alpha": 1
+		},
+		{
+			"id": "mandible-R",
+			"bone": "mandible-R",
+			"image": "mandible",
+			"anchor": [
+				0.62,
+				0.08
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.42,
+			"sy": 0.42,
+			"alpha": 1
+		},
+		{
 			"id": "mouth",
 			"bone": "head",
 			"image": "mouth",
@@ -1018,8 +1048,8 @@
 			"x": 0,
 			"y": 0,
 			"rot": 0,
-			"sx": 0.8,
-			"sy": 0.8,
+			"sx": 1,
+			"sy": 1,
 			"alpha": 1
 		},
 		{
@@ -1035,36 +1065,6 @@
 			"rot": 0,
 			"sx": 1.15,
 			"sy": 1.15,
-			"alpha": 1
-		},
-		{
-			"id": "mandible-L",
-			"bone": "mandible-L",
-			"image": "mandible",
-			"anchor": [
-				0.62,
-				0.08
-			],
-			"x": 0,
-			"y": 0,
-			"rot": 0,
-			"sx": 0.62,
-			"sy": 0.62,
-			"alpha": 1
-		},
-		{
-			"id": "mandible-R",
-			"bone": "mandible-R",
-			"image": "mandible",
-			"anchor": [
-				0.62,
-				0.08
-			],
-			"x": 0,
-			"y": 0,
-			"rot": 0,
-			"sx": 0.62,
-			"sy": 0.62,
 			"alpha": 1
 		},
 		{

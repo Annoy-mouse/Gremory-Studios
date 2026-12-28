@@ -65,7 +65,8 @@ const BEE_ORDER = [
 	'stinger', 'abdomen', 'venom', 'sting-burst', 'leg-front-lower-L', 'leg-front-upper-L', 'leg-front-lower-R', 'leg-front-upper-R',
 	// the jaw sits behind the head and shows through the mouth, cut out of the head on import (`hole`); the mouth's
 	// dark inside goes behind the jaw. The jaw opens by dropping down.
-	'thorax', 'mouth', 'jaw', 'head', 'mandible-L', 'mandible-R', 'drool', 'snot-bubble', 'eye-big', 'eye-small', 'brow',
+	// the pincers hinge under the face: only their hooks show below the chin
+	'thorax', 'mandible-L', 'mandible-R', 'mouth', 'jaw', 'head', 'drool', 'snot-bubble', 'eye-big', 'eye-small', 'brow',
 	'sweat', 'toxic-breath', 'puff-L', 'puff-R',
 ];
 

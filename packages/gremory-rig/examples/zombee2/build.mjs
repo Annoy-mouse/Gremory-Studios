@@ -46,14 +46,14 @@ const BONE = {
 	'wing-fore-L': { at: g(790, 735), rot: -7 },
 	'wing-hind-L': { at: g(790, 805), rot: -20 },
 	'leg-front-upper-L': { at: g(800, 905), rot: 110 },
-	'leg-mid-upper-L': { at: g(830, 990), rot: 90 },
-	'leg-back-upper-L': { at: g(870, 1065), rot: 52 },
+	'leg-mid-upper-L': { at: g(830, 990), rot: 98 },
+	'leg-back-upper-L': { at: g(880, 1080), rot: 36 },
 	// shins: world angle; their knees come from the thigh's length
 	'leg-front-lower-L': { rot: 42 },
-	'leg-mid-lower-L': { rot: 26 },
-	'leg-back-lower-L': { rot: 9 },
+	'leg-mid-lower-L': { rot: 36 },
+	'leg-back-lower-L': { rot: 12 },
 	// extras: pincers hinge at the mouth's corners and their tips meet under the chin
-	'mandible-L': { at: g(922, 712), rot: -6 },
+	'mandible-L': { at: g(940, 748), rot: -4 },
 	venom: { at: g(1005, 1846) },
 	'sting-burst': { at: g(1005, 1872) },
 	sweat: { at: g(1235, 520) },
@@ -63,11 +63,11 @@ const BONE = {
 	'puff-L': { at: g(850, 1895) },
 };
 const SCALE = {
-	head: 1.15, mouth: 1.15, jaw: 0.8, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
+	head: 1.15, mouth: 1.15, jaw: 1.0, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
 	stinger: 0.5, antenna: 1.0, 'wing-fore': 1.6, 'wing-hind': 1.35,
 	'leg-front-upper': 0.85, 'leg-mid-upper': 0.85, 'leg-back-upper': 0.85,
 	'leg-front-lower': 1.15, 'leg-mid-lower': 1.15, 'leg-back-lower': 1.1,
-	mandible: 0.62, venom: 0.28, 'sting-burst': 0.5, sweat: 0.5, 'snot-bubble': 0.32, 'toxic-breath': 0.85,
+	mandible: 0.42, venom: 0.28, 'sting-burst': 0.5, sweat: 0.5, 'snot-bubble': 0.32, 'toxic-breath': 0.85,
 	'buzz-lines': 0.6, puff: 0.55,
 };
 
