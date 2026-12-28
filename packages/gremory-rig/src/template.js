@@ -44,7 +44,8 @@ const BEE_ORDER = [
 	'leg-back-upper-L', 'leg-back-lower-L', 'leg-back-upper-R', 'leg-back-lower-R',
 	'leg-mid-upper-L', 'leg-mid-lower-L', 'leg-mid-upper-R', 'leg-mid-lower-R',
 	'stinger', 'abdomen', 'leg-front-lower-L', 'leg-front-upper-L', 'leg-front-lower-R', 'leg-front-upper-R',
-	'thorax', 'jaw', 'drool', 'head', 'eye-big', 'eye-small', 'brow',
+	// the jaw sits in front of the head, its teeth in the bottom of the mouth hole; it opens by dropping down
+	'thorax', 'head', 'jaw', 'drool', 'eye-big', 'eye-small', 'brow',
 ];
 
 /**
@@ -148,7 +149,7 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.abdomen.rot'] = loop(d, [0, -3, 0, 3, 0]);
 		t['bone.abdomen.sy'] = loop(d, [1, 1.03, 1, 1.03, 1]);
 		t['bone.stinger.rot'] = loop(d, [0, 6, 0, -6, 0]);
-		t['bone.jaw.rot'] = loop(d, [0, 0, 4, 0, 0, 3, 0]);
+		t['bone.jaw.y'] = loop(d, [0, 0, T * 0.02, 0, 0, T * 0.015, 0]);
 		both(t, 'antenna', 'rot', loop(d, [0, 6, -3, 5, 0]));
 		legs.forEach((leg, i) => {
 			both(t, `leg-${leg}-upper`, 'rot', loop(d, [0, 4 + i, 0, -3 - i, 0]));
@@ -171,7 +172,8 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.body.sy'] = [k(0, 1, 'out'), k(0.14, 0.88, 'out'), k(0.35, 1.08), k(0.8, 0.92, 'out'), k(1, 1.03), k(1.6, 1)];
 		t['bone.body.sx'] = [k(0, 1, 'out'), k(0.14, 1.1, 'out'), k(0.35, 0.95), k(0.8, 1.06, 'out'), k(1, 0.99), k(1.6, 1)];
 		t['bone.head.rot'] = [k(0, 0), k(0.45, -10), k(0.8, 8), k(1.15, -5), k(1.6, 0)];
-		t['bone.jaw.rot'] = [k(0, 0), k(0.3, 22, 'backOut'), k(1.2, 18), k(1.6, 0)];
+		t['bone.jaw.y'] = [k(0, 0), k(0.3, T * 0.09, 'backOut'), k(1.2, T * 0.07), k(1.6, 0)];
+		t['bone.jaw.sy'] = [k(0, 1), k(0.3, 1.08, 'backOut'), k(1.2, 1.05), k(1.6, 1)];
 		both(t, 'antenna', 'rot', [k(0, 0), k(0.3, -18, 'backOut'), k(0.8, 10), k(1.6, 0)]);
 		legs.forEach((leg, i) => {
 			both(t, `leg-${leg}-upper`, 'rot', [k(0, 0), k(0.14, -10), k(0.45, 30 - i * 8, 'backOut'), k(0.8, -6), k(1.6, 0)]);
@@ -190,8 +192,9 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.root.y'] = [k(0, 0, 'out'), k(0.2, T * 0.05, 'out'), k(0.32, -T * 0.1), k(0.85, -T * 0.06), k(1.1, 0)];
 		t['bone.head.sx'] = [k(0, 1), k(0.2, 0.96), k(0.32, 1.12, 'backOut'), k(0.85, 1.08), k(1.1, 1)];
 		t['bone.head.sy'] = t['bone.head.sx'];
-		t['bone.jaw.rot'] = [k(0, 0), k(0.2, -4), k(0.32, 34, 'backOut'), k(0.85, 30), k(1.1, 0)];
-		t['bone.jaw.y'] = [k(0, 0), k(0.32, T * 0.05), k(0.85, T * 0.05), k(1.1, 0)];
+		t['bone.jaw.y'] = [k(0, 0), k(0.2, -T * 0.01), k(0.32, T * 0.14, 'backOut'), k(0.85, T * 0.12), k(1.1, 0)];
+		t['bone.jaw.sy'] = [k(0, 1), k(0.32, 1.15, 'backOut'), k(0.85, 1.12), k(1.1, 1)];
+		t['bone.jaw.sx'] = [k(0, 1), k(0.32, 1.06, 'backOut'), k(0.85, 1.05), k(1.1, 1)];
 		for (const e of ['eye-big', 'eye-small']) { t[`bone.${e}.sx`] = [k(0, 1), k(0.32, 1.25, 'elasticOut'), k(0.85, 1.2), k(1.1, 1)]; t[`bone.${e}.sy`] = t[`bone.${e}.sx`]; }
 		const shake = [k(0, 0), k(0.32, 0, 'linear')];
 		for (let i = 0; i < 10; i++) shake.push(k(0.35 + i * 0.045, (i % 2 ? -1 : 1) * T * 0.025, 'linear'));
@@ -234,7 +237,8 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.body.sx'] = loop(d, [1, 1.035, 1]);
 		t['bone.body.sy'] = loop(d, [1, 0.97, 1]);
 		t['bone.head.rot'] = loop(d, [12, 10, 12]);
-		t['bone.jaw.rot'] = loop(d, [14, 18, 14]);
+		t['bone.jaw.y'] = loop(d, [T * 0.05, T * 0.07, T * 0.05]);
+		t['bone.jaw.rot'] = loop(d, [6, 7, 6]);
 		if (has('drool')) { t['slot.drool.alpha'] = loop(d, [1, 1, 1]); t['bone.drool.sy'] = loop(d, [0.7, 1.25, 0.7]); }
 		both(t, 'antenna', 'rot', loop(d, [40, 36, 40]));
 		both(t, 'wing-fore', 'rot', loop(d, [-18, -16, -18]));
@@ -254,7 +258,7 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.head.rot'] = [k(0, 0), k(0.25, -9, 'out'), k(0.55, -9), k(0.75, 9, 'inOut'), k(1.05, 9), k(1.4, 0)];
 		t['bone.head.x'] = [k(0, 0), k(0.25, -T * 0.05, 'out'), k(0.55, -T * 0.05), k(0.75, T * 0.05, 'inOut'), k(1.05, T * 0.05), k(1.4, 0)];
 		t['bone.root.y'] = [k(0, 0, 'out'), k(0.12, -T * 0.08, 'out'), k(1.1, -T * 0.06), k(1.4, 0)];
-		t['bone.jaw.rot'] = [k(0, 0), k(0.12, 10), k(1.1, 8), k(1.4, 0)];
+		t['bone.jaw.y'] = [k(0, 0), k(0.12, T * 0.05), k(1.1, T * 0.04), k(1.4, 0)];
 		wingsOf(t, d, 0.09, 8, -22);
 		swap(t, [[0, true]]);
 		A.alert = { duration: d, loop: false, tracks: t, events: [{ t: 0.12, name: 'alert' }] };

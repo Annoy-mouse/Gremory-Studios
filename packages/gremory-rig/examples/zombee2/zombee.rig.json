@@ -1,0 +1,8872 @@
+{
+	"format": "gremory-rig",
+	"version": 1,
+	"name": "zombee",
+	"template": "bee",
+	"images": {
+		"head": {
+			"src": "head.webp",
+			"w": 382,
+			"h": 396
+		},
+		"jaw": {
+			"src": "jaw.webp",
+			"w": 370,
+			"h": 268
+		},
+		"eye-big": {
+			"src": "eye-big.webp",
+			"w": 292,
+			"h": 316
+		},
+		"eye-small": {
+			"src": "eye-small.webp",
+			"w": 270,
+			"h": 302
+		},
+		"eye-big-shut": {
+			"src": "eye-big-shut.webp",
+			"w": 314,
+			"h": 313
+		},
+		"eye-small-shut": {
+			"src": "eye-small-shut.webp",
+			"w": 297,
+			"h": 293
+		},
+		"antenna": {
+			"src": "antenna.webp",
+			"w": 210,
+			"h": 355
+		},
+		"thorax": {
+			"src": "thorax.webp",
+			"w": 407,
+			"h": 395
+		},
+		"abdomen": {
+			"src": "abdomen.webp",
+			"w": 341,
+			"h": 447
+		},
+		"stinger": {
+			"src": "stinger.webp",
+			"w": 152,
+			"h": 311
+		},
+		"wing-fore": {
+			"src": "wing-fore.webp",
+			"w": 466,
+			"h": 357
+		},
+		"wing-hind": {
+			"src": "wing-hind.webp",
+			"w": 421,
+			"h": 255
+		},
+		"leg-front-upper": {
+			"src": "leg-front-upper.webp",
+			"w": 115,
+			"h": 298
+		},
+		"leg-front-lower": {
+			"src": "leg-front-lower.webp",
+			"w": 81,
+			"h": 338
+		},
+		"leg-mid-upper": {
+			"src": "leg-mid-upper.webp",
+			"w": 131,
+			"h": 265
+		},
+		"leg-mid-lower": {
+			"src": "leg-mid-lower.webp",
+			"w": 104,
+			"h": 334
+		},
+		"leg-back-upper": {
+			"src": "leg-back-upper.webp",
+			"w": 152,
+			"h": 331
+		},
+		"leg-back-lower": {
+			"src": "leg-back-lower.webp",
+			"w": 122,
+			"h": 345
+		},
+		"drool": {
+			"src": "drool.webp",
+			"w": 163,
+			"h": 264
+		},
+		"brow": {
+			"src": "brow.webp",
+			"w": 439,
+			"h": 176
+		}
+	},
+	"bones": [
+		{
+			"id": "root",
+			"parent": null,
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "body",
+			"parent": "root",
+			"y": -1025,
+			"x": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "abdomen",
+			"parent": "body",
+			"y": 229,
+			"x": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "stinger",
+			"parent": "abdomen",
+			"y": 608,
+			"x": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "head",
+			"parent": "body",
+			"y": -111,
+			"x": 6,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "jaw",
+			"parent": "head",
+			"y": -36,
+			"x": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "drool",
+			"parent": "jaw",
+			"x": 49,
+			"y": 122,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "eye-big",
+			"parent": "head",
+			"x": -131,
+			"y": -189,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "eye-small",
+			"parent": "head",
+			"x": 155,
+			"y": -189,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "brow",
+			"parent": "head",
+			"y": -296,
+			"x": 4,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "side-L",
+			"parent": "body",
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "side-R",
+			"parent": "body",
+			"sx": -1,
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sy": 1
+		},
+		{
+			"id": "head-L",
+			"parent": "head",
+			"sx": 1,
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sy": 1
+		},
+		{
+			"id": "antenna-L",
+			"parent": "head-L",
+			"x": -59,
+			"y": -309,
+			"rot": -30,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "wing-fore-L",
+			"parent": "side-L",
+			"x": -215,
+			"y": -140,
+			"rot": -7,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "wing-hind-L",
+			"parent": "side-L",
+			"x": -215,
+			"y": -70,
+			"rot": -20,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-front-upper-L",
+			"parent": "side-L",
+			"x": -205,
+			"y": 30,
+			"rot": 110,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-front-lower-L",
+			"parent": "leg-front-upper-L",
+			"y": 205.17,
+			"rot": -68,
+			"x": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-mid-upper-L",
+			"parent": "side-L",
+			"x": -200,
+			"y": 125,
+			"rot": 90,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-mid-lower-L",
+			"parent": "leg-mid-upper-L",
+			"y": 182.45,
+			"rot": -64,
+			"x": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-back-upper-L",
+			"parent": "side-L",
+			"x": -185,
+			"y": 225,
+			"rot": 52,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-back-lower-L",
+			"parent": "leg-back-upper-L",
+			"y": 227.89,
+			"rot": -43,
+			"x": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "head-R",
+			"parent": "head",
+			"sx": -1,
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sy": 1
+		},
+		{
+			"id": "antenna-R",
+			"parent": "head-R",
+			"x": -59,
+			"y": -309,
+			"rot": -30,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "wing-fore-R",
+			"parent": "side-R",
+			"x": -215,
+			"y": -140,
+			"rot": -7,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "wing-hind-R",
+			"parent": "side-R",
+			"x": -215,
+			"y": -70,
+			"rot": -20,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-front-upper-R",
+			"parent": "side-R",
+			"x": -205,
+			"y": 30,
+			"rot": 110,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-front-lower-R",
+			"parent": "leg-front-upper-R",
+			"y": 205.17,
+			"rot": -68,
+			"x": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-mid-upper-R",
+			"parent": "side-R",
+			"x": -200,
+			"y": 125,
+			"rot": 90,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-mid-lower-R",
+			"parent": "leg-mid-upper-R",
+			"y": 182.45,
+			"rot": -64,
+			"x": 0,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-back-upper-R",
+			"parent": "side-R",
+			"x": -185,
+			"y": 225,
+			"rot": 52,
+			"sx": 1,
+			"sy": 1
+		},
+		{
+			"id": "leg-back-lower-R",
+			"parent": "leg-back-upper-R",
+			"y": 227.89,
+			"rot": -43,
+			"x": 0,
+			"sx": 1,
+			"sy": 1
+		}
+	],
+	"slots": [
+		{
+			"id": "antenna-L",
+			"bone": "antenna-L",
+			"image": "antenna",
+			"anchor": [
+				0.5,
+				0.94
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1,
+			"alpha": 1
+		},
+		{
+			"id": "antenna-R",
+			"bone": "antenna-R",
+			"image": "antenna",
+			"anchor": [
+				0.5,
+				0.94
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1,
+			"alpha": 1
+		},
+		{
+			"id": "wing-hind-L",
+			"bone": "wing-hind-L",
+			"image": "wing-hind",
+			"anchor": [
+				0.88,
+				0.85
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.35,
+			"sy": 1.35,
+			"alpha": 1
+		},
+		{
+			"id": "wing-hind-R",
+			"bone": "wing-hind-R",
+			"image": "wing-hind",
+			"anchor": [
+				0.88,
+				0.85
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.35,
+			"sy": 1.35,
+			"alpha": 1
+		},
+		{
+			"id": "wing-fore-L",
+			"bone": "wing-fore-L",
+			"image": "wing-fore",
+			"anchor": [
+				0.88,
+				0.9
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.6,
+			"sy": 1.6,
+			"alpha": 1
+		},
+		{
+			"id": "wing-fore-R",
+			"bone": "wing-fore-R",
+			"image": "wing-fore",
+			"anchor": [
+				0.88,
+				0.9
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.6,
+			"sy": 1.6,
+			"alpha": 1
+		},
+		{
+			"id": "leg-back-upper-L",
+			"bone": "leg-back-upper-L",
+			"image": "leg-back-upper",
+			"anchor": [
+				0.5,
+				0.07
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.85,
+			"sy": 0.85,
+			"alpha": 1
+		},
+		{
+			"id": "leg-back-lower-L",
+			"bone": "leg-back-lower-L",
+			"image": "leg-back-lower",
+			"anchor": [
+				0.5,
+				0.06
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.1,
+			"sy": 1.1,
+			"alpha": 1
+		},
+		{
+			"id": "leg-back-upper-R",
+			"bone": "leg-back-upper-R",
+			"image": "leg-back-upper",
+			"anchor": [
+				0.5,
+				0.07
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.85,
+			"sy": 0.85,
+			"alpha": 1
+		},
+		{
+			"id": "leg-back-lower-R",
+			"bone": "leg-back-lower-R",
+			"image": "leg-back-lower",
+			"anchor": [
+				0.5,
+				0.06
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.1,
+			"sy": 1.1,
+			"alpha": 1
+		},
+		{
+			"id": "leg-mid-upper-L",
+			"bone": "leg-mid-upper-L",
+			"image": "leg-mid-upper",
+			"anchor": [
+				0.5,
+				0.07
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.85,
+			"sy": 0.85,
+			"alpha": 1
+		},
+		{
+			"id": "leg-mid-lower-L",
+			"bone": "leg-mid-lower-L",
+			"image": "leg-mid-lower",
+			"anchor": [
+				0.5,
+				0.06
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.15,
+			"sy": 1.15,
+			"alpha": 1
+		},
+		{
+			"id": "leg-mid-upper-R",
+			"bone": "leg-mid-upper-R",
+			"image": "leg-mid-upper",
+			"anchor": [
+				0.5,
+				0.07
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.85,
+			"sy": 0.85,
+			"alpha": 1
+		},
+		{
+			"id": "leg-mid-lower-R",
+			"bone": "leg-mid-lower-R",
+			"image": "leg-mid-lower",
+			"anchor": [
+				0.5,
+				0.06
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.15,
+			"sy": 1.15,
+			"alpha": 1
+		},
+		{
+			"id": "stinger",
+			"bone": "stinger",
+			"image": "stinger",
+			"anchor": [
+				0.5,
+				0.1
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.5,
+			"sy": 0.5,
+			"alpha": 1
+		},
+		{
+			"id": "abdomen",
+			"bone": "abdomen",
+			"image": "abdomen",
+			"anchor": [
+				0.5,
+				0.08
+			],
+			"mesh": {
+				"cols": 2,
+				"rows": 3
+			},
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.5,
+			"sy": 1.5,
+			"alpha": 1
+		},
+		{
+			"id": "leg-front-lower-L",
+			"bone": "leg-front-lower-L",
+			"image": "leg-front-lower",
+			"anchor": [
+				0.5,
+				0.06
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.15,
+			"sy": 1.15,
+			"alpha": 1
+		},
+		{
+			"id": "leg-front-upper-L",
+			"bone": "leg-front-upper-L",
+			"image": "leg-front-upper",
+			"anchor": [
+				0.5,
+				0.07
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.85,
+			"sy": 0.85,
+			"alpha": 1
+		},
+		{
+			"id": "leg-front-lower-R",
+			"bone": "leg-front-lower-R",
+			"image": "leg-front-lower",
+			"anchor": [
+				0.5,
+				0.06
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.15,
+			"sy": 1.15,
+			"alpha": 1
+		},
+		{
+			"id": "leg-front-upper-R",
+			"bone": "leg-front-upper-R",
+			"image": "leg-front-upper",
+			"anchor": [
+				0.5,
+				0.07
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.85,
+			"sy": 0.85,
+			"alpha": 1
+		},
+		{
+			"id": "thorax",
+			"bone": "body",
+			"image": "thorax",
+			"anchor": [
+				0.5,
+				0.5
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.2,
+			"sy": 1.2,
+			"alpha": 1
+		},
+		{
+			"id": "head",
+			"bone": "head",
+			"image": "head",
+			"anchor": [
+				0.5,
+				0.88
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1.15,
+			"sy": 1.15,
+			"alpha": 1
+		},
+		{
+			"id": "jaw",
+			"bone": "jaw",
+			"image": "jaw",
+			"anchor": [
+				0.5,
+				0.12
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.62,
+			"sy": 0.62,
+			"alpha": 1
+		},
+		{
+			"id": "drool",
+			"bone": "drool",
+			"image": "drool",
+			"anchor": [
+				0.5,
+				0.05
+			],
+			"alpha": 0,
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.55,
+			"sy": 0.55
+		},
+		{
+			"id": "eye-big",
+			"bone": "eye-big",
+			"image": "eye-big",
+			"anchor": [
+				0.5,
+				0.5
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.6,
+			"sy": 0.6,
+			"alpha": 1
+		},
+		{
+			"id": "eye-small",
+			"bone": "eye-small",
+			"image": "eye-small",
+			"anchor": [
+				0.5,
+				0.5
+			],
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 0.55,
+			"sy": 0.55,
+			"alpha": 1
+		},
+		{
+			"id": "brow",
+			"bone": "brow",
+			"image": "brow",
+			"anchor": [
+				0.5,
+				0.5
+			],
+			"alpha": 0,
+			"x": 0,
+			"y": 0,
+			"rot": 0,
+			"sx": 1,
+			"sy": 1
+		}
+	],
+	"animations": {
+		"idle": {
+			"duration": 3.2,
+			"loop": true,
+			"tracks": {
+				"bone.root.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -20.35,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -12.21,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.body.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1.5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -1.5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -2.5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.abdomen.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -3,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 3,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.abdomen.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1.03,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 1.03,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.stinger.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.533,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.067,
+						"v": 8.14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.133,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.667,
+						"v": 6.105,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": -3,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": -3,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -3,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -3,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.rot": [
+					{
+						"t": 0,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.7,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.9,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.3,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.5,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.6,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.7,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.9,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 4,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.rot": [
+					{
+						"t": 0,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.7,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.9,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.2,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.3,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.5,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.6,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.7,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.8,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.9,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3,
+						"v": 4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.1,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 4,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-L.rot": [
+					{
+						"t": 0,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.7,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.9,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.3,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.5,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.6,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.7,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.8,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.9,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-R.rot": [
+					{
+						"t": 0,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.7,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.9,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.3,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.5,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.6,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.7,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.8,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.9,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3,
+						"v": 3.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.1,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 3.2,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.7,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.9,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.3,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.5,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.7,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.9,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.7,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.9,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.3,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.5,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.7,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 2.9,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.2,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"slot.eye-big.image": [
+					{
+						"t": 0,
+						"v": "eye-big",
+						"ease": "step"
+					},
+					{
+						"t": 2.2,
+						"v": "eye-big-shut",
+						"ease": "step"
+					},
+					{
+						"t": 2.34,
+						"v": "eye-big",
+						"ease": "step"
+					}
+				],
+				"slot.eye-small.image": [
+					{
+						"t": 0,
+						"v": "eye-small",
+						"ease": "step"
+					},
+					{
+						"t": 2.2,
+						"v": "eye-small-shut",
+						"ease": "step"
+					},
+					{
+						"t": 2.34,
+						"v": "eye-small",
+						"ease": "step"
+					}
+				]
+			},
+			"events": []
+		},
+		"blink": {
+			"duration": 0.3,
+			"loop": false,
+			"tracks": {
+				"slot.eye-big.image": [
+					{
+						"t": 0,
+						"v": "eye-big-shut",
+						"ease": "step"
+					},
+					{
+						"t": 0.14,
+						"v": "eye-big",
+						"ease": "step"
+					}
+				],
+				"slot.eye-small.image": [
+					{
+						"t": 0,
+						"v": "eye-small-shut",
+						"ease": "step"
+					},
+					{
+						"t": 0.14,
+						"v": "eye-small",
+						"ease": "step"
+					}
+				]
+			},
+			"events": []
+		},
+		"cheer": {
+			"duration": 1.6,
+			"loop": false,
+			"tracks": {
+				"bone.root.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "out"
+					},
+					{
+						"t": 0.14,
+						"v": 32.56,
+						"ease": "out"
+					},
+					{
+						"t": 0.45,
+						"v": -223.85,
+						"ease": "in"
+					},
+					{
+						"t": 0.8,
+						"v": 0,
+						"ease": "out"
+					},
+					{
+						"t": 0.92,
+						"v": 16.28,
+						"ease": "out"
+					},
+					{
+						"t": 1.15,
+						"v": -73.26,
+						"ease": "in"
+					},
+					{
+						"t": 1.4,
+						"v": 0,
+						"ease": "bounceOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.body.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "out"
+					},
+					{
+						"t": 0.14,
+						"v": 0.88,
+						"ease": "out"
+					},
+					{
+						"t": 0.35,
+						"v": 1.08,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 0.92,
+						"ease": "out"
+					},
+					{
+						"t": 1,
+						"v": 1.03,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.body.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "out"
+					},
+					{
+						"t": 0.14,
+						"v": 1.1,
+						"ease": "out"
+					},
+					{
+						"t": 0.35,
+						"v": 0.95,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1.06,
+						"ease": "out"
+					},
+					{
+						"t": 1,
+						"v": 0.99,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.15,
+						"v": -5,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 36.63,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.2,
+						"v": 28.49,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 1.08,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.2,
+						"v": 1.05,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": -18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": -18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 30,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 30,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 35,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 35,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 35,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 35,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 14,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 14,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 35,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 35,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.8,
+						"v": -8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.abdomen.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.stinger.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.rot": [
+					{
+						"t": 0,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.05,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.15,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.55,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.65,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.95,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.15,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.25,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.45,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.55,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 10,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.rot": [
+					{
+						"t": 0,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.05,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.15,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.55,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.65,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.95,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.15,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.25,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.45,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.55,
+						"v": -26,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 10,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-L.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.05,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.15,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.55,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.65,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.95,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.15,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.25,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.45,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.55,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-R.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.05,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.15,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.55,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.65,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.95,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.15,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.25,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.45,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.55,
+						"v": -20.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.05,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.15,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.55,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.65,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.95,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.15,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.25,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.45,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.55,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.05,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.15,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.3,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.5,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.55,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.65,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.95,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.15,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.25,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.3,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.45,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.5,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.55,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"slot.eye-big.image": [
+					{
+						"t": 0,
+						"v": "eye-big",
+						"ease": "step"
+					}
+				],
+				"slot.eye-small.image": [
+					{
+						"t": 0,
+						"v": "eye-small",
+						"ease": "step"
+					}
+				]
+			},
+			"events": [
+				{
+					"t": 0.14,
+					"name": "cheer"
+				},
+				{
+					"t": 0.8,
+					"name": "land"
+				}
+			]
+		},
+		"roar": {
+			"duration": 1.1,
+			"loop": false,
+			"tracks": {
+				"bone.body.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "out"
+					},
+					{
+						"t": 0.2,
+						"v": -4,
+						"ease": "out"
+					},
+					{
+						"t": 0.32,
+						"v": 3,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": 2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.root.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "out"
+					},
+					{
+						"t": 0.2,
+						"v": 20.35,
+						"ease": "out"
+					},
+					{
+						"t": 0.32,
+						"v": -40.7,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.85,
+						"v": -24.42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 0.96,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.12,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.08,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 0.96,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.12,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.08,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": -4.07,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 56.98,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 48.84,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.15,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.06,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.05,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-big.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.25,
+						"ease": "elasticOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-big.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.25,
+						"ease": "elasticOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-small.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.25,
+						"ease": "elasticOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-small.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1.25,
+						"ease": "elasticOut"
+					},
+					{
+						"t": 0.85,
+						"v": 1.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.x": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 0,
+						"ease": "linear"
+					},
+					{
+						"t": 0.35,
+						"v": 10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.395,
+						"v": -10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.44,
+						"v": 10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.485,
+						"v": -10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.53,
+						"v": 10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.575,
+						"v": -10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.62,
+						"v": 10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.665,
+						"v": -10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.71,
+						"v": 10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.755,
+						"v": -10.175,
+						"ease": "linear"
+					},
+					{
+						"t": 0.85,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"slot.brow.alpha": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 1,
+						"ease": "out"
+					},
+					{
+						"t": 0.9,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 20,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 20,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 18,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": 14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 0.85,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.rot": [
+					{
+						"t": 0,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.035,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.07,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.105,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.175,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.21,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.245,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.385,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.42,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.455,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.49,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.525,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.595,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.665,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.735,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.77,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.805,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.875,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.91,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.98,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.015,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.085,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.rot": [
+					{
+						"t": 0,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.035,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.07,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.105,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.175,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.21,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.245,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.385,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.42,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.455,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.49,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.525,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.595,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.665,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.735,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.77,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.805,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.875,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.91,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.98,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.015,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.085,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-L.rot": [
+					{
+						"t": 0,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.035,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.07,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.105,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.175,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.21,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.245,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.385,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.42,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.455,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.49,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.525,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.595,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.665,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.735,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.77,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.805,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.875,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.91,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.98,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.015,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.085,
+						"v": -24,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-R.rot": [
+					{
+						"t": 0,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.035,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.07,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.105,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.175,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.21,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.245,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.385,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.42,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.455,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.49,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.525,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.595,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.665,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.735,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.77,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.805,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.875,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.91,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.98,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.015,
+						"v": -24,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 12.8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.085,
+						"v": -24,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.035,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.07,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.105,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.175,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.21,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.245,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.385,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.42,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.455,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.49,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.525,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.595,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.665,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.735,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.77,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.805,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.875,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.91,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.98,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.015,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.085,
+						"v": 0.9,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.035,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.07,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.105,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.14,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.175,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.21,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.245,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.35,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.385,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.42,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.455,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.49,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.525,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.595,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.665,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.7,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.735,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.77,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.805,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.875,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.91,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.98,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.015,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.05,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.085,
+						"v": 0.9,
+						"ease": "sineInOut"
+					}
+				]
+			},
+			"events": [
+				{
+					"t": 0.32,
+					"name": "roar"
+				}
+			]
+		},
+		"cower": {
+			"duration": 1.2,
+			"loop": true,
+			"tracks": {
+				"bone.root.y": [
+					{
+						"t": 0,
+						"v": 48.84,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 44.77,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 48.84,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.body.sy": [
+					{
+						"t": 0,
+						"v": 0.92,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 0.93,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 0.92,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.y": [
+					{
+						"t": 0,
+						"v": 40.7,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 36.63,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 40.7,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.rot": [
+					{
+						"t": 0,
+						"v": -6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -7,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -6,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.root.x": [
+					{
+						"t": 0,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.05,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.1,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.15,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.2,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.25,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.3,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.35,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.4,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.45,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.5,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.55,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.6,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.65,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.7,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.75,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.8,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.85,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.9,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 0.95,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 1,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 1.05,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 1.1,
+						"v": 3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 1.15,
+						"v": -3.256,
+						"ease": "linear"
+					},
+					{
+						"t": 1.2,
+						"v": 3.256,
+						"ease": "linear"
+					}
+				],
+				"bone.abdomen.rot": [
+					{
+						"t": 0,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -15,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -14,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-L.rot": [
+					{
+						"t": 0,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -32,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-R.rot": [
+					{
+						"t": 0,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -32,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-L.rot": [
+					{
+						"t": 0,
+						"v": -40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-R.rot": [
+					{
+						"t": 0,
+						"v": -40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-L.rot": [
+					{
+						"t": 0,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -32,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-R.rot": [
+					{
+						"t": 0,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -32,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-L.rot": [
+					{
+						"t": 0,
+						"v": -40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-R.rot": [
+					{
+						"t": 0,
+						"v": -40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-L.rot": [
+					{
+						"t": 0,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -32,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-R.rot": [
+					{
+						"t": 0,
+						"v": -30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -32,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-L.rot": [
+					{
+						"t": 0,
+						"v": -40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-R.rot": [
+					{
+						"t": 0,
+						"v": -40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-L.rot": [
+					{
+						"t": 0,
+						"v": 30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 34,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-R.rot": [
+					{
+						"t": 0,
+						"v": 30,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 34,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 30,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.rot": [
+					{
+						"t": 0,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.04,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.08,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.16,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.24,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.44,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.48,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.52,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.64,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.68,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.76,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.88,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.92,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.96,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.04,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.12,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.16,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -14,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.rot": [
+					{
+						"t": 0,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.04,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.08,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.16,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.24,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.44,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.48,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.52,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.64,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.68,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.76,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.88,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.92,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.96,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.04,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.12,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.16,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -14,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-L.rot": [
+					{
+						"t": 0,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.04,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.08,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.16,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.24,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.44,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.48,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.52,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.64,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.68,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.76,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.88,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.92,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.96,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.04,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.12,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.16,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -11.2,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-R.rot": [
+					{
+						"t": 0,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.04,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.08,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.16,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.24,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.44,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.48,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.52,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.64,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.68,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.76,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.88,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.92,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.96,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.04,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.12,
+						"v": -11.2,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.16,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": -11.2,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.04,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.08,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.16,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.24,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.44,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.48,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.52,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.64,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.68,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.76,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.88,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.92,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.96,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.04,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.12,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.16,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.04,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.08,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.16,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.2,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.24,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.28,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.32,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.4,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.44,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.48,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.52,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.56,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.6,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.64,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.68,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.76,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.84,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.88,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.92,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.96,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.04,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.12,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.16,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.2,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"slot.eye-big.image": [
+					{
+						"t": 0,
+						"v": "eye-big-shut",
+						"ease": "step"
+					}
+				],
+				"slot.eye-small.image": [
+					{
+						"t": 0,
+						"v": "eye-small-shut",
+						"ease": "step"
+					}
+				]
+			},
+			"events": []
+		},
+		"sleep": {
+			"duration": 3.6,
+			"loop": true,
+			"tracks": {
+				"bone.root.rot": [
+					{
+						"t": 0,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 7,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 6,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.root.y": [
+					{
+						"t": 0,
+						"v": 16.28,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 4.07,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 16.28,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.body.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 1.035,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.body.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 0.97,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.rot": [
+					{
+						"t": 0,
+						"v": 12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 12,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.y": [
+					{
+						"t": 0,
+						"v": 20.35,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 28.49,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 20.35,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.rot": [
+					{
+						"t": 0,
+						"v": 6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 7,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 6,
+						"ease": "sineInOut"
+					}
+				],
+				"slot.drool.alpha": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.drool.sy": [
+					{
+						"t": 0,
+						"v": 0.7,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 1.25,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 0.7,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-L.rot": [
+					{
+						"t": 0,
+						"v": 40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 36,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-R.rot": [
+					{
+						"t": 0,
+						"v": 40,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 36,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 40,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.rot": [
+					{
+						"t": 0,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -18,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.rot": [
+					{
+						"t": 0,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -16,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -18,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-L.rot": [
+					{
+						"t": 0,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -14,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-R.rot": [
+					{
+						"t": 0,
+						"v": -14,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -14,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-L.rot": [
+					{
+						"t": 0,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -12,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-upper-R.rot": [
+					{
+						"t": 0,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -12,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-front-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-L.rot": [
+					{
+						"t": 0,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -12,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-upper-R.rot": [
+					{
+						"t": 0,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -12,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-mid-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-L.rot": [
+					{
+						"t": 0,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -12,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-upper-R.rot": [
+					{
+						"t": 0,
+						"v": -12,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": -10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": -12,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-L.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.leg-back-lower-R.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.8,
+						"v": 10,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 3.6,
+						"v": 8,
+						"ease": "sineInOut"
+					}
+				],
+				"slot.eye-big.image": [
+					{
+						"t": 0,
+						"v": "eye-big-shut",
+						"ease": "step"
+					}
+				],
+				"slot.eye-small.image": [
+					{
+						"t": 0,
+						"v": "eye-small-shut",
+						"ease": "step"
+					}
+				]
+			},
+			"events": [
+				{
+					"t": 1.8,
+					"name": "snore"
+				}
+			]
+		},
+		"alert": {
+			"duration": 1.4,
+			"loop": false,
+			"tracks": {
+				"bone.antenna-L.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.1,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.antenna-R.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": -22,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.1,
+						"v": -18,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-big.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": 1.2,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1.15,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-big.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": 1.2,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1.15,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-small.sx": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": 1.2,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1.15,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.eye-small.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": 1.2,
+						"ease": "backOut"
+					},
+					{
+						"t": 1.1,
+						"v": 1.15,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 1,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.rot": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": -9,
+						"ease": "out"
+					},
+					{
+						"t": 0.55,
+						"v": -9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": 9,
+						"ease": "inOut"
+					},
+					{
+						"t": 1.05,
+						"v": 9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.head.x": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.25,
+						"v": -20.35,
+						"ease": "out"
+					},
+					{
+						"t": 0.55,
+						"v": -20.35,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.75,
+						"v": 20.35,
+						"ease": "inOut"
+					},
+					{
+						"t": 1.05,
+						"v": 20.35,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.root.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "out"
+					},
+					{
+						"t": 0.12,
+						"v": -32.56,
+						"ease": "out"
+					},
+					{
+						"t": 1.1,
+						"v": -24.42,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.jaw.y": [
+					{
+						"t": 0,
+						"v": 0,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.12,
+						"v": 20.35,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.1,
+						"v": 16.28,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.4,
+						"v": 0,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.045,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.09,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.135,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.18,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.225,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.27,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.405,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.495,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.54,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.585,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.675,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.765,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.81,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.855,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.99,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.035,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.125,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.17,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.215,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.26,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.305,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.395,
+						"v": -22,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.rot": [
+					{
+						"t": 0,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.045,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.09,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.135,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.18,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.225,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.27,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.405,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.495,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.54,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.585,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.675,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.765,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.81,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.855,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.99,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.035,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.125,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.17,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.215,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.26,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.305,
+						"v": -22,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 8,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.395,
+						"v": -22,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-L.rot": [
+					{
+						"t": 0,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.045,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.09,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.135,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.18,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.225,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.27,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.405,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.495,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.54,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.585,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.675,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.765,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.81,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.855,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.99,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.035,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.125,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.17,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.215,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.26,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.305,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.395,
+						"v": -17.6,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-hind-R.rot": [
+					{
+						"t": 0,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.045,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.09,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.135,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.18,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.225,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.27,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.405,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.495,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.54,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.585,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.675,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.765,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.81,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.855,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.99,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.035,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.125,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.17,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.215,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.26,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.305,
+						"v": -17.6,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 6.4,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.395,
+						"v": -17.6,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-L.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.045,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.09,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.135,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.18,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.225,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.27,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.405,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.495,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.54,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.585,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.675,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.765,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.81,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.855,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.99,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.035,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.125,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.17,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.215,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.26,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.305,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.395,
+						"v": 0.9,
+						"ease": "sineInOut"
+					}
+				],
+				"bone.wing-fore-R.sy": [
+					{
+						"t": 0,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.045,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.09,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.135,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.18,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.225,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.27,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.315,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.36,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.405,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.45,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.495,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.54,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.585,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.63,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.675,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.72,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.765,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.81,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.855,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.9,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.945,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 0.99,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.035,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.08,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.125,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.17,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.215,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.26,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.305,
+						"v": 0.9,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.35,
+						"v": 1,
+						"ease": "sineInOut"
+					},
+					{
+						"t": 1.395,
+						"v": 0.9,
+						"ease": "sineInOut"
+					}
+				],
+				"slot.eye-big.image": [
+					{
+						"t": 0,
+						"v": "eye-big",
+						"ease": "step"
+					}
+				],
+				"slot.eye-small.image": [
+					{
+						"t": 0,
+						"v": "eye-small",
+						"ease": "step"
+					}
+				]
+			},
+			"events": [
+				{
+					"t": 0.12,
+					"name": "alert"
+				}
+			]
+		}
+	}
+}

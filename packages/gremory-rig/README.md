@@ -115,7 +115,8 @@ loop instead. The rig's origin (0, 0) is drawn at `bee.origin`, by default the c
 | `prompts/` | the art prompts that match each template, and how to write new ones |
 | `src/canvas.js` | loading pictures, drawing poses and meshes on a 2D canvas, `RigPlayer` |
 | `editor/` | the editor page and its local server (127.0.0.1 only; it never writes files) |
-| `examples/zombee/` | the zombee rig (`build.mjs` regenerates it), its pictures and a demo page |
+| `examples/zombee/` | the first zombee rig from Zombee's three current pictures, and a demo page |
+| `examples/zombee2/` | the Zombee rebuilt from the bee prompt (source pictures in `source/`), fitted to its guide by `build.mjs`; demo page, `?guide` shows the guide behind |
 | `test/` | `node --test packages/gremory-rig/test/core.test.mjs packages/gremory-rig/test/template.test.mjs` |
 
 ## Status

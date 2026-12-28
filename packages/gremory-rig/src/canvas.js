@@ -151,6 +151,9 @@ export class RigPlayer {
 		ctx.clearRect(0, 0, c.width, c.height);
 		const [ox, oy] = this.origin ?? [w / 2, h];
 		const s = this.scale * dpr;
-		drawPose(ctx, solve(this.rig, this.playback.pose()), this.textures, [s, 0, 0, s, ox * dpr, oy * dpr]);
+		const view = [s, 0, 0, s, ox * dpr, oy * dpr];
+		// beforeDraw(ctx, view) draws anything behind the character, in rig units through `view`
+		if (this.beforeDraw) { ctx.save(); this.beforeDraw(ctx, view); ctx.restore(); }
+		drawPose(ctx, solve(this.rig, this.playback.pose()), this.textures, view);
 	}
 }

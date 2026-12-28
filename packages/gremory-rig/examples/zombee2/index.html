@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zombee v2 on Gremory Rig</title>
+<style>
+	html, body { margin: 0; height: 100%; background: #2a1d33; color: #fff4de; font: 14px system-ui, sans-serif; }
+	body { display: grid; grid-template-rows: 1fr auto; }
+	canvas { width: 100%; height: 100%; display: block; }
+	nav { display: flex; gap: 8px; justify-content: center; padding: 12px; flex-wrap: wrap; }
+	button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 2px solid #ffb627; background: #120a14; color: #fff4de; cursor: pointer; }
+	button[aria-pressed="true"] { background: #ffb627; color: #120a14; }
+	#log { text-align: center; color: #a6ff3a; min-height: 1.4em; padding-bottom: 8px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div>
+	<nav id="nav"></nav>
+	<div id="log" aria-live="polite"></div>
+</div>
+<script type="module">
+	import { RigPlayer } from '../../src/index.js';
+	const canvas = document.getElementById('c');
+	const bee = await RigPlayer.create(canvas, './zombee.rig.json', { scale: 0.3 });
+	// ?guide shows the source picture behind the bee, to check the fit
+	const params = new URLSearchParams(location.search);
+	if (params.has('guide')) {
+		const g = await (await fetch('./guide.json')).json(), gi = new Image();
+		gi.src = g.src; await gi.decode();
+		bee.beforeDraw = (c, v) => {
+			c.globalAlpha = Number(params.get('guide')) || 0.5;
+			c.setTransform(...v);
+			c.drawImage(gi, g.x - gi.naturalWidth / 2, g.y - gi.naturalHeight / 2);
+		};
+	}
+	const fit = () => { bee.origin = [canvas.clientWidth / 2, canvas.clientHeight * 0.92]; bee.scale = canvas.clientHeight / 2100; };
+	fit(); addEventListener('resize', fit);
+	bee.play('idle');
+	const nav = document.getElementById('nav'), log = document.getElementById('log');
+	// loops play until another is picked; one-shots play once and return to idle
+	for (const name of Object.keys(bee.rig.animations)) {
+		const b = document.createElement('button');
+		b.textContent = name;
+		b.onclick = () => {
+			const loop = bee.rig.animations[name].loop;
+			loop ? bee.play(name, { mix: 0.25 }) : bee.play(name, { then: 'idle', mix: 0.15 });
+			for (const q of nav.children) q.setAttribute('aria-pressed', String(q === b));
+		};
+		nav.append(b);
+	}
+	bee.on((e) => { if (e.type === 'event') { log.textContent = `event: ${e.name}`; setTimeout(() => (log.textContent = ''), 900); } });
+	window.__bee = bee;
+</script>
+</body>
+</html>
