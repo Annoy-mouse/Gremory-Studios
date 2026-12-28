@@ -70,7 +70,7 @@ button:disabled { cursor: default; }
 :is(#app, #loader) .reel { position: absolute; top: 0; width: 20%; height: 100%; overflow: hidden; }
 :is(#app, #loader) .strip { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
 :is(#app, #loader) .sym { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; transition: transform .2s, filter .25s, opacity .25s; }
-:is(#app, #loader) .sym img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+:is(#app, #loader) .sym img { width: 99%; height: 99%; object-fit: contain; pointer-events: none; }   /* Dec 28: 15% bigger, to fill the cells */
 :is(#app, #loader) .sym.s-L1 img, :is(#app, #loader) .sym.s-L2 img, :is(#app, #loader) .sym.s-L3 img, :is(#app, #loader) .sym.s-L4 img { width: 82%; height: 82%; }
 :is(#app, #loader) .reel::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .25s; background: linear-gradient(180deg, rgba(12, 6, 18, .7) 0, rgba(12, 6, 18, 0) 18%, rgba(12, 6, 18, 0) 82%, rgba(12, 6, 18, .7) 100%); }
 :is(#app, #loader) .reel.spinning::after { opacity: 1; }
@@ -857,6 +857,13 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 #board .bframe { position: absolute; z-index: 8; pointer-events: none; --k: 1; }
 #board .bframe .fr-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
 
+/* toxic glow round the inside of the frame: a static inset shadow, only its opacity animates (cheap) */
+#board .bframe .fr-tox { position: absolute; border-radius: calc(10px * var(--k));
+  box-shadow: inset 0 0 calc(34px * var(--k)) calc(6px * var(--k)) rgba(120, 255, 40, .55), 0 0 calc(26px * var(--k)) calc(4px * var(--k)) rgba(120, 255, 40, .35);
+  animation: frTox 3.2s ease-in-out infinite alternate; }
+@keyframes frTox { from { opacity: .45; } to { opacity: 1; } }
+#board .bframe.surge .fr-tox { animation-duration: .5s; }
+#board:has(.reelwin.anticipating) .bframe .fr-tox { animation: frAlarm .5s steps(1) infinite; }
 /* the two bulbs in the top lamp housing: a warm glow that breathes; red and fast while a bonus is close */
 #board .bframe .fr-glow { position: absolute; width: calc(150px * var(--k)); height: calc(150px * var(--k)); translate: -50% -50%;
   border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 190, .95) 0 14%, rgba(255, 220, 110, .45) 32%, rgba(255, 200, 80, 0) 68%);
@@ -879,7 +886,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 #board .bframe.alarm { animation: frShake .5s ease-in-out 2; }
 @keyframes frAlarm { 0%, 100% { opacity: .7; } 50% { opacity: 0; } }
 @keyframes frShake { 0%, 100% { translate: 0 0; } 20% { translate: calc(-5px * var(--k)) calc(2px * var(--k)); } 40% { translate: calc(4px * var(--k)) calc(-3px * var(--k)); } 60% { translate: calc(-3px * var(--k)) calc(1px * var(--k)); } 80% { translate: calc(2px * var(--k)) 0; } }
-@media (prefers-reduced-motion: reduce) { #board .bframe .fr-glow, #board .bframe.alarm { animation: none !important; } #board .bframe .fr-drips { display: none; } }
+@media (prefers-reduced-motion: reduce) { #board .bframe .fr-glow, #board .bframe .fr-tox, #board .bframe.alarm { animation: none !important; } #board .bframe .fr-drips { display: none; } }
 
 /* ---- the zombee puppet (js/fx.js zbRig) ---- */
 :is(#app, #loader) .bee.zbee .rig, :is(#app, #loader) .bee.zbee.tell .tw { animation: none; }
@@ -955,7 +962,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 
 /* Dec 28: parts-based win animation (board.js PARTS). The bag squeezes, tears open, the strip flies off and the chips
    arc out and fall away. Transforms and opacity only, one 1.6 s loop while the win shows. */
-:is(#app, #loader) .sym .pr { display: none; position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; pointer-events: none; container-type: size; }
+:is(#app, #loader) .sym .pr { display: none; position: absolute; left: .5%; top: .5%; width: 99%; height: 99%; pointer-events: none; container-type: size; }
 :is(#app, #loader) .reelwin.dim .sym.hit.hasp > img { visibility: hidden; }
 :is(#app, #loader) .reelwin.dim .sym.hit.hasp .pr { display: block; }
 :is(#app, #loader) .sym .pr img { position: absolute; pointer-events: none; will-change: transform, opacity; }

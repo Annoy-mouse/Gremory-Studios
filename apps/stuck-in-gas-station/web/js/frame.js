@@ -1,23 +1,25 @@
 // The board frame (Dec 28): the comic-ink hazard frame from the new art set (art/tools/key_logo_frame.py), fitted
 // to the 5x4 board, with its moving parts on top of it:
 //   drips - green drops swell along the top beam and fall over the reels, and drip off the bottom beam
+//   glow  - a toxic green glow round the inside of the frame, breathing slowly
 //   lamps - the two bulbs in the top lamp housing glow; red and fast while a bonus is close (anticipation)
 // Reactions: surge() on a win (the drips speed up and the lamps flare), flash() on a big win or a bonus trigger,
 // alarm() on a breach (lamps red, the frame shakes). Anticipation and the bonus are picked up by CSS.
 import { h } from './util.js';
 
 const ART = n => `assets/img/frame/${n}.webp`;
-const FW = 1799, FH = 1491;                 // the frame picture (art/tools/key_logo_frame.py)
+const FW = 1799, FH = 1508;                 // the frame picture (art/tools/key_logo_frame.py)
 const WIN = { x0: 114, x1: 1686, y0: 183, y1: 1379 };  // its window
 const OVERLAP = 8;                          // how far the frame's inner edge sits over the board's edge (board px)
 // where drops form (frame px): along the top beam's inner edge, over the reels, and off the bottom beam
-const TIPS = [[300, 186], [470, 186], [690, 186], [1110, 186], [1330, 186], [1530, 186],
-  [210, 1482], [700, 1482], [1100, 1482], [1590, 1482]];
+const TIPS = [[232, 196], [1562, 206], [232, 196], [1562, 206], [470, 186], [690, 186], [1110, 186], [1330, 186],
+  [270, 1432], [1562, 1500], [700, 1482], [1100, 1482]];   // the painted drips come up twice as often
 const LAMPS = [[766, 122], [1031, 122]];    // the two bulbs in the top lamp housing
 
 export function boardFrame(board) {
   const el = h('div', 'bframe');
-  el.innerHTML = `<img class="fr-art" src="${ART('frame')}" alt="" draggable="false">`
+  const win = `left:${WIN.x0 / FW * 100}%;top:${WIN.y0 / FH * 100}%;width:${(WIN.x1 - WIN.x0) / FW * 100}%;height:${(WIN.y1 - WIN.y0) / FH * 100}%`;
+  el.innerHTML = `<i class="fr-tox" style="${win}"></i><img class="fr-art" src="${ART('frame')}" alt="" draggable="false">`
     + LAMPS.map(([x, y], i) => `<i class="fr-glow" style="left:${x / FW * 100}%;top:${y / FH * 100}%;animation-delay:${-i * 0.7}s"></i>`).join('')
     + '<div class="fr-drips"></div>';
   board.appendChild(el);
