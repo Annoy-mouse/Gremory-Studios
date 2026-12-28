@@ -21,34 +21,38 @@ the removal clean:
 ## MASTER PROMPT
 
 ```
-Professional slot game art for "Zombee: Stuck In The Gas Station", a comic-book horror-comedy slot.
+Hand-drawn comic book art for "Zombee: Stuck In The Gas Station", a horror-comedy slot game.
 
-STYLE: bold hand-inked comic-book slot symbol art, VERY THICK solid black outer outline around every object
-(about 3% of the object's width), clear black inner lines, cel shading with 3 tones per colour plus one crisp
-white highlight, light coming from the top left on every object. BRIGHT, SATURATED, HIGH-CONTRAST colours that pop
-on a dark background: vivid orange, rich honey gold, electric toxic lime green (#A6FF3A), deep violet, bright
-steel with white shine. No dull, muddy, grey or washed-out colours. Weathered with a few scuffs and ooze drips,
-but clean and readable at small size, never blurry, never painterly, never photographic, no 3D render look. Tone: tense but fun, cartoonish, never gory. Any character
-is clearly an adult creature, never cute or baby-like. No text, letters, numbers, logos, brands or watermarks
-anywhere in the image.
+LOOK: like a page from a printed comic book, inked by hand with a brush pen and coloured flat.
+- INK: real hand-inked line work with varied line weight. A heavy, confident black outer contour around
+  every object; medium lines for big forms and folds; thin, tapered lines for small details that swell and
+  thin like brush strokes. Lines get thicker on the shadow side (bottom right) and thinner on the lit side
+  (top left). Slight hand-drawn wobble, no vector-perfect or traced lines. Solid black fills (spot blacks) for
+  the deepest shadows and openings.
+- COLOUR: flat, bright, saturated colour, like a comic printed in four colours. Each area is ONE flat colour
+  plus at most ONE hard-edged shadow shape in a darker tone. One or two small white highlight shapes where
+  metal or wet things shine. No gradients, no soft airbrush shading, no blending, no texture painting, no
+  rendered or 3D look. Simple, bold and readable at a small size.
+- PALETTE: vivid orange, warm red, honey gold, electric toxic lime green (#A6FF3A), deep violet, cool steel
+  grey with white shine, black ink. Never dull, muddy or washed out.
+- DETAIL: keep it simple. A few scuffs, dents and one or two toxic green ooze drips drawn as clean inked
+  shapes, not painted grime. Fewer, bolder lines rather than many small marks.
+- TONE: tense but fun, cartoonish, never gory. Any character is clearly an adult creature, never cute or
+  baby-like. No text, letters, numbers, logos, brands or watermarks anywhere.
 
 FOR ANIMATION:
-- A sprite sheet: every element is laid out in its own cell of an even grid, with wide empty space between cells.
+- A sprite sheet: every element in its own cell of an even grid, with wide empty space between cells.
   Nothing touches or overlaps a neighbour, nothing is cut off by the cell or image edge.
-- Every element is drawn at the SAME scale and the SAME camera angle as the others on the sheet.
-- Parts meant to move (lids, wings, legs, jaws, beams, sparks) are drawn as SEPARATE pieces, each one complete:
-  paint the area that would be hidden behind other parts too, so it can rotate without leaving a hole.
-- Each separate part has a clear joint end (where it attaches) drawn as a plain rounded edge.
-- Calm/resting pose and full-action pose are both drawn, same size, same position in their cells.
-- No motion blur, no speed lines, no painted glow, no drop shadow, no cast shadow on the ground.
+- Every element at the SAME scale, SAME camera angle and SAME line weight as the others on the sheet.
+- Parts meant to move (lids, wings, legs, jaws, caps, sparks) are drawn as SEPARATE pieces, each one complete:
+  draw the area that would be hidden behind other parts too, so it can rotate without leaving a hole.
+- The calm pose and the action pose are drawn the same size, in the same position in their cells.
+- The action pose is the object only, with nothing spilling out of it. Everything that flies out is drawn
+  as separate loose pieces, matching the exact shape of where they break off.
+- No motion blur, no speed lines, no glow or halo, no drop shadow, no shadow on the ground.
 
-Make it look scavenged from a zombie-infested gas station: grime, scuffs, small dents, a few small drips of toxic
-green ooze. The action pose is the object only, with nothing spilling out of it: everything that flies out is drawn as
-separate loose pieces, matching the exact shape of where they break off the object.
-
-BACKGROUND: the whole image background is one flat, pure magenta #FF00FF, perfectly even edge to edge. No
-magenta or pink anywhere in the artwork itself. No glow or halo around sparks or shine. Very high resolution, sharp
-edges, PNG.
+BACKGROUND: one flat, pure magenta #FF00FF, perfectly even edge to edge. No magenta or pink anywhere in the
+artwork itself. Very high resolution, PNG.
 
 THIS SHEET: <paste one entry from the sheet list>
 ```
