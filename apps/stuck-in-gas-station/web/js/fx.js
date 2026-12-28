@@ -133,65 +133,36 @@ export async function popText(text, x, y, cls = 'poptext', hold = 700) {
 }
 
 // Points on the bee's frame (share of width, height; the frame faces left): the stinger tip and the jaw's drool.
-export const ZB_STING = [0.413, 0.915], ZB_DROOL = [0.5, 0.47];   // where the stinger and the mouth are (share of the box, as shown facing left)
+export const ZB_STING = [0.497, 0.857], ZB_DROOL = [0.5, 0.334];   // where the stinger and the mouth are (share of the box)
 
-// The zombee puppet (Dec 28): Jessica's comic-ink mascot sheet cut into parts (art/tools/key_mascot2.py,
-// assets/img/zb/pup). Wings, legs, head and belly move by CSS transform, so he stays smooth at any frame rate; the
-// face swaps between calm, snarl, scared and the open-jawed roar. Same hooks as before:
+// The zombee (Dec 28): Jessica's full front-view drawing from the mascot sheet (body, legs and face in one piece,
+// assets/img/zb/pup/bee_body.webp, wings cut out by art/tools/key_mascot3.py) with its two wings as separate pieces
+// that flap behind it. Everything moves by CSS transform. Same hooks as before:
 //   classes on the wrapper (hype / watch / hiding / dozing / tell) pick the loop; wrap.play(clip) a one-shot:
 //   'scared', 'tell', 'roar', 'cheer'; wrap.roar() the roar.
-// Parts in a 600 x 574 box, authored facing right: [file, class, left, top, width, extra style]
-const PUP = [
-  ['wingL', 'pw wl', 70, 70, 220], ['wingR', 'pw wr', 310, 70, 221],
-  ['leg1', 'lg', 318, 318, 52, '--r:-14deg;--o:50% 4%;--m:1;--dl:0s'], ['leg2', 'lg', 326, 352, 48, '--r:-6deg;--o:50% 4%;--m:1;--dl:-.9s'],
-  ['leg3', 'lg', 318, 388, 54, '--r:4deg;--o:50% 4%;--m:1;--dl:-1.7s'],
-  ['leg1', 'lg', 230, 318, 52, '--r:-14deg;--o:50% 4%;--m:-1;--dl:-.4s'], ['leg2', 'lg', 226, 352, 48, '--r:-6deg;--o:50% 4%;--m:-1;--dl:-1.3s'],
-  ['leg3', 'lg', 228, 388, 54, '--r:4deg;--o:50% 4%;--m:-1;--dl:-2.1s'],
-  ['tail', 'tl', 190, 292, 194], ['body', 'bd', 194, 225, 212],
-];
-const FACES = [['faceCalm', 'calm', 178, 80, 218], ['faceSnarl', 'snarl', 179, 65, 216], ['faceScared', 'scared', 183, 31, 208], ['head', 'roar', 176, 50, 222]];
-const PUP_FILES = [...new Set([...PUP, ...FACES].map(p => p[0]))];
+// Parts in a 600 x 574 box: [file, class, left, top, width]
+const PUP = [['wingL', 'pw wl', 81, 47, 172], ['wingR', 'pw wr', 347, 47, 172], ['bee_body', 'bd', 101, 17, 398]];
+const PUP_FILES = PUP.map(p => p[0]);
 let pupReady = null;
-export function zbLoad() {   // the puppet's parts (kept under the old name: main.js waits for it before the bee shows)
+export function zbLoad() {   // kept under the old name: main.js waits for it before the bee shows
   pupReady = pupReady || Promise.all(PUP_FILES.map(f => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = `assets/img/zb/pup/${f}.webp`; })));
   return pupReady;
 }
 export function zbLoadRest() { return zbLoad(); }
 const pct = (l, t, w) => `left:${(l / 6).toFixed(2)}%;top:${(t / 5.74).toFixed(2)}%;width:${(w / 6).toFixed(2)}%;`;
 function zbRig(wrap, host) {
-  const zp = h('div', 'zp'), hd = h('div', 'hd');
-  const img = ([f, cls, l, t, w, extra = '']) => { const im = h('img', cls); im.src = `assets/img/zb/pup/${f}.webp`; im.alt = ''; im.draggable = false; im.style.cssText = pct(l, t, w) + extra; return im; };
-  PUP.forEach(p => zp.appendChild(img(p)));
-  const faces = {};
-  FACES.forEach(p => { const im = img([p[0], `fc ${p[1]}`, p[2], p[3], p[4]]); faces[p[1]] = im; hd.appendChild(im); });
-  zp.appendChild(hd);
-  const mir = h('div', 'zpm'); mir.appendChild(zp); host.appendChild(mir);   // the box's art faces left, like the old frames
-  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let shot = null, shotEnd = 0, shown = '', act = '', glance = 0, nextGlance = performance.now() + 6000 + Math.random() * 5000;
+  const zp = h('div', 'zp');
+  PUP.forEach(([f, cls, l, t, w]) => { const im = h('img', cls); im.src = `assets/img/zb/pup/${f}.webp`; im.alt = ''; im.draggable = false; im.style.cssText = pct(l, t, w); zp.appendChild(im); });
+  host.appendChild(zp);
   const SHOT_MS = { scared: 900, tell: 800, roar: 900, cheer: 1700 };
-  wrap.play = clip => { if (!SHOT_MS[clip]) return; shot = clip; shotEnd = performance.now() + SHOT_MS[clip]; };
-  wrap.roar = () => wrap.play('roar');
-  const tick = now => {
-    if (!wrap.isConnected) return;
-    if (shot && now > shotEnd) shot = null;
-    const c = wrap.classList;
-    let face = 'calm';
-    if (shot) face = { scared: 'scared', tell: 'snarl', roar: 'roar', cheer: 'chomp' }[shot];
-    else if (c.contains('hype')) face = 'chomp';
-    else if (c.contains('hiding') || c.contains('tremble')) face = 'scared';
-    else if (c.contains('tell')) face = 'snarl';
-    else if (!c.contains('dozing')) {   // calm most of the time, with a little snarl now and then
-      if (now > nextGlance) { glance = now + 700; nextGlance = now + 6000 + Math.random() * 6000; }
-      if (now < glance) face = 'snarl';
-    }
-    if (face === 'chomp') face = Math.floor(now / 170) % 2 ? 'roar' : 'snarl';
-    if (face !== shown) { for (const k in faces) faces[k].classList.toggle('on', k === face); shown = face; }
-    const a = shot || '';
-    if (a !== act) { if (act) zp.classList.remove('sh-' + act); if (a) zp.classList.add('sh-' + a); act = a; }
-    if (!still) requestAnimationFrame(tick);
+  let act = '', timer = 0;
+  wrap.play = clip => {
+    if (!SHOT_MS[clip]) return;
+    if (act) zp.classList.remove('sh-' + act);
+    void zp.offsetWidth; act = clip; zp.classList.add('sh-' + clip);
+    clearTimeout(timer); timer = setTimeout(() => { zp.classList.remove('sh-' + clip); act = ''; }, SHOT_MS[clip]);
   };
-  faces.calm.classList.add('on'); shown = 'calm';
-  requestAnimationFrame(tick);
+  wrap.roar = () => wrap.play('roar');
 }
 
 // A zombee: the puppet (zbRig) inside a twitch layer and the body sway (.rig). Every bee on the stage is the puppet

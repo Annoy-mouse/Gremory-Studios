@@ -77,7 +77,7 @@ button:disabled { cursor: default; }
 :is(#app, #loader) .reel { position: absolute; top: 0; width: 20%; height: 100%; overflow: hidden; }
 :is(#app, #loader) .strip { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
 :is(#app, #loader) .sym { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; transition: transform .2s, filter .25s, opacity .25s; }
-:is(#app, #loader) .sym img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+:is(#app, #loader) .sym img { width: 99%; height: 99%; object-fit: contain; pointer-events: none; }   /* Dec 28: 15% bigger, to fill the cells */
 :is(#app, #loader) .sym.s-L1 img, :is(#app, #loader) .sym.s-L2 img, :is(#app, #loader) .sym.s-L3 img, :is(#app, #loader) .sym.s-L4 img { width: 82%; height: 82%; }
 :is(#app, #loader) .reel::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .25s; background: linear-gradient(180deg, rgba(12, 6, 18, .7) 0, rgba(12, 6, 18, 0) 18%, rgba(12, 6, 18, 0) 82%, rgba(12, 6, 18, .7) 100%); }
 :is(#app, #loader) .reel.spinning::after { opacity: 1; }
@@ -869,6 +869,13 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 #board .bframe { position: absolute; z-index: 8; pointer-events: none; --k: 1; }
 #board .bframe .fr-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
 
+/* toxic glow round the inside of the frame: a static inset shadow, only its opacity animates (cheap) */
+#board .bframe .fr-tox { position: absolute; border-radius: calc(10px * var(--k));
+  box-shadow: inset 0 0 calc(34px * var(--k)) calc(6px * var(--k)) rgba(120, 255, 40, .55), 0 0 calc(26px * var(--k)) calc(4px * var(--k)) rgba(120, 255, 40, .35);
+  animation: frTox 3.2s ease-in-out infinite alternate; }
+@keyframes frTox { from { opacity: .45; } to { opacity: 1; } }
+#board .bframe.surge .fr-tox { animation-duration: .5s; }
+#board:has(.reelwin.anticipating) .bframe .fr-tox { animation: frAlarm .5s steps(1) infinite; }
 /* the two bulbs in the top lamp housing: a warm glow that breathes; red and fast while a bonus is close */
 #board .bframe .fr-glow { position: absolute; width: calc(150px * var(--k)); height: calc(150px * var(--k)); translate: -50% -50%;
   border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 190, .95) 0 14%, rgba(255, 220, 110, .45) 32%, rgba(255, 200, 80, 0) 68%);
@@ -891,7 +898,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 #board .bframe.alarm { animation: frShake .5s ease-in-out 2; }
 @keyframes frAlarm { 0%, 100% { opacity: .7; } 50% { opacity: 0; } }
 @keyframes frShake { 0%, 100% { translate: 0 0; } 20% { translate: calc(-5px * var(--k)) calc(2px * var(--k)); } 40% { translate: calc(4px * var(--k)) calc(-3px * var(--k)); } 60% { translate: calc(-3px * var(--k)) calc(1px * var(--k)); } 80% { translate: calc(2px * var(--k)) 0; } }
-@media (prefers-reduced-motion: reduce) { #board .bframe .fr-glow, #board .bframe.alarm { animation: none !important; } #board .bframe .fr-drips { display: none; } }
+@media (prefers-reduced-motion: reduce) { #board .bframe .fr-glow, #board .bframe .fr-tox, #board .bframe.alarm { animation: none !important; } #board .bframe .fr-drips { display: none; } }
 
 /* ---- the zombee puppet (js/fx.js zbRig) ---- */
 :is(#app, #loader) .bee.zbee .rig, :is(#app, #loader) .bee.zbee.tell .tw { animation: none; }
@@ -967,7 +974,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 
 /* Dec 28: parts-based win animation (board.js PARTS). The bag squeezes, tears open, the strip flies off and the chips
    arc out and fall away. Transforms and opacity only, one 1.6 s loop while the win shows. */
-:is(#app, #loader) .sym .pr { display: none; position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; pointer-events: none; container-type: size; }
+:is(#app, #loader) .sym .pr { display: none; position: absolute; left: .5%; top: .5%; width: 99%; height: 99%; pointer-events: none; container-type: size; }
 :is(#app, #loader) .reelwin.dim .sym.hit.hasp > img { visibility: hidden; }
 :is(#app, #loader) .reelwin.dim .sym.hit.hasp .pr { display: block; }
 :is(#app, #loader) .sym .pr img { position: absolute; pointer-events: none; will-change: transform, opacity; }
@@ -1062,38 +1069,27 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .reelwin.dim .reel:has(.sym.hit.hasp) { overflow: visible; z-index: 2; }
 :is(#app, #loader) .reelwin.dim .sym.hit.hasp { z-index: 3; }
 
-/* Dec 28: the zombee puppet (fx.js zbRig). Parts in a 600 x 574 box, authored facing right; transforms only. */
-:is(#app, #loader) .bee .zpm { position: absolute; inset: 0; transform: scaleX(-1); }
+/* Dec 28: the zombee (fx.js zbRig): one front-view drawing with two flapping wings behind it; transforms only. */
 :is(#app, #loader) .bee .zp { position: absolute; inset: 0; }
-:is(#app, #loader) .bee .zp img { position: absolute; pointer-events: none; user-select: none; }
+:is(#app, #loader) .bee .zp img { position: absolute; height: auto; max-width: none; pointer-events: none; user-select: none; }
 :is(#app, #loader) .bee .zp .wl { transform-origin: 93% 93%; animation: zpWl .11s ease-in-out infinite alternate; }
 :is(#app, #loader) .bee .zp .wr { transform-origin: 7% 93%; animation: zpWr .11s ease-in-out infinite alternate; }
 @keyframes zpWl { from { transform: rotate(4deg); } to { transform: rotate(-12deg) scaleY(.92); } }
 @keyframes zpWr { from { transform: rotate(-4deg); } to { transform: rotate(12deg) scaleY(.92); } }
-:is(#app, #loader) .bee .zp .lg { transform-origin: var(--o); transform: scaleX(var(--m)) rotate(var(--r)); animation: zpLeg 2.8s ease-in-out infinite alternate; animation-delay: var(--dl); }
-@keyframes zpLeg { from { transform: scaleX(var(--m)) rotate(calc(var(--r) - 3deg)); } to { transform: scaleX(var(--m)) rotate(calc(var(--r) + 3deg)); } }
-:is(#app, #loader) .bee .zp .bd { transform-origin: 50% 10%; animation: zpBreath 2.2s ease-in-out infinite alternate; }
-:is(#app, #loader) .bee .zp .tl { transform-origin: 40% 10%; animation: zpTail 2.2s ease-in-out infinite alternate; }
-@keyframes zpBreath { from { transform: scale(1, 1); } to { transform: scale(1.012, .988); } }
-@keyframes zpTail { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg); } }
-:is(#app, #loader) .bee .zp .hd { position: absolute; inset: 0; transform-origin: 50% 52%; animation: zpHead 3.6s ease-in-out infinite alternate; }
-@keyframes zpHead { from { transform: rotate(-2deg); } to { transform: rotate(2deg) translateY(-.3%); } }
-:is(#app, #loader) .bee .zp .fc { opacity: 0; }
-:is(#app, #loader) .bee .zp .fc.on { opacity: 1; }
+:is(#app, #loader) .bee .zp .bd { transform-origin: 50% 30%; animation: zpBreath 2.4s ease-in-out infinite alternate; }
+@keyframes zpBreath { from { transform: scale(1, 1); } to { transform: scale(1.01, .99); } }
 /* moods */
 :is(#app, #loader) .bee.hype .zp .pw { animation-duration: .07s; }
 :is(#app, #loader) .bee.hiding .zp .pw, :is(#app, #loader) .bee.tremble .zp .pw { animation-duration: .06s; }
 :is(#app, #loader) .bee.dozing .zp .pw { animation-duration: .45s; }
-:is(#app, #loader) .bee.dozing .zp .hd { animation: none; transform: rotate(12deg) translateY(2%); transition: transform 1s ease; }
-:is(#app, #loader) .bee.dozing .zp .lg { animation-duration: 3.4s; }
-:is(#app, #loader) .bee.hype .zp .lg { animation-duration: 1s; }
+:is(#app, #loader) .bee.dozing .zp { transform: rotate(8deg) translateY(2%); transition: transform 1s ease; }
 /* one-shots */
-:is(#app, #loader) .bee .zp.sh-roar .hd { animation: zpRoar .9s cubic-bezier(.3,1.4,.5,1); }
-@keyframes zpRoar { 0% { transform: scale(1); } 25% { transform: scale(1.16) rotate(-6deg); } 60% { transform: scale(1.1) rotate(4deg); } 100% { transform: scale(1); } }
-:is(#app, #loader) .bee .zp.sh-tell .hd { animation: zpShake .1s linear 8; }
-@keyframes zpShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2%) rotate(-3deg); } 75% { transform: translateX(2%) rotate(3deg); } }
+:is(#app, #loader) .bee .zp.sh-roar { animation: zpRoar .9s cubic-bezier(.3,1.4,.5,1); }
+@keyframes zpRoar { 0% { transform: scale(1); } 25% { transform: scale(1.1) rotate(-4deg); } 60% { transform: scale(1.05) rotate(3deg); } 100% { transform: scale(1); } }
+:is(#app, #loader) .bee .zp.sh-tell { animation: zpShake .1s linear 8; }
+@keyframes zpShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5%) rotate(-2deg); } 75% { transform: translateX(1.5%) rotate(2deg); } }
 :is(#app, #loader) .bee .zp.sh-scared { animation: zpRecoil .9s ease-out; }
-@keyframes zpRecoil { 0% { transform: none; } 15% { transform: translate(6%, -6%) rotate(10deg) scale(.92); } 40% { transform: translate(4%, -3%) rotate(6deg) scale(.95); } 100% { transform: none; } }
+@keyframes zpRecoil { 0% { transform: none; } 15% { transform: translate(5%, -5%) rotate(8deg) scale(.93); } 40% { transform: translate(3%, -2%) rotate(5deg) scale(.96); } 100% { transform: none; } }
 :is(#app, #loader) .bee .zp.sh-cheer { animation: zpCheer 1.7s ease-in-out; }
-@keyframes zpCheer { 0% { transform: none; } 20% { transform: translateY(-10%) rotate(-8deg); } 40% { transform: translateY(0) rotate(6deg); } 60% { transform: translateY(-8%) rotate(-6deg); } 80% { transform: translateY(0) rotate(3deg); } 100% { transform: none; } }
+@keyframes zpCheer { 0% { transform: none; } 20% { transform: translateY(-8%) rotate(-6deg); } 40% { transform: translateY(0) rotate(5deg); } 60% { transform: translateY(-6%) rotate(-4deg); } 80% { transform: translateY(0) rotate(2deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { :is(#app, #loader) .bee .zp * { animation: none !important; } }
