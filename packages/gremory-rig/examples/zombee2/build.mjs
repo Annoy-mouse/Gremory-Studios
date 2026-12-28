@@ -17,10 +17,12 @@ const SIZE = {
 	'eye-small-shut': [297, 293], antenna: [210, 355], thorax: [407, 395], abdomen: [341, 447], stinger: [152, 311],
 	'wing-fore': [466, 357], 'wing-hind': [421, 255], 'leg-front-upper': [115, 298], 'leg-front-lower': [81, 338],
 	'leg-mid-upper': [131, 265], 'leg-mid-lower': [104, 334], 'leg-back-upper': [152, 331], 'leg-back-lower': [122, 345],
-	drool: [163, 264], brow: [439, 176],
+	drool: [163, 264], brow: [439, 176], mouth: [382, 396],
 };
-const images = Object.fromEntries(BEE_PARTS.map((p) => [p.name, { src: `${p.name}.webp`, w: SIZE[p.name][0], h: SIZE[p.name][1] }]));
-const rig = assembleBee(images, Object.fromEntries(BEE_PARTS.map((p) => [p.name, p.name])), 'zombee');
+// the mouth is cut out of the head on import (the jaw shows through it)
+const NAMES = [...BEE_PARTS.map((p) => p.name), 'mouth'];
+const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1] }]));
+const rig = assembleBee(images, Object.fromEntries(NAMES.map((n) => [n, n])), 'zombee');
 
 // ---- where everything sits on the guide (guide pixels), and how big each piece is drawn ----
 const ORIGIN = [1005, 1900];
@@ -29,8 +31,9 @@ const g = (x, y) => [x - ORIGIN[0], y - ORIGIN[1]];
 const BONE = {
 	body: { at: g(1005, 875) },
 	head: { at: g(1011, 764) },
-	jaw: { at: g(1011, 728) },
-	drool: { at: g(1060, 850) },
+	// the teeth sit along the top of the mouth hole (head pixels 0.35-0.67 across, 0.79-0.91 down)
+	jaw: { at: g(1023, 694) },
+	drool: { at: g(1045, 772) },
 	'eye-big': { at: g(880, 575) },
 	'eye-small': { at: g(1166, 575) },
 	brow: { at: g(1015, 468) },
@@ -40,15 +43,15 @@ const BONE = {
 	'wing-fore-L': { at: g(790, 735), rot: -7 },
 	'wing-hind-L': { at: g(790, 805), rot: -20 },
 	'leg-front-upper-L': { at: g(800, 905), rot: 110 },
-	'leg-mid-upper-L': { at: g(805, 1000), rot: 90 },
-	'leg-back-upper-L': { at: g(820, 1100), rot: 52 },
+	'leg-mid-upper-L': { at: g(830, 990), rot: 90 },
+	'leg-back-upper-L': { at: g(870, 1065), rot: 52 },
 	// shins: world angle; their knees come from the thigh's length
 	'leg-front-lower-L': { rot: 42 },
 	'leg-mid-lower-L': { rot: 26 },
 	'leg-back-lower-L': { rot: 9 },
 };
 const SCALE = {
-	head: 1.15, jaw: 0.62, drool: 0.55, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
+	head: 1.15, mouth: 1.15, jaw: 0.84, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
 	stinger: 0.5, antenna: 1.0, 'wing-fore': 1.6, 'wing-hind': 1.35,
 	'leg-front-upper': 0.85, 'leg-mid-upper': 0.85, 'leg-back-upper': 0.85,
 	'leg-front-lower': 1.15, 'leg-mid-lower': 1.15, 'leg-back-lower': 1.1,
@@ -66,7 +69,7 @@ for (const id of order) {
 	if (/lower/.test(id)) {
 		// the knee: near the bottom of the thigh as drawn
 		const up = id.replace('lower', 'upper'), [, uh] = SIZE[up.replace(/-[LR]$/, '')];
-		b.x = 0; b.y = r(uh * (0.88 - 0.07) * SCALE[up.replace(/-[LR]$/, '')]);
+		b.x = 0; b.y = r(uh * (0.8 - 0.07) * SCALE[up.replace(/-[LR]$/, '')]);
 	} else if (t.at) {
 		const pw = world()[b.parent];
 		const [x, y] = apply(invert(pw), t.at[0], t.at[1]);

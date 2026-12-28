@@ -16,7 +16,7 @@ const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
  * Parts marked `side: true` are drawn once, for the bee's left (the viewer's left), and mirrored for the right.
  */
 export const BEE_PARTS = [
-	{ name: 'head', anchor: [0.5, 0.88], drawn: 'face on, no antennae, no lower jaw; mouth drawn as a dark open hole' },
+	{ name: 'head', anchor: [0.5, 0.88], hole: 'mouth', drawn: 'face on, no antennae, no lower jaw; mouth drawn as a dark open hole' },
 	{ name: 'jaw', anchor: [0.5, 0.12], drawn: 'the lower jaw alone with its teeth, hinge along the top edge' },
 	{ name: 'eye-big', anchor: [0.5, 0.5], drawn: 'the bigger glowing eye, round, on its own' },
 	{ name: 'eye-small', anchor: [0.5, 0.5], drawn: 'the smaller glowing eye, round, on its own' },
@@ -41,11 +41,13 @@ export const BEE_PARTS = [
 // back to front; `-L` / `-R` are the two sides of a `side` part
 const BEE_ORDER = [
 	'antenna-L', 'antenna-R', 'wing-hind-L', 'wing-hind-R', 'wing-fore-L', 'wing-fore-R',
-	'leg-back-upper-L', 'leg-back-lower-L', 'leg-back-upper-R', 'leg-back-lower-R',
-	'leg-mid-upper-L', 'leg-mid-lower-L', 'leg-mid-upper-R', 'leg-mid-lower-R',
+	// each shin behind its thigh, so the knee joint tucks under the thigh's end
+	'leg-back-lower-L', 'leg-back-upper-L', 'leg-back-lower-R', 'leg-back-upper-R',
+	'leg-mid-lower-L', 'leg-mid-upper-L', 'leg-mid-lower-R', 'leg-mid-upper-R',
 	'stinger', 'abdomen', 'leg-front-lower-L', 'leg-front-upper-L', 'leg-front-lower-R', 'leg-front-upper-R',
-	// the jaw sits in front of the head, its teeth in the bottom of the mouth hole; it opens by dropping down
-	'thorax', 'head', 'jaw', 'drool', 'eye-big', 'eye-small', 'brow',
+	// the jaw sits behind the head and shows through the mouth, cut out of the head on import (`hole`); the mouth's
+	// dark inside goes behind the jaw. The jaw opens by dropping down.
+	'thorax', 'mouth', 'jaw', 'head', 'drool', 'eye-big', 'eye-small', 'brow',
 ];
 
 /**
@@ -89,18 +91,21 @@ export function assembleBee(images, parts, name = 'bee') {
 		for (const [leg, y, out, bend] of [['front', -0.12, 52, -62], ['mid', 0.12, 38, -40], ['back', 0.34, 22, -20]]) {
 			bones.push(
 				{ id: `leg-${leg}-upper-${s}`, parent: side, x: -r(Tw * 0.36), y: r(Th * y), rot: out },
-				{ id: `leg-${leg}-lower-${s}`, parent: `leg-${leg}-upper-${s}`, y: r(legLen(`leg-${leg}-upper`) * 0.88), rot: bend },
+				{ id: `leg-${leg}-lower-${s}`, parent: `leg-${leg}-upper-${s}`, y: r(legLen(`leg-${leg}-upper`) * 0.8), rot: bend },
 			);
 		}
 	}
 
 	const anchorOf = Object.fromEntries(BEE_PARTS.map((p) => [p.name, p.anchor]));
+	// parts made on import rather than drawn: the mouth's inside, cut out of the head
 	const slots = [];
 	for (const id of BEE_ORDER) {
 		const part = id.replace(/-[LR]$/, '');
 		const image = parts[part];
 		if (!image || !images[image]) continue;
-		slots.push({ id, bone: id === 'thorax' ? 'body' : id, image, anchor: [...anchorOf[part]], ...(part === 'abdomen' ? { mesh: { cols: 2, rows: 3 } } : {}) });
+		const bone = { thorax: 'body', mouth: 'head' }[id] ?? id;
+		const anchor = part === 'mouth' ? anchorOf.head : anchorOf[part];
+		slots.push({ id, bone, image, anchor: [...anchor], ...(part === 'abdomen' ? { mesh: { cols: 2, rows: 3 } } : {}) });
 	}
 	// the drool and the brow start hidden; animations bring them in
 	for (const s of slots) if (s.id === 'drool' || s.id === 'brow') s.alpha = 0;
@@ -249,6 +254,31 @@ export function beeAnimations({ T, has, parts }) {
 		});
 		swap(t, [[0, false]]);
 		A.sleep = { duration: d, loop: true, tracks: t, events: [{ t: d / 2, name: 'snore' }] };
+	}
+	// sting: rears up, the belly swings forward at the viewer and the stinger jabs twice
+	if (has('stinger')) {
+		const d = 1.4, t = {}, hit = 0.46;
+		t['bone.root.y'] = [k(0, 0, 'out'), k(0.32, -T * 0.1, 'in'), k(hit, T * 0.05, 'out'), k(0.95, T * 0.03), k(1.4, 0)];
+		t['bone.body.sx'] = [k(0, 1), k(0.32, 0.95), k(hit, 1.06, 'backOut'), k(0.95, 1.04), k(1.4, 1)];
+		t['bone.body.sy'] = [k(0, 1), k(0.32, 1.05), k(hit, 0.95, 'backOut'), k(0.95, 0.97), k(1.4, 1)];
+		// the belly curls toward the viewer: it shortens and widens
+		t['bone.abdomen.sy'] = [k(0, 1, 'out'), k(0.32, 1.08, 'in'), k(hit, 0.68, 'backOut'), k(0.95, 0.72), k(1.4, 1)];
+		t['bone.abdomen.sx'] = [k(0, 1), k(0.32, 0.96), k(hit, 1.08, 'backOut'), k(0.95, 1.06), k(1.4, 1)];
+		// the stinger grows (coming closer) and jabs twice; its base stays tucked behind the belly
+		t['bone.stinger.sx'] = [k(0, 1), k(hit - 0.06, 1.2, 'out'), k(hit, 2.8, 'backOut'), k(0.62, 2.0, 'in'), k(0.74, 3.0, 'backOut'), k(0.95, 2.6), k(1.05, 1.2), k(1.4, 1)];
+		t['bone.stinger.sy'] = t['bone.stinger.sx'];
+		t['bone.stinger.y'] = [k(0, 0), k(hit, T * 0.03, 'out'), k(0.95, T * 0.03), k(1.4, 0)];
+		t['bone.jaw.y'] = [k(0, 0), k(hit, T * 0.1, 'backOut'), k(0.95, T * 0.08), k(1.4, 0)];
+		for (const e of ['eye-big', 'eye-small']) { t[`bone.${e}.sx`] = [k(0, 1), k(hit, 1.18, 'backOut'), k(0.95, 1.12), k(1.4, 1)]; t[`bone.${e}.sy`] = t[`bone.${e}.sx`]; }
+		if (has('brow')) t['slot.brow.alpha'] = [k(0, 0), k(0.3, 1, 'out'), k(1.0, 1), k(1.3, 0)];
+		both(t, 'antenna', 'rot', [k(0, 0), k(0.32, -14), k(hit, 18, 'backOut'), k(0.95, 14), k(1.4, 0)]);
+		legs.forEach((leg) => {
+			both(t, `leg-${leg}-upper`, 'rot', [k(0, 0), k(0.32, -16), k(hit, 20, 'backOut'), k(0.95, 16), k(1.4, 0)]);
+			both(t, `leg-${leg}-lower`, 'rot', [k(0, 0), k(0.32, -14), k(hit, 18, 'backOut'), k(0.95, 14), k(1.4, 0)]);
+		});
+		wingsOf(t, d, 0.07, 14, -28);
+		swap(t, [[0, true]]);
+		A.sting = { duration: d, loop: false, tracks: t, events: [{ t: hit, name: 'sting' }, { t: 0.74, name: 'sting' }] };
 	}
 	// alert: the swarm warning; antennae shoot up, eyes wide, a quick look left and right
 	{

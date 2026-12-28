@@ -7,7 +7,7 @@ import {
 } from '../src/core.js';
 import { drawPose, loadImage } from '../src/canvas.js';
 import { TEMPLATES } from '../src/template.js';
-import { keySheet, findParts } from '../src/sheet.js';
+import { keySheet, findParts, cutHole } from '../src/sheet.js';
 
 const $ = (s) => document.querySelector(s);
 const STORE = 'gremory-rig:autosave';
@@ -1013,7 +1013,14 @@ dlg.addEventListener('close', async () => {
 	for (const pc of SH.pieces) {
 		if (!pc.name) continue;
 		const id = pc.name === '+' ? uniqueId('extra', new Set([...Object.keys(images), ...extras])) : pc.name;
-		images[id] = { src: pc.canvas.toDataURL('image/png'), w: pc.w, h: pc.h };
+		let canvas = pc.canvas;
+		// a part with a hole (the bee's mouth) is cut open so the part behind shows through
+		const hole = shTemplate().parts.find((q) => q.name === pc.name)?.hole;
+		if (hole) {
+			const cut = cutHole(canvas);
+			if (cut) { canvas = cut.piece; images[hole] = { src: cut.hole.toDataURL('image/png'), w: pc.w, h: pc.h }; parts[hole] = hole; }
+		}
+		images[id] = { src: canvas.toDataURL('image/png'), w: pc.w, h: pc.h };
 		if (pc.name === '+') extras.push(id); else parts[pc.name] = id;
 	}
 	const rig = shTemplate().assemble(images, parts, SH.name);

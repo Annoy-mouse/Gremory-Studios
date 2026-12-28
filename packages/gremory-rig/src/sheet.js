@@ -113,3 +113,65 @@ function dilate(m, w, h, r) {
 	}
 	return out;
 }
+
+/**
+ * Cuts a dark hole (an open mouth) out of a piece, so a part drawn behind it (the jaw) shows through. Looks for the
+ * biggest near-black area between `from` and `to` (fractions of the height), away from the edges, ringed by lighter
+ * colour. Returns { piece, hole } (canvases the size of the piece: the piece with the hole cleared, and the hole's
+ * dark fill on its own) or null when there is no such hole.
+ */
+export function cutHole(src, { from = 0.55, to = 1, dark = 60 } = {}) {
+	const w = src.width, h = src.height;
+	const c = src.getContext('2d', { willReadFrequently: true });
+	const img = c.getImageData(0, 0, w, h), p = img.data;
+	const isDark = new Uint8Array(w * h);
+	for (let i = 0; i < w * h; i++) {
+		const r = p[i * 4], g = p[i * 4 + 1], b = p[i * 4 + 2], a = p[i * 4 + 3];
+		isDark[i] = a > 200 && 0.3 * r + 0.59 * g + 0.11 * b < dark ? 1 : 0;
+	}
+	// thin dark lines (outlines) are opened away so only filled areas remain
+	const core = erode(isDark, w, h, 3);
+	const label = new Int32Array(w * h).fill(-1), regions = [], stack = [];
+	for (let i = 0; i < w * h; i++) {
+		if (!core[i] || label[i] >= 0) continue;
+		const id = regions.length, reg = { id, n: 0, sx: 0, sy: 0, x0: w, y0: h, x1: 0, y1: 0 };
+		label[i] = id; stack.push(i);
+		while (stack.length) {
+			const j = stack.pop(), x = j % w, y = (j / w) | 0;
+			reg.n++; reg.sx += x; reg.sy += y;
+			reg.x0 = Math.min(reg.x0, x); reg.x1 = Math.max(reg.x1, x); reg.y0 = Math.min(reg.y0, y); reg.y1 = Math.max(reg.y1, y);
+			for (const n of [j - 1, j + 1, j - w, j + w]) if (n >= 0 && n < w * h && core[n] && label[n] < 0 && Math.abs((n % w) - x) <= 1) { label[n] = id; stack.push(n); }
+		}
+		regions.push(reg);
+	}
+	const fits = regions.filter((g) => {
+		const cx = g.sx / g.n / w, cy = g.sy / g.n / h;
+		return cy >= from && cy <= to && cx > 0.2 && cx < 0.8 && g.x0 > 2 && g.y0 > 2 && g.x1 < w - 3 && g.y1 < h - 3 && g.n > w * h * 0.004;
+	}).sort((a, b) => b.n - a.n);
+	if (!fits.length) return null;
+	const reg = fits[0];
+	// grow back what the erosion took, staying on dark pixels, plus a pixel of the rim
+	const mask = new Uint8Array(w * h);
+	for (let i = 0; i < w * h; i++) if (label[i] === reg.id) mask[i] = 1;
+	let grown = mask;
+	for (let k = 0; k < 4; k++) { const d = dilateBy1(grown, w, h); for (let i = 0; i < w * h; i++) d[i] = d[i] && (isDark[i] || grown[i]) ? 1 : 0; grown = d; }
+	const holeImg = new ImageData(w, h);
+	for (let i = 0; i < w * h; i++) {
+		if (!grown[i]) continue;
+		holeImg.data.set([p[i * 4], p[i * 4 + 1], p[i * 4 + 2], 255], i * 4);
+		p[i * 4 + 3] = 0;
+	}
+	const piece = Object.assign(document.createElement('canvas'), { width: w, height: h });
+	piece.getContext('2d').putImageData(img, 0, 0);
+	const hole = Object.assign(document.createElement('canvas'), { width: w, height: h });
+	hole.getContext('2d').putImageData(holeImg, 0, 0);
+	return { piece, hole, box: [reg.x0 / w, reg.y0 / h, reg.x1 / w, reg.y1 / h] };
+}
+function erode(m, w, h, r) {
+	const inv = new Uint8Array(w * h);
+	for (let i = 0; i < w * h; i++) inv[i] = m[i] ? 0 : 1;
+	const d = dilate(inv, w, h, r);
+	for (let i = 0; i < w * h; i++) d[i] = d[i] ? 0 : 1;
+	return d;
+}
+const dilateBy1 = (m, w, h) => dilate(m, w, h, 1);
