@@ -38,6 +38,19 @@ export const BEE_PARTS = [
 	{ name: 'brow', anchor: [0.5, 0.5], drawn: 'an angry stitched brow ridge that sits over both eyes' },
 ];
 
+/**
+ * The legs sheet (prompt message 4): cleaner legs in joints. One shin serves all six legs, and each gets a hooked
+ * foot on a joint of its own, so it can curl. Replaces the parts sheet's legs.
+ */
+export const BEE_LEGS = [
+	{ name: 'leg-front-upper', anchor: [0.5, 0.06], side: true, ends: true, drawn: 'thigh, a ball joint at the top' },
+	{ name: 'leg-mid-upper', anchor: [0.5, 0.06], side: true, ends: true, drawn: 'as the front thigh' },
+	{ name: 'leg-back-upper', anchor: [0.5, 0.06], side: true, ends: true, drawn: 'as the front thigh, a little longer' },
+	{ name: 'leg-lower', anchor: [0.5, 0.06], side: true, ends: true, drawn: 'a jointed shin, ball joint at the top, no foot' },
+	{ name: 'foot', anchor: [0.74, 0.06], side: true, ends: true, drawn: 'a hooked claw foot, ball joint at the top right, curving down to the left' },
+	{ name: 'foot-mirror', anchor: [0.26, 0.06], drawn: 'the same foot facing the other way (spare)' },
+];
+
 /** The extras sheet (prompt message 3): more expression and effects, added to a bee that already exists. */
 export const BEE_EXTRAS = [
 	{ name: 'mandible', anchor: [0.62, 0.08], side: true, drawn: 'one hooked pincer, hinge at the top, curving down to a tip pointing right' },
@@ -60,9 +73,10 @@ const BEE_HIDDEN = ['drool', 'brow', 'venom', 'sting-burst', 'sweat', 'snot-bubb
 const BEE_ORDER = [
 	'buzz-lines-L', 'buzz-lines-R', 'antenna-L', 'antenna-R', 'wing-hind-L', 'wing-hind-R', 'wing-fore-L', 'wing-fore-R',
 	// each shin behind its thigh, so the knee joint tucks under the thigh's end
-	'leg-back-lower-L', 'leg-back-upper-L', 'leg-back-lower-R', 'leg-back-upper-R',
-	'leg-mid-lower-L', 'leg-mid-upper-L', 'leg-mid-lower-R', 'leg-mid-upper-R',
-	'stinger', 'abdomen', 'venom', 'sting-burst', 'leg-front-lower-L', 'leg-front-upper-L', 'leg-front-lower-R', 'leg-front-upper-R',
+	// each foot behind its shin, each shin behind its thigh: every joint tucks under the piece above it
+	'leg-back-foot-L', 'leg-back-lower-L', 'leg-back-upper-L', 'leg-back-foot-R', 'leg-back-lower-R', 'leg-back-upper-R',
+	'leg-mid-foot-L', 'leg-mid-lower-L', 'leg-mid-upper-L', 'leg-mid-foot-R', 'leg-mid-lower-R', 'leg-mid-upper-R',
+	'stinger', 'abdomen', 'venom', 'sting-burst', 'leg-front-foot-L', 'leg-front-lower-L', 'leg-front-upper-L', 'leg-front-foot-R', 'leg-front-lower-R', 'leg-front-upper-R',
 	// the jaw sits behind the head and shows through the mouth, cut out of the head on import (`hole`); the mouth's
 	// dark inside goes behind the jaw. The jaw opens by dropping down.
 	// the pincers hinge under the face: only their hooks show below the chin
@@ -75,6 +89,9 @@ const BEE_ORDER = [
  * Missing parts are fine: their bones stay, so a later picture can be pinned to them.
  */
 export function assembleBee(images, parts, name = 'bee') {
+	// the legs sheet draws one shin for all six legs
+	parts = { ...parts };
+	if (parts['leg-lower']) for (const leg of ['front', 'mid', 'back']) parts[`leg-${leg}-lower`] ??= parts['leg-lower'];
 	const size = (p, fallback) => { const im = images[parts[p]]; return im ? [im.w, im.h] : fallback; };
 	const [Tw, Th] = size('thorax', [200, 180]);
 	const T = Math.max(Tw, Th);                           // body size everything else is measured in
@@ -129,18 +146,21 @@ export function assembleBee(images, parts, name = 'bee') {
 				{ id: `leg-${leg}-upper-${s}`, parent: side, x: -r(Tw * 0.36), y: r(Th * y), rot: out },
 				{ id: `leg-${leg}-lower-${s}`, parent: `leg-${leg}-upper-${s}`, ...knee, rot: bend },
 			);
+			// the ankle: the shin's real bottom end
+			const f = endsOf(`leg-${leg}-lower`), [lw, lh] = size(`leg-${leg}-lower`, [T * 0.2, T * 0.6]);
+			bones.push({ id: `leg-${leg}-foot-${s}`, parent: `leg-${leg}-lower-${s}`, ...(f ? { x: r((f.bottom[0] - f.top[0]) * lw * 0.96), y: r((f.bottom[1] - f.top[1]) * lh * 0.96) } : { y: r(lh * 0.9) }) });
 		}
 	}
 
-	const anchorOf = Object.fromEntries([...BEE_PARTS, ...BEE_EXTRAS].map((p) => [p.name, p.anchor]));
+	const anchorOf = Object.fromEntries([...BEE_PARTS, ...BEE_LEGS, ...BEE_EXTRAS].map((p) => [p.name, p.anchor]));
 	// parts made on import rather than drawn: the mouth's inside, cut out of the head
 	const slots = [];
 	for (const id of BEE_ORDER) {
 		const part = id.replace(/-[LR]$/, '');
-		const image = parts[part];
+		const image = parts[part] ?? (/^leg-\w+-foot$/.test(part) ? parts.foot : undefined);
 		if (!image || !images[image]) continue;
 		const bone = { thorax: 'body', mouth: 'head' }[id] ?? id;
-		const anchor = part === 'mouth' ? anchorOf.head : (endsOf(part)?.top ?? anchorOf[part]);
+		const anchor = part === 'mouth' ? anchorOf.head : /^leg-\w+-foot$/.test(part) ? (endsOf('foot')?.top ?? anchorOf.foot) : (endsOf(part)?.top ?? anchorOf[part]);
 		slots.push({ id, bone, image, anchor: [...anchor], ...(part === 'abdomen' ? { mesh: { cols: 2, rows: 3 } } : {}) });
 	}
 	for (const s of slots) if (BEE_HIDDEN.includes(s.id)) s.alpha = 0;
@@ -350,7 +370,12 @@ function beeExtras(A, { T, has, img }) {
 	};
 	const mand = (t, keys) => { if (has('mandible')) for (const s of ['L', 'R']) t[`bone.mandible-${s}.rot`] = keys; };
 
-	if (A.idle) mand(A.idle.tracks, loop(A.idle.duration, [0, -4, 0, 5, 0, -3, 0]));
+	/** every foot the same way (both sides mirror) */
+	const feet = (t, keys) => { if (has('foot')) for (const leg of ['front', 'mid', 'back']) for (const s of ['L', 'R']) t[`bone.leg-${leg}-foot-${s}.rot`] = keys; };
+	if (A.idle) { mand(A.idle.tracks, loop(A.idle.duration, [0, -4, 0, 5, 0, -3, 0])); feet(A.idle.tracks, loop(A.idle.duration, [0, 6, 0, -4, 0])); }
+	if (A.cower) feet(A.cower.tracks, loop(A.cower.duration, [-35, -38, -35]));
+	if (A.cheer) feet(A.cheer.tracks, [k(0, 0), k(0.45, 25, 'backOut'), k(0.8, -10), k(1.6, 0)]);
+	if (A.sleep) feet(A.sleep.tracks, loop(A.sleep.duration, [-20, -22, -20]));
 	if (A.cheer) {
 		const t = A.cheer.tracks;
 		blur(t, 1.45);
@@ -421,6 +446,7 @@ export const TEMPLATES = {
 		sheets: [
 			{ id: 'parts', label: 'Parts sheet (makes a new character)', parts: BEE_PARTS, grid: { rows: 5, cols: 4 } },
 			{ id: 'extras', label: 'Extras sheet (adds to the open character)', parts: BEE_EXTRAS, grid: { rows: 3, cols: 4 }, adds: true },
+			{ id: 'legs', label: 'Legs sheet (replaces the open character\'s legs)', parts: BEE_LEGS, grid: { rows: 2, cols: 3 }, adds: true, replaces: ['leg-front-lower', 'leg-mid-lower', 'leg-back-lower'] },
 		],
 		parts: BEE_PARTS,
 	},

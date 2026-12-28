@@ -154,6 +154,36 @@ RULES
 - Flat pure magenta background (#FF00FF), one even colour.
 ```
 
+## Message 4: the legs sheet (optional)
+
+Cleaner legs in joints: three thighs, one shin used for all six legs, and a hooked foot on its own joint so it can
+curl. In the editor, with the bee open: **Import sheet** → Sheet: *Legs sheet* → **Build character**. The bee's legs
+are replaced and everything else stays where you put it.
+
+```
+Now draw the SAME bee's legs again as 6 separate pieces, on ONE square sheet. Same style, outline, colours and
+scale as the bee. Each piece hangs straight down with a round ball joint at its top.
+
+LAYOUT: 2 rows of 3 pieces, in this exact order, left to right, top to bottom. Each piece alone in its own space,
+centred in an invisible grid cell, with a wide gap all around it. No labels, numbers or grid lines.
+
+Row 1
+ 1. leg-front-upper: a thigh: ball joint at the top, a long tapering segment with 2 small bristles, a flat end at
+    the bottom where the knee joins.
+ 2. leg-mid-upper: the same thigh again.
+ 3. leg-back-upper: the same thigh, a little longer.
+Row 2
+ 4. leg-lower: a shin: ball joint at the top, then 4 or 5 short beaded segments getting thinner, ending in a round
+    tip. NO foot or claw on it.
+ 5. foot: a hooked claw foot: a small ball joint at the top right, then a curved claw sweeping down and to the
+    left to a sharp point.
+ 6. foot-mirror: the same claw foot facing the other way.
+
+RULES
+- Every piece complete and fully outlined with the same thick black outline. No shadows, no glow.
+- Flat pure magenta background (#FF00FF), one even colour.
+```
+
 ## If it goes wrong
 
 | Problem | Say |

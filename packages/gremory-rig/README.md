@@ -55,6 +55,13 @@ Scroll to zoom; middle-drag or Alt-drag to pan; scroll the timeline to see more 
 - Your work is also kept in this browser between visits when it fits (large pictures may not).
 
 
+### Legs sheet
+
+The bee's prompt message 4 draws cleaner legs: three thighs, one shin for all six legs and a hooked foot. **Import
+sheet** → *Legs sheet* replaces the open bee's legs; each foot gets its own joint at the shin's end, so it curls.
+Import finds where each leg piece really starts and ends, so every joint pins to the drawing, not the picture's
+centre.
+
 ### Extras sheet
 
 A template can have more than one sheet. The bee's prompt has a third message for an **extras sheet**: pincers,

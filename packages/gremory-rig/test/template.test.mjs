@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { TEMPLATES, assembleBee, BEE_PARTS, BEE_EXTRAS } from '../src/template.js';
+import { TEMPLATES, assembleBee, BEE_PARTS, BEE_EXTRAS, BEE_LEGS } from '../src/template.js';
 import { solve, Playback, splitPath } from '../src/core.js';
 
 const fakeImages = (names) => Object.fromEntries(names.map((n, i) => [n, { src: `${n}.png`, w: 80 + i * 3, h: 120 + i * 2 }]));
@@ -16,7 +16,7 @@ test('every template prompt lists exactly its parts, in order', () => {
 });
 
 test('a full bee builds, and every animation names real bones and slots', () => {
-	const names = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).concat('mouth');
+	const names = [...BEE_PARTS, ...BEE_EXTRAS, ...BEE_LEGS].map((p) => p.name).concat('mouth');
 	const rig = assembleBee(fakeImages(names), Object.fromEntries(names.map((n) => [n, n])));
 	for (const [name, a] of Object.entries(rig.animations)) {
 		for (const path of Object.keys(a.tracks)) {

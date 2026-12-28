@@ -993,7 +993,7 @@ async function shLoad(file) {
 	const url = URL.createObjectURL(file);
 	try { return await loadImage(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
-$('#bSheet').onclick = () => { shKinds(); if (S.rig.template && S.rig.template === $('#shTemplate').value && $('#shKind').options.length > 1) $('#shKind').selectedIndex = 1; SH.pieces = []; SH.guide = null; $('#shFile').value = ''; $('#shGuide').value = ''; shRender(); dlg.showModal(); };
+$('#bSheet').onclick = () => { shKinds(); if (S.rig.template && S.rig.template === $('#shTemplate').value && [...$('#shKind').options].some((o) => o.value === 'extras')) $('#shKind').value = 'extras'; SH.pieces = []; SH.guide = null; $('#shFile').value = ''; $('#shGuide').value = ''; shRender(); dlg.showModal(); };
 $('#shTemplate').onchange = () => { shKinds(); for (const p of SH.pieces) p.name = undefined; shRender(); };
 $('#shKind').onchange = () => { for (const p of SH.pieces) p.name = undefined; SH.pieces = SH.raw ? findParts(SH.raw, { grid: shSheet().grid }) : []; shRender(); };
 $('#shFile').onchange = async (e) => {
@@ -1043,10 +1043,13 @@ dlg.addEventListener('close', async () => {
 		if (old.template !== $('#shTemplate').value) { status('Open a character built from this template first (Import sheet → Parts sheet)', true); return; }
 		// which picture is which part: recorded by the template, or read off the parts (left/right share one picture)
 		const known = old.templateParts || Object.fromEntries(old.slots.map((q) => [q.id.replace(/-[LR]$/, ''), q.image]));
-		rig = shTemplate().assemble({ ...old.images, ...images }, { ...known, ...parts }, old.name);
+		const merged = { ...known, ...parts };
+		for (const gone of shSheet().replaces || []) if (!parts[gone]) delete merged[gone];
+		rig = shTemplate().assemble({ ...old.images, ...images }, merged, old.name);
 		const ob = Object.fromEntries(old.bones.map((b) => [b.id, b])), os = Object.fromEntries(old.slots.map((q) => [q.id, q]));
 		for (const b of rig.bones) if (ob[b.id]) for (const key of ['x', 'y', 'rot', 'sx', 'sy']) b[key] = ob[b.id][key];
-		for (const q of rig.slots) if (os[q.id]) for (const key of ['x', 'y', 'rot', 'sx', 'sy', 'anchor', 'mesh', 'order']) if (os[q.id][key] !== undefined) q[key] = os[q.id][key];
+		// slots whose picture is unchanged keep how you set them up; swapped pictures start fresh
+		for (const q of rig.slots) if (os[q.id] && os[q.id].image === q.image) for (const key of ['x', 'y', 'rot', 'sx', 'sy', 'anchor', 'mesh', 'order']) if (os[q.id][key] !== undefined) q[key] = os[q.id][key];
 		// your own animations stay; the template's are rebuilt to use the new parts
 		for (const [n, a] of Object.entries(old.animations)) if (!rig.animations[n]) rig.animations[n] = a;
 		// new parts on a part you scaled: scale them the same (a squint eye like its eye, a blurred wing like its wing)

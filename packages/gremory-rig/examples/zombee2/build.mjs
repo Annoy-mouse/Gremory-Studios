@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assembleBee, BEE_PARTS, BEE_EXTRAS } from '../../src/template.js';
+import { assembleBee, BEE_PARTS, BEE_EXTRAS, BEE_LEGS } from '../../src/template.js';
 import { solve, invert, apply, mul, local } from '../../src/core.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -15,17 +15,18 @@ const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 const SIZE = {
 	head: [1165, 1174], jaw: [207, 126], 'eye-big': [292, 316], 'eye-small': [270, 302], 'eye-big-shut': [314, 313],
 	'eye-small-shut': [297, 293], antenna: [210, 355], thorax: [407, 395], abdomen: [341, 447], stinger: [152, 311],
-	'wing-fore': [466, 357], 'wing-hind': [421, 255], 'leg-front-upper': [115, 298], 'leg-front-lower': [81, 338],
-	'leg-mid-upper': [131, 265], 'leg-mid-lower': [104, 334], 'leg-back-upper': [152, 331], 'leg-back-lower': [122, 345],
+	'wing-fore': [466, 357], 'wing-hind': [421, 255], 'leg-front-upper': [288, 780], 'leg-mid-upper': [279, 775], 'leg-back-upper': [298, 805],
+	'leg-lower': [165, 716], foot: [293, 470], 'foot-mirror': [291, 471],
 	drool: [163, 264], brow: [439, 176],
 	// the extras sheet (source/extras.jpg); the squint eyes are scaled and padded so their eyeball sits on the open eye's
 	'mandible': [527, 1126], 'eye-big-squint': [333, 324], 'eye-small-squint': [300, 293], 'wing-fore-blur': [441, 376], 'wing-hind-blur': [419, 315], 'venom': [266, 439], 'sting-burst': [485, 481], 'sweat': [230, 276], 'snot-bubble': [343, 343], 'buzz-lines': [271, 270], 'puff': [354, 335], 'toxic-breath': [436, 313],
 };
 // the mouth is cut out of the head on import (the jaw shows through it)
 // this bee's head (source/head2.jpg) has a closed face: no mouth hole and no teeth. The jaw's bone stays, unused.
-const NAMES = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).filter((n) => n !== 'jaw');
+// the legs come from the legs sheet (source/legs.jpg): one shin for all six, and a hooked foot on each
+const NAMES = [...new Set([...BEE_PARTS, ...BEE_LEGS, ...BEE_EXTRAS].map((p) => p.name))].filter((n) => n !== 'jaw' && !/^leg-\w+-lower$/.test(n));
 // the legs' real top and bottom ends (findEnds, as the editor's import finds them): joints pin to these
-const ENDS = {"leg-front-upper":{"top":[0.672,0.07],"bottom":[0.39,0.926]},"leg-front-lower":{"top":[0.462,0.068],"bottom":[0.374,0.929]},"leg-mid-upper":{"top":[0.273,0.072],"bottom":[0.64,0.921]},"leg-mid-lower":{"top":[0.342,0.069],"bottom":[0.681,0.931]},"leg-back-upper":{"top":[0.244,0.069],"bottom":[0.695,0.927]},"leg-back-lower":{"top":[0.23,0.067],"bottom":[0.684,0.925]}};
+const ENDS = {"leg-front-upper":{"top":[0.698,0.058],"bottom":[0.388,0.941]},"leg-mid-upper":{"top":[0.691,0.057],"bottom":[0.405,0.942]},"leg-back-upper":{"top":[0.306,0.058],"bottom":[0.606,0.942]},"leg-lower":{"top":[0.511,0.059],"bottom":[0.446,0.941]},"foot":{"top":[0.743,0.062],"bottom":[0.255,0.936]},"foot-mirror":{"top":[0.265,0.064],"bottom":[0.734,0.936]}};
 const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1], ...(ENDS[n] ? { ends: ENDS[n] } : {}) }]));
 const rig = assembleBee(images, Object.fromEntries(NAMES.map((n) => [n, n])), 'zombee');
 
@@ -69,8 +70,8 @@ const SCALE = {
 	// the head is scaled so its eye sockets are as far apart as the eyes (686 px in the picture, 286 on the guide)
 	head: 0.417, jaw: 1.0, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
 	stinger: 0.5, antenna: 1.0, 'wing-fore': 1.6, 'wing-hind': 1.35,
-	'leg-front-upper': 0.85, 'leg-mid-upper': 0.85, 'leg-back-upper': 0.85,
-	'leg-front-lower': 1.15, 'leg-mid-lower': 1.15, 'leg-back-lower': 1.1,
+	'leg-front-upper': 0.34, 'leg-mid-upper': 0.34, 'leg-back-upper': 0.34,
+	'leg-front-lower': 0.46, 'leg-mid-lower': 0.46, 'leg-back-lower': 0.5, 'leg-lower': 0.46, foot: 0.26,
 	mandible: 0.2, venom: 0.28, 'sting-burst': 0.5, sweat: 0.5, 'snot-bubble': 0.32, 'toxic-breath': 0.85,
 	'buzz-lines': 0.6, puff: 0.55,
 };
@@ -87,6 +88,7 @@ for (const id of order) {
 	if (/lower/.test(id)) {
 		// the knee: the thigh's real bottom end, at the thigh's drawn size (just inside it, so the shin tucks under)
 		const up = id.replace('lower', 'upper').replace(/-[LR]$/, ''), e = ENDS[up], [uw, uh] = SIZE[up], k = SCALE[up];
+		void uw;
 		b.x = r((e.bottom[0] - e.top[0]) * uw * k * 0.95); b.y = r((e.bottom[1] - e.top[1]) * uh * k * 0.95);
 	} else if (t.at) {
 		const pw = world()[b.parent];
@@ -96,12 +98,17 @@ for (const id of order) {
 	if (t.rot !== undefined) b.rot = r(t.rot - parentRot(id));
 	void part;
 }
+// the ankles: each shin's real bottom end, at the shin's drawn size
+for (const leg of ['front', 'mid', 'back']) {
+	const e = ENDS['leg-lower'], [w, h] = SIZE['leg-lower'], k = SCALE[`leg-${leg}-lower`];
+	Object.assign(byId[`leg-${leg}-foot-L`], { x: r((e.bottom[0] - e.top[0]) * w * k * 0.96), y: r((e.bottom[1] - e.top[1]) * h * k * 0.96), rot: 0 });
+}
 // the right side is the mirror image: its bones copy the left ones (their side bones flip them)
 for (const b of rig.bones) if (b.id.endsWith('-R') && !b.id.startsWith('side') && !b.id.startsWith('head-')) Object.assign(b, { x: byId[b.id.replace(/-R$/, '-L')].x, y: byId[b.id.replace(/-R$/, '-L')].y, rot: byId[b.id.replace(/-R$/, '-L')].rot });
 // head-L / head-R mirror about the head's centre line; the body sides about the body's
 for (const s of rig.slots) {
 	const part = s.id.replace(/-[LR]$/, '');
-	const k = SCALE[part] ?? SCALE[part.replace(/-(shut|squint|blur)$/, '')] ?? 1;
+	const k = SCALE[part] ?? SCALE[part.replace(/-(shut|squint|blur)$/, '')] ?? (/^leg-\w+-foot$/.test(part) ? SCALE.foot : 1);
 	s.sx = k; s.sy = k;
 }
 
