@@ -67,9 +67,11 @@ space, centred in an invisible grid cell, with a wide gap of plain background al
 overlap. No labels, numbers, grid lines or arrows.
 
 Row 1
- 1. head: face on, WITHOUT the antennae and WITHOUT the lower jaw. The mouth is drawn as a dark open hole. Eyes
+ 1. head: face on, WITHOUT the antennae and WITHOUT the lower jaw. The mouth is a wide dark open hole, ringed by
+    lips, in the lower part of the face. Eyes
     left empty: the eye sockets are drawn as dark round holes.
- 2. jaw: the lower jaw alone with its crooked teeth, the hinge along its top edge.
+ 2. jaw: a row of crooked lower teeth on a strip of dark gum, exactly as wide as the mouth hole. Nothing else: no
+    jaw bone, no mandibles, no pincers or prongs.
  3. eye-big: the bigger glowing green eye alone, round, with its black outline.
  4. eye-small: the smaller glowing green eye alone.
 Row 2
@@ -115,6 +117,7 @@ RULES FOR CUTTING (important)
 | Pieces at different sizes | "redo, every piece exactly the size it is on the guide bee" |
 | Legs drawn bent or at an angle | "redo, every leg piece hanging straight down, joint at the top" |
 | Two copies of a paired piece | "redo, only the bee's left antenna, wings and legs, once each" |
+| Jaw drawn with prongs or a jaw bone | "redo the jaw: only a row of teeth on a strip of gum, as wide as the mouth" |
 | Holes or sockets on the chest | "redo, the chest is a complete round fur shape with no holes" |
 | Soft shading or gradients | "redo, flat colour with one hard-edged shadow shape, no gradients" |
 | Wrong order | No need to redo: fix the names in the Import sheet dialog |

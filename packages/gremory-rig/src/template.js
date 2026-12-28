@@ -17,7 +17,7 @@ const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
  */
 export const BEE_PARTS = [
 	{ name: 'head', anchor: [0.5, 0.88], hole: 'mouth', drawn: 'face on, no antennae, no lower jaw; mouth drawn as a dark open hole' },
-	{ name: 'jaw', anchor: [0.5, 0.12], drawn: 'the lower jaw alone with its teeth, hinge along the top edge' },
+	{ name: 'jaw', anchor: [0.5, 0.12], drawn: 'a row of lower teeth on a strip of gum, as wide as the mouth hole; no jaw bone or mandibles' },
 	{ name: 'eye-big', anchor: [0.5, 0.5], drawn: 'the bigger glowing eye, round, on its own' },
 	{ name: 'eye-small', anchor: [0.5, 0.5], drawn: 'the smaller glowing eye, round, on its own' },
 	{ name: 'eye-big-shut', anchor: [0.5, 0.5], drawn: 'the bigger eye closed: a lid with a curved line', swapFor: 'eye-big' },
@@ -154,7 +154,7 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.abdomen.rot'] = loop(d, [0, -3, 0, 3, 0]);
 		t['bone.abdomen.sy'] = loop(d, [1, 1.03, 1, 1.03, 1]);
 		t['bone.stinger.rot'] = loop(d, [0, 6, 0, -6, 0]);
-		t['bone.jaw.y'] = loop(d, [0, 0, T * 0.02, 0, 0, T * 0.015, 0]);
+		t['bone.jaw.y'] = loop(d, [0, 0, T * 0.012, 0, 0, T * 0.008, 0]);
 		both(t, 'antenna', 'rot', loop(d, [0, 6, -3, 5, 0]));
 		legs.forEach((leg, i) => {
 			both(t, `leg-${leg}-upper`, 'rot', loop(d, [0, 4 + i, 0, -3 - i, 0]));
@@ -177,8 +177,7 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.body.sy'] = [k(0, 1, 'out'), k(0.14, 0.88, 'out'), k(0.35, 1.08), k(0.8, 0.92, 'out'), k(1, 1.03), k(1.6, 1)];
 		t['bone.body.sx'] = [k(0, 1, 'out'), k(0.14, 1.1, 'out'), k(0.35, 0.95), k(0.8, 1.06, 'out'), k(1, 0.99), k(1.6, 1)];
 		t['bone.head.rot'] = [k(0, 0), k(0.45, -10), k(0.8, 8), k(1.15, -5), k(1.6, 0)];
-		t['bone.jaw.y'] = [k(0, 0), k(0.3, T * 0.09, 'backOut'), k(1.2, T * 0.07), k(1.6, 0)];
-		t['bone.jaw.sy'] = [k(0, 1), k(0.3, 1.08, 'backOut'), k(1.2, 1.05), k(1.6, 1)];
+		t['bone.jaw.y'] = [k(0, 0), k(0.3, T * 0.045, 'backOut'), k(1.2, T * 0.035), k(1.6, 0)];
 		both(t, 'antenna', 'rot', [k(0, 0), k(0.3, -18, 'backOut'), k(0.8, 10), k(1.6, 0)]);
 		legs.forEach((leg, i) => {
 			both(t, `leg-${leg}-upper`, 'rot', [k(0, 0), k(0.14, -10), k(0.45, 30 - i * 8, 'backOut'), k(0.8, -6), k(1.6, 0)]);
@@ -197,9 +196,8 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.root.y'] = [k(0, 0, 'out'), k(0.2, T * 0.05, 'out'), k(0.32, -T * 0.1), k(0.85, -T * 0.06), k(1.1, 0)];
 		t['bone.head.sx'] = [k(0, 1), k(0.2, 0.96), k(0.32, 1.12, 'backOut'), k(0.85, 1.08), k(1.1, 1)];
 		t['bone.head.sy'] = t['bone.head.sx'];
-		t['bone.jaw.y'] = [k(0, 0), k(0.2, -T * 0.01), k(0.32, T * 0.14, 'backOut'), k(0.85, T * 0.12), k(1.1, 0)];
-		t['bone.jaw.sy'] = [k(0, 1), k(0.32, 1.15, 'backOut'), k(0.85, 1.12), k(1.1, 1)];
-		t['bone.jaw.sx'] = [k(0, 1), k(0.32, 1.06, 'backOut'), k(0.85, 1.05), k(1.1, 1)];
+		// the jaw only drops as far as the mouth hole allows (it sits behind the face)
+		t['bone.jaw.y'] = [k(0, 0), k(0.2, -T * 0.005), k(0.32, T * 0.06, 'backOut'), k(0.85, T * 0.055), k(1.1, 0)];
 		for (const e of ['eye-big', 'eye-small']) { t[`bone.${e}.sx`] = [k(0, 1), k(0.32, 1.25, 'elasticOut'), k(0.85, 1.2), k(1.1, 1)]; t[`bone.${e}.sy`] = t[`bone.${e}.sx`]; }
 		const shake = [k(0, 0), k(0.32, 0, 'linear')];
 		for (let i = 0; i < 10; i++) shake.push(k(0.35 + i * 0.045, (i % 2 ? -1 : 1) * T * 0.025, 'linear'));
@@ -242,7 +240,7 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.body.sx'] = loop(d, [1, 1.035, 1]);
 		t['bone.body.sy'] = loop(d, [1, 0.97, 1]);
 		t['bone.head.rot'] = loop(d, [12, 10, 12]);
-		t['bone.jaw.y'] = loop(d, [T * 0.05, T * 0.07, T * 0.05]);
+		t['bone.jaw.y'] = loop(d, [T * 0.025, T * 0.035, T * 0.025]);
 		t['bone.jaw.rot'] = loop(d, [6, 7, 6]);
 		if (has('drool')) { t['slot.drool.alpha'] = loop(d, [1, 1, 1]); t['bone.drool.sy'] = loop(d, [0.7, 1.25, 0.7]); }
 		both(t, 'antenna', 'rot', loop(d, [40, 36, 40]));
@@ -268,7 +266,7 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.stinger.sx'] = [k(0, 1), k(hit - 0.06, 1.2, 'out'), k(hit, 2.8, 'backOut'), k(0.62, 2.0, 'in'), k(0.74, 3.0, 'backOut'), k(0.95, 2.6), k(1.05, 1.2), k(1.4, 1)];
 		t['bone.stinger.sy'] = t['bone.stinger.sx'];
 		t['bone.stinger.y'] = [k(0, 0), k(hit, T * 0.03, 'out'), k(0.95, T * 0.03), k(1.4, 0)];
-		t['bone.jaw.y'] = [k(0, 0), k(hit, T * 0.1, 'backOut'), k(0.95, T * 0.08), k(1.4, 0)];
+		t['bone.jaw.y'] = [k(0, 0), k(hit, T * 0.05, 'backOut'), k(0.95, T * 0.045), k(1.4, 0)];
 		for (const e of ['eye-big', 'eye-small']) { t[`bone.${e}.sx`] = [k(0, 1), k(hit, 1.18, 'backOut'), k(0.95, 1.12), k(1.4, 1)]; t[`bone.${e}.sy`] = t[`bone.${e}.sx`]; }
 		if (has('brow')) t['slot.brow.alpha'] = [k(0, 0), k(0.3, 1, 'out'), k(1.0, 1), k(1.3, 0)];
 		both(t, 'antenna', 'rot', [k(0, 0), k(0.32, -14), k(hit, 18, 'backOut'), k(0.95, 14), k(1.4, 0)]);
@@ -288,7 +286,7 @@ export function beeAnimations({ T, has, parts }) {
 		t['bone.head.rot'] = [k(0, 0), k(0.25, -9, 'out'), k(0.55, -9), k(0.75, 9, 'inOut'), k(1.05, 9), k(1.4, 0)];
 		t['bone.head.x'] = [k(0, 0), k(0.25, -T * 0.05, 'out'), k(0.55, -T * 0.05), k(0.75, T * 0.05, 'inOut'), k(1.05, T * 0.05), k(1.4, 0)];
 		t['bone.root.y'] = [k(0, 0, 'out'), k(0.12, -T * 0.08, 'out'), k(1.1, -T * 0.06), k(1.4, 0)];
-		t['bone.jaw.y'] = [k(0, 0), k(0.12, T * 0.05), k(1.1, T * 0.04), k(1.4, 0)];
+		t['bone.jaw.y'] = [k(0, 0), k(0.12, T * 0.03), k(1.1, T * 0.025), k(1.4, 0)];
 		wingsOf(t, d, 0.09, 8, -22);
 		swap(t, [[0, true]]);
 		A.alert = { duration: d, loop: false, tracks: t, events: [{ t: 0.12, name: 'alert' }] };

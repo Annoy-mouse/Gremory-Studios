@@ -13,7 +13,7 @@ const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 
 // the cut pieces' sizes in pixels
 const SIZE = {
-	head: [382, 396], jaw: [370, 268], 'eye-big': [292, 316], 'eye-small': [270, 302], 'eye-big-shut': [314, 313],
+	head: [382, 396], jaw: [207, 126], 'eye-big': [292, 316], 'eye-small': [270, 302], 'eye-big-shut': [314, 313],
 	'eye-small-shut': [297, 293], antenna: [210, 355], thorax: [407, 395], abdomen: [341, 447], stinger: [152, 311],
 	'wing-fore': [466, 357], 'wing-hind': [421, 255], 'leg-front-upper': [115, 298], 'leg-front-lower': [81, 338],
 	'leg-mid-upper': [131, 265], 'leg-mid-lower': [104, 334], 'leg-back-upper': [152, 331], 'leg-back-lower': [122, 345],
@@ -31,9 +31,10 @@ const g = (x, y) => [x - ORIGIN[0], y - ORIGIN[1]];
 const BONE = {
 	body: { at: g(1005, 875) },
 	head: { at: g(1011, 764) },
-	// the teeth sit along the top of the mouth hole (head pixels 0.35-0.67 across, 0.79-0.91 down)
-	jaw: { at: g(1023, 694) },
-	drool: { at: g(1045, 772) },
+	// the teeth sit along the top of the mouth hole (head pixels 0.35-0.67 across, 0.79-0.91 down); the jaw piece is
+	// trimmed to the teeth and gum (the sheet's version had mandible prongs that hung over the chest)
+	jaw: { at: g(1016, 722) },
+	drool: { at: g(1040, 776) },
 	'eye-big': { at: g(880, 575) },
 	'eye-small': { at: g(1166, 575) },
 	brow: { at: g(1015, 468) },
@@ -51,7 +52,7 @@ const BONE = {
 	'leg-back-lower-L': { rot: 9 },
 };
 const SCALE = {
-	head: 1.15, mouth: 1.15, jaw: 0.84, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
+	head: 1.15, mouth: 1.15, jaw: 0.8, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
 	stinger: 0.5, antenna: 1.0, 'wing-fore': 1.6, 'wing-hind': 1.35,
 	'leg-front-upper': 0.85, 'leg-mid-upper': 0.85, 'leg-back-upper': 0.85,
 	'leg-front-lower': 1.15, 'leg-mid-lower': 1.15, 'leg-back-lower': 1.1,
