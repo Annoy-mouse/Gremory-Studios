@@ -1064,8 +1064,8 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .bee .zp .tl { transform-origin: 40% 10%; animation: zpTail 2.2s ease-in-out infinite alternate; }
 @keyframes zpBreath { from { transform: scale(1, 1); } to { transform: scale(1.012, .988); } }
 @keyframes zpTail { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg); } }
-:is(#app, #loader) .bee .zp .hd { position: absolute; inset: 0; transform-origin: 50% 52%; animation: zpHead 3.6s ease-in-out infinite alternate; }
-@keyframes zpHead { from { transform: rotate(-2deg); } to { transform: rotate(2deg) translateY(-.3%); } }
+/* the head stays put on the body (Dec 28: no idle tilt); it moves only for the roar, the shake and the doze */
+:is(#app, #loader) .bee .zp .hd { position: absolute; inset: 0; transform-origin: 50% 52%; }
 :is(#app, #loader) .bee .zp .fc { opacity: 0; }
 :is(#app, #loader) .bee .zp .fc.on { opacity: 1; }
 /* moods */
