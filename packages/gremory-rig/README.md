@@ -17,7 +17,15 @@ node packages/gremory-rig/editor/server.mjs     # then open http://127.0.0.1:484
 Press **Example** to open the zombee. The example on its own, playing in a page:
 <http://127.0.0.1:4848/examples/zombee/>.
 
-### Build a character (Setup mode)
+### The fast way: import a parts sheet
+1. Draw the character with the template's prompt ([prompts/](prompts/README.md)): a guide picture and a parts sheet.
+2. **Import sheet** → pick the template and the sheet (and the guide). The pieces are cut out by the background
+   colour and named in reading order; fix any name in the list, then **Build character**.
+3. It comes out rigged, with the template's animations (for the bee: idle, blink, cheer, roar, cower, sleep, alert).
+   Line the parts up over the guide in Setup mode with Move and Joint. The guide's opacity, size and position are in
+   Properties when nothing is selected, and it is never exported to games.
+
+### Build a character by hand (Setup mode)
 1. **Add pictures**: one PNG or WebP per part, with a transparent background. Each becomes a part on the selected bone.
 2. **+ Bone** adds a bone under the selected one. With the **Joint** tool, drag a bone's joint to where the part should
    pivot (shoulder, neck, wing root). Whatever hangs from it stays where it is.
@@ -36,7 +44,7 @@ Press **Example** to open the zombee. The example on its own, playing in a page:
 6. **+ Event** marks a moment (roar, flap, land) that the game hears, for a sound or an effect.
 7. **Then … Preview** plays this clip, then cross-fades into another, to check how they join.
 
-Keys: Space play/pause, V R S P M for the tools, K key the selection, F fit, O onion skin, Ctrl+C / Ctrl+V copy and
+Keys: Space play/pause, V R S P M for the tools, K key the selection, F fit, O onion skin, B show or hide bones, Ctrl+C / Ctrl+V copy and
 paste a pose (onto another bone, or the same bone at another time), Delete, Ctrl+Z / Ctrl+Y, Ctrl+S save.
 Scroll to zoom; middle-drag or Alt-drag to pan; scroll the timeline to see more tracks.
 
@@ -102,10 +110,13 @@ loop instead. The rig's origin (0, 0) is drawn at `bee.origin`, by default the c
 | Path | What it is |
 |---|---|
 | `src/core.js` | the format, easing, bone maths, sampling, blending, `Playback` (no DOM; runs in Node) |
+| `src/template.js` | templates: a skeleton, part placement and ready animations per kind of character (`bee`) |
+| `src/sheet.js` | cutting a parts sheet into pieces in the browser (background key, piece finding) |
+| `prompts/` | the art prompts that match each template, and how to write new ones |
 | `src/canvas.js` | loading pictures, drawing poses and meshes on a 2D canvas, `RigPlayer` |
 | `editor/` | the editor page and its local server (127.0.0.1 only; it never writes files) |
 | `examples/zombee/` | the zombee rig (`build.mjs` regenerates it), its pictures and a demo page |
-| `test/core.test.mjs` | `node --test packages/gremory-rig/test/core.test.mjs` |
+| `test/` | `node --test packages/gremory-rig/test/core.test.mjs packages/gremory-rig/test/template.test.mjs` |
 
 ## Status
 
@@ -117,9 +128,12 @@ loop instead. The rig's origin (0, 0) is drawn at `bee.origin`, by default the c
 - cross-fades, queued clips (`then`), playback speed
 - onion skin, copy and paste of poses
 - undo and redo, autosave, Save and Open, Export for game, Export frames
+- Import sheet with the `bee` template and its prompt; a guide picture to line parts up against
 - the canvas player, tests, the zombee example
 
 **Next:**
+- more templates: a person (arms, legs, head) and a four-legged creature
+- snap to guide: line the parts up over the guide automatically
 - weighted meshes, where a mesh follows two or more bones (for smooth bends along a tail or an arm)
 - IK: drag a hand and the arm follows
 - a curve editor for eases

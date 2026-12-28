@@ -6,6 +6,8 @@ import {
 	local, mul, invert, apply, meshGrid,
 } from '../src/core.js';
 import { drawPose, loadImage } from '../src/canvas.js';
+import { TEMPLATES } from '../src/template.js';
+import { keySheet, findParts } from '../src/sheet.js';
 
 const $ = (s) => document.querySelector(s);
 const STORE = 'gremory-rig:autosave';
@@ -245,6 +247,8 @@ async function openRig(rig, label) {
 	try {
 		S.rig = normalize(rig);
 		await loadTextures();
+		S.guideImg = null;
+		if (S.rig.editor?.guide?.src) try { S.guideImg = await loadImage(S.rig.editor.guide.src); } catch { /* shown without it */ }
 		S.sel = null; S.key = null; S.time = 0; S.preview = null;
 		S.anim = Object.keys(S.rig.animations)[0] || null;
 		S.undo = []; S.redo = [];
@@ -267,6 +271,7 @@ function save() { download(`${fileName()}.rig.json`, JSON.stringify(S.rig)); sta
 async function exportGame() {
 	// the rig with each picture as its own file next to it
 	const out = JSON.parse(JSON.stringify(S.rig));
+	delete out.editor; // the guide picture is for the editor only
 	const exts = { 'image/png': 'png', 'image/webp': 'webp', 'image/jpeg': 'jpg' };
 	const files = [];
 	for (const [id, img] of Object.entries(out.images)) {
@@ -380,6 +385,13 @@ function drawStage() {
 			drawPose(ctx, solve(S.rig, poseAt(a, t)), S.tex, view, { alpha });
 		}
 	}
+	const g = S.rig.editor?.guide;
+	if (g && S.guideImg && g.show !== false) {
+		const m = mul(view, local(g.x, g.y, 0, g.scale, g.scale));
+		ctx.save(); ctx.setTransform(...m); ctx.globalAlpha = g.alpha ?? 0.35;
+		ctx.drawImage(S.guideImg, -S.guideImg.naturalWidth / 2, -S.guideImg.naturalHeight / 2);
+		ctx.restore();
+	}
 	drawPose(ctx, sol, S.tex, view);
 	// the selected part's outline (and mesh)
 	if (S.sel?.kind === 'slot') {
@@ -410,6 +422,7 @@ function drawStage() {
 	}
 	// bones: a line from each parent joint, a ring at each joint
 	ctx.setTransform(1, 0, 0, 1, 0, 0);
+	if (S.hideBones && !(S.sel?.kind === 'bone')) return;
 	for (const b of S.rig.bones) {
 		const [x, y] = apply(view, ...apply(sol.world[b.id], 0, 0));
 		const sel = S.sel?.kind === 'bone' && S.sel.id === b.id;
@@ -662,6 +675,19 @@ function drawProps() {
 		n.className = 'note';
 		n.innerHTML = `${S.rig.bones.length} bones, ${S.rig.slots.length} parts, ${Object.keys(S.rig.animations).length} animations.<br><br><b>Build:</b> Add pictures, add bones, put each part on its bone (Properties → Bone), set the joints with the Joint tool.<br><b>Animate:</b> + New animation, move the playhead, pose with Move / Rotate / Scale; every change is a key.`;
 		box.append(n);
+		const g = S.rig.editor?.guide;
+		if (g) {
+			const h = document.createElement('h4'); h.textContent = 'Guide picture (editor only)'; box.append(h);
+			const show = Object.assign(document.createElement('input'), { type: 'checkbox', checked: g.show !== false });
+			show.onchange = () => { g.show = show.checked; autosave(); };
+			box.append(field('Show', show));
+			box.append(field('Opacity', num(g.alpha ?? 0.35, (v) => (g.alpha = Math.max(0, Math.min(1, v))), 0.05)));
+			box.append(field('Size', num(g.scale, (v) => (g.scale = Math.max(0.01, v)), 0.01)));
+			box.append(field('X', num(g.x, (v) => (g.x = v))), field('Y', num(g.y, (v) => (g.y = v))));
+			const n2 = document.createElement('p'); n2.className = 'note';
+			n2.textContent = 'Line the parts up over the guide with Move and Joint in Setup mode. The guide is not saved into game exports.';
+			box.append(n2);
+		}
 		return;
 	}
 	if (S.sel.kind === 'bone') {
@@ -750,6 +776,7 @@ function drawAnimBar() {
 	$('#bKeyDel').disabled = !S.key;
 	if (k && !Array.isArray(k.ease)) $('#keyEase').value = k.ease || 'linear';
 	$('#bOnion').setAttribute('aria-checked', String(S.onion));
+	$('#bBones').setAttribute('aria-checked', String(!S.hideBones));
 	$('#bUndo').disabled = !S.undo.length;
 	$('#bRedo').disabled = !S.redo.length;
 }
@@ -913,6 +940,97 @@ $('#bExample').onclick = async () => {
 	} catch (e) { status(`Couldn't open the example: ${e.message}`, true); }
 };
 $('#bAddImg').onclick = () => $('#fImg').click();
+
+// ---- import a parts sheet -----------------------------------------------------------------------------------------
+
+const SH = { pieces: [], guide: null, name: 'character' };
+const dlg = $('#dlgSheet');
+for (const [id, t] of Object.entries(TEMPLATES)) $('#shTemplate').append(new Option(t.label, id));
+const shTemplate = () => TEMPLATES[$('#shTemplate').value];
+function shOptions(sel, chosen) {
+	sel.innerHTML = '';
+	sel.append(new Option('(skip)', ''));
+	for (const p of shTemplate().parts) sel.append(new Option(p.name, p.name, false, p.name === chosen));
+	sel.append(new Option('(extra part)', '+', false, chosen === '+'));
+}
+function shCheck() {
+	const seen = new Map();
+	const rows = [...document.querySelectorAll('.sh-part')];
+	for (const r of rows) { const v = r.querySelector('select').value; if (v && v !== '+') seen.set(v, (seen.get(v) || 0) + 1); }
+	let dupes = 0;
+	for (const r of rows) { const v = r.querySelector('select').value; const d = v && v !== '+' && seen.get(v) > 1; r.classList.toggle('dupe', !!d); dupes += d ? 1 : 0; }
+	const missing = shTemplate().parts.map((p) => p.name).filter((n) => !seen.has(n));
+	$('#shBuild').disabled = !SH.pieces.length || dupes > 0;
+	$('#shNote').textContent = !SH.pieces.length ? 'Pick the sheet drawn from the template\'s prompt.'
+		: dupes ? 'Two pieces have the same name: change one (outlined in pink).'
+		: `${SH.pieces.length} pieces found.${missing.length ? ` Not on this sheet: ${missing.join(', ')} (the character still builds; add them later).` : ' Every part is here.'}`;
+}
+function shRender() {
+	const box = $('#shParts');
+	box.innerHTML = '';
+	const names = shTemplate().parts.map((p) => p.name);
+	SH.pieces.forEach((pc, i) => {
+		const d = document.createElement('div'); d.className = 'sh-part';
+		const cv = document.createElement('canvas'); cv.width = pc.w; cv.height = pc.h; cv.getContext('2d').drawImage(pc.canvas, 0, 0);
+		const sel = document.createElement('select'); sel.setAttribute('aria-label', `Name of piece ${i + 1}`);
+		shOptions(sel, pc.name ?? names[i] ?? '');
+		sel.onchange = () => { pc.name = sel.value; shCheck(); };
+		pc.name = sel.value;
+		d.append(cv, sel); box.append(d);
+	});
+	shCheck();
+}
+async function shLoad(file) {
+	const url = URL.createObjectURL(file);
+	try { return await loadImage(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+$('#bSheet').onclick = () => { SH.pieces = []; SH.guide = null; $('#shFile').value = ''; $('#shGuide').value = ''; shRender(); dlg.showModal(); };
+$('#shTemplate').onchange = () => { for (const p of SH.pieces) p.name = undefined; shRender(); };
+$('#shFile').onchange = async (e) => {
+	const f = e.target.files[0];
+	if (!f) return;
+	$('#shNote').textContent = 'Cutting the sheet…';
+	try {
+		const { canvas } = keySheet(await shLoad(f));
+		SH.pieces = findParts(canvas);
+		SH.name = f.name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-') || 'character';
+		shRender();
+	} catch (err) { $('#shNote').textContent = `Couldn't read that sheet: ${err.message}`; }
+};
+$('#shGuide').onchange = async (e) => {
+	const f = e.target.files[0];
+	if (!f) { SH.guide = null; return; }
+	try {
+		// the guide is the biggest piece on its picture (a turnaround sheet works: the first big pose is used)
+		const pieces = findParts(keySheet(await shLoad(f)).canvas);
+		const big = pieces.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a), pieces[0]);
+		SH.guide = big ? big.canvas.toDataURL('image/png') : null;
+	} catch (err) { $('#shNote').textContent = `Couldn't read the guide: ${err.message}`; }
+};
+dlg.addEventListener('close', async () => {
+	if (dlg.returnValue !== 'build' || !SH.pieces.length) return;
+	const images = {}, parts = {}, extras = [];
+	for (const pc of SH.pieces) {
+		if (!pc.name) continue;
+		const id = pc.name === '+' ? uniqueId('extra', new Set([...Object.keys(images), ...extras])) : pc.name;
+		images[id] = { src: pc.canvas.toDataURL('image/png'), w: pc.w, h: pc.h };
+		if (pc.name === '+') extras.push(id); else parts[pc.name] = id;
+	}
+	const rig = shTemplate().assemble(images, parts, SH.name);
+	// extra pieces go on the body, beside it, for you to place
+	extras.forEach((id, i) => rig.slots.push({ id, bone: rig.bones.find((b) => b.id === 'body') ? 'body' : 'root', image: id, x: 260 + i * 40, y: 0, rot: 0, sx: 1, sy: 1, alpha: 1, anchor: [0.5, 0.5] }));
+	if (SH.guide) {
+		// fit the guide over the built character
+		const gi = await loadImage(SH.guide), sol = solve(normalize(rig));
+		let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
+		for (const d of sol.draws) for (const [u, v] of [[0, 0], [d.w, 0], [0, d.h], [d.w, d.h]]) { const [x, y] = apply(d.matrix, u, v); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+		const scale = Number.isFinite(y0) ? (y1 - y0) / gi.naturalHeight : 1;
+		rig.editor = { guide: { src: SH.guide, x: round((x0 + x1) / 2), y: round((y0 + y1) / 2), scale: round(scale, 4), alpha: 0.35 } };
+	}
+	await openRig(rig, `${SH.name} (${Object.keys(parts).length} parts, ${Object.keys(rig.animations).length} animations)`);
+	S.anim = rig.animations.idle ? 'idle' : S.anim;
+	refreshPanels();
+});
 $('#fImg').onchange = async (e) => { const fs = [...e.target.files]; e.target.value = ''; await addPictures(fs); };
 $('#bSave').onclick = save;
 $('#bExport').onclick = exportGame;
@@ -949,6 +1067,7 @@ $('#bKeyDel').onclick = deleteKey;
 $('#bEvent').onclick = addEvent;
 $('#bMix').onclick = previewMix;
 $('#bOnion').onclick = () => { S.onion = !S.onion; drawAnimBar(); };
+$('#bBones').onclick = () => { S.hideBones = !S.hideBones; drawAnimBar(); };
 
 addEventListener('keydown', (e) => {
 	if (e.target.closest('input, select, textarea')) return;
@@ -964,6 +1083,7 @@ addEventListener('keydown', (e) => {
 	else if (k === 'k') keySelection();
 	else if (k === 'f') fit();
 	else if (k === 'o') { S.onion = !S.onion; drawAnimBar(); }
+	else if (k === 'b') { S.hideBones = !S.hideBones; drawAnimBar(); }
 	else if ({ v: 'move', r: 'rotate', s: 'scale', p: 'pivot', m: 'mesh' }[k]) { S.tool = { v: 'move', r: 'rotate', s: 'scale', p: 'pivot', m: 'mesh' }[k]; drawAnimBar(); }
 	else if (k === 'arrowleft' || k === 'arrowright') { const a = anim(); if (a) { S.time = Math.max(0, Math.min(a.duration, round(S.time + (k === 'arrowleft' ? -1 : 1) / 24, 3))); refreshPanels(); } }
 });
