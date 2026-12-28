@@ -13,17 +13,17 @@ const r = (v, n = 2) => Math.round(v * 10 ** n) / 10 ** n;
 
 // the cut pieces' sizes in pixels
 const SIZE = {
-	head: [382, 396], jaw: [207, 126], 'eye-big': [292, 316], 'eye-small': [270, 302], 'eye-big-shut': [314, 313],
+	head: [1165, 1174], jaw: [207, 126], 'eye-big': [292, 316], 'eye-small': [270, 302], 'eye-big-shut': [314, 313],
 	'eye-small-shut': [297, 293], antenna: [210, 355], thorax: [407, 395], abdomen: [341, 447], stinger: [152, 311],
 	'wing-fore': [466, 357], 'wing-hind': [421, 255], 'leg-front-upper': [115, 298], 'leg-front-lower': [81, 338],
 	'leg-mid-upper': [131, 265], 'leg-mid-lower': [104, 334], 'leg-back-upper': [152, 331], 'leg-back-lower': [122, 345],
-	drool: [163, 264], brow: [439, 176], mouth: [382, 396],
+	drool: [163, 264], brow: [439, 176],
 	// the extras sheet (source/extras.jpg); the squint eyes are scaled and padded so their eyeball sits on the open eye's
-	'mandible': [293, 406], 'eye-big-squint': [333, 324], 'eye-small-squint': [300, 293], 'wing-fore-blur': [441, 376], 'wing-hind-blur': [419, 315], 'venom': [266, 439], 'sting-burst': [485, 481], 'sweat': [230, 276], 'snot-bubble': [343, 343], 'buzz-lines': [271, 270], 'puff': [354, 335], 'toxic-breath': [436, 313],
+	'mandible': [527, 1126], 'eye-big-squint': [333, 324], 'eye-small-squint': [300, 293], 'wing-fore-blur': [441, 376], 'wing-hind-blur': [419, 315], 'venom': [266, 439], 'sting-burst': [485, 481], 'sweat': [230, 276], 'snot-bubble': [343, 343], 'buzz-lines': [271, 270], 'puff': [354, 335], 'toxic-breath': [436, 313],
 };
 // the mouth is cut out of the head on import (the jaw shows through it)
-// no teeth on this bee: the mouth is just the dark hole (the jaw's bone stays, so it still opens)
-const NAMES = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).filter((n) => n !== 'jaw').concat('mouth');
+// this bee's head (source/head2.jpg) has a closed face: no mouth hole and no teeth. The jaw's bone stays, unused.
+const NAMES = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).filter((n) => n !== 'jaw');
 // the legs' real top and bottom ends (findEnds, as the editor's import finds them): joints pin to these
 const ENDS = {"leg-front-upper":{"top":[0.672,0.07],"bottom":[0.39,0.926]},"leg-front-lower":{"top":[0.462,0.068],"bottom":[0.374,0.929]},"leg-mid-upper":{"top":[0.273,0.072],"bottom":[0.64,0.921]},"leg-mid-lower":{"top":[0.342,0.069],"bottom":[0.681,0.931]},"leg-back-upper":{"top":[0.244,0.069],"bottom":[0.695,0.927]},"leg-back-lower":{"top":[0.23,0.067],"bottom":[0.684,0.925]}};
 const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1], ...(ENDS[n] ? { ends: ENDS[n] } : {}) }]));
@@ -66,11 +66,12 @@ const BONE = {
 	'puff-L': { at: g(850, 1895) },
 };
 const SCALE = {
-	head: 1.15, mouth: 1.15, jaw: 1.0, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
+	// the head is scaled so its eye sockets are as far apart as the eyes (686 px in the picture, 286 on the guide)
+	head: 0.417, jaw: 1.0, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
 	stinger: 0.5, antenna: 1.0, 'wing-fore': 1.6, 'wing-hind': 1.35,
 	'leg-front-upper': 0.85, 'leg-mid-upper': 0.85, 'leg-back-upper': 0.85,
 	'leg-front-lower': 1.15, 'leg-mid-lower': 1.15, 'leg-back-lower': 1.1,
-	mandible: 0.42, venom: 0.28, 'sting-burst': 0.5, sweat: 0.5, 'snot-bubble': 0.32, 'toxic-breath': 0.85,
+	mandible: 0.2, venom: 0.28, 'sting-burst': 0.5, sweat: 0.5, 'snot-bubble': 0.32, 'toxic-breath': 0.85,
 	'buzz-lines': 0.6, puff: 0.55,
 };
 
@@ -104,6 +105,11 @@ for (const s of rig.slots) {
 	s.sx = k; s.sy = k;
 }
 
+// the head hangs from its bone at the point that puts the sockets' midpoint (604, 562 in the picture) between the eyes
+{
+	const head = rig.slots.find((q) => q.id === 'head'), k = SCALE.head, mid = [604, 562], eyes = [1023, 575], bone = [1011, 764];
+	head.anchor = [r((mid[0] + (bone[0] - eyes[0]) / k) / SIZE.head[0], 3), r((mid[1] + (bone[1] - eyes[1]) / k) / SIZE.head[1], 3)];
+}
 fs.writeFileSync(path.join(HERE, 'zombee.rig.json'), JSON.stringify(rig, null, '\t') + '\n');
 // the guide, placed in rig units, for checking
 fs.writeFileSync(path.join(HERE, 'guide.json'), JSON.stringify({ src: 'source/guide.jpg', x: 1000 - ORIGIN[0], y: 1000 - ORIGIN[1], scale: 1 }) + '\n');

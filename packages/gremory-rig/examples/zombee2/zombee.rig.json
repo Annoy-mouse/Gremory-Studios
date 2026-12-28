@@ -34,14 +34,13 @@
 		"snot-bubble": "snot-bubble",
 		"buzz-lines": "buzz-lines",
 		"puff": "puff",
-		"toxic-breath": "toxic-breath",
-		"mouth": "mouth"
+		"toxic-breath": "toxic-breath"
 	},
 	"images": {
 		"head": {
 			"src": "head.webp",
-			"w": 382,
-			"h": 396
+			"w": 1165,
+			"h": 1174
 		},
 		"eye-big": {
 			"src": "eye-big.webp",
@@ -195,8 +194,8 @@
 		},
 		"mandible": {
 			"src": "mandible.webp",
-			"w": 293,
-			"h": 406
+			"w": 527,
+			"h": 1126
 		},
 		"eye-big-squint": {
 			"src": "eye-big-squint.webp",
@@ -252,11 +251,6 @@
 			"src": "toxic-breath.webp",
 			"w": 436,
 			"h": 313
-		},
-		"mouth": {
-			"src": "mouth.webp",
-			"w": 382,
-			"h": 396
 		}
 	},
 	"bones": [
@@ -1057,8 +1051,8 @@
 			"x": 0,
 			"y": 0,
 			"rot": 0,
-			"sx": 0.42,
-			"sy": 0.42,
+			"sx": 0.2,
+			"sy": 0.2,
 			"alpha": 1
 		},
 		{
@@ -1072,23 +1066,8 @@
 			"x": 0,
 			"y": 0,
 			"rot": 0,
-			"sx": 0.42,
-			"sy": 0.42,
-			"alpha": 1
-		},
-		{
-			"id": "mouth",
-			"bone": "head",
-			"image": "mouth",
-			"anchor": [
-				0.5,
-				0.88
-			],
-			"x": 0,
-			"y": 0,
-			"rot": 0,
-			"sx": 1.15,
-			"sy": 1.15,
+			"sx": 0.2,
+			"sy": 0.2,
 			"alpha": 1
 		},
 		{
@@ -1096,14 +1075,14 @@
 			"bone": "head",
 			"image": "head",
 			"anchor": [
-				0.5,
-				0.88
+				0.494,
+				0.865
 			],
 			"x": 0,
 			"y": 0,
 			"rot": 0,
-			"sx": 1.15,
-			"sy": 1.15,
+			"sx": 0.417,
+			"sy": 0.417,
 			"alpha": 1
 		},
 		{
