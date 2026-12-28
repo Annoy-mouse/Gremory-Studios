@@ -73,6 +73,19 @@
 		titleWidth: 0.78,
 	};
 
+	// during a feature the HUD's corner controls would cover the board's edge columns, so they drop out of sight by
+	// themselves when a feature starts and an arrow brings them back (Jessica, Dec 28 2026). Features play
+	// themselves, so nothing is lost; they come back when the feature ends. Landscape only: upright, the controls
+	// sit under the reels and cover nothing.
+	const inFeature = $derived(context.stateGame.featureActive || context.stateGame.gameType === 'freegame');
+	// follows inFeature (down when a feature starts, up when it ends); the arrow overrides it until the next change.
+	// (A writable $derived would say this in one line, but this Svelte version can't assign to one.)
+	// eslint-disable-next-line svelte/prefer-writable-derived
+	let hudTucked = $state(false);
+	$effect(() => {
+		hudTucked = inFeature;
+	});
+
 	context.eventEmitter.subscribeOnMount({
 		buyBonusConfirm: () => {
 			stateModal.modal = { name: 'buyBonusConfirm' };
@@ -164,6 +177,7 @@
 
 	<!-- Gremory HUD: HTML controls over the canvas, wired to the engine (balance, bets, spin, autoplay, turbo, bonus buys) -->
 	{#if !context.stateLayout.showLoadingScreen}
+		<div class="sf-hud" class:tucked={inFeature && hudTucked}>
 		<EngineHud
 			info={stateUrlDerived.social() || stateConfig.jurisdiction.socialCasino
 				? SOUL_FALL_HUD_INFO_SOCIAL
@@ -175,6 +189,18 @@
 			onadapter={(a) => (hud = a)}
 			resume={resumeState.prompt}
 		/>
+		{#if inFeature}
+			<button
+				type="button"
+				class="tuck"
+				aria-label={hudTucked ? 'Show controls' : 'Hide controls'}
+				aria-pressed={hudTucked}
+				onclick={() => (hudTucked = !hudTucked)}
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={hudTucked ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} /></svg>
+			</button>
+		{/if}
+		</div>
 	{/if}
 
 	<!-- errors and "autoplay stopped" as HUD dialogs (in place of the engine's Modals) -->
@@ -190,6 +216,51 @@
 	:global(#storybook-root canvas),
 	:global(body > div canvas) {
 		display: block;
+	}
+	/* tucked during a feature: the two corner groups slide down out of sight; the win under the reels stays */
+	@media (orientation: landscape) {
+		:global(.sf-hud .hud .dock .side) {
+			transition: translate 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+		:global(.sf-hud.tucked .hud .dock .side) {
+			translate: 0 calc(100% + 60px);
+			pointer-events: none;
+		}
+	}
+	/* the arrow: in the bottom-left corner, under the menu button and left of the balance */
+	.tuck {
+		position: absolute;
+		left: calc(max(16px, env(safe-area-inset-left, 0px)) + 4px);
+		bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+		z-index: 41;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 2px solid rgba(255, 215, 120, 0.75);
+		border-radius: 50%;
+		background: rgba(20, 14, 30, 0.6);
+		color: #ffe2a0;
+		cursor: pointer;
+		opacity: 0.75;
+		transition: opacity 0.2s ease;
+	}
+	.tuck:hover,
+	.tuck:focus-visible {
+		opacity: 1;
+	}
+	.tuck svg {
+		width: 100%;
+		height: 100%;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2.6;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	@media (orientation: portrait) {
+		.tuck {
+			display: none;
+		}
 	}
 	/* the game never scrolls: no scrollbars in the Storybook viewer */
 	:global(body.sb-show-main) {
