@@ -143,10 +143,10 @@ export const ZB_STING = [0.413, 0.915], ZB_DROOL = [0.5, 0.47];   // where the s
 // Parts in a 600 x 574 box, authored facing right: [file, class, left, top, width, extra style]
 const PUP = [
   ['wingL', 'pw wl', 70, 70, 220], ['wingR', 'pw wr', 310, 70, 221],
-  ['leg1', 'lg', 338, 290, 65, '--r:-40deg;--o:20% 3%;--m:1;--dl:0s'], ['leg2', 'lg', 350, 330, 58, '--r:-20deg;--o:20% 3%;--m:1;--dl:-.6s'],
-  ['leg3', 'lg', 345, 360, 70, '--r:-5deg;--o:20% 3%;--m:1;--dl:-1.1s'],
-  ['leg1', 'lg', 185, 300, 65, '--r:-40deg;--o:80% 3%;--m:-1;--dl:-.3s'], ['leg2', 'lg', 192, 330, 58, '--r:-20deg;--o:80% 3%;--m:-1;--dl:-.9s'],
-  ['leg3', 'lg', 185, 360, 70, '--r:-5deg;--o:80% 3%;--m:-1;--dl:-1.4s'],
+  ['leg1', 'lg', 318, 318, 52, '--r:-14deg;--o:50% 4%;--m:1;--dl:0s'], ['leg2', 'lg', 326, 352, 48, '--r:-6deg;--o:50% 4%;--m:1;--dl:-.9s'],
+  ['leg3', 'lg', 318, 388, 54, '--r:4deg;--o:50% 4%;--m:1;--dl:-1.7s'],
+  ['leg1', 'lg', 230, 318, 52, '--r:-14deg;--o:50% 4%;--m:-1;--dl:-.4s'], ['leg2', 'lg', 226, 352, 48, '--r:-6deg;--o:50% 4%;--m:-1;--dl:-1.3s'],
+  ['leg3', 'lg', 228, 388, 54, '--r:4deg;--o:50% 4%;--m:-1;--dl:-2.1s'],
   ['tail', 'tl', 190, 292, 194], ['body', 'bd', 194, 225, 212],
 ];
 const FACES = [['faceCalm', 'calm', 178, 80, 218], ['faceSnarl', 'snarl', 179, 65, 216], ['faceScared', 'scared', 183, 31, 208], ['head', 'roar', 176, 50, 222]];
@@ -278,7 +278,9 @@ export function roamingBee(parent, zone) {
   let x = (z0.x0 + z0.x1) / 2, y = (z0.y0 + z0.y1) / 2, vx = 0, vy = 0, tx = x, ty = y, face = -1, size = z0.size;
   let last = performance.now(), nextPick = 0, t = 0, nextTwitch = rand(1.5, 4), nextDrip = 0.6, tilt = 0, bob = 0;
   // idle: a slow drift to a new spot every 5-9 s (it used to re-pick every 2-3 s and never settled)
-  const pick = z => { tx = rand(z.x0, z.x1); ty = rand(z.y0, z.y1); nextPick = t + rand(5, 9); };
+  const pick = z => {   // Dec 28: short moves near the middle of his patch, and long rests between them
+    const cx = (z.x0 + z.x1) / 2, cy = (z.y0 + z.y1) / 2, hw = (z.x1 - z.x0) * 0.22, hh = (z.y1 - z.y0) * 0.22;
+    tx = rand(cx - hw, cx + hw); ty = rand(cy - hh, cy + hh); nextPick = t + rand(10, 16); };
   // ---- moods: what the game is doing decides what he does --------------------------------------------------
   //   watch:   drifts to the glass beside the board and hovers there, facing the reels, while they spin
   //   excited: fast loops, chomping and buzzing (wins, a bonus starting, the swarm getting in)
@@ -330,7 +332,7 @@ export function roamingBee(parent, zone) {
     if (!still && mood === 'idle' && t - lastAct > 16) { mood = 'doze'; moodT = t; snoreT = t + 1.5; b.fps = 5; setClass(); }
     if (mood === 'doze' && t > snoreT) { snoreT = t + 3.6; sfx.zbSnore(); }   // a snore every breath of the doze loop
     if (!still) {
-      let pull = 0.9, damp = 2.1, max = size * 0.45, slack = 0;   // idle: a slow, heavy drift
+      let pull = 0.6, damp = 2.4, max = size * 0.22, slack = 0;   // idle: a slow, heavy drift
       const mt = t - moodT, g = glass(z);
       if (mood === 'idle') { if (t > nextPick) pick(z); }   // (he no longer follows the pointer)
       else if (mood === 'doze') { tx = x; ty = z.y1 + size * 0.12; pull = 0.5; damp = 2.2; slack = size * 0.15; }
@@ -363,9 +365,9 @@ export function roamingBee(parent, zone) {
     }
     // two bob rhythms out of step with the wing flap, so the body never moves like a metronome
     const slow = mood === 'doze' ? 0.35 : 1;
-    bob = still ? 0 : Math.sin(t * 3.1 * slow) * size * 0.045 + Math.sin(t * 5.3 * slow + 1.3) * size * 0.015;
+    bob = still ? 0 : Math.sin(t * 2.2 * slow) * size * 0.018 + Math.sin(t * 3.7 * slow + 1.3) * size * 0.006;
     sc += ((mood === 'hide' ? 0.74 : 1) - sc) * Math.min(1, dt * 6);
-    tilt += ((mood === 'doze' ? 8 * -face : still ? 0 : Math.max(-10, Math.min(10, vy * 0.04 + vx * 0.02))) - tilt) * Math.min(1, dt * 3);   // eased, so it never snaps (dozing too)
+    tilt += ((mood === 'doze' ? 8 * -face : still ? 0 : Math.max(-4, Math.min(4, vy * 0.02 + vx * 0.01))) - tilt) * Math.min(1, dt * 3);   // eased, so it never snaps (dozing too)
     // (the random spasm every few seconds is gone: it read as jerky; he still twitches when startled or hyped)
     // small specks: mostly off the stinger, now and then a little drool from the jaw
     if (!still && t > nextDrip) { if (Math.random() < 0.75) drip(...sting()); else drip(); nextDrip = t + rand(0.6, 1.5); }

@@ -1056,16 +1056,16 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .bee .zp img { position: absolute; pointer-events: none; user-select: none; }
 :is(#app, #loader) .bee .zp .wl { transform-origin: 93% 93%; animation: zpWl .11s ease-in-out infinite alternate; }
 :is(#app, #loader) .bee .zp .wr { transform-origin: 7% 93%; animation: zpWr .11s ease-in-out infinite alternate; }
-@keyframes zpWl { from { transform: rotate(8deg); } to { transform: rotate(-22deg) scaleY(.88); } }
-@keyframes zpWr { from { transform: rotate(-8deg); } to { transform: rotate(22deg) scaleY(.88); } }
-:is(#app, #loader) .bee .zp .lg { transform-origin: var(--o); transform: scaleX(var(--m)) rotate(var(--r)); animation: zpLeg 1.7s ease-in-out infinite alternate; animation-delay: var(--dl); }
-@keyframes zpLeg { from { transform: scaleX(var(--m)) rotate(calc(var(--r) - 7deg)); } to { transform: scaleX(var(--m)) rotate(calc(var(--r) + 7deg)); } }
-:is(#app, #loader) .bee .zp .bd { transform-origin: 50% 10%; animation: zpBreath 1.3s ease-in-out infinite alternate; }
-:is(#app, #loader) .bee .zp .tl { transform-origin: 40% 10%; animation: zpTail 1.3s ease-in-out infinite alternate; }
-@keyframes zpBreath { from { transform: scale(1, 1); } to { transform: scale(1.025, .975); } }
-@keyframes zpTail { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
-:is(#app, #loader) .bee .zp .hd { position: absolute; inset: 0; transform-origin: 50% 52%; animation: zpHead 2.6s ease-in-out infinite alternate; }
-@keyframes zpHead { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-.6%); } }
+@keyframes zpWl { from { transform: rotate(4deg); } to { transform: rotate(-12deg) scaleY(.92); } }
+@keyframes zpWr { from { transform: rotate(-4deg); } to { transform: rotate(12deg) scaleY(.92); } }
+:is(#app, #loader) .bee .zp .lg { transform-origin: var(--o); transform: scaleX(var(--m)) rotate(var(--r)); animation: zpLeg 2.8s ease-in-out infinite alternate; animation-delay: var(--dl); }
+@keyframes zpLeg { from { transform: scaleX(var(--m)) rotate(calc(var(--r) - 3deg)); } to { transform: scaleX(var(--m)) rotate(calc(var(--r) + 3deg)); } }
+:is(#app, #loader) .bee .zp .bd { transform-origin: 50% 10%; animation: zpBreath 2.2s ease-in-out infinite alternate; }
+:is(#app, #loader) .bee .zp .tl { transform-origin: 40% 10%; animation: zpTail 2.2s ease-in-out infinite alternate; }
+@keyframes zpBreath { from { transform: scale(1, 1); } to { transform: scale(1.012, .988); } }
+@keyframes zpTail { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg); } }
+:is(#app, #loader) .bee .zp .hd { position: absolute; inset: 0; transform-origin: 50% 52%; animation: zpHead 3.6s ease-in-out infinite alternate; }
+@keyframes zpHead { from { transform: rotate(-2deg); } to { transform: rotate(2deg) translateY(-.3%); } }
 :is(#app, #loader) .bee .zp .fc { opacity: 0; }
 :is(#app, #loader) .bee .zp .fc.on { opacity: 1; }
 /* moods */
@@ -1074,7 +1074,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .bee.dozing .zp .pw { animation-duration: .45s; }
 :is(#app, #loader) .bee.dozing .zp .hd { animation: none; transform: rotate(12deg) translateY(2%); transition: transform 1s ease; }
 :is(#app, #loader) .bee.dozing .zp .lg { animation-duration: 3.4s; }
-:is(#app, #loader) .bee.hype .zp .lg { animation-duration: .5s; }
+:is(#app, #loader) .bee.hype .zp .lg { animation-duration: 1s; }
 /* one-shots */
 :is(#app, #loader) .bee .zp.sh-roar .hd { animation: zpRoar .9s cubic-bezier(.3,1.4,.5,1); }
 @keyframes zpRoar { 0% { transform: scale(1); } 25% { transform: scale(1.16) rotate(-6deg); } 60% { transform: scale(1.1) rotate(4deg); } 100% { transform: scale(1); } }
