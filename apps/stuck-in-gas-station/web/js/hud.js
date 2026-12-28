@@ -1,6 +1,7 @@
-// Zombee on the Gremory HUD: the same bar, menu, Bonus menu, autoplay, history, replay and resume prompt as Funguy and
-// Storm Area 51. The HUD itself is a prebuilt bundle (js/hud/gremory-hud.js, built from C:\AI\zombee\hud with
-// `npm run build`); this file feeds it the game's values and turns its buttons into the game's actions.
+// Zombee on the Gremory corner HUD, the same one Soul Fall uses: menu, BONUS and balance bottom left; spin, autoplay,
+// turbo and bet bottom right; the win under the reels. The HUD is a prebuilt bundle (js/hud/gremory-hud.js; how to
+// rebuild it: tools/hud-standalone/README.md); this file feeds it the game's values and turns its buttons into the
+// game's actions.
 import { mountZombeeHud } from './hud/gremory-hud.js';
 import { IMG, state } from './util.js';
 import { T, money, social, MODE_NAMES, MODE_BLURB, CARD_BLURB, SYMBOL_NAMES } from './text.js';
@@ -38,7 +39,7 @@ function bonuses(app) {
   const buys = BUY_ORDER.map((id, k) => ({
     id, title: MODE_NAMES[id], description: CARD_BLURB[id], costMultiplier: app.costs[id], type: 'buy',
     volatility: CARD[id].volatility, icon: IMG(CARD[id].icon), accent: CARD[id].accent, order: k, layout: 'poster',
-    // a bought bonus stays the spin mode until it is switched off; reported as active so the bar shows OFF
+    // a bought bonus stays the spin mode until it is switched off; reported as active so the BONUS button shows OFF
     ...(app.feature === id ? { type: 'activate', active: true } : {}),
     backdrop: IMG(`tile_${id}_land`), backdropFocus: CARD[id].focus,
   }));
@@ -141,37 +142,34 @@ function info(app) {
         ]),
 
         head('Controls', true),
-        hudImg('bar', 'The control bar', 'The control bar along the bottom of the screen.'),
-        head('The bar'),
+        hudImg('bar', 'The controls', 'The controls sit in the bottom corners: Bonus, the menu and your balance on the left; Spin, Autoplay, Turbo and the ' + betW + ' on the right. The win shows under the reels.'),
+        head('The controls'),
         guide([
           { ...hud('btn_bonus'), title: 'Bonus', text: 'Opens the bonus menu. While a bought bonus or Bonus Hunt is selected, the button shows OFF; press it to go back to normal spins.' },
-          { ...hud('btn_menu'), title: 'Menu', text: 'Opens the menu: sound, music, turbo, this game info and your history.' },
+          { ...hud('btn_menu'), title: 'Menu', text: 'Opens the menu: music and sound volume, this game info and your history.' },
           { ...hud('readout_balance'), title: 'Balance', text: 'What you have to play with.' },
           { ...hud('readout_win'), title: 'Win', text: 'What the current round has won so far. It is added to your balance when the round ends.' },
-          { ...hud('btn_bet'), title: BetW, text: `− and + step the ${betW} down or up. Tap the amount in the middle to choose from the full list.` },
+          { ...hud('btn_bet'), title: BetW, text: `The arrows step the ${betW} down or up. Tap the amount to choose any ${betW} on a slider.` },
           { ...hud('btn_spin'), title: 'Spin', text: 'Starts a round. Press it again while the reels move to stop them early, or during a win count-up to skip to the end. The space bar also spins.' },
-          { ...hud('btn_autoplay'), title: 'Autoplay', text: 'Opens the autoplay settings. While autoplay runs, the same button stops it.' },
+          { ...hud('btn_autoplay'), title: 'Autoplay', text: 'Opens the autoplay settings; press Spin to start. While autoplay runs, Spin stops it.' },
           { ...hud('btn_turbo'), title: 'Turbo', text: 'Each press steps through Off, Turbo (white) and Super Turbo (yellow): quicker spins and shorter celebrations. Results never change.' },
         ]),
         head('Menu'),
         hudImg('panel_menu', 'The menu', 'The menu, opened with the button beside BONUS.', false),
         list([
-          'Sound: switches the sound effects and win sounds on or off.',
-          'Music: switches the background music on or off.',
-          'Turbo: Off, Turbo or Super, the same three speeds as the Turbo button on the bar.',
+          'Music: the top slider sets the music volume; slide it to the left to switch the music off.',
+          'Sound: the second slider sets the sound effects and win sounds.',
           w('Game info & paytable: opens this page.', 'Game info & win table: opens this page.'),
           'History: your rounds this session.',
         ]),
         head(BetW),
-        hudImg('panel_bet', w('Bet amounts', 'Play amounts'), `Tap the ${betW} on the bar to see every amount. Pick one, then press DONE.`, false),
+        hudImg('panel_bet', w('Bet amounts', 'Play amounts'), `Tap the ${betW} amount to open its slider. Slide to the ${betW} you want; tap outside to close it.`, false),
         head('Autoplay'),
         hudImg('panel_autoplay', 'Autoplay settings', 'The autoplay settings, opened with the Autoplay button.', false),
         list([
-          'Quick: choose the number of spins: 10, 25, 50, 100, 250, 500, 1000 or ∞ (until you stop it).',
-          'Stop on feature: stops autoplay when free spins or a bonus start.',
-          `Limits, loss limit: No limit, a set number of times your ${betW}, or Custom to type your own amount. Autoplay stops once you have lost that much.`,
-          'Limits, single win limit: the same choices. Autoplay stops when one round wins that much or more.',
-          'Start autoplay: begins. The Autoplay button on the bar turns into Stop; press it to stop at any time.',
+          'Rounds: choose the number of spins: 10, 25, 50, 100, 500 or ∞ (until you stop it).',
+          `Stop limits: opens the optional limits. Loss limit stops autoplay once you have lost that much; single win limit stops it when one round wins that much or more; stop on feature stops it when free spins or a bonus start.`,
+          'Starting: with the settings open, press Spin. While autoplay runs, Spin shows the spins left; press it to stop at any time.',
         ]),
         head('History and replays'),
         hudImg('panel_history', 'History', 'Your rounds this session.'),
@@ -241,9 +239,9 @@ function info(app) {
         txt('The bonus ends after Day 7, or earlier on an Overrun, and shows its total. Survive the Week cannot be retriggered. Nothing carries over between rounds.'),
 
         head('Bonus menu', true),
-        hudImg('panel_bonus', 'The bonus menu', w(`Press BONUS on the bar to open this menu. Every card shows its art, its volatility, what it does, its price and the BUY button. The ${betW} at the top changes every price.`, `Press BONUS on the bar to open this menu. Every card shows its art, its volatility, what it does, its amount and the PLAY button. The ${betW} at the top changes every card.`)),
+        hudImg('panel_bonus', 'The bonus menu', w(`Press BONUS in the bottom left corner to open this menu. Every card shows its art, its volatility, what it does, its price and the BUY button. The ${betW} at the top changes every price.`, `Press BONUS in the bottom left corner to open this menu. Every card shows its art, its volatility, what it does, its amount and the PLAY button. The ${betW} at the top changes every card.`)),
         txt(`Each bonus is a single round that plays out completely, and asks you to confirm its ${w('price', 'amount')} first. The volatility marks on each card (1 to 5) show how swingy it is. If your balance can't cover a card, its button reads BALANCE TOO LOW.`),
-        txt(`A bonus you ${w('buy', 'get')} stays selected after its round: the bar shows TOTAL ${w('BET', 'PLAY')} at its ${w('price', 'amount')}, and every spin, autoplay included, plays that bonus again. Press OFF on the BONUS button to go back to normal spins.`),
+        txt(`A bonus you ${w('buy', 'get')} stays selected after its round: the ${betW} shows its ${w('price', 'amount')}, and every spin, autoplay included, plays that bonus again. Press OFF on the BONUS button to go back to normal spins.`),
         guide([
           { src: art('card_bonus'), title: `${MODE_NAMES.get_bonus} · ${cost('get_bonus')}`, text: 'The Basic bonus: Survive the Week from Day 1. It starts with 3 Emergency Broadcasts on the reels.' },
           { src: art('card_day4'), title: `${MODE_NAMES.day_4_start} · ${cost('day_4_start')}`, text: 'Starts on Day 4 at x4: Knock at the Door first, then up to 4 Days (12 free spins), with a Blighted Bloom on about a third of the spins.' },
