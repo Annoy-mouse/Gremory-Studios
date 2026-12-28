@@ -17,7 +17,20 @@ export const LINES = [
 ];
 
 // Symbols with a hand-drawn win strip (art/tools/key_symanim.py): 384px frames side by side in fx/sa_<name>.
-export const SYM_ANIM = { H1: 10, H2: 10, H3: 10, H4: 10, L1: 10, L2: 10, L3: 10, L4: 10, S: 10, W: 10, F: 10, Z: 10 };
+export const SYM_ANIM = { H1: 10, H2: 10, H3: 10, H4: 10, L1: 10, L3: 10, L4: 10, S: 10, W: 10, F: 10, Z: 10 };
+// Symbols animated from separate parts (art/tools/key_parts.py, assets/img/parts/<name>/): the pieces move by transform
+// in CSS (.sym.hasp .pr), so the motion is smooth at any frame rate instead of stepping through drawn frames.
+// fly: piece, start x/y (share of the cell from its centre), sideways travel dx, rise h, spin r (deg), delay d (share of the loop)
+export const PARTS = {
+  L2: { bags: ['calm', 'open'], w: { strip: 0.71, chip: 0.29, crumb: 0.075 }, fly: [   // a sideways pop and fall, so the top row isn't clipped
+    ['strip', 0, -0.33, 0.6, 0.22, 200, 0],
+    ['chip1', -0.06, -0.3, -0.62, 0.22, -260, 0.02], ['chip2', 0.06, -0.3, 0.56, 0.26, 300, 0.04],
+    ['chip3', 0, -0.3, -0.2, 0.3, 180, 0.06], ['chip4', -0.04, -0.28, -0.44, 0.16, -200, 0.09],
+    ['chip5', 0.05, -0.28, 0.34, 0.18, 240, 0.11],
+    ['crumb1', 0, -0.3, -0.7, 0.14, 400, 0.03], ['crumb2', 0.02, -0.3, 0.7, 0.16, -380, 0.05],
+    ['crumb3', -0.02, -0.3, -0.3, 0.22, 300, 0.08], ['crumb4', 0.03, -0.3, 0.44, 0.24, -300, 0.1],
+  ] },
+};
 
 // Radio waves for the Emergency Broadcast: three ink-edged arcs fanning out on each side of the radio. They sit
 // in the symbol, hidden until it lands (.ping, once), waits on a bonus (.tease) or starts one (.trig).
@@ -45,6 +58,20 @@ export function symEl(cell) {
   img.src = IMG(`sym_${name}`); img.alt = ''; img.draggable = false;
   e.appendChild(img);
   if (name === 'S') e.appendChild(waves());
+  const pr = PARTS[name];
+  if (pr) {
+    e.classList.add('hasp');
+    const box = h('div', 'pr');
+    const P = n => IMG(`parts/${name}/${n}`);
+    pr.bags.forEach((b, i) => { const im = h('img', `pb pb${i}`); im.src = P(b); im.alt = ''; box.appendChild(im); });
+    pr.fly.forEach(([n, x, y, dx, hh, r, d]) => {
+      const im = h('img', `pf ${n.replace(/\d+$/, '')}`); im.src = P(n); im.alt = '';
+      const w = pr.w[n.replace(/\d+$/, '')] || 0.2;
+      im.style.cssText = `--w:${w};--x:${x};--y:${y};--dx:${dx};--hh:${hh};--r:${r}deg;--d:${d}`;
+      box.appendChild(im);
+    });
+    e.appendChild(box);
+  }
   const n = SYM_ANIM[name];
   if (n) {
     e.classList.add('hasa', `sa${n}f`);

@@ -23,11 +23,12 @@ the removal clean:
 ```
 Professional slot game art for "Zombee: Stuck In The Gas Station", a comic-book horror-comedy slot.
 
-STYLE: bold hand-inked comic-book illustration, clean confident black outlines of the same weight everywhere
-(thick outer contour, thinner inner detail lines), cel shading with 3 tones per colour plus one crisp highlight,
-light coming from the top left on every object. Palette: rust orange, honey gold, toxic lime green (#A6FF3A),
-dusty purple-grey, grimy steel, warm cream highlights. Gritty and weathered but clean and readable, never blurry,
-never painterly, never photographic, no 3D render look. Tone: tense but fun, cartoonish, never gory. Any character
+STYLE: bold hand-inked comic-book slot symbol art, VERY THICK solid black outer outline around every object
+(about 3% of the object's width), clear black inner lines, cel shading with 3 tones per colour plus one crisp
+white highlight, light coming from the top left on every object. BRIGHT, SATURATED, HIGH-CONTRAST colours that pop
+on a dark background: vivid orange, rich honey gold, electric toxic lime green (#A6FF3A), deep violet, bright
+steel with white shine. No dull, muddy, grey or washed-out colours. Weathered with a few scuffs and ooze drips,
+but clean and readable at small size, never blurry, never painterly, never photographic, no 3D render look. Tone: tense but fun, cartoonish, never gory. Any character
 is clearly an adult creature, never cute or baby-like. No text, letters, numbers, logos, brands or watermarks
 anywhere in the image.
 
@@ -41,8 +42,13 @@ FOR ANIMATION:
 - Calm/resting pose and full-action pose are both drawn, same size, same position in their cells.
 - No motion blur, no speed lines, no painted glow, no drop shadow, no cast shadow on the ground.
 
+Make it look scavenged from a zombie-infested gas station: grime, scuffs, small dents, a few small drips of toxic
+green ooze. The action pose is the object only, with nothing spilling out of it: everything that flies out is drawn as
+separate loose pieces, matching the exact shape of where they break off the object.
+
 BACKGROUND: the whole image background is one flat, pure magenta #FF00FF, perfectly even edge to edge. No
-magenta or pink anywhere in the artwork itself. Very high resolution, sharp edges, PNG.
+magenta or pink anywhere in the artwork itself. No glow or halo around sparks or shine. Very high resolution, sharp
+edges, PNG.
 
 THIS SHEET: <paste one entry from the sheet list>
 ```

@@ -50,7 +50,8 @@ const PRELOAD = [
   'bee_up', 'bee_level', 'bee_down', 'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach',
   'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
   'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'fx/logo_backing',
-  ...['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
+  ...['H1', 'H2', 'H3', 'H4', 'L1', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
+  ...['calm', 'open', 'strip', 'chip1', 'chip2', 'chip3', 'chip4', 'chip5', 'crumb1', 'crumb2', 'crumb3', 'crumb4'].map(n => `parts/L2/${n}`),
 ];
 const LATER = [
   ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]),
