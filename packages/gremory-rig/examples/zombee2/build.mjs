@@ -22,7 +22,8 @@ const SIZE = {
 	'mandible': [293, 406], 'eye-big-squint': [333, 324], 'eye-small-squint': [300, 293], 'wing-fore-blur': [441, 376], 'wing-hind-blur': [419, 315], 'venom': [266, 439], 'sting-burst': [485, 481], 'sweat': [230, 276], 'snot-bubble': [343, 343], 'buzz-lines': [271, 270], 'puff': [354, 335], 'toxic-breath': [436, 313],
 };
 // the mouth is cut out of the head on import (the jaw shows through it)
-const NAMES = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).concat('mouth');
+// no teeth on this bee: the mouth is just the dark hole (the jaw's bone stays, so it still opens)
+const NAMES = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).filter((n) => n !== 'jaw').concat('mouth');
 const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1] }]));
 const rig = assembleBee(images, Object.fromEntries(NAMES.map((n) => [n, n])), 'zombee');
 
