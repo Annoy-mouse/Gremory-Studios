@@ -28,12 +28,12 @@ export const BEE_PARTS = [
 	{ name: 'stinger', anchor: [0.5, 0.1], drawn: 'the stinger alone, pointing straight down, base at the top' },
 	{ name: 'wing-fore', anchor: [0.88, 0.9], side: true, drawn: 'the big front wing, root at the bottom right, tip up and to the left' },
 	{ name: 'wing-hind', anchor: [0.88, 0.85], side: true, drawn: 'the small back wing, root at the bottom right, tip up and to the left' },
-	{ name: 'leg-front-upper', anchor: [0.5, 0.07], side: true, drawn: 'thigh, hanging straight down, hip at the top' },
-	{ name: 'leg-front-lower', anchor: [0.5, 0.06], side: true, drawn: 'shin and claw foot, hanging straight down, knee at the top' },
-	{ name: 'leg-mid-upper', anchor: [0.5, 0.07], side: true, drawn: 'as the front thigh' },
-	{ name: 'leg-mid-lower', anchor: [0.5, 0.06], side: true, drawn: 'as the front shin' },
-	{ name: 'leg-back-upper', anchor: [0.5, 0.07], side: true, drawn: 'as the front thigh, a little longer' },
-	{ name: 'leg-back-lower', anchor: [0.5, 0.06], side: true, drawn: 'as the front shin, a little longer' },
+	{ name: 'leg-front-upper', anchor: [0.5, 0.07], side: true, ends: true, drawn: 'thigh, hanging straight down, hip at the top' },
+	{ name: 'leg-front-lower', anchor: [0.5, 0.06], side: true, ends: true, drawn: 'shin and claw foot, hanging straight down, knee at the top' },
+	{ name: 'leg-mid-upper', anchor: [0.5, 0.07], side: true, ends: true, drawn: 'as the front thigh' },
+	{ name: 'leg-mid-lower', anchor: [0.5, 0.06], side: true, ends: true, drawn: 'as the front shin' },
+	{ name: 'leg-back-upper', anchor: [0.5, 0.07], side: true, ends: true, drawn: 'as the front thigh, a little longer' },
+	{ name: 'leg-back-lower', anchor: [0.5, 0.06], side: true, ends: true, drawn: 'as the front shin, a little longer' },
 	{ name: 'drool', anchor: [0.5, 0.05], drawn: 'one drip of green drool, hanging down, top at the top' },
 	{ name: 'brow', anchor: [0.5, 0.5], drawn: 'an angry stitched brow ridge that sits over both eyes' },
 ];
@@ -81,6 +81,7 @@ export function assembleBee(images, parts, name = 'bee') {
 	const [Hw, Hh] = size('head', [T * 1.1, T * 1.05]);
 	const [, Ah] = size('abdomen', [T, T * 1.4]);
 	const legLen = (p) => size(p, [T * 0.25, T * 0.6])[1];
+	const endsOf = (p) => images[parts[p]]?.ends;
 	const [, Sh] = size('stinger', [T * 0.2, T * 0.4]);
 
 	const bones = [
@@ -121,9 +122,12 @@ export function assembleBee(images, parts, name = 'bee') {
 		);
 		// legs: hips along the side of the chest, thighs swung out, shins bent back in
 		for (const [leg, y, out, bend] of [['front', -0.12, 52, -62], ['mid', 0.12, 38, -40], ['back', 0.34, 22, -20]]) {
+			// the knee: the thigh's real bottom end when import found it (slightly inside, so the shin tucks under)
+			const e = endsOf(`leg-${leg}-upper`), [uw, uh] = size(`leg-${leg}-upper`, [T * 0.25, T * 0.6]);
+			const knee = e ? { x: r((e.bottom[0] - e.top[0]) * uw * 0.95), y: r((e.bottom[1] - e.top[1]) * uh * 0.95) } : { y: r(legLen(`leg-${leg}-upper`) * 0.8) };
 			bones.push(
 				{ id: `leg-${leg}-upper-${s}`, parent: side, x: -r(Tw * 0.36), y: r(Th * y), rot: out },
-				{ id: `leg-${leg}-lower-${s}`, parent: `leg-${leg}-upper-${s}`, y: r(legLen(`leg-${leg}-upper`) * 0.8), rot: bend },
+				{ id: `leg-${leg}-lower-${s}`, parent: `leg-${leg}-upper-${s}`, ...knee, rot: bend },
 			);
 		}
 	}
@@ -136,7 +140,7 @@ export function assembleBee(images, parts, name = 'bee') {
 		const image = parts[part];
 		if (!image || !images[image]) continue;
 		const bone = { thorax: 'body', mouth: 'head' }[id] ?? id;
-		const anchor = part === 'mouth' ? anchorOf.head : anchorOf[part];
+		const anchor = part === 'mouth' ? anchorOf.head : (endsOf(part)?.top ?? anchorOf[part]);
 		slots.push({ id, bone, image, anchor: [...anchor], ...(part === 'abdomen' ? { mesh: { cols: 2, rows: 3 } } : {}) });
 	}
 	for (const s of slots) if (BEE_HIDDEN.includes(s.id)) s.alpha = 0;

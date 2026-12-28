@@ -201,3 +201,22 @@ function erode(m, w, h, r) {
 	return d;
 }
 const dilateBy1 = (m, w, h) => dilate(m, w, h, 1);
+
+/**
+ * Where a long piece (a leg, an arm) really starts and ends: the centre of its top-most and bottom-most bands of
+ * pixels, as fractions of the picture. Pieces are rarely drawn dead straight, so the joint is seldom at the centre.
+ * Returns { top: [fx, fy], bottom: [fx, fy] }.
+ */
+export function findEnds(canvas, { band = 0.05, alpha = 100 } = {}) {
+	const w = canvas.width, h = canvas.height;
+	const d = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+	const rows = [];
+	for (let y = 0; y < h; y++) { let n = 0, sx = 0; for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > alpha) { n++; sx += x; } rows.push(n ? sx / n : -1); }
+	const filled = rows.map((v, y) => (v >= 0 ? y : -1)).filter((y) => y >= 0);
+	if (!filled.length) return { top: [0.5, 0], bottom: [0.5, 1] };
+	const y0 = filled[0], y1 = filled[filled.length - 1], b = Math.max(2, Math.round((y1 - y0) * band));
+	const mean = (from, to) => { let s = 0, n = 0; for (let y = from; y <= to; y++) if (rows[y] >= 0) { s += rows[y]; n++; } return s / Math.max(1, n); };
+	const r3 = (v) => Math.round(v * 1000) / 1000;
+	// the joint sits a little inside each end, where the piece is as wide as it gets near there
+	return { top: [r3(mean(y0, y0 + b) / w), r3((y0 + b) / h)], bottom: [r3(mean(y1 - b, y1) / w), r3((y1 - b) / h)] };
+}

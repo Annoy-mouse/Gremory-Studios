@@ -24,7 +24,9 @@ const SIZE = {
 // the mouth is cut out of the head on import (the jaw shows through it)
 // no teeth on this bee: the mouth is just the dark hole (the jaw's bone stays, so it still opens)
 const NAMES = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).filter((n) => n !== 'jaw').concat('mouth');
-const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1] }]));
+// the legs' real top and bottom ends (findEnds, as the editor's import finds them): joints pin to these
+const ENDS = {"leg-front-upper":{"top":[0.672,0.07],"bottom":[0.39,0.926]},"leg-front-lower":{"top":[0.462,0.068],"bottom":[0.374,0.929]},"leg-mid-upper":{"top":[0.273,0.072],"bottom":[0.64,0.921]},"leg-mid-lower":{"top":[0.342,0.069],"bottom":[0.681,0.931]},"leg-back-upper":{"top":[0.244,0.069],"bottom":[0.695,0.927]},"leg-back-lower":{"top":[0.23,0.067],"bottom":[0.684,0.925]}};
+const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1], ...(ENDS[n] ? { ends: ENDS[n] } : {}) }]));
 const rig = assembleBee(images, Object.fromEntries(NAMES.map((n) => [n, n])), 'zombee');
 
 // ---- where everything sits on the guide (guide pixels), and how big each piece is drawn ----
@@ -48,11 +50,11 @@ const BONE = {
 	'wing-hind-L': { at: g(790, 805), rot: -20 },
 	'leg-front-upper-L': { at: g(800, 905), rot: 110 },
 	'leg-mid-upper-L': { at: g(830, 990), rot: 98 },
-	'leg-back-upper-L': { at: g(880, 1080), rot: 36 },
+	'leg-back-upper-L': { at: g(860, 1045), rot: 64 },
 	// shins: world angle; their knees come from the thigh's length
 	'leg-front-lower-L': { rot: 42 },
 	'leg-mid-lower-L': { rot: 36 },
-	'leg-back-lower-L': { rot: 12 },
+	'leg-back-lower-L': { rot: 6 },
 	// extras: pincers hinge at the mouth's corners and their tips meet under the chin
 	'mandible-L': { at: g(940, 748), rot: -4 },
 	venom: { at: g(1005, 1846) },
@@ -82,9 +84,9 @@ for (const id of order) {
 	const b = byId[id], t = BONE[id];
 	const part = id.replace(/-[LR]$/, '');
 	if (/lower/.test(id)) {
-		// the knee: near the bottom of the thigh as drawn
-		const up = id.replace('lower', 'upper'), [, uh] = SIZE[up.replace(/-[LR]$/, '')];
-		b.x = 0; b.y = r(uh * (0.8 - 0.07) * SCALE[up.replace(/-[LR]$/, '')]);
+		// the knee: the thigh's real bottom end, at the thigh's drawn size (just inside it, so the shin tucks under)
+		const up = id.replace('lower', 'upper').replace(/-[LR]$/, ''), e = ENDS[up], [uw, uh] = SIZE[up], k = SCALE[up];
+		b.x = r((e.bottom[0] - e.top[0]) * uw * k * 0.95); b.y = r((e.bottom[1] - e.top[1]) * uh * k * 0.95);
 	} else if (t.at) {
 		const pw = world()[b.parent];
 		const [x, y] = apply(invert(pw), t.at[0], t.at[1]);

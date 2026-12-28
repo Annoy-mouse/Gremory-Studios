@@ -7,7 +7,7 @@ import {
 } from '../src/core.js';
 import { drawPose, loadImage } from '../src/canvas.js';
 import { TEMPLATES } from '../src/template.js';
-import { keySheet, findParts, cutHole } from '../src/sheet.js';
+import { keySheet, findParts, cutHole, findEnds } from '../src/sheet.js';
 
 const $ = (s) => document.querySelector(s);
 const STORE = 'gremory-rig:autosave';
@@ -1031,7 +1031,9 @@ dlg.addEventListener('close', async () => {
 			const cut = cutHole(canvas);
 			if (cut) { canvas = cut.piece; images[hole] = { src: cut.hole.toDataURL('image/png'), w: pc.w, h: pc.h }; parts[hole] = hole; }
 		}
-		images[id] = { src: canvas.toDataURL('image/png'), w: pc.w, h: pc.h };
+		// long pieces get their real ends found, so joints pin to them
+		const ends = shSheet().parts.find((q) => q.name === pc.name)?.ends ? findEnds(canvas) : undefined;
+		images[id] = { src: canvas.toDataURL('image/png'), w: pc.w, h: pc.h, ...(ends ? { ends } : {}) };
 		if (pc.name === '+') extras.push(id); else parts[pc.name] = id;
 	}
 	let rig;

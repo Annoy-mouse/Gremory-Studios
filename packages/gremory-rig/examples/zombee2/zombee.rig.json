@@ -96,32 +96,92 @@
 		"leg-front-upper": {
 			"src": "leg-front-upper.webp",
 			"w": 115,
-			"h": 298
+			"h": 298,
+			"ends": {
+				"top": [
+					0.672,
+					0.07
+				],
+				"bottom": [
+					0.39,
+					0.926
+				]
+			}
 		},
 		"leg-front-lower": {
 			"src": "leg-front-lower.webp",
 			"w": 81,
-			"h": 338
+			"h": 338,
+			"ends": {
+				"top": [
+					0.462,
+					0.068
+				],
+				"bottom": [
+					0.374,
+					0.929
+				]
+			}
 		},
 		"leg-mid-upper": {
 			"src": "leg-mid-upper.webp",
 			"w": 131,
-			"h": 265
+			"h": 265,
+			"ends": {
+				"top": [
+					0.273,
+					0.072
+				],
+				"bottom": [
+					0.64,
+					0.921
+				]
+			}
 		},
 		"leg-mid-lower": {
 			"src": "leg-mid-lower.webp",
 			"w": 104,
-			"h": 334
+			"h": 334,
+			"ends": {
+				"top": [
+					0.342,
+					0.069
+				],
+				"bottom": [
+					0.681,
+					0.931
+				]
+			}
 		},
 		"leg-back-upper": {
 			"src": "leg-back-upper.webp",
 			"w": 152,
-			"h": 331
+			"h": 331,
+			"ends": {
+				"top": [
+					0.244,
+					0.069
+				],
+				"bottom": [
+					0.695,
+					0.927
+				]
+			}
 		},
 		"leg-back-lower": {
 			"src": "leg-back-lower.webp",
 			"w": 122,
-			"h": 345
+			"h": 345,
+			"ends": {
+				"top": [
+					0.23,
+					0.067
+				],
+				"bottom": [
+					0.684,
+					0.925
+				]
+			}
 		},
 		"drool": {
 			"src": "drool.webp",
@@ -446,9 +506,9 @@
 		{
 			"id": "leg-front-lower-L",
 			"parent": "leg-front-upper-L",
-			"y": 184.91,
+			"x": -26.19,
+			"y": 205.98,
 			"rot": -68,
-			"x": 0,
 			"sx": 1,
 			"sy": 1
 		},
@@ -464,27 +524,27 @@
 		{
 			"id": "leg-mid-lower-L",
 			"parent": "leg-mid-upper-L",
-			"y": 164.43,
+			"x": 38.82,
+			"y": 181.68,
 			"rot": -62,
-			"x": 0,
 			"sx": 1,
 			"sy": 1
 		},
 		{
 			"id": "leg-back-upper-L",
 			"parent": "side-L",
-			"x": -125,
-			"y": 205,
-			"rot": 36,
+			"x": -145,
+			"y": 170,
+			"rot": 64,
 			"sx": 1,
 			"sy": 1
 		},
 		{
 			"id": "leg-back-lower-L",
 			"parent": "leg-back-upper-L",
-			"y": 205.39,
-			"rot": -24,
-			"x": 0,
+			"x": 55.36,
+			"y": 229.33,
+			"rot": -58,
 			"sx": 1,
 			"sy": 1
 		},
@@ -563,9 +623,9 @@
 		{
 			"id": "leg-front-lower-R",
 			"parent": "leg-front-upper-R",
-			"y": 184.91,
+			"x": -26.19,
+			"y": 205.98,
 			"rot": -68,
-			"x": 0,
 			"sx": 1,
 			"sy": 1
 		},
@@ -581,27 +641,27 @@
 		{
 			"id": "leg-mid-lower-R",
 			"parent": "leg-mid-upper-R",
-			"y": 164.43,
+			"x": 38.82,
+			"y": 181.68,
 			"rot": -62,
-			"x": 0,
 			"sx": 1,
 			"sy": 1
 		},
 		{
 			"id": "leg-back-upper-R",
 			"parent": "side-R",
-			"x": -125,
-			"y": 205,
-			"rot": 36,
+			"x": -145,
+			"y": 170,
+			"rot": 64,
 			"sx": 1,
 			"sy": 1
 		},
 		{
 			"id": "leg-back-lower-R",
 			"parent": "leg-back-upper-R",
-			"y": 205.39,
-			"rot": -24,
-			"x": 0,
+			"x": 55.36,
+			"y": 229.33,
+			"rot": -58,
 			"sx": 1,
 			"sy": 1
 		}
@@ -732,8 +792,8 @@
 			"bone": "leg-back-lower-L",
 			"image": "leg-back-lower",
 			"anchor": [
-				0.5,
-				0.06
+				0.23,
+				0.067
 			],
 			"x": 0,
 			"y": 0,
@@ -747,8 +807,8 @@
 			"bone": "leg-back-upper-L",
 			"image": "leg-back-upper",
 			"anchor": [
-				0.5,
-				0.07
+				0.244,
+				0.069
 			],
 			"x": 0,
 			"y": 0,
@@ -762,8 +822,8 @@
 			"bone": "leg-back-lower-R",
 			"image": "leg-back-lower",
 			"anchor": [
-				0.5,
-				0.06
+				0.23,
+				0.067
 			],
 			"x": 0,
 			"y": 0,
@@ -777,8 +837,8 @@
 			"bone": "leg-back-upper-R",
 			"image": "leg-back-upper",
 			"anchor": [
-				0.5,
-				0.07
+				0.244,
+				0.069
 			],
 			"x": 0,
 			"y": 0,
@@ -792,8 +852,8 @@
 			"bone": "leg-mid-lower-L",
 			"image": "leg-mid-lower",
 			"anchor": [
-				0.5,
-				0.06
+				0.342,
+				0.069
 			],
 			"x": 0,
 			"y": 0,
@@ -807,8 +867,8 @@
 			"bone": "leg-mid-upper-L",
 			"image": "leg-mid-upper",
 			"anchor": [
-				0.5,
-				0.07
+				0.273,
+				0.072
 			],
 			"x": 0,
 			"y": 0,
@@ -822,8 +882,8 @@
 			"bone": "leg-mid-lower-R",
 			"image": "leg-mid-lower",
 			"anchor": [
-				0.5,
-				0.06
+				0.342,
+				0.069
 			],
 			"x": 0,
 			"y": 0,
@@ -837,8 +897,8 @@
 			"bone": "leg-mid-upper-R",
 			"image": "leg-mid-upper",
 			"anchor": [
-				0.5,
-				0.07
+				0.273,
+				0.072
 			],
 			"x": 0,
 			"y": 0,
@@ -916,8 +976,8 @@
 			"bone": "leg-front-lower-L",
 			"image": "leg-front-lower",
 			"anchor": [
-				0.5,
-				0.06
+				0.462,
+				0.068
 			],
 			"x": 0,
 			"y": 0,
@@ -931,7 +991,7 @@
 			"bone": "leg-front-upper-L",
 			"image": "leg-front-upper",
 			"anchor": [
-				0.5,
+				0.672,
 				0.07
 			],
 			"x": 0,
@@ -946,8 +1006,8 @@
 			"bone": "leg-front-lower-R",
 			"image": "leg-front-lower",
 			"anchor": [
-				0.5,
-				0.06
+				0.462,
+				0.068
 			],
 			"x": 0,
 			"y": 0,
@@ -961,7 +1021,7 @@
 			"bone": "leg-front-upper-R",
 			"image": "leg-front-upper",
 			"anchor": [
-				0.5,
+				0.672,
 				0.07
 			],
 			"x": 0,
