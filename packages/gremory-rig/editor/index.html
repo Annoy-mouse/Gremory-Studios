@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gremory Rig</title>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header id="top">
+	<strong class="brand">Gremory Rig</strong>
+	<span class="group">
+		<button id="bNew" title="Start an empty rig">New</button>
+		<button id="bOpen" title="Open a .rig.json">Open</button>
+		<button id="bExample" title="Open the zombee example">Example</button>
+		<button id="bAddImg" title="Add pictures (PNG or WebP with transparency); each becomes a part">Add pictures</button>
+		<button id="bSave" title="Download the rig with its pictures inside (to keep working on)">Save</button>
+		<button id="bExport" title="Download the rig for a game: the JSON plus each picture">Export for game</button>
+		<button id="bFrames" title="Download the current animation as a PNG strip">Export frames</button>
+	</span>
+	<span class="group">
+		<button id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
+		<button id="bRedo" title="Redo (Ctrl+Y)">Redo</button>
+	</span>
+	<span class="group tools" role="radiogroup" aria-label="Tool">
+		<button data-tool="move" title="Move (V)">Move</button>
+		<button data-tool="rotate" title="Rotate (R)">Rotate</button>
+		<button data-tool="scale" title="Scale (S)">Scale</button>
+		<button data-tool="pivot" title="Move a bone's joint without moving what hangs from it (P, setup only)">Joint</button>
+		<button data-tool="mesh" title="Bend a part's mesh (M, animate mode)">Bend</button>
+	</span>
+	<span class="group modes" role="radiogroup" aria-label="Mode">
+		<button data-mode="setup" title="Build the character: changes the setup pose">Setup</button>
+		<button data-mode="animate" title="Animate: changes add keys at the current time">Animate</button>
+	</span>
+	<span class="group"><button id="bFit" title="Fit the character in view (F)">Fit</button></span>
+	<span id="status" role="status"></span>
+	<input type="file" id="fOpen" accept=".json,application/json" hidden>
+	<input type="file" id="fImg" accept="image/png,image/webp" multiple hidden>
+</header>
+<main>
+	<aside id="left">
+		<div class="ph">Parts <span><button id="bAddBone" title="Add a bone under the selected one">+ Bone</button><button id="bDel" title="Delete the selection (Del)">Delete</button></span></div>
+		<ul id="tree" role="tree"></ul>
+		<div class="hint">Click a part on the canvas or here. Drag to use the tool. Scroll to zoom, middle-drag or Alt-drag to pan.</div>
+	</aside>
+	<section id="stagewrap"><canvas id="stage"></canvas></section>
+	<aside id="right">
+		<div class="ph">Properties</div>
+		<div id="props"></div>
+	</aside>
+</main>
+<footer id="bottom">
+	<div class="animbar">
+		<label>Animation <select id="animSel"></select></label>
+		<button id="bAnimNew">+ New</button>
+		<button id="bAnimRen">Rename</button>
+		<button id="bAnimDel">Delete</button>
+		<label>Length <input id="animDur" type="number" step="0.05" min="0.05"> s</label>
+		<label><input id="animLoop" type="checkbox"> Loop</label>
+		<span class="sep"></span>
+		<button id="bPlay" title="Play / pause (Space)">Play</button>
+		<input id="time" type="range" min="0" max="1" step="0.001" aria-label="Time">
+		<span id="timeTxt">0.00 s</span>
+		<label>Speed <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+		<span class="sep"></span>
+		<button id="bKey" title="Key the selection at the current time (K)">Key</button>
+		<label>Ease <select id="keyEase" disabled></select></label>
+		<button id="bKeyDel" disabled>Delete key</button>
+		<button id="bOnion" title="Onion skin: faint poses either side of the playhead (O)">Onion</button>
+		<button id="bEvent" title="Add an event at the current time (a sound or effect cue the game listens for)">+ Event</button>
+		<span class="sep"></span>
+		<label title="Preview a cross-fade into another animation">Then <select id="thenSel"></select></label>
+		<label>fade <input id="mixT" type="number" step="0.05" min="0" value="0.2"> s</label>
+		<button id="bMix">Preview</button>
+	</div>
+	<canvas id="timeline"></canvas>
+</footer>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

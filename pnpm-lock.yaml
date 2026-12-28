@@ -1263,6 +1263,8 @@ importers:
         specifier: latest
         version: 3.10.1(eslint@9.30.1(jiti@1.21.7))(svelte@5.35.1)
 
+  packages/gremory-rig: {}
+
   packages/pixi-svelte:
     dependencies:
       '@barvynkoa/particle-emitter':

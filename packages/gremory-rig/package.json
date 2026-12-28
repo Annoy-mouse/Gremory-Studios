@@ -1,0 +1,19 @@
+{
+	"name": "gremory-rig",
+	"version": "0.1.0",
+	"private": true,
+	"license": "UNLICENSED",
+	"description": "Gremory Studios' own 2D skeletal animation format, player and editor",
+	"type": "module",
+	"main": "./src/index.js",
+	"exports": {
+		".": "./src/index.js",
+		"./core": "./src/core.js",
+		"./canvas": "./src/canvas.js"
+	},
+	"scripts": {
+		"editor": "node editor/server.mjs",
+		"test": "node --test test/core.test.mjs",
+		"example": "node examples/zombee/build.mjs"
+	}
+}
