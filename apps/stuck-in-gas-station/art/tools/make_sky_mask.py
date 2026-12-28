@@ -30,5 +30,6 @@ def mk(src, out, seeds, horizon, dark=60, cut=()):
     print(out, m.mean())
 import os
 B=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../web/assets/img/')
-mk(B+'bg_base_land.webp',B+'sky_mask_land.webp',[(0.5,0.05),(0.45,0.3),(0.6,0.4),(0.95,0.03),(0.62,0.1)],0.49)
-mk(B+'bg_base_port.webp',B+'sky_mask_port.webp',[(0.5,0.05),(0.3,0.42),(0.7,0.3),(0.95,0.05),(0.1,0.03)],0.49, cut=[(0.645,0.268,0.83,0.35),(0.725,0.34,0.75,0.5)])
+# Dec 28: re-cut for the new comic-ink backgrounds (sky above the far fence and between the canopy posts)
+mk(B+'bg_base_land.webp',B+'sky_mask_land.webp',[(0.5,0.03),(0.15,0.12),(0.85,0.08),(0.55,0.5),(0.7,0.53)],0.56)
+mk(B+'bg_base_port.webp',B+'sky_mask_port.webp',[(0.5,0.02),(0.9,0.03),(0.55,0.42),(0.75,0.45),(0.05,0.3)],0.5)

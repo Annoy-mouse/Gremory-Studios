@@ -1,7 +1,6 @@
 // Background movement layered over the painted backgrounds, kept small and slow so it never pulls the eye
-// from the reels. Base: zombees in the distance, the neon bee on the gas station sign, a
-// flickering shop light under the canopy with moths, a swinging OPEN sign, glowing
-// ooze and pollen. Bonus: a breathing hive, honey drips, a flickering light, the swinging bulb, moths by the
+// from the reels. Base: zombees in the distance, the canopy strip light flickering with a moth, glowing
+// ooze puddles and pollen. Bonus: a breathing hive, honey drips, a flickering light, the swinging bulb, moths by the
 // lantern. Sprites are Jessica's Set 2 art (assets/img/fx/, keyed by art/tools/key_polish.py).
 // Positions are percentages of the stage, matched to each painting. Anything matched to the default bonus
 // painting carries .tied and hides when a bonus uses its own background (see ui.setBonusBg).
@@ -40,15 +39,16 @@ const frame = (el, i, n) => { el.style.backgroundPosition = `${n > 1 ? (i / (n -
 
 // [x%, y%, size px, colour, kind]  kind: 'pulse' (slow glow), 'fire' (lantern), 'flick' (fluorescent)
 const SETS = {
-  base: {
+  base: {   // Dec 28: matched to the new comic-ink base paintings (green puddles, the canopy strip light)
     land: {
-      glows: [[21.9, 72, 260, '166,255,58', 'pulse'], [75, 69, 240, '166,255,58', 'pulse'], [17.5, 93.5, 300, '166,255,58', 'pulse'], [79.5, 91, 300, '166,255,58', 'pulse']],
-      sky: [0, 30], neon: [75.6, 15.4, 104], fluoro: [17.5, 17.2, 118], sign: [7.2, 18.2, 104, 'OPEN'],
-      moths: [[17.5, 30], [17.5, 30]],   // (no tumbleweed: removed Dec 28)
+      glows: [[15, 94, 300, '166,255,58', 'pulse'], [35, 80, 220, '166,255,58', 'pulse'], [63.5, 83.5, 240, '166,255,58', 'pulse'],
+        [94, 90.6, 280, '166,255,58', 'pulse']],
+      sky: [0, 30], moths: [],   // the canopy light sits behind the reels: no flicker or moth
     },
     port: {
-      glows: [[15.3, 93.8, 320, '166,255,58', 'pulse'], [84.7, 90.6, 300, '166,255,58', 'pulse'], [26.4, 62.5, 220, '166,255,58', 'pulse']],
-      sky: [0, 32], moths: [],
+      glows: [[9, 76.5, 260, '166,255,58', 'pulse'], [12, 97, 300, '166,255,58', 'pulse'], [94, 87.5, 280, '166,255,58', 'pulse'],
+        [67.5, 67, 200, '166,255,58', 'pulse']],
+      sky: [0, 24], moths: [],
     },
   },
   bonus: {

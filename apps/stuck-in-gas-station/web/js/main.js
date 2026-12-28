@@ -6,7 +6,7 @@ import { $, IMG, state, waitRaw, tsp } from './util.js';
 import { T, setSocial, setCurrency, money, MODE_NAMES, social } from './text.js';
 import { params, RgsClient, DemoClient, fetchReplay, RgsError } from './net.js';
 import { unlock, ambience, sfx } from './audio.js';
-import { Board } from './board.js';
+import { Board, PARTS } from './board.js';
 import { boardFrame } from './frame.js';
 import { initFx, clearFx, zbLoad, zbLoadRest } from './fx.js';
 import { UI } from './ui.js';
@@ -50,8 +50,8 @@ const PRELOAD = [
   'bee_up', 'bee_level', 'bee_down', 'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach',
   'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
   'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'fx/logo_backing',
-  ...['H1', 'H2', 'H3', 'H4', 'L1', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
-  ...['calm', 'open', 'strip', 'chip1', 'chip2', 'chip3', 'chip4', 'chip5', 'crumb1', 'crumb2', 'crumb3', 'crumb4'].map(n => `parts/L2/${n}`),
+  // every symbol's win rig pieces (board.js PARTS)
+  ...Object.entries(PARTS).flatMap(([n, r]) => ['calm', 'open', ...r.fly.map(f => f[0])].map(p => `parts/${n}/${p}`)),
 ];
 const LATER = [
   ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]),
