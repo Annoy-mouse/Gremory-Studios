@@ -17,10 +17,24 @@ const OVERLAP = 8;                          // how far the frame's inner edge si
 const TIPS = [[361, 157], [429, 122], [616, 170], [769, 168], [835, 142], [970, 147], [1030, 172], [1175, 161],
   [128, 1001], [176, 1015], [584, 1001], [815, 1002], [1212, 1007]];
 
+// Each light-up effect over the frame (slime flow and bubbles in the tubes, LEDs, bulbs, radiation lamps, warning
+// sign) is drawn only in small windows over the parts its mask covers, [x0, y0, x1, y1] as fractions of the frame
+// (measured from the masks in assets/img/frame). Full-frame layers repainted the whole frame every frame and held
+// the game near 20 fps on a 1280x720 screen; the windows cover 1-6% of it each. The mask is sized and placed so
+// each window shows exactly its part of the full mask.
+const WINDOWS = {"tube": [[0.058, 0.2157, 0.1449, 0.4118], [0.8623, 0.2157, 0.9493, 0.4118], [0.058, 0.5686, 0.1377, 0.7353], [0.8623, 0.5784, 0.9493, 0.7647]], "bub": [[0.058, 0.2157, 0.1449, 0.4118], [0.8623, 0.2157, 0.9493, 0.4118], [0.058, 0.5686, 0.1377, 0.7353], [0.8623, 0.5784, 0.9493, 0.7647]], "leds": [[0.0507, 0.1373, 0.087, 0.2157], [0.9203, 0.1373, 0.9638, 0.2059], [0.0725, 0.5098, 0.1159, 0.5686], [0.8913, 0.5098, 0.9348, 0.5686], [0.0435, 0.7647, 0.0797, 0.8235], [0.9275, 0.7647, 0.9638, 0.8235]], "bulbs": [[0.058, 0.8431, 0.1377, 0.9314], [0.8696, 0.8431, 0.942, 0.951]], "rad": [[0.058, 0.4314, 0.1304, 0.5196], [0.8768, 0.4314, 0.9493, 0.5196]], "sign": [[0.4348, 0.0, 0.5797, 0.1275]]};
+const windowStyle = ([x0, y0, x1, y1]) => {
+  const w = x1 - x0, hh = y1 - y0, px = w < 1 ? x0 / (1 - w) * 100 : 0, py = hh < 1 ? y0 / (1 - hh) * 100 : 0;
+  const size = `${100 / w}% ${100 / hh}%`, pos = `${px}% ${py}%`;
+  return `inset:auto;left:${x0 * 100}%;top:${y0 * 100}%;width:${w * 100}%;height:${hh * 100}%;`
+    + `-webkit-mask-size:${size};mask-size:${size};-webkit-mask-position:${pos};mask-position:${pos}`;
+};
+
 export function boardFrame(board) {
   const el = h('div', 'bframe');
   el.innerHTML = `<img class="fr-art" src="${ART('frame')}" alt="" draggable="false">`
-    + ['tube', 'bub', 'goo', 'sign', 'leds', 'bulbs', 'rad'].map(n => `<i class="fr-l fr-${n}"></i>`).join('')
+    + '<i class="fr-l fr-goo"></i>'
+    + Object.entries(WINDOWS).flatMap(([n, rs]) => rs.map(r => `<i class="fr-l fr-${n}" style="${windowStyle(r)}"></i>`)).join('')
     + '<div class="fr-drips"></div>';
   board.appendChild(el);
   const drips = el.querySelector('.fr-drips');

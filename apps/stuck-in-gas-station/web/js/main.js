@@ -345,3 +345,34 @@ function runReplay(rep) {
 
 if (params.test) window.__sitgsTest = { app, errors: [] };
 boot();
+
+// ?fps=1, or the F key: a frame-rate readout in the corner, for checking smoothness on real hardware (off by
+// default). Shows frames per second over the last second, the slowest frame in ms, and the share of frames that
+// missed 30 fps. Long-press it to copy the last minute's readings. F again hides it.
+let fpsEl = null;
+function fpsMeter() {
+  if (fpsEl) { fpsEl.hidden = !fpsEl.hidden; return; }
+  const el = fpsEl = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;font:600 13px/1.25 monospace;color:#cfff8a;'
+    + 'background:rgba(0,0,0,.72);padding:5px 8px;border-radius:6px;pointer-events:auto;white-space:pre';
+  document.body.appendChild(el);
+  let last = performance.now(), frames = [], log = [];
+  const tick = t => {
+    frames.push(t - last); last = t;
+    const sum = frames.reduce((a, b) => a + b, 0);
+    if (sum >= 1000) {
+      const fps = Math.round(frames.length * 1000 / sum), worst = Math.round(Math.max(...frames));
+      const slow = Math.round(100 * frames.filter(f => f > 34).length / frames.length);
+      el.textContent = `${fps} fps\nworst ${worst} ms\nslow ${slow}%`;
+      el.style.color = fps >= 50 ? '#cfff8a' : fps >= 30 ? '#ffd25a' : '#ff7a6b';
+      log.push(`${fps}/${worst}/${slow}`); if (log.length > 60) log.shift();
+      frames = [];
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  let hold; el.addEventListener('pointerdown', () => { hold = setTimeout(() => navigator.clipboard?.writeText(log.join(' ')), 700); });
+  el.addEventListener('pointerup', () => clearTimeout(hold));
+}
+if (new URLSearchParams(location.search).get('fps') === '1') fpsMeter();
+addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target?.tagName || '')) fpsMeter(); });
