@@ -67,6 +67,43 @@ def soften_edges(im: Image.Image, round_: bool) -> Image.Image:
     return Image.fromarray(a.clip(0, 255).astype(np.uint8), 'RGBA')
 
 
+
+# where the smooth expression heads sit on the canvas, and their eyes (canvas pixels, measured from exprStern)
+FACE_X, FACE_Y = 333, 142
+EYES = ((FACE_X + 56, FACE_Y + 89), (FACE_X + 100, FACE_Y + 89))
+
+
+def eye_mask(rx: float, ry: float, soft: float) -> np.ndarray:
+    """0-1 mask of two soft ellipses, one over each eye."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    m = np.zeros((H, W), np.float32)
+    for ex, ey in EYES:
+        d = np.sqrt(((xx - ex) / rx) ** 2 + ((yy - ey) / ry) ** 2)
+        m = np.maximum(m, np.clip((1 + soft - d) / soft, 0, 1))
+    return m
+
+
+def smooth_blink(stern: np.ndarray, sad: np.ndarray) -> np.ndarray:
+    """The stern head with the sad head's closed eyelids (only the eyes, not its brows or mouth)."""
+    m = eye_mask(17, 7.5, 0.6)[..., None] * (sad[..., 3:4] > 0)
+    out = stern.astype(np.float32)
+    out[..., :3] = out[..., :3] * (1 - m) + sad[..., :3].astype(np.float32) * m
+    return out.clip(0, 255).astype(np.uint8)
+
+
+def smooth_glow(stern: np.ndarray) -> np.ndarray:
+    """The stern head with blazing eyes: a white-gold core over each eye in a wider gold glow,
+    stretched sideways like the original faceBlaze layer. Light is added (screen), so the face shows through."""
+    core = eye_mask(8, 3.8, 0.7)
+    halo = eye_mask(13, 5.5, 1.0) * 0.6
+    streak = eye_mask(24, 1.6, 0.8) * 0.35
+    out = stern.astype(np.float32) / 255
+    inside = (stern[..., 3:4] > 0)
+    for light, colour in ((halo, (1.0, 0.72, 0.28)), (streak, (1.0, 0.85, 0.45)), (core, (1.0, 0.98, 0.86))):
+        add = light[..., None] * np.array(colour, np.float32) * inside
+        out[..., :3] = 1 - (1 - out[..., :3]) * (1 - add)
+    return (out * 255).clip(0, 255).astype(np.uint8)
+
 def full(name: str) -> np.ndarray:
     """A layer on the whole canvas, as RGBA, without stray specks."""
     im = Image.open(SRC / f'{name}.webp').convert('RGBA')
@@ -164,16 +201,20 @@ def main():
         Image.fromarray(a[y0:y1, x0:x1]).save(OUT / f'{name}.webp', quality=QUALITY, alpha_quality=100, method=6)
         pieces[name] = {'x': int(x0), 'y': int(y0), 'w': int(x1 - x0), 'h': int(y1 - y0)}
 
-    # the head and his faces (the expression heads are whole heads, placed as rigFaces.ts places them)
-    head = full('head')
-    save('head', head)
+    # his faces: the four smooth expression heads, placed as rigFaces.ts places them. His resting face is
+    # the smooth stern one, and his blink and blazing eyes are made from the smooth heads too, so every face
+    # he shows is the same painting (Jessica, 2026-12-28: the original painted head looked too different
+    # from his animated faces). The original head, faceBlaze and faceBlink layers are no longer used.
+    expr = {}
     for name, src in [('faceStern', 'exprStern'), ('faceSmile', 'exprSmile'), ('faceShout', 'exprShout'), ('faceSad', 'exprSad')]:
         im = Image.open(SRC / f'{src}.webp').convert('RGBA')
         c = Image.new('RGBA', (W, H))
-        c.paste(im, (333, 142))
-        save(name, clean(np.asarray(c)))
-    save('faceGlow', over(head, full('faceBlaze')))
-    save('faceBlink', over(head, full('faceBlink')))
+        c.paste(im, (FACE_X, FACE_Y))
+        expr[name] = clean(np.asarray(c))
+        save(name, expr[name])
+    save('head', expr['faceStern'])
+    save('faceBlink', smooth_blink(expr['faceStern'], expr['faceSad']))
+    save('faceGlow', smooth_glow(expr['faceStern']))
 
     save('body', full('body'))
     save('wingL', full('wingL'))

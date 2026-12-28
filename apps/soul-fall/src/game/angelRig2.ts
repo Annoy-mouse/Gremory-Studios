@@ -6,12 +6,6 @@ export const ANGEL2_CANVAS = { width: 832, height: 1248 } as const;
 export const ANGEL2_FEET = 0.9343;
 
 export const ANGEL2_PIECES = {
-	"head": {
-		"x": 332,
-		"y": 137,
-		"w": 169,
-		"h": 241
-	},
 	"faceStern": {
 		"x": 333,
 		"y": 142,
@@ -36,17 +30,23 @@ export const ANGEL2_PIECES = {
 		"w": 162,
 		"h": 191
 	},
-	"faceGlow": {
-		"x": 332,
-		"y": 137,
-		"w": 169,
-		"h": 241
+	"head": {
+		"x": 333,
+		"y": 142,
+		"w": 162,
+		"h": 191
 	},
 	"faceBlink": {
-		"x": 332,
-		"y": 137,
-		"w": 169,
-		"h": 241
+		"x": 333,
+		"y": 142,
+		"w": 162,
+		"h": 191
+	},
+	"faceGlow": {
+		"x": 333,
+		"y": 142,
+		"w": 162,
+		"h": 191
 	},
 	"body": {
 		"x": 224,
