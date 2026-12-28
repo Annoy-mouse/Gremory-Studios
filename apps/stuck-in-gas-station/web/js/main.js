@@ -234,14 +234,14 @@ function hudZoom() {
 function fitSide() {
   const side = $('#side'), tile = document.querySelector('#hudRoot .tile.bonus');
   if (!side) return;
-  side.style.transform = '';
+  side.style.transform = ''; side.style.transformOrigin = '';
   if (!tile || !$('#stage').classList.contains('land')) return;
   const s = side.getBoundingClientRect(), t = tile.getBoundingClientRect();
   if (t.right < s.left || t.left > s.right || t.top >= s.bottom - 2) return;
-  // the bonus CSS may already scale the panel (css: #stage.land.inbonus #side); scale from its full height so the
-  // two don't compound, and keep that rule's top-left origin so it stays clear of the reel frame
-  const m = s.height / (side.offsetHeight || s.height);
-  const k = Math.max(0.55 * m, (t.top - 8 - s.top) / (side.offsetHeight || s.height));
+  // the bonus CSS may already scale the panel (#stage.land.inbonus #side): shrink further from that, never grow it,
+  // and keep that rule's top-left origin so the panel stays clear of the reel frame
+  const cs = getComputedStyle(side).transform, m = cs && cs !== 'none' ? new DOMMatrix(cs).a : 1;
+  const k = m * Math.max(0.55, (t.top - 8 - s.top) / s.height);
   side.style.transformOrigin = m < 0.999 ? '0 0' : 'top center';
   side.style.transform = `scale(${k.toFixed(3)})`;
 }
@@ -270,6 +270,8 @@ async function boot() {
   app.ui = new UI(app);
   app.hud = initHud(app, $('#hudRoot'));
   setTimeout(fitSide, 300);
+  // entering or leaving the bonus changes the panel (its CSS scale and contents), so fit it again then
+  new MutationObserver(() => requestAnimationFrame(fitSide)).observe($('#stage'), { attributes: true, attributeFilter: ['class'] });
   fit();
 
   let init = null, replay = null;
