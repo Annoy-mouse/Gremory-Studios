@@ -853,46 +853,19 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* the Gremory HUD (js/hud.js) replaces the game's own bar, top buttons and replay bar */
 #bar, #topbtns, #replaybar { display: none !important; }
 
-/* ---- board frame (js/frame.js): Rias's hazard frame and its moving parts ---- */
+/* ---- board frame (js/frame.js): the comic-ink hazard frame and its moving parts ---- */
 #board .bframe { position: absolute; z-index: 8; pointer-events: none; --k: 1; }
 #board .bframe .fr-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
-#board .bframe .fr-l { position: absolute; inset: 0; display: block; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-#board .bframe .fr-tube, #board .bframe .fr-bub { -webkit-mask-image: url(../assets/img/frame/m_tube.webp); mask-image: url(../assets/img/frame/m_tube.webp); }
-#board .bframe .fr-goo { -webkit-mask-image: url(../assets/img/frame/m_goo.webp); mask-image: url(../assets/img/frame/m_goo.webp); }
-#board .bframe .fr-sign { -webkit-mask-image: url(../assets/img/frame/m_sign.webp); mask-image: url(../assets/img/frame/m_sign.webp); }
-#board .bframe .fr-leds { -webkit-mask-image: url(../assets/img/frame/m_leds.webp); mask-image: url(../assets/img/frame/m_leds.webp); }
-#board .bframe .fr-bulbs { -webkit-mask-image: url(../assets/img/frame/m_bulbs.webp); mask-image: url(../assets/img/frame/m_bulbs.webp); }
-#board .bframe .fr-rad { -webkit-mask-image: url(../assets/img/frame/m_rad.webp); mask-image: url(../assets/img/frame/m_rad.webp); }
 
-/* slime flowing up the tubes: light and dark bands of the same green, moving up */
-#board .bframe .fr-tube { mix-blend-mode: hard-light; opacity: .75;
-  background: repeating-linear-gradient(180deg, rgba(40, 90, 0, .55) 0 calc(18px * var(--k)), rgba(128, 128, 128, 0) calc(30px * var(--k)) calc(44px * var(--k)), rgba(235, 255, 170, .55) calc(54px * var(--k)), rgba(128, 128, 128, 0) calc(66px * var(--k)) calc(86px * var(--k)));
-  background-size: 100% calc(86px * var(--k)); animation: frFlow 1.9s linear infinite; }
-#board .bframe .fr-bub { mix-blend-mode: screen; opacity: .9;
-  background-image: radial-gradient(circle at 50% 50%, rgba(245, 255, 210, .95) 0 calc(3px * var(--k)), rgba(200, 255, 120, .0) calc(5px * var(--k))),
-                    radial-gradient(circle at 50% 50%, rgba(245, 255, 210, .8) 0 calc(2px * var(--k)), rgba(200, 255, 120, 0) calc(4px * var(--k))),
-                    radial-gradient(circle at 50% 50%, rgba(245, 255, 210, .9) 0 calc(4px * var(--k)), rgba(200, 255, 120, 0) calc(6px * var(--k)));
-  background-size: calc(37px * var(--k)) calc(150px * var(--k)), calc(29px * var(--k)) calc(110px * var(--k)), calc(53px * var(--k)) calc(190px * var(--k));
-  background-position: 0 0, calc(11px * var(--k)) calc(40px * var(--k)), calc(23px * var(--k)) calc(90px * var(--k));
-  animation: frBub 3.4s linear infinite; }
-@keyframes frFlow { to { background-position: 0 calc(-86px * var(--k)); } }
-@keyframes frBub { to { background-position: 0 calc(-150px * var(--k)), calc(11px * var(--k)) calc(-70px * var(--k)), calc(23px * var(--k)) calc(-100px * var(--k)); } }
-
-/* a wet glint running along the slime every few seconds */
-#board .bframe .fr-goo { mix-blend-mode: screen;
-  background: linear-gradient(105deg, rgba(0, 0, 0, 0) 44%, rgba(240, 255, 200, .75) 50%, rgba(0, 0, 0, 0) 56%) no-repeat;
-  background-size: 260% 100%; background-position: 160% 0; animation: frGlint 6.5s ease-in-out infinite; }
-@keyframes frGlint { 0%, 62% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
-
-/* biohazard sign: two quick warning blinks, then rest */
-#board .bframe .fr-sign { background: #fff6c8; mix-blend-mode: screen; opacity: 0; animation: frWarn 4.2s steps(1) infinite; }
-@keyframes frWarn { 0%, 6%, 12%, 100% { opacity: 0; } 3%, 9% { opacity: .55; } }
-/* status lights tick, corner lamps and radiation badges breathe */
-#board .bframe .fr-leds { background: #f2ffd6; mix-blend-mode: screen; animation: frLed 1.3s steps(1) infinite; }
-@keyframes frLed { 0%, 100% { opacity: .05; } 40% { opacity: .7; } 55% { opacity: .1; } 70% { opacity: .6; } }
-#board .bframe .fr-bulbs { background: #fff3a8; mix-blend-mode: screen; animation: frLamp 2.2s ease-in-out infinite alternate; }
-@keyframes frLamp { from { opacity: .05; } to { opacity: .6; } }
-#board .bframe .fr-rad { background: #fff3a8; mix-blend-mode: screen; animation: frLamp 3.1s ease-in-out infinite alternate-reverse; }
+/* the two bulbs in the top lamp housing: a warm glow that breathes; red and fast while a bonus is close */
+#board .bframe .fr-glow { position: absolute; width: calc(150px * var(--k)); height: calc(150px * var(--k)); translate: -50% -50%;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 190, .95) 0 14%, rgba(255, 220, 110, .45) 32%, rgba(255, 200, 80, 0) 68%);
+  mix-blend-mode: screen; animation: frLamp 2.2s ease-in-out infinite alternate; }
+@keyframes frLamp { from { opacity: .25; } to { opacity: .9; } }
+#board .bframe.surge .fr-glow { animation-duration: .4s; }
+#board .bframe.alarm .fr-glow, #board:has(.reelwin.anticipating) .bframe .fr-glow {
+  background: radial-gradient(circle, rgba(255, 220, 200, .95) 0 12%, rgba(255, 60, 20, .6) 30%, rgba(255, 40, 0, 0) 68%); animation: frAlarm .5s steps(1) infinite; }
+#board.bonus .bframe .fr-glow { animation-duration: 1.1s; }
 
 /* falling drops: the frame's own slime green with its dark ink edge */
 #board .bframe .fr-drips { position: absolute; inset: 0; }
@@ -901,24 +874,14 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
   background: radial-gradient(circle at 35% 62%, #f1ffc4 0 14%, #9dff2e 26%, #57c414 78%); }
 
 /* reactions */
-#board .bframe.surge .fr-tube { animation-duration: .55s; opacity: 1; }
-#board .bframe.surge .fr-bub { animation-duration: 1s; }
-#board .bframe.surge .fr-leds { animation-duration: .32s; }
 #board .bframe.flash .fr-art { animation: frFlash .9s ease-out; }
 @keyframes frFlash { 0% { filter: brightness(1); } 18% { filter: brightness(1.7) saturate(1.2); } 100% { filter: brightness(1); } }
 #board .bframe.alarm { animation: frShake .5s ease-in-out 2; }
-#board .bframe.alarm .fr-sign, #board:has(.reelwin.anticipating) .bframe .fr-sign { background: #ff3a12; mix-blend-mode: normal; animation: frAlarm .5s steps(1) infinite; }
 @keyframes frAlarm { 0%, 100% { opacity: .7; } 50% { opacity: 0; } }
-#board:has(.reelwin.anticipating) .bframe .fr-tube { animation-duration: .8s; }
-#board:has(.reelwin.anticipating) .bframe .fr-bulbs { animation: frAlarm .5s steps(1) infinite; }
 @keyframes frShake { 0%, 100% { translate: 0 0; } 20% { translate: calc(-5px * var(--k)) calc(2px * var(--k)); } 40% { translate: calc(4px * var(--k)) calc(-3px * var(--k)); } 60% { translate: calc(-3px * var(--k)) calc(1px * var(--k)); } 80% { translate: calc(2px * var(--k)) 0; } }
-/* in the bonus the slime runs faster all the time */
-#board.bonus .bframe .fr-tube { animation-duration: 1.1s; }
-#board.bonus .bframe .fr-leds { animation-duration: .7s; }
-@media (prefers-reduced-motion: reduce) { #board .bframe .fr-l, #board .bframe.alarm { animation: none !important; } #board .bframe .fr-drips { display: none; } }
+@media (prefers-reduced-motion: reduce) { #board .bframe .fr-glow, #board .bframe.alarm { animation: none !important; } #board .bframe .fr-drips { display: none; } }
 
-/* ---- the new zombee rig (js/fx.js zbRig) ---- */
-:is(#app, #loader) .bee.zbee canvas.zbc { position: absolute; transform: scaleX(-1); pointer-events: none; }
+/* ---- the zombee puppet (js/fx.js zbRig) ---- */
 :is(#app, #loader) .bee.zbee .rig, :is(#app, #loader) .bee.zbee.tell .tw { animation: none; }
 :is(#app, #loader) .bee.zbee.roam { pointer-events: auto; cursor: pointer; }
 /* the mascot's moods (js/fx.js roamingBee): trembling when hiding or in a frenzy; Zzz when he dozes off */
@@ -980,6 +943,11 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* the Rescue helicopter (js/fx.js helicopter): over the reels and the banner's backdrop, under the banner text */
 :is(#app, #loader) .fxheli { position: absolute; pointer-events: none; background-repeat: no-repeat; z-index: 3;
   filter: drop-shadow(0 18px 24px rgba(0,0,0,.45)); will-change: transform; }
+:is(#app, #loader) .fxheli .hsway { position: absolute; inset: 0; animation: hSway 1.6s ease-in-out infinite alternate; }
+:is(#app, #loader) .fxheli .hf { position: absolute; inset: 0; background-repeat: no-repeat; }
+:is(#app, #loader) .fxheli .hl { opacity: 0; }
+@keyframes hSway { from { transform: translateY(-1.5%) rotate(-1deg); } to { transform: translateY(1.5%) rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { :is(#app, #loader) .fxheli .hsway { animation: none; } }
 /* the reminder under the Swarm meter, and the warning line in the bonus's opening banner */
 :is(#app, #loader) .hudnote { font-size: 22px; line-height: 1.1; color: #ff8f6b; letter-spacing: .5px; margin-top: 4px; }
 :is(#app, #loader) .port .hudnote { font-size: 19px; max-width: 300px; white-space: nowrap; }
@@ -1081,3 +1049,39 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 /* while wins show the reels stand still: a column with a parts win may spill over its edges, above its neighbours */
 :is(#app, #loader) .reelwin.dim .reel:has(.sym.hit.hasp) { overflow: visible; z-index: 2; }
 :is(#app, #loader) .reelwin.dim .sym.hit.hasp { z-index: 3; }
+
+/* Dec 28: the zombee puppet (fx.js zbRig). Parts in a 600 x 574 box, authored facing right; transforms only. */
+:is(#app, #loader) .bee .zpm { position: absolute; inset: 0; transform: scaleX(-1); }
+:is(#app, #loader) .bee .zp { position: absolute; inset: 0; }
+:is(#app, #loader) .bee .zp img { position: absolute; pointer-events: none; user-select: none; }
+:is(#app, #loader) .bee .zp .wl { transform-origin: 93% 93%; animation: zpWl .11s ease-in-out infinite alternate; }
+:is(#app, #loader) .bee .zp .wr { transform-origin: 7% 93%; animation: zpWr .11s ease-in-out infinite alternate; }
+@keyframes zpWl { from { transform: rotate(8deg); } to { transform: rotate(-22deg) scaleY(.88); } }
+@keyframes zpWr { from { transform: rotate(-8deg); } to { transform: rotate(22deg) scaleY(.88); } }
+:is(#app, #loader) .bee .zp .lg { transform-origin: var(--o); transform: scaleX(var(--m)) rotate(var(--r)); animation: zpLeg 1.7s ease-in-out infinite alternate; animation-delay: var(--dl); }
+@keyframes zpLeg { from { transform: scaleX(var(--m)) rotate(calc(var(--r) - 7deg)); } to { transform: scaleX(var(--m)) rotate(calc(var(--r) + 7deg)); } }
+:is(#app, #loader) .bee .zp .bd { transform-origin: 50% 10%; animation: zpBreath 1.3s ease-in-out infinite alternate; }
+:is(#app, #loader) .bee .zp .tl { transform-origin: 40% 10%; animation: zpTail 1.3s ease-in-out infinite alternate; }
+@keyframes zpBreath { from { transform: scale(1, 1); } to { transform: scale(1.025, .975); } }
+@keyframes zpTail { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+:is(#app, #loader) .bee .zp .hd { position: absolute; inset: 0; transform-origin: 50% 52%; animation: zpHead 2.6s ease-in-out infinite alternate; }
+@keyframes zpHead { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-.6%); } }
+:is(#app, #loader) .bee .zp .fc { opacity: 0; }
+:is(#app, #loader) .bee .zp .fc.on { opacity: 1; }
+/* moods */
+:is(#app, #loader) .bee.hype .zp .pw { animation-duration: .07s; }
+:is(#app, #loader) .bee.hiding .zp .pw, :is(#app, #loader) .bee.tremble .zp .pw { animation-duration: .06s; }
+:is(#app, #loader) .bee.dozing .zp .pw { animation-duration: .45s; }
+:is(#app, #loader) .bee.dozing .zp .hd { animation: none; transform: rotate(12deg) translateY(2%); transition: transform 1s ease; }
+:is(#app, #loader) .bee.dozing .zp .lg { animation-duration: 3.4s; }
+:is(#app, #loader) .bee.hype .zp .lg { animation-duration: .5s; }
+/* one-shots */
+:is(#app, #loader) .bee .zp.sh-roar .hd { animation: zpRoar .9s cubic-bezier(.3,1.4,.5,1); }
+@keyframes zpRoar { 0% { transform: scale(1); } 25% { transform: scale(1.16) rotate(-6deg); } 60% { transform: scale(1.1) rotate(4deg); } 100% { transform: scale(1); } }
+:is(#app, #loader) .bee .zp.sh-tell .hd { animation: zpShake .1s linear 8; }
+@keyframes zpShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2%) rotate(-3deg); } 75% { transform: translateX(2%) rotate(3deg); } }
+:is(#app, #loader) .bee .zp.sh-scared { animation: zpRecoil .9s ease-out; }
+@keyframes zpRecoil { 0% { transform: none; } 15% { transform: translate(6%, -6%) rotate(10deg) scale(.92); } 40% { transform: translate(4%, -3%) rotate(6deg) scale(.95); } 100% { transform: none; } }
+:is(#app, #loader) .bee .zp.sh-cheer { animation: zpCheer 1.7s ease-in-out; }
+@keyframes zpCheer { 0% { transform: none; } 20% { transform: translateY(-10%) rotate(-8deg); } 40% { transform: translateY(0) rotate(6deg); } 60% { transform: translateY(-8%) rotate(-6deg); } 80% { transform: translateY(0) rotate(3deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { :is(#app, #loader) .bee .zp * { animation: none !important; } }

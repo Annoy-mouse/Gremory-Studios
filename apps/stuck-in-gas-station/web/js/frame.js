@@ -1,40 +1,24 @@
-// The board frame: Rias's hazard frame (biohazard sign, slime tubes, stripe beams), fitted to the 5x4 board
-// (art/frame: one stripe period taken out of each beam run), with its moving parts on top of it:
-//   tubes   - slime flowing up the two side tubes, with bubbles
-//   goo     - a wet glint that runs along the slime now and then
-//   drips   - drops swell on the painted drip tips and fall
-//   sign    - the biohazard sign blinks a warning; red and fast while a bonus is close (anticipation)
-//   leds    - the status lights on the side modules tick; the corner lamps and radiation badges pulse
-// Reactions: surge() on a win (tubes rush), flash() on a big win or a bonus trigger, alarm() on a breach.
-// Anticipation and the bonus are picked up by CSS from the board's own classes.
+// The board frame (Dec 28): the comic-ink hazard frame from the new art set (art/tools/key_logo_frame.py), fitted
+// to the 5x4 board, with its moving parts on top of it:
+//   drips - green drops swell along the top beam and fall over the reels, and drip off the bottom beam
+//   lamps - the two bulbs in the top lamp housing glow; red and fast while a bonus is close (anticipation)
+// Reactions: surge() on a win (the drips speed up and the lamps flare), flash() on a big win or a bonus trigger,
+// alarm() on a breach (lamps red, the frame shakes). Anticipation and the bonus are picked up by CSS.
 import { h } from './util.js';
 
 const ART = n => `assets/img/frame/${n}.webp`;
-const FW = 1388, FH = 1024;                 // the frame picture
-const WIN = { x0: 178, x1: 1209, y0: 111, y1: 900 };  // its window
+const FW = 1799, FH = 1491;                 // the frame picture (art/tools/key_logo_frame.py)
+const WIN = { x0: 114, x1: 1686, y0: 183, y1: 1379 };  // its window
 const OVERLAP = 8;                          // how far the frame's inner edge sits over the board's edge (board px)
-// painted drip tips (frame px): top beam hangs over the reels, bottom beam drips off the board
-const TIPS = [[361, 157], [429, 122], [616, 170], [769, 168], [835, 142], [970, 147], [1030, 172], [1175, 161],
-  [128, 1001], [176, 1015], [584, 1001], [815, 1002], [1212, 1007]];
-
-// Each light-up effect over the frame (slime flow and bubbles in the tubes, LEDs, bulbs, radiation lamps, warning
-// sign) is drawn only in small windows over the parts its mask covers, [x0, y0, x1, y1] as fractions of the frame
-// (measured from the masks in assets/img/frame). Full-frame layers repainted the whole frame every frame and held
-// the game near 20 fps on a 1280x720 screen; the windows cover 1-6% of it each. The mask is sized and placed so
-// each window shows exactly its part of the full mask.
-const WINDOWS = {"tube": [[0.058, 0.2157, 0.1449, 0.4118], [0.8623, 0.2157, 0.9493, 0.4118], [0.058, 0.5686, 0.1377, 0.7353], [0.8623, 0.5784, 0.9493, 0.7647]], "bub": [[0.058, 0.2157, 0.1449, 0.4118], [0.8623, 0.2157, 0.9493, 0.4118], [0.058, 0.5686, 0.1377, 0.7353], [0.8623, 0.5784, 0.9493, 0.7647]], "leds": [[0.0507, 0.1373, 0.087, 0.2157], [0.9203, 0.1373, 0.9638, 0.2059], [0.0725, 0.5098, 0.1159, 0.5686], [0.8913, 0.5098, 0.9348, 0.5686], [0.0435, 0.7647, 0.0797, 0.8235], [0.9275, 0.7647, 0.9638, 0.8235]], "bulbs": [[0.058, 0.8431, 0.1377, 0.9314], [0.8696, 0.8431, 0.942, 0.951]], "rad": [[0.058, 0.4314, 0.1304, 0.5196], [0.8768, 0.4314, 0.9493, 0.5196]], "sign": [[0.4348, 0.0, 0.5797, 0.1275]]};
-const windowStyle = ([x0, y0, x1, y1]) => {
-  const w = x1 - x0, hh = y1 - y0, px = w < 1 ? x0 / (1 - w) * 100 : 0, py = hh < 1 ? y0 / (1 - hh) * 100 : 0;
-  const size = `${100 / w}% ${100 / hh}%`, pos = `${px}% ${py}%`;
-  return `inset:auto;left:${x0 * 100}%;top:${y0 * 100}%;width:${w * 100}%;height:${hh * 100}%;`
-    + `-webkit-mask-size:${size};mask-size:${size};-webkit-mask-position:${pos};mask-position:${pos}`;
-};
+// where drops form (frame px): along the top beam's inner edge, over the reels, and off the bottom beam
+const TIPS = [[300, 186], [470, 186], [690, 186], [1110, 186], [1330, 186], [1530, 186],
+  [210, 1482], [700, 1482], [1100, 1482], [1590, 1482]];
+const LAMPS = [[766, 122], [1031, 122]];    // the two bulbs in the top lamp housing
 
 export function boardFrame(board) {
   const el = h('div', 'bframe');
   el.innerHTML = `<img class="fr-art" src="${ART('frame')}" alt="" draggable="false">`
-    + '<i class="fr-l fr-goo"></i>'
-    + Object.entries(WINDOWS).flatMap(([n, rs]) => rs.map(r => `<i class="fr-l fr-${n}" style="${windowStyle(r)}"></i>`)).join('')
+    + LAMPS.map(([x, y], i) => `<i class="fr-glow" style="left:${x / FW * 100}%;top:${y / FH * 100}%;animation-delay:${-i * 0.7}s"></i>`).join('')
     + '<div class="fr-drips"></div>';
   board.appendChild(el);
   const drips = el.querySelector('.fr-drips');
