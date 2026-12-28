@@ -2,6 +2,7 @@
 // Book coordinates: reel 0-4, row 1-4 are visible (rows 0 and 5 are the padding rows the math sends).
 import { h, IMG, sp, state, pick, anim, tsp } from './util.js';
 import { sfx } from './audio.js';
+import { PARTS_W } from './parts_meta.js';
 
 export const REELS = 5, ROWS = 4;
 const spinSpeed = () => tsp(15, 24, 34); // symbols a second while a reel spins
@@ -17,7 +18,63 @@ export const LINES = [
 ];
 
 // Symbols with a hand-drawn win strip (art/tools/key_symanim.py): 384px frames side by side in fx/sa_<name>.
-export const SYM_ANIM = { H1: 10, H2: 10, H3: 10, H4: 10, L1: 10, L2: 10, L3: 10, L4: 10, S: 10, W: 10, F: 10, Z: 10 };
+export const SYM_ANIM = {};   // Dec 28: every symbol now animates from parts (PARTS below); the drawn frame strips are gone
+// Symbols animated from separate parts (art/tools/key_parts.py, assets/img/parts/<name>/): the pieces move by transform
+// in CSS (.sym.hasp .pr), so the motion is smooth at any frame rate instead of stepping through drawn frames.
+// fly: piece, start x/y (share of the cell from its centre), sideways travel dx, rise h, spin r (deg), delay d (share of the loop)
+// fly: [piece, start x, start y (share of the cell from its centre), sideways travel dx, rise hh, spin/angle r (deg),
+//        delay d (share of the loop), kind]. Kinds: fly (arc out and fall), toss (thrown clear), pop (bursts in place),
+//        drip (runs down), puff (drifts out and grows), wave (radio ring), beam (flickers on and stays).
+// s: size factor per piece kind, on top of the cut width in parts_meta.js. chomp: the open pose snaps shut and open again.
+export const PARTS = {
+  L1: { fly: [
+    ['lid', 0, -0.38, 0.5, 0.3, 320, 0, 'toss'],
+    ['bean1', -0.05, -0.34, -0.6, 0.24, -260, 0.02], ['bean2', 0.05, -0.34, 0.55, 0.28, 300, 0.04], ['bean3', 0, -0.34, -0.22, 0.32, 200, 0.06],
+    ['bean4', -0.03, -0.32, -0.42, 0.18, -220, 0.09], ['bean5', 0.04, -0.32, 0.32, 0.2, 260, 0.11],
+    ['ooze1', 0.24, -0.26, 0, 0.3, 0, 0.04, 'drip'], ['ooze2', -0.2, -0.36, 0, 0, 0, 0.1, 'pop'] ] },
+  L2: { fly: [
+    ['strip', 0, -0.36, 0.6, 0.22, 200, 0, 'toss'],
+    ['chip1', -0.06, -0.3, -0.62, 0.22, -260, 0.02], ['chip2', 0.06, -0.3, 0.56, 0.26, 300, 0.04],
+    ['chip3', 0, -0.3, -0.2, 0.3, 180, 0.06], ['chip4', -0.04, -0.28, -0.44, 0.16, -200, 0.09],
+    ['chip5', 0.05, -0.28, 0.34, 0.18, 240, 0.11],
+    ['crumb1', 0, -0.3, -0.7, 0.14, 400, 0.03], ['crumb2', 0.02, -0.3, 0.7, 0.16, -380, 0.05],
+    ['crumb3', -0.02, -0.3, -0.3, 0.22, 300, 0.08], ['crumb4', 0.03, -0.3, 0.44, 0.24, -300, 0.1] ], s: { chip: 0.75 } },
+  L3: { fly: [
+    ['spark1', -0.34, -0.36, 0, 0, -15, 0, 'pop'], ['spark2', 0.36, -0.4, 0, 0, 20, 0.07, 'pop'],
+    ['spark3', -0.4, 0.1, 0, 0, -30, 0.14, 'pop'], ['spark4', 0.4, 0.04, 0, 0, 25, 0.21, 'pop'] ], s: { spark: 0.6 } },
+  L4: { chomp: true, fly: [] },
+  H1: { fly: [
+    ['cap', -0.24, -0.36, -0.45, 0.34, -320, 0, 'toss'],
+    ['splash1', -0.26, -0.38, -0.5, 0.2, -40, 0.03], ['splash2', -0.24, -0.38, -0.15, 0.3, 20, 0.07], ['splash3', -0.22, -0.36, 0.3, 0.24, 60, 0.11],
+    ['drop1', -0.3, -0.3, 0, 0.5, 0, 0.06, 'drip'], ['drop2', -0.2, -0.28, 0, 0.6, 0, 0.13, 'drip'], ['drop3', -0.36, -0.26, 0, 0.45, 0, 0.2, 'drip'] ],
+    s: { splash: 0.75 } },
+  H2: { fly: [
+    ['spark1', -0.36, -0.38, 0, 0, 0, 0.02, 'pop'], ['spark2', -0.16, -0.44, 0, 0, 40, 0.08, 'pop'], ['spark3', -0.42, -0.18, 0, 0, -50, 0.14, 'pop'],
+    ['splinter1', -0.3, -0.3, -0.5, 0.26, -260, 0.03], ['splinter2', -0.28, -0.3, 0.45, 0.3, 300, 0.06],
+    ['ooze', -0.3, -0.28, 0.2, 0.4, 180, 0.1] ], s: { splinter: 0.6 } },
+  H3: { fly: [
+    ['beam', -0.3, 0.08, 0, 0, 160, 0, 'beam'],
+    ['dust1', -0.42, 0.14, -0.1, 0.1, 0, 0.1, 'pop'], ['dust2', -0.55, 0.22, 0.05, 0.1, 0, 0.2, 'pop'], ['dust3', -0.36, 0.2, -0.05, 0.1, 0, 0.3, 'pop'] ],
+    s: { beam: 0.7, dust: 1.6 } },
+  H4: { fly: [
+    ['cloud1', 0.12, -0.42, 0.3, 0.06, 0, 0, 'puff'], ['cloud2', 0.14, -0.4, 0.42, 0.12, 0, 0.12, 'puff'], ['cloud3', 0.12, -0.38, 0.36, -0.04, 0, 0.24, 'puff'],
+    ['drop1', 0.2, -0.38, 0.4, 0.2, 0, 0.05], ['drop2', 0.18, -0.4, 0.55, 0.26, 0, 0.15], ['drop3', 0.22, -0.36, 0.3, 0.14, 0, 0.25] ],
+    s: { cloud: 0.8, drop: 1.4 } },
+  W: { fly: [
+    ['drip1', -0.3, 0.32, 0, 0.3, 0, 0.02, 'drip'], ['drip2', -0.08, 0.34, 0, 0.36, 0, 0.1, 'drip'],
+    ['drip3', 0.14, 0.33, 0, 0.3, 0, 0.18, 'drip'], ['drip4', 0.32, 0.3, 0, 0.26, 0, 0.26, 'drip'],
+    ['chip1', -0.1, -0.3, -0.55, 0.2, -260, 0.03], ['chip2', 0.1, -0.3, 0.5, 0.24, 280, 0.06], ['chip3', 0, -0.32, 0.15, 0.3, 200, 0.09],
+    ['spark1', 0.36, -0.36, 0, 0, 0, 0.05, 'pop'], ['spark2', -0.38, -0.3, 0, 0, 0, 0.15, 'pop'] ], s: { chip: 0.7, drip: 0.8 } },
+  F: { fly: [
+    ['pollen1', -0.04, -0.2, -0.4, 0.4, 0, 0.02], ['pollen2', 0.04, -0.2, 0.36, 0.46, 0, 0.06], ['pollen3', 0, -0.22, 0.1, 0.5, 0, 0.1],
+    ['petal1', -0.24, -0.16, -0.45, 0.06, -200, 0.12], ['petal2', 0.24, -0.16, 0.45, 0.04, 220, 0.18] ], s: { petal: 0.6, pollen: 1.3 } },
+  S: { fly: [
+    ['wave1', 0.06, -0.38, 0.06, 0, 0, 0, 'wave'], ['wave2', 0.12, -0.38, 0.08, 0, 0, 0.1, 'wave'], ['wave3', 0.18, -0.38, 0.1, 0, 0, 0.2, 'wave'] ],
+    s: { wave: 1.3 } },
+  Z: { fly: [
+    ['zbee', 0, 0, 0.6, 0.24, 20, 0.04], ['wing1', -0.1, -0.1, -0.55, 0.3, -300, 0.08],
+    ['wing2', 0.1, -0.1, 0.4, 0.36, 260, 0.12], ['wing3', 0, -0.05, -0.2, 0.42, -200, 0.16] ], s: { zbee: 0.6, wing: 0.6 } },
+};
 
 // Radio waves for the Emergency Broadcast: three ink-edged arcs fanning out on each side of the radio. They sit
 // in the symbol, hidden until it lands (.ping, once), waits on a bonus (.tease) or starts one (.trig).
@@ -45,6 +102,22 @@ export function symEl(cell) {
   img.src = IMG(`sym_${name}`); img.alt = ''; img.draggable = false;
   e.appendChild(img);
   if (name === 'S') e.appendChild(waves());
+  const pr = PARTS[name];
+  if (pr) {
+    e.classList.add('hasp');
+    const box = h('div', 'pr');
+    const P = n => IMG(`parts/${name}/${n}`);
+    if (pr.chomp) box.classList.add('chomp');
+    ['calm', 'open'].forEach((b, i) => { const im = h('img', `pb pb${i}`); im.src = P(b); im.alt = ''; box.appendChild(im); });
+    pr.fly.forEach(([n, x, y, dx, hh, r, d, kind = 'fly']) => {
+      const k = n.replace(/\d+$/, '');
+      const im = h('img', `pf k-${kind}`); im.src = P(n); im.alt = '';
+      const w = ((PARTS_W[name] || {})[n] || 0.2) * ((pr.s || {})[k] || 1);
+      im.style.cssText = `--w:${w};--x:${x};--y:${y};--dx:${dx};--hh:${hh};--r:${r}deg;--d:${d}`;
+      box.appendChild(im);
+    });
+    e.appendChild(box);
+  }
   const n = SYM_ANIM[name];
   if (n) {
     e.classList.add('hasa', `sa${n}f`);

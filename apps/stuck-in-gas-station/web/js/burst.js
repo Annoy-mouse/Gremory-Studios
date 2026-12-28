@@ -20,7 +20,7 @@ function emit(dt) {
   for (let i = 0; i < n; i++) {
     if (Math.random() > n - i) break;
     const side = Math.random();
-    const ooze = Math.random() < 0.3;
+    const ooze = false;   // (the green slime pieces mixed in were too busy)
     if (side < 0.5) spawn(ooze ? 'ooze' : 'coin', W / 2 + (Math.random() - 0.5) * 120, H + 20, (Math.random() - 0.5) * 900, -(H * 1.15 + Math.random() * H * 0.5));
     else {
       const left = side < 0.75;
@@ -64,7 +64,7 @@ function frame(t) {
   if (running || parts.length) raf = requestAnimationFrame(frame);
   else { raf = 0; cv.style.display = 'none'; }
 }
-const RATE = { 6: 45, 7: 80, 8: 130, 9: 190, 10: 280 };
+const RATE = { 6: 18, 7: 30, 8: 45, 9: 60, 10: 80 };   // Dec 28: about a third of before, coins only
 export const burst = {
   start(host, level) {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -82,13 +82,13 @@ export const burst = {
     rate = (RATE[level] || 45) * tsp(1, 0.6, 0.35);
     running = true;
     // an opening pop
-    for (let i = 0; i < rate / 2; i++) spawn(Math.random() < 0.3 ? 'ooze' : 'coin', W / 2, H * 0.55, (Math.random() - 0.5) * 1800, -(400 + Math.random() * 1400));
+    for (let i = 0; i < rate / 2; i++) spawn('coin', W / 2, H * 0.55, (Math.random() - 0.5) * 1800, -(400 + Math.random() * 1400));
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
   },
   boost(level) {
     if (!cx || !running) return;
     rate = (RATE[level] || rate) * tsp(1, 0.6, 0.35);
-    for (let i = 0; i < rate / 2; i++) spawn(Math.random() < 0.4 ? 'ooze' : 'coin', W / 2, H * 0.5, (Math.random() - 0.5) * 2000, -(500 + Math.random() * 1500));
+    for (let i = 0; i < rate / 3; i++) spawn('coin', W / 2, H * 0.5, (Math.random() - 0.5) * 2000, -(500 + Math.random() * 1500));
   },
   stop() { running = false; },
 };

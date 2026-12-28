@@ -6,7 +6,7 @@ import { sfx, setMuted, isMuted, setTurbo } from './audio.js';
 import { roamingBee, shake, flash } from './fx.js';
 import { weather } from './scene.js';
 import { burst } from './burst.js';
-import { sparkles, splats, swarmPass } from './winfx.js';
+import { splats } from './winfx.js';
 import { bmText, bmWidth, bmHTML } from './bmfont.js';
 import { music } from './music.js';
 
@@ -59,7 +59,7 @@ export class UI {
       ? { x0: 200, x1: 880, y0: 1460, y1: 1525, size: 310 }
       : { x0: 1625, x1: 1735, y0: 300, y1: 640, size: 330 });
     // poke him: one tap, he roars and loops round; three quick taps, he flinches away; five, he loses it and
-    // shakes the screen. A hover gets a snarl, and when idle he drifts after the pointer (or finger).
+    // shakes the screen. A hover gets a snarl.
     const rb = this.roamBee;
     let taps = [];
     rb.addEventListener('pointerdown', e => {
@@ -71,11 +71,7 @@ export class UI {
       else { rb.mood?.('excited', 1.3); rb.roar?.(950); sfx.swarmLand(); }
     });
     rb.addEventListener('pointerenter', () => rb.roar?.(420));
-    const world = $('.world');
-    this.stage.addEventListener('pointermove', e => {
-      const r = world.getBoundingClientRect(), k = r.width / world.offsetWidth;
-      if (k > 0) rb.look?.((e.clientX - r.left) / k, (e.clientY - r.top) / k);
-    }, { passive: true });
+    // (he no longer follows the pointer around: it kept him moving all the time)
     this.refreshSound();
   }
 
@@ -95,6 +91,12 @@ export class UI {
   setBonusBg(kind) {
     this.bonusBg = BONUS_BG[kind] || 'bg_bonus';
     this.showBonusBg();
+  }
+  // Set and decode the bonus background before the shutters slam, so the switch doesn't stall a frame (Dec 28)
+  prepBonusBg(kind, mode) {
+    this.setBonusBg(kind || MODE_KIND[mode]);   // resolved the same way enterBonus does
+    const im = $('#bgBonus');
+    return (im.decode ? im.decode() : Promise.resolve()).catch(() => {});
   }
   showBonusBg() {
     const o = this.stage.classList.contains('port') ? 'port' : 'land';
@@ -238,8 +240,7 @@ export class UI {
     } else {
       anim(pl, [{ transform: 'scale(.86)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.5,.5,1)' });
     }
-    sparkles(host, box, level >= 8 ? 4 : 3);
-    if (level >= 8) swarmPass(host, host.offsetWidth || 1920, host.offsetHeight || 1080);
+    // (Dec 28: the sparkles and the swarm that flew across the plaque are gone: too much over the amount)
   }
   // Keep the final amount on the plaque. A tap closes it early, but not in the first 800ms after the count lands:
   // a quick double tap (the first skips the count) would otherwise close it before the total could be read.

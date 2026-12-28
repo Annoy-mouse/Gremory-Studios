@@ -6,7 +6,7 @@ import { $, IMG, state, waitRaw, tsp } from './util.js';
 import { T, setSocial, setCurrency, money, MODE_NAMES, social } from './text.js';
 import { params, RgsClient, DemoClient, fetchReplay, RgsError } from './net.js';
 import { unlock, ambience, sfx } from './audio.js';
-import { Board } from './board.js';
+import { Board, PARTS } from './board.js';
 import { boardFrame } from './frame.js';
 import { initFx, clearFx, zbLoad, zbLoadRest } from './fx.js';
 import { UI } from './ui.js';
@@ -47,10 +47,11 @@ const PAYTABLE = { // 3, 4, 5 of a kind (Scatter: 3, 4, 5, 6), in multiples of t
 // parallel (LATER, and zbLoadRest); if a player gets there first the browser fetches it on the spot.
 const PRELOAD = [
   'sym_H1', 'sym_H2', 'sym_H3', 'sym_H4', 'sym_L1', 'sym_L2', 'sym_L3', 'sym_L4', 'sym_W', 'sym_F', 'sym_S', 'sym_Z',
-  'bee_up', 'bee_level', 'bee_down', 'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach',
+  'frame/frame', 'ooze_drip', 'fx_wax', 'fx/wax_lock', 'fx/wax_plates', 'fx/cell_breach',
   'fx_splat', 'fx_slime', 'fx_splinters', 'fx_glass', 'fx_smoke', 'fx_burst', 'fx_explosion',
-  'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'fx/logo_backing',
-  ...['H1', 'H2', 'H3', 'H4', 'L1', 'L2', 'L3', 'L4', 'S', 'W', 'F', 'Z'].map(n => `fx/sa_${n}`),
+  'glow_shield', 'glow_ring', 'glow_search', 'glow_burst', 'card_bonus', 'fx/logo_ink',
+  // every symbol's win rig pieces (board.js PARTS)
+  ...Object.entries(PARTS).flatMap(([n, r]) => ['calm', 'open', ...r.fly.map(f => f[0])].map(p => `parts/${n}/${p}`)),
 ];
 const LATER = [
   ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]),
@@ -345,3 +346,34 @@ function runReplay(rep) {
 
 if (params.test) window.__sitgsTest = { app, errors: [] };
 boot();
+
+// ?fps=1, or the F key: a frame-rate readout in the corner, for checking smoothness on real hardware (off by
+// default). Shows frames per second over the last second, the slowest frame in ms, and the share of frames that
+// missed 30 fps. Long-press it to copy the last minute's readings. F again hides it.
+let fpsEl = null;
+function fpsMeter() {
+  if (fpsEl) { fpsEl.hidden = !fpsEl.hidden; return; }
+  const el = fpsEl = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99999;font:600 13px/1.25 monospace;color:#cfff8a;'
+    + 'background:rgba(0,0,0,.72);padding:5px 8px;border-radius:6px;pointer-events:auto;white-space:pre';
+  document.body.appendChild(el);
+  let last = performance.now(), frames = [], log = [];
+  const tick = t => {
+    frames.push(t - last); last = t;
+    const sum = frames.reduce((a, b) => a + b, 0);
+    if (sum >= 1000) {
+      const fps = Math.round(frames.length * 1000 / sum), worst = Math.round(Math.max(...frames));
+      const slow = Math.round(100 * frames.filter(f => f > 34).length / frames.length);
+      el.textContent = `${fps} fps\nworst ${worst} ms\nslow ${slow}%`;
+      el.style.color = fps >= 50 ? '#cfff8a' : fps >= 30 ? '#ffd25a' : '#ff7a6b';
+      log.push(`${fps}/${worst}/${slow}`); if (log.length > 60) log.shift();
+      frames = [];
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  let hold; el.addEventListener('pointerdown', () => { hold = setTimeout(() => navigator.clipboard?.writeText(log.join(' ')), 700); });
+  el.addEventListener('pointerup', () => clearTimeout(hold));
+}
+if (new URLSearchParams(location.search).get('fps') === '1') fpsMeter();
+window.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target?.tagName || '')) fpsMeter(); });
