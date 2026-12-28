@@ -306,13 +306,14 @@ export { sp };
 // and turning to face the way it flies. zone() returns {x0, x1, y0, y1, size} in stage pixels (bee centre).
 export function roamingBee(parent, zone) {
   const z0 = zone();
-  const b = bee(parent, { size: z0.size, fps: 16, cls: 'roam', rig: true });
+  const b = bee(parent, { size: z0.size, fps: 18, cls: 'roam', rig: true });
   const tw = b.querySelector('.tw');
   const sting = () => ZB_STING;
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x = (z0.x0 + z0.x1) / 2, y = (z0.y0 + z0.y1) / 2, vx = 0, vy = 0, tx = x, ty = y, face = -1, size = z0.size;
   let last = performance.now(), nextPick = 0, t = 0, nextTwitch = rand(1.5, 4), nextDrip = 0.6, tilt = 0, bob = 0;
-  const pick = z => { tx = rand(z.x0, z.x1); ty = rand(z.y0, z.y1); nextPick = t + rand(1.6, 3.4); };
+  // idle: a slow drift to a new spot every 5-9 s (it used to re-pick every 2-3 s and never settled)
+  const pick = z => { tx = rand(z.x0, z.x1); ty = rand(z.y0, z.y1); nextPick = t + rand(5, 9); };
   // ---- moods: what the game is doing decides what he does --------------------------------------------------
   //   watch:   drifts to the glass beside the board and hovers there, facing the reels, while they spin
   //   excited: fast loops, chomping and buzzing (wins, a bonus starting, the swarm getting in)
@@ -321,11 +322,11 @@ export function roamingBee(parent, zone) {
   //   frenzy:  one Swarm hit from an Overrun: pressed to the glass, shaking and banging, until calm() (bonus)
   //   hide:    cowers in the far corner, smaller and trembling (the knock, the rescue helicopter)
   //   doze:    nothing has happened for a while: slow wings, sinks, Zzz; anything at all wakes him with a start
-  // and when idle he drifts toward the player's pointer or finger now and then.
+  // Calm by default: slow drifting and hovering. The big moves (loops, dives) are kept for big moments.
   let mood = 'idle', moodT = 0, moodEnd = 0, cx = 0, cy = 0, lastAct = 0, nextBang = 0, sc = 1, lookX = 0, lookY = 0, lookT = -9;
   const zzz = h('div', 'zzz', '<i>z</i><i>z</i><i>Z</i>'); parent.appendChild(zzz);
   const port = z => z.x1 - z.x0 > (z.y1 - z.y0) * 3; // portrait: a strip under the board; landscape: a column right of it
-  const glass = z => (port(z) ? { x: (z.x0 + z.x1) / 2 + Math.sin(t * 0.7) * (z.x1 - z.x0) * 0.2, y: z.y0 + size * 0.22 } : { x: z.x0 - size * 0.02, y: (z.y0 + z.y1) / 2 + Math.sin(t * 0.9) * size * 0.35 });
+  const glass = z => (port(z) ? { x: (z.x0 + z.x1) / 2 + Math.sin(t * 0.35) * (z.x1 - z.x0) * 0.15, y: z.y0 + size * 0.22 } : { x: z.x0 - size * 0.02, y: (z.y0 + z.y1) / 2 + Math.sin(t * 0.45) * size * 0.2 });
   const setClass = () => {
     b.classList.toggle('hype', mood === 'excited' || mood === 'frenzy'); b.classList.toggle('tell', mood === 'tell' && t - moodT < 0.5); b.classList.toggle('watch', mood === 'watch');
     b.classList.toggle('tremble', mood === 'hide' || mood === 'frenzy'); b.classList.toggle('dozing', mood === 'doze'); b.classList.toggle('hiding', mood === 'hide'); zzz.classList.toggle('on', mood === 'doze');
@@ -339,7 +340,7 @@ export function roamingBee(parent, zone) {
     if (mood === 'frenzy' && t < moodEnd && (m === 'watch' || m === 'excited')) return; // the frenzy holds until calm()
     startle();
     mood = m; moodT = t; moodEnd = t + sec; cx = x; cy = y;
-    b.fps = { excited: 28, tell: 34, scared: 26, watch: 18, frenzy: 36, hide: 30 }[m] || 16;
+    b.fps = { excited: 24, tell: 26, scared: 22, watch: 18, frenzy: 26, hide: 20 }[m] || 18;
     if (m === 'scared' || m === 'excited') { tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); }
     if (m === 'scared' || m === 'tell') b.play?.(m);
     if (m === 'excited' && sec >= 2.4) { b.play?.('cheer'); sfx.zbCheer(); }   // a big moment: legs up, slime, a loop-the-loop
@@ -360,18 +361,13 @@ export function roamingBee(parent, zone) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     const z = zone();
     if (z.size !== size) { size = z.size; b.style.width = `${size}px`; b.style.height = `${size * 0.957}px`; pick(z); x = Math.min(Math.max(x, z.x0), z.x1); y = Math.min(Math.max(y, z.y0), z.y1); }
-    if (mood !== 'idle' && mood !== 'doze' && t > moodEnd) { mood = 'idle'; b.fps = 16; setClass(); pick(z); }
+    if (mood !== 'idle' && mood !== 'doze' && t > moodEnd) { mood = 'idle'; b.fps = 18; setClass(); pick(z); }
     if (!still && mood === 'idle' && t - lastAct > 16) { mood = 'doze'; moodT = t; snoreT = t + 1.5; b.fps = 5; setClass(); }
     if (mood === 'doze' && t > snoreT) { snoreT = t + 3.6; sfx.zbSnore(); }   // a snore every breath of the doze loop
     if (!still) {
-      let pull = 2.2, damp = 1.6, max = size * 1.3, slack = 0;
+      let pull = 0.9, damp = 2.1, max = size * 0.45, slack = 0;   // idle: a slow, heavy drift
       const mt = t - moodT, g = glass(z);
-      if (mood === 'idle') {
-        if (t - lookT < 1.6) { // curious: toward the pointer, kept to his zone
-          tx = Math.min(Math.max(lookX, z.x0), z.x1); ty = Math.min(Math.max(lookY, z.y0), z.y1); pull = 1.6;
-          if (Math.abs(lookX - x) > size * 0.3) face = lookX > x ? 1 : -1;
-        } else if (t > nextPick || Math.hypot(tx - x, ty - y) < 20) pick(z);
-      }
+      if (mood === 'idle') { if (t > nextPick) pick(z); }   // (he no longer follows the pointer)
       else if (mood === 'doze') { tx = x; ty = z.y1 + size * 0.12; pull = 0.5; damp = 2.2; slack = size * 0.15; }
       else if (mood === 'frenzy') { // at the glass, juddering and banging on it
         tx = g.x + (port(z) ? Math.sin(mt * 9) * size * 0.25 : -size * 0.08); ty = g.y + Math.sin(mt * 21) * size * 0.07; pull = 8; damp = 3; max = size * 3; slack = size * 0.35;
@@ -379,9 +375,9 @@ export function roamingBee(parent, zone) {
       } else if (mood === 'hide') { // the far corner of his zone, away from the board
         tx = port(z) ? (x < (z.x0 + z.x1) / 2 ? z.x0 - size * 0.25 : z.x1 + size * 0.25) : z.x1 + size * 0.28; ty = z.y1 + size * 0.15; pull = 7; damp = 3; max = size * 4; slack = size * 0.45;
       }
-      else if (mood === 'watch') { tx = g.x; ty = g.y; pull = 3; damp = 2.6; slack = size * 0.1; }
+      else if (mood === 'watch') { tx = g.x; ty = g.y; pull = 1.5; damp = 2.6; max = size * 0.8; slack = size * 0.1; }
       else if (mood === 'excited') { // loops round where he was
-        const R = size * 0.42; tx = cx + Math.cos(mt * 8) * R; ty = cy + Math.sin(mt * 8) * R * 0.75; pull = 9; damp = 3; max = size * 4; slack = size * 0.3;
+        const R = size * 0.34; tx = cx + Math.cos(mt * 4.6) * R; ty = cy + Math.sin(mt * 4.6) * R * 0.75; pull = 5; damp = 3; max = size * 2.2; slack = size * 0.3;
       } else if (mood === 'scared') { // straight away from the board
         tx = port(z) ? x + (x < (z.x0 + z.x1) / 2 ? -1 : 1) * size : z.x1; ty = port(z) ? z.y1 : y + (mt < 0.2 ? -size * 0.4 : 0); pull = 10; damp = 3; max = size * 4;
       } else if (mood === 'tell') {
@@ -398,22 +394,18 @@ export function roamingBee(parent, zone) {
       x = Math.min(Math.max(x, z.x0 - slack * (port(z) ? 0 : 1.6)), z.x1 + slack); y = Math.min(Math.max(y, z.y0 - slack * (port(z) ? 1.6 : 1)), z.y1 + slack);
       if (mood === 'watch' || mood === 'frenzy' || (mood === 'tell' && !port(z))) face = port(z) ? face : -1; // the art faces left: the reels
       else if (mood === 'hide') face = port(z) ? (x < (z.x0 + z.x1) / 2 ? 1 : -1) : -1; // peeking back at the board
-      else if (mood === 'idle' && t - lookT < 1.6) { /* faces the pointer (set above) */ }
-      else if (Math.abs(vx) > 25) face = vx > 0 ? 1 : -1;
+      else if (Math.abs(vx) > size * 0.12) face = vx > 0 ? 1 : -1;   // turns only when really travelling, not on every wobble
     }
     // two bob rhythms out of step with the wing flap, so the body never moves like a metronome
     const slow = mood === 'doze' ? 0.35 : 1;
-    bob = still ? 0 : Math.sin(t * 5.2 * slow) * size * 0.07 + Math.sin(t * 8.9 * slow + 1.3) * size * 0.025;
+    bob = still ? 0 : Math.sin(t * 3.1 * slow) * size * 0.045 + Math.sin(t * 5.3 * slow + 1.3) * size * 0.015;
     sc += ((mood === 'hide' ? 0.74 : 1) - sc) * Math.min(1, dt * 6);
-    tilt = still ? 0 : Math.max(-18, Math.min(18, vy * 0.06 + vx * 0.03));
-    if (!still && t > nextTwitch && mood !== 'doze') { // a jerky zombie spasm now and then
-      tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch');
-      nextTwitch = t + rand(1.8, 5);
-    }
+    tilt += ((mood === 'doze' ? 8 * -face : still ? 0 : Math.max(-10, Math.min(10, vy * 0.04 + vx * 0.02))) - tilt) * Math.min(1, dt * 3);   // eased, so it never snaps (dozing too)
+    // (the random spasm every few seconds is gone: it read as jerky; he still twitches when startled or hyped)
     // small specks: mostly off the stinger, now and then a little drool from the jaw
     if (!still && t > nextDrip) { if (Math.random() < 0.75) drip(...sting()); else drip(); nextDrip = t + rand(0.6, 1.5); }
-    b.style.left = `${x - size / 2}px`; b.style.top = `${y + bob - size * 0.48}px`;
-    b.style.transform = `rotate(${mood === 'doze' ? 8 * -face : tilt}deg) scale(${sc}) scaleX(${face > 0 ? -1 : 1})`;
+    // placed with a transform, not left/top: sub-pixel smooth and no layout every frame
+    b.style.transform = `translate3d(${x - size / 2}px, ${y + bob - size * 0.48}px, 0) rotate(${tilt}deg) scale(${sc}) scaleX(${face > 0 ? -1 : 1})`;
     if (mood === 'doze') { zzz.style.left = `${x + face * size * 0.28}px`; zzz.style.top = `${y + bob - size * 0.62}px`; }
     requestAnimationFrame(step);
   };

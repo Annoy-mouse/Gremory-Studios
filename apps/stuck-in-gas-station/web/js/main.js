@@ -375,4 +375,4 @@ function fpsMeter() {
   el.addEventListener('pointerup', () => clearTimeout(hold));
 }
 if (new URLSearchParams(location.search).get('fps') === '1') fpsMeter();
-addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target?.tagName || '')) fpsMeter(); });
+window.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target?.tagName || '')) fpsMeter(); });

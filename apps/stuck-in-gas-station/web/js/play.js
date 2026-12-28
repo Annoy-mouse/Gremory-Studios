@@ -186,7 +186,9 @@ export class Round {
     sfx.win(Math.min(4, Math.ceil(wins.length / 3)));
     const top = [...wins].sort((a, z) => z.win - a.win)[0];
     b.frame?.surge(e.totalWin >= 300 ? 2600 : 1400);
-    if (e.totalWin >= 300) this.bee?.mood?.('excited', e.totalWin >= 1500 ? 3 : 1.6); // 3x the play amount or more
+    // big moves only for big hits: a loop-the-loop from 15x, a roar (no flying about) from 3x
+    if (e.totalWin >= 1500) this.bee?.mood?.('excited', 3);
+    else if (e.totalWin >= 300) this.bee?.roar?.(800);
     if (top?.symbol) sfx.sym(top.symbol);
     const all = wins.flatMap(w => w.positions);
     b.highlight(all);
@@ -223,7 +225,6 @@ export class Round {
     });
     await Promise.all(flights);
     sfx.mult();
-    flash('rgba(166,255,58,.35)', 300);
     popText(bmHTML(`X${e.multiplier}`, 'simple'), bc.x, bc.y - 60, 'poptext mult', 500);
     const from = this.amt(e.lineWin), to = this.amt(e.totalWin);
     const buzz = sfx.countStart();
@@ -238,8 +239,12 @@ export class Round {
     const x = e.amount / 100;
     const t = tierOf(x);
     if (t.level < 6) return;
-    this.board.frame?.flash(4000);
-    if (!this.inBonus) { await this.ui.bigWin(t, this.amt(e.amount), x); return; }
+    if (!this.inBonus) {
+      await this.ui.bigWin(t, this.amt(e.amount), x);
+      if (this.maxShow) this.endMaxShow();   // the Queen goes with the plaque, she doesn't come back after it
+      return;
+    }
+    this.board.frame?.flash(2000);
     // in the bonus, a short call-out instead of the full splash on every big spin
     const bc = centerOf(this.board.win);
     sfx.bigWin();
@@ -315,7 +320,8 @@ export class Round {
     const b = this.board;
     this.bee?.mood?.('excited', 3);
     this.bee?.roar?.(1200);
-    b.frame?.flash(3500);
+    const bgReady = this.ui.prepBonusBg?.(this.bonusKind, this.mode);   // decoded during the build-up, not at the slam
+    b.frame?.flash(1800);
     for (const p of e.positions) {
       const el = b.cell(p.reel, p.row);
       if (!el) continue;
@@ -327,6 +333,7 @@ export class Round {
     // with her trigger sound, hold for its rise so the bonus screen flashes on the slam (about 2 s in)
     const hers = sfx.bonusTrigger();
     await wait(hers && !state.turbo ? 2000 : tsp(900, 900, 450));
+    await Promise.race([bgReady, wait(1200)]);
     // the steel shutters slam over the station, the scene switches to the bonus behind them, and they tear open
     const sh = await shutters();
     sfx.slam(); shake(undefined, 12, 260);
@@ -422,7 +429,7 @@ export class Round {
     this.ui.setMeter(Math.min(e.count, e.limit), e.limit);
     heartbeat(Math.min(e.count, 3));
     if (e.count >= e.limit - 1 && e.count < e.limit) { popText('ONE MORE AND THEY’RE IN!', centerOf(b.win).x, centerOf(b.win).y, 'poptext small', 500); this.bee?.mood?.('frenzy', 90); }
-    else if ((e.landed || []).length) this.bee?.mood?.('excited', 1.2); // another zombee got closer: he loves it
+    else if ((e.landed || []).length) this.bee?.roar?.(700); // another zombee got closer: he roars (no flying about)
     await wait(300);
   }
 
@@ -547,13 +554,13 @@ export class Round {
         flights.push(wait(k * 160).then(() => beeFlight(from, { x: c.x, y: c.y }, { size: 220 - k * 30, ms: 900, wobble: 70 })));
       }
       await wait(880);
-      shake(t, 26, 420);
+      shake(t, 14, 360);
       if (i === broken) {
         setState(t, 2);
         sfx.glass();
-        burst(c.x, c.y, { n: 16, imgs: ['fx_glass', 'fx_slime'], size: [40, 100], dist: [160, 420], dur: 900 });
+        burst(c.x, c.y, { n: 10, imgs: ['fx_glass'], size: [40, 100], dist: [160, 420], dur: 900 });
         oneShotOoze(stage, c);
-        shake(undefined, 18, 500);
+        shake(undefined, 10, 400);
         await wait(520);
         setState(t, 3);
         t.classList.add('broke');
@@ -574,7 +581,6 @@ export class Round {
     }
     // all three held: the Hive Queen
     msg.innerHTML = 'THE HIVE QUEEN RISES';
-    flash('#a6ff3a', 600);
     sfx.wincap();
     const q = h('div', 'maxqueen');
     const qi = h('img', 'mqimg'); qi.src = IMG('hive_queen'); qi.alt = '';
@@ -586,16 +592,10 @@ export class Round {
       { transform: 'translate(-50%,-50%) scale(1.18)', opacity: 1, offset: 0.6 },
       { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
     ], { duration: 650, easing: 'cubic-bezier(.2,1.4,.4,1)' });
-    shake(undefined, 28, 700);
-    q.classList.add('alive');
-    this.maxDrips = setInterval(() => {
-      const r = qi.getBoundingClientRect(); if (!r.width) return;
-      const qc = centerOf(qi);
-      const d = sprite('ooze_drip', qc.x + (Math.random() - 0.5) * qc.w * 0.5, qc.y + qc.h * (0.05 + Math.random() * 0.3), { size: 40 + Math.random() * 30 });
-      anim(d, [{ transform: 'translateY(0) scaleY(.6)', opacity: 1 }, { transform: `translateY(${300 + Math.random() * 200}px) scaleY(1.2)`, opacity: 0 }], { duration: 1400, easing: 'ease-in' }).then(() => d.remove());
-    }, 260);
+    shake(undefined, 12, 500);
+    q.classList.add('alive');   // (Dec 28: the ooze drips raining off her are gone)
     stage.classList.add('maxq');
-    await wait(2000);   // let the Queen be seen on her own before the max win plaque counts up over her
+    await wait(1600);   // let the Queen be seen on her own before the max win plaque counts up over her
   }
 
   endMaxShow() {
@@ -606,8 +606,8 @@ export class Round {
   }
 
   async on_wincap(e) {
+    if (!this.inBonus) return;   // in the base game the MAX WIN plaque has just said it: no second banner
     sfx.wincap();
-    flash('#ffd84a', 500);
     await banner(`MAX WIN!<small>${(e.amount / 100).toLocaleString('en-US')}x reached, the round ends here</small>`, { cls: 'green', hold: 1600 });
   }
 

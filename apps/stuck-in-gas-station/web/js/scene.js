@@ -1,6 +1,6 @@
 // Background movement layered over the painted backgrounds, kept small and slow so it never pulls the eye
 // from the reels. Base: zombees in the distance, the neon bee on the gas station sign, a
-// flickering shop light under the canopy with moths, a swinging OPEN sign, a tumbleweed now and then, glowing
+// flickering shop light under the canopy with moths, a swinging OPEN sign, glowing
 // ooze and pollen. Bonus: a breathing hive, honey drips, a flickering light, the swinging bulb, moths by the
 // lantern. Sprites are Jessica's Set 2 art (assets/img/fx/, keyed by art/tools/key_polish.py).
 // Positions are percentages of the stage, matched to each painting. Anything matched to the default bonus
@@ -44,11 +44,11 @@ const SETS = {
     land: {
       glows: [[21.9, 72, 260, '166,255,58', 'pulse'], [75, 69, 240, '166,255,58', 'pulse'], [17.5, 93.5, 300, '166,255,58', 'pulse'], [79.5, 91, 300, '166,255,58', 'pulse']],
       sky: [0, 30], neon: [75.6, 15.4, 104], fluoro: [17.5, 17.2, 118], sign: [7.2, 18.2, 104, 'OPEN'],
-      weed: 67, moths: [[17.5, 30], [17.5, 30]],
+      moths: [[17.5, 30], [17.5, 30]],   // (no tumbleweed: removed Dec 28)
     },
     port: {
       glows: [[15.3, 93.8, 320, '166,255,58', 'pulse'], [84.7, 90.6, 300, '166,255,58', 'pulse'], [26.4, 62.5, 220, '166,255,58', 'pulse']],
-      sky: [0, 32], weed: 64, moths: [],
+      sky: [0, 32], moths: [],
     },
   },
   bonus: {
@@ -56,13 +56,13 @@ const SETS = {
       glows: [[6, 42, 420, '166,255,58', 'pulse'], [17.5, 48, 300, '166,255,58', 'pulse'], [25.5, 44, 260, '166,255,58', 'pulse'], [90, 37, 340, '166,255,58', 'pulse'],
         [94.6, 72.5, 260, '255,170,60', 'fire']],
       bulb: [80, 18], hive: [91.5, 0, 176], fluoro: [13, 0.5, 156],
-      drips: [[22, 7.5, 52], [6, 3.5, 58], [76.5, 6.5, 54], [98.5, 4, 46]],
+      drips: [],   // (the honey drips hung from nothing: removed Dec 28)
       moths: [[94.6, 66], [13, 16]],
     },
     port: {
       glows: [[5.5, 51.5, 360, '166,255,58', 'pulse'], [16.7, 47, 260, '166,255,58', 'pulse'], [96, 42, 300, '166,255,58', 'pulse'], [91.7, 78, 240, '255,170,60', 'fire']],
       bulb: [64, 8], hive: [86, 0, 160], fluoro: [22, 0.3, 160],
-      drips: [[40, 7, 50], [6, 4, 56], [72, 6.5, 46]],
+      drips: [],
       moths: [[91.7, 74], [22, 9]],
     },
   },
