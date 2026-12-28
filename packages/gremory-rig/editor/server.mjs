@@ -21,7 +21,12 @@ http.createServer((req, res) => {
 	if (p === '/') { res.writeHead(302, { location: '/editor/' }).end(); return; }
 	if (p.endsWith('/')) p += 'index.html';
 	const file = path.resolve(ROOT, '.' + p);
-	if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404).end('not found'); return; }
+	if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file)) {
+		res.writeHead(404, { 'content-type': 'text/plain' }).end(`not found: ${p}\n\nThis copy of Gremory Rig doesn't have that file. Get the latest with: git pull\nThen restart this server. The pages are /editor/, /examples/zombee/ and /examples/zombee2/`);
+		return;
+	}
+	// a folder without its final slash: send the browser to the folder's page
+	if (fs.statSync(file).isDirectory()) { res.writeHead(302, { location: p.replace(/\/index\.html$/, '') + '/' }).end(); return; }
 	res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
 	fs.createReadStream(file).pipe(res);
 }).listen(PORT, HOST, () => console.log(`Gremory Rig editor: http://${HOST}:${PORT}/editor/`));
