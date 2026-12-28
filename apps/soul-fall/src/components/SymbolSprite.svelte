@@ -88,6 +88,18 @@
 
 	// what the symbol has turned into (a royal's Heaven/Hell letter) and the smile on top
 	let face = $state<string | undefined>(undefined);
+	// Frame-by-frame moments (the book opening, the whip) keep stepping on timers after they are awaited.
+	// reset() starts a new generation: a step from an older one is dropped, so a book that opened, burst
+	// and was replaced by a falling symbol can never paint its open frame over the new one (seen on a
+	// slow device: a leftover open book over a Q after a Mercy win).
+	let faceGen = 0;
+	const faceSetter = () => {
+		const gen = faceGen;
+		return (key: string | undefined) => {
+			if (gen === faceGen) face = key;
+			return gen === faceGen;
+		};
+	};
 	const smile = new Tween(0, { duration: 0 });
 	// the Angel's and the Demon's wings: how far they are raised (radians, + = up, mirrored per side)
 	const flap = new Tween(0, { duration: 0 });
@@ -238,10 +250,11 @@
 	};
 
 	const royal = async () => {
+		const setFace = faceSetter();
 		const side = royalSide(zoneAt(props.boardY), props.reel);
 		await scale.set(1.12, { duration: ms(140), easing: cubicOut });
 		await squashX.set(0, { duration: ms(150), easing: cubicIn }); // edge on
-		face = `fx.royal.${symbol}.${side}`;
+		if (!setFace(`fx.royal.${symbol}.${side}`)) return;
 		glow.set(0.7, { duration: 0 });
 		void glow.set(0, { duration: ms(500), easing: cubicOut });
 		await squashX.set(1, { duration: ms(190), easing: backOut });
@@ -252,20 +265,21 @@
 	const book = async () => {
 		// a hop; the cover swings open frame by frame (Jessica's frames); it lands flat open with a flash,
 		// the pages fan, and the motes rise
+		const setFace = faceSetter();
 		const sym = symbol as keyof typeof BOOK_FRAMES;
 		const frames = BOOK_FRAMES[sym] ?? 0;
 		const firstOpen = BOOK_COVER_FRAMES[sym] + 1;
 		await lift.set(-0.12, { duration: ms(150), easing: cubicOut });
 		for (let n = 1; n < firstOpen && n <= frames; n++) {
-			face = bookFrameKey(sym, n);
+			if (!setFace(bookFrameKey(sym, n))) return;
 			await wait(70);
 		}
-		face = bookFrameKey(sym, firstOpen);
+		if (!setFace(bookFrameKey(sym, firstOpen))) return;
 		void lift.set(0, { duration: ms(220), easing: backOut });
 		void (async () => {
 			for (let n = firstOpen + 1; n <= frames; n++) {
 				await wait(90);
-				face = bookFrameKey(sym, n);
+				if (!setFace(bookFrameKey(sym, n))) return;
 			}
 		})();
 		scale.set(0.92, { duration: 0 });
@@ -303,16 +317,17 @@
 	const lash = async () => {
 		// the whip (Jessica's frames): the tail lifts, winds back over the shoulder, snaps straight with the
 		// crack at the tip and its ring, coils back and settles to rest, the handle held still throughout
+		const setFace = faceSetter();
 		const wind = Promise.all([
 			tilt.set(-0.12, { duration: ms(240), easing: quadInOut }),
 			lift.set(0.04, { duration: ms(240), easing: quadInOut }),
 		]);
 		for (let n = 1; n < WHIP_CRACK_FRAME; n++) {
-			face = whipFrameKey(n);
+			if (!setFace(whipFrameKey(n))) return;
 			await wait(65);
 		}
 		await wind;
-		face = whipFrameKey(WHIP_CRACK_FRAME);
+		if (!setFace(whipFrameKey(WHIP_CRACK_FRAME))) return;
 		void tilt.set(0.08, { duration: ms(60), easing: cubicIn });
 		void lift.set(-0.03, { duration: ms(60), easing: cubicIn });
 		crack.set(0, { duration: 0 });
@@ -325,17 +340,17 @@
 			[WHIP_CRACK_FRAME + 2, 0.03],
 			[WHIP_CRACK_FRAME + 3, -0.015],
 		] as const) {
-			if (n <= WHIP_FRAMES) face = whipFrameKey(n);
+			if (n <= WHIP_FRAMES && !setFace(whipFrameKey(n))) return;
 			void tilt.set(t, { duration: ms(70) });
 			await wait(75);
 		}
 		void tilt.set(0, { duration: ms(200), easing: backOut });
 		void lift.set(0, { duration: ms(200), easing: backOut });
 		for (let n = WHIP_CRACK_FRAME + 4; n <= WHIP_FRAMES; n++) {
-			face = whipFrameKey(n);
+			if (!setFace(whipFrameKey(n))) return;
 			await wait(80);
 		}
-		face = undefined;
+		setFace(undefined);
 	};
 
 	const beat = async () => {
@@ -412,6 +427,11 @@
 	};
 
 	const reset = () => {
+		faceGen++; // any frame-by-frame moment still stepping stops here
+		// A burst still flying when the cell is refilled: its tween is cut short below and never finishes,
+		// so burstApart never clears its shards, and the shards would hide the new symbol for good (the
+		// cascade refills ~20 ms after a burst's 360 ms, so on a slow frame the refill comes first).
+		shards = [];
 		appear.set(1, { duration: 0 });
 		for (const t of [squashX, squashY, scale]) t.set(1, { duration: 0 });
 		for (const t of [lift, tilt, glow, smile, flash, motes, flap, soulSwell, soulTurn, soulDrop, swing, crack, shatter])
