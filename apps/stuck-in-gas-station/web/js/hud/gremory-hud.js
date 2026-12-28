@@ -6389,7 +6389,7 @@ function Jf(i, e) {
     const Y = Je(Math.min(1.1, 0.55 + (F - T) / (e.adapter.bet() * 40 || 1)));
     // Zombee (Dec 24): the balance counts up, but the WIN readout keeps the round's whole win until the next spin. It
     // used to drain to 0 at the same time, stalling part-way through its own count-up and flashing sub-cent amounts.
-    re == null || re.kill(), $(ce, ke(gr(() => e.adapter.win()))), ie = Qe.to({ v: T }, {
+    re != null && re.isActive() || $(ce, ke(gr(() => e.adapter.win()))), ie = Qe.to({ v: T }, {   // a count-up still running finishes on its own
       v: F,
       delay: Je(0.32),
       duration: Y,
