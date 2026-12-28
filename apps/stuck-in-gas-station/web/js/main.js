@@ -220,22 +220,27 @@ function fit() {
   stage.style.setProperty('--sky', `${Math.max(0, sky).toFixed(1)}px`);
   stage.style.setProperty('--logoh', `${logoH.toFixed(1)}px`);
   hudZoom(W, H, port);
+  requestAnimationFrame(() => requestAnimationFrame(fitSide));
 }
 
-// The HUD bar's size (--hud-zoom, read by the Gremory HUD). Landscape: as big as the room under the reels allows
-// (it grows on big full screens and never covers the board), capped by the width. Portrait phones keep the HUD's own
-// two-row layout; tall tablets get the one-row bar scaled to their width (as Storm Area 51).
-const HUD_BAR_H = 92; // the bar's height at zoom 1, with its gap to the bottom edge
-function hudZoom(W, H, port) {
-  let zoom;
-  if (port) zoom = W < 600 ? 1 : Math.min(1, (W - 24) / 880);
-  else {
-    const below = H - $('#board').getBoundingClientRect().bottom;
-    // as big as the room under the reels allows (never under 0.55), but never wider than the screen: on very small
-    // landscape screens (400 x 225) the width wins, or the spin, autoplay and turbo buttons fall off the right edge
-    zoom = Math.min(Math.max(0.55, Math.min(1.6, (below - 6) / HUD_BAR_H)), W / 1250);
-  }
-  document.documentElement.style.setProperty('--hud-zoom', String(Math.round(zoom * 1000) / 1000));
+// The Gremory HUD sizes its corners to the screen by itself (--hud-auto-zoom). The old bar needed --hud-zoom set from
+// the room under the reels; the corner HUD does not, so any value left from before is cleared.
+function hudZoom() {
+  document.documentElement.style.removeProperty('--hud-zoom');
+}
+
+// On short landscape screens (a phone on its side) the HUD's BONUS corner reaches up into the side panel: the panel
+// shrinks from its top until it ends above the corner. Measured after the HUD has drawn at its new size.
+function fitSide() {
+  const side = $('#side'), tile = document.querySelector('#hudRoot .tile.bonus');
+  if (!side) return;
+  side.style.transform = '';
+  if (!tile || !$('#stage').classList.contains('land')) return;
+  const s = side.getBoundingClientRect(), t = tile.getBoundingClientRect();
+  if (t.right < s.left || t.left > s.right || t.top >= s.bottom - 2) return;
+  const k = Math.max(0.55, (t.top - 8 - s.top) / s.height);
+  side.style.transformOrigin = 'top center';
+  side.style.transform = `scale(${k.toFixed(3)})`;
 }
 
 function preload(onProgress) {
@@ -261,6 +266,7 @@ async function boot() {
   app.board.frame = boardFrame($('#board'));
   app.ui = new UI(app);
   app.hud = initHud(app, $('#hudRoot'));
+  setTimeout(fitSide, 300);
   fit();
 
   let init = null, replay = null;

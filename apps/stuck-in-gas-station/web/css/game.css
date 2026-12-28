@@ -234,7 +234,7 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 
 /* ---- win readout ---- */
 #winbar { position: absolute; text-align: center; pointer-events: none; }
-:is(#app, #loader) .land #winbar { left: 514px; top: 866px; width: 892px; height: 70px; }
+:is(#app, #loader) .land #winbar { left: 514px; top: 928px; width: 892px; height: 70px; } /* under the frame's bottom edge */
 :is(#app, #loader) .port #winbar { left: 34px; top: 1414px; width: 1012px; height: 96px; }
 #winbar .msg { font-size: 44px; color: var(--paper); line-height: 70px; }
 :is(#app, #loader) .port #winbar .msg { font-size: 54px; line-height: 96px; }
