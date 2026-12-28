@@ -38,16 +38,35 @@ export const BEE_PARTS = [
 	{ name: 'brow', anchor: [0.5, 0.5], drawn: 'an angry stitched brow ridge that sits over both eyes' },
 ];
 
+/** The extras sheet (prompt message 3): more expression and effects, added to a bee that already exists. */
+export const BEE_EXTRAS = [
+	{ name: 'mandible', anchor: [0.62, 0.08], side: true, drawn: 'one hooked pincer, hinge at the top, curving down to a tip pointing right' },
+	{ name: 'eye-big-squint', anchor: [0.5, 0.5], drawn: 'the bigger eye half closed by an angry lid', swapFor: 'eye-big' },
+	{ name: 'eye-small-squint', anchor: [0.5, 0.5], drawn: 'the smaller eye half closed by an angry lid', swapFor: 'eye-small' },
+	{ name: 'wing-fore-blur', anchor: [0.88, 0.9], drawn: 'the front wing buzzing fast, faded with motion streaks', swapFor: 'wing-fore' },
+	{ name: 'wing-hind-blur', anchor: [0.88, 0.85], drawn: 'the back wing buzzing fast', swapFor: 'wing-hind' },
+	{ name: 'venom', anchor: [0.5, 0.04], drawn: 'a drop of toxic venom hanging down, top at the top' },
+	{ name: 'sting-burst', anchor: [0.5, 0.5], drawn: 'a jagged comic impact burst, no text' },
+	{ name: 'sweat', anchor: [0.5, 0.5], drawn: 'two cartoon sweat drops' },
+	{ name: 'snot-bubble', anchor: [0.5, 0.2], drawn: 'a shiny green snot bubble' },
+	{ name: 'buzz-lines', anchor: [0.5, 0.5], drawn: 'three curved motion lines' },
+	{ name: 'puff', anchor: [0.5, 0.8], drawn: 'a small cartoon dust cloud' },
+	{ name: 'toxic-breath', anchor: [0.06, 0.62], drawn: 'a curling cloud of toxic breath, wider at one end' },
+];
+// effects that only show while an animation calls for them
+const BEE_HIDDEN = ['drool', 'brow', 'venom', 'sting-burst', 'sweat', 'snot-bubble', 'buzz-lines-L', 'buzz-lines-R', 'puff-L', 'puff-R', 'toxic-breath'];
+
 // back to front; `-L` / `-R` are the two sides of a `side` part
 const BEE_ORDER = [
-	'antenna-L', 'antenna-R', 'wing-hind-L', 'wing-hind-R', 'wing-fore-L', 'wing-fore-R',
+	'buzz-lines-L', 'buzz-lines-R', 'antenna-L', 'antenna-R', 'wing-hind-L', 'wing-hind-R', 'wing-fore-L', 'wing-fore-R',
 	// each shin behind its thigh, so the knee joint tucks under the thigh's end
 	'leg-back-lower-L', 'leg-back-upper-L', 'leg-back-lower-R', 'leg-back-upper-R',
 	'leg-mid-lower-L', 'leg-mid-upper-L', 'leg-mid-lower-R', 'leg-mid-upper-R',
-	'stinger', 'abdomen', 'leg-front-lower-L', 'leg-front-upper-L', 'leg-front-lower-R', 'leg-front-upper-R',
+	'stinger', 'abdomen', 'venom', 'sting-burst', 'leg-front-lower-L', 'leg-front-upper-L', 'leg-front-lower-R', 'leg-front-upper-R',
 	// the jaw sits behind the head and shows through the mouth, cut out of the head on import (`hole`); the mouth's
 	// dark inside goes behind the jaw. The jaw opens by dropping down.
-	'thorax', 'mouth', 'jaw', 'head', 'drool', 'eye-big', 'eye-small', 'brow',
+	'thorax', 'mouth', 'jaw', 'head', 'mandible-L', 'mandible-R', 'drool', 'snot-bubble', 'eye-big', 'eye-small', 'brow',
+	'sweat', 'toxic-breath', 'puff-L', 'puff-R',
 ];
 
 /**
@@ -61,6 +80,7 @@ export function assembleBee(images, parts, name = 'bee') {
 	const [Hw, Hh] = size('head', [T * 1.1, T * 1.05]);
 	const [, Ah] = size('abdomen', [T, T * 1.4]);
 	const legLen = (p) => size(p, [T * 0.25, T * 0.6])[1];
+	const [, Sh] = size('stinger', [T * 0.2, T * 0.4]);
 
 	const bones = [
 		{ id: 'root', parent: null },
@@ -74,6 +94,14 @@ export function assembleBee(images, parts, name = 'bee') {
 		{ id: 'eye-big', parent: 'head', x: -r(Hw * 0.2), y: -r(Hh * 0.52) },
 		{ id: 'eye-small', parent: 'head', x: r(Hw * 0.21), y: -r(Hh * 0.5) },
 		{ id: 'brow', parent: 'head', y: -r(Hh * 0.68) },
+		{ id: 'venom', parent: 'stinger', y: r(Sh * 0.88) },
+		{ id: 'sting-burst', parent: 'stinger', y: r(Sh * 0.95) },
+		{ id: 'sweat', parent: 'head', x: r(Hw * 0.42), y: -r(Hh * 0.86) },
+		{ id: 'snot-bubble', parent: 'head', x: -r(Hw * 0.08), y: -r(Hh * 0.1) },
+		{ id: 'toxic-breath', parent: 'head', x: r(Hw * 0.06), y: -r(Hh * 0.12) },
+		// the ground under the bee, one bone per side, for landing puffs
+		{ id: 'ground-L', parent: 'root' },
+		{ id: 'ground-R', parent: 'root', sx: -1 },
 		// one bone per side; the right side is the left one mirrored, so animating the left animates both the same way
 		{ id: 'side-L', parent: 'body' },
 		{ id: 'side-R', parent: 'body', sx: -1 },
@@ -86,6 +114,9 @@ export function assembleBee(images, parts, name = 'bee') {
 			{ id: `antenna-${s}`, parent: head, x: -r(Hw * 0.17), y: -r(Hh * 0.86), rot: -12 },
 			{ id: `wing-fore-${s}`, parent: side, x: -r(Tw * 0.3), y: -r(Th * 0.28), rot: -8 },
 			{ id: `wing-hind-${s}`, parent: side, x: -r(Tw * 0.26), y: -r(Th * 0.05), rot: 14 },
+			{ id: `mandible-${s}`, parent: head, x: -r(Hw * 0.16), y: -r(Hh * 0.16) },
+			{ id: `buzz-lines-${s}`, parent: side, x: -r(Tw * 1.15), y: -r(Th * 0.45) },
+			{ id: `puff-${s}`, parent: `ground-${s}`, x: -r(T * 0.3) },
 		);
 		// legs: hips along the side of the chest, thighs swung out, shins bent back in
 		for (const [leg, y, out, bend] of [['front', -0.12, 52, -62], ['mid', 0.12, 38, -40], ['back', 0.34, 22, -20]]) {
@@ -96,7 +127,7 @@ export function assembleBee(images, parts, name = 'bee') {
 		}
 	}
 
-	const anchorOf = Object.fromEntries(BEE_PARTS.map((p) => [p.name, p.anchor]));
+	const anchorOf = Object.fromEntries([...BEE_PARTS, ...BEE_EXTRAS].map((p) => [p.name, p.anchor]));
 	// parts made on import rather than drawn: the mouth's inside, cut out of the head
 	const slots = [];
 	for (const id of BEE_ORDER) {
@@ -107,10 +138,10 @@ export function assembleBee(images, parts, name = 'bee') {
 		const anchor = part === 'mouth' ? anchorOf.head : anchorOf[part];
 		slots.push({ id, bone, image, anchor: [...anchor], ...(part === 'abdomen' ? { mesh: { cols: 2, rows: 3 } } : {}) });
 	}
-	// the drool and the brow start hidden; animations bring them in
-	for (const s of slots) if (s.id === 'drool' || s.id === 'brow') s.alpha = 0;
+	for (const s of slots) if (BEE_HIDDEN.includes(s.id)) s.alpha = 0;
 
-	const rig = { format: FORMAT, version: VERSION, name, template: 'bee', images, bones, slots, animations: beeAnimations({ T, has: (p) => !!images[parts[p]], parts }) };
+	// templateParts: which picture is which part, so an extras sheet can be added later
+	const rig = { format: FORMAT, version: VERSION, name, template: 'bee', templateParts: { ...parts }, images, bones, slots, animations: beeAnimations({ T, has: (p) => !!images[parts[p]], parts }) };
 	return normalize(rig);
 }
 
@@ -291,10 +322,101 @@ export function beeAnimations({ T, has, parts }) {
 		swap(t, [[0, true]]);
 		A.alert = { duration: d, loop: false, tracks: t, events: [{ t: 0.12, name: 'alert' }] };
 	}
+	beeExtras(A, { T, has, img });
 	return A;
+}
+
+/** what the extras sheet adds to each animation (each only when its picture exists) */
+function beeExtras(A, { T, has, img }) {
+	const pairs = (t, slot, prop, keys) => { for (const s of ['L', 'R']) t[`slot.${slot}-${s}.${prop}`] = keys; };
+	/** blurred wings while buzzing hard, swapped back at `end` */
+	const blur = (t, end) => {
+		for (const w of ['wing-fore', 'wing-hind']) if (has(`${w}-blur`)) pairs(t, w, 'image', [k(0, img(`${w}-blur`), 'step'), k(end, img(w), 'step')]);
+	};
+	/** eyes to squint from `from` to `to` */
+	const squint = (t, from, to) => {
+		for (const e of ['eye-big', 'eye-small']) if (has(`${e}-squint`)) t[`slot.${e}.image`] = [k(0, img(e), 'step'), k(from, img(`${e}-squint`), 'step'), k(to, img(e), 'step')];
+	};
+	/** a flash: invisible, then shown at each time for `hold` seconds, popping from small to `size` */
+	const flash = (t, slot, bone, times, hold, size = 1) => {
+		const a = [k(0, 0, 'step')], sc = [k(0, size * 0.3)];
+		for (const at of times) { a.push(k(at, 1, 'step'), k(at + hold, 0, 'step')); sc.push(k(at, size * 0.3, 'backOut'), k(at + hold * 0.4, size), k(at + hold, size * 1.15)); }
+		t[`slot.${slot}.alpha`] = a; t[`bone.${bone}.sx`] = sc; t[`bone.${bone}.sy`] = sc;
+	};
+	const mand = (t, keys) => { if (has('mandible')) for (const s of ['L', 'R']) t[`bone.mandible-${s}.rot`] = keys; };
+
+	if (A.idle) mand(A.idle.tracks, loop(A.idle.duration, [0, -4, 0, 5, 0, -3, 0]));
+	if (A.cheer) {
+		const t = A.cheer.tracks;
+		blur(t, 1.45);
+		mand(t, [k(0, 0), k(0.3, -10, 'out'), k(0.45, 14, 'backOut'), k(0.8, -6), k(1.6, 0)]);
+		if (has('buzz-lines')) { pairs(t, 'buzz-lines', 'alpha', [k(0, 0, 'step'), k(0.16, 1, 'step'), k(0.5, 0, 'step')]); for (const s of ['L', 'R']) t[`bone.buzz-lines-${s}.x`] = [k(0, 0), k(0.16, T * 0.05, 'out'), k(0.5, -T * 0.12)]; }
+		if (has('puff')) for (const s of ['L', 'R']) {
+			t[`slot.puff-${s}.alpha`] = [k(0, 0, 'step'), k(0.8, 1, 'step'), k(1.1, 0.6), k(1.25, 0, 'step'), k(1.4, 0.8, 'step'), k(1.6, 0)];
+			t[`bone.puff-${s}.sx`] = [k(0, 0.4), k(0.8, 0.5, 'out'), k(1.2, 1.3), k(1.39, 0.4), k(1.4, 0.4, 'out'), k(1.6, 1)];
+			t[`bone.puff-${s}.sy`] = t[`bone.puff-${s}.sx`];
+			t[`bone.puff-${s}.x`] = [k(0, 0), k(0.8, 0, 'out'), k(1.2, -T * 0.15), k(1.39, 0), k(1.6, -T * 0.08)];
+		}
+	}
+	if (A.roar) {
+		const t = A.roar.tracks;
+		blur(t, 0.95);
+		squint(t, 0.18, 0.95);
+		mand(t, [k(0, 0), k(0.2, -6), k(0.32, 28, 'backOut'), k(0.85, 24), k(1.1, 0)]);
+		if (has('toxic-breath')) {
+			t['slot.toxic-breath.alpha'] = [k(0, 0, 'step'), k(0.32, 1, 'step'), k(0.8, 0.8), k(1.05, 0)];
+			t['bone.toxic-breath.sx'] = [k(0, 0.3), k(0.32, 0.3, 'out'), k(0.9, 1.4)];
+			t['bone.toxic-breath.sy'] = t['bone.toxic-breath.sx'];
+			t['bone.toxic-breath.x'] = [k(0, 0), k(0.32, 0, 'out'), k(1.05, T * 0.3)];
+			t['bone.toxic-breath.y'] = [k(0, 0), k(0.32, 0, 'out'), k(1.05, T * 0.08)];
+		}
+	}
+	if (A.sting) {
+		const t = A.sting.tracks, hit = A.sting.events[0].t, jab = A.sting.events[1].t;
+		blur(t, 1.1);
+		squint(t, 0.25, 1.1);
+		mand(t, [k(0, 0), k(0.32, -6), k(hit, 20, 'backOut'), k(0.95, 16), k(1.4, 0)]);
+		if (has('sting-burst')) flash(t, 'sting-burst', 'sting-burst', [hit, jab], 0.16, 1.1);
+		if (has('venom')) {
+			t['slot.venom.alpha'] = [k(0, 0, 'step'), k(hit + 0.05, 1, 'step'), k(1.15, 1), k(1.35, 0)];
+			t['bone.venom.sy'] = [k(0, 0.4), k(hit + 0.05, 0.4, 'out'), k(1.15, 1.3)];
+			t['bone.venom.sx'] = [k(0, 0.6), k(hit + 0.05, 0.6, 'out'), k(1.15, 0.95)];
+			t['bone.venom.y'] = [k(0, 0), k(1.0, 0, 'in'), k(1.35, T * 0.12)];
+		}
+	}
+	if (A.alert) {
+		const t = A.alert.tracks;
+		blur(t, 1.2);
+		mand(t, [k(0, 0), k(0.12, 14, 'backOut'), k(1.1, 10), k(1.4, 0)]);
+		if (has('sweat')) { t['slot.sweat.alpha'] = [k(0, 0, 'step'), k(0.3, 1, 'step'), k(1.2, 1), k(1.4, 0)]; t['bone.sweat.y'] = [k(0, 0), k(0.3, -T * 0.02, 'out'), k(1.2, T * 0.04)]; }
+	}
+	if (A.cower) {
+		const t = A.cower.tracks, d = A.cower.duration;
+		mand(t, loop(d, [-8, -10, -8]));
+		if (has('sweat')) { t['slot.sweat.alpha'] = loop(d, [1, 1, 1]); t['bone.sweat.y'] = loop(d, [0, T * 0.03, 0]); }
+	}
+	if (A.sleep) {
+		const t = A.sleep.tracks, d = A.sleep.duration;
+		mand(t, loop(d, [10, 12, 10]));
+		if (has('snot-bubble')) {
+			// grows with each breath and pops at the top of it
+			t['slot.snot-bubble.alpha'] = [k(0, 1, 'step'), k(d * 0.88, 0, 'step'), k(d * 0.96, 1, 'step')];
+			t['bone.snot-bubble.sx'] = [k(0, 0.15, 'inOut'), k(d * 0.87, 1), k(d * 0.96, 0.15)];
+			t['bone.snot-bubble.sy'] = t['bone.snot-bubble.sx'];
+			A.sleep.events.push({ t: r(d * 0.88, 3), name: 'pop' });
+		}
+	}
 }
 
 /** the templates the editor offers */
 export const TEMPLATES = {
-	bee: { label: 'Bee / bug (front view)', parts: BEE_PARTS, assemble: assembleBee, prompt: 'prompts/bee-parts.md' },
+	bee: {
+		label: 'Bee / bug (front view)', assemble: assembleBee, prompt: 'prompts/bee-parts.md',
+		// the sheets its prompt draws, each laid out on a grid (everything in one cell is one piece)
+		sheets: [
+			{ id: 'parts', label: 'Parts sheet (makes a new character)', parts: BEE_PARTS, grid: { rows: 5, cols: 4 } },
+			{ id: 'extras', label: 'Extras sheet (adds to the open character)', parts: BEE_EXTRAS, grid: { rows: 3, cols: 4 }, adds: true },
+		],
+		parts: BEE_PARTS,
+	},
 };

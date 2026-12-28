@@ -38,7 +38,7 @@ function borderColour(px, w, h) {
  * The separate pieces of a keyed sheet, as cropped canvases in reading order (rows top to bottom, left to right).
  * `gap`: pieces closer than this many pixels count as one (so a thin antenna stays with nothing else but itself).
  */
-export function findParts(keyed, { gap = 0.006, minArea = 0.0004, pad = 6 } = {}) {
+export function findParts(keyed, { gap = 0.006, minArea = 0.0004, pad = 6, grid = null } = {}) {
 	const W = keyed.width, H = keyed.height;
 	// label at a reduced size, then crop at full size
 	const s = Math.min(1, 900 / Math.max(W, H)), w = Math.max(1, Math.round(W * s)), h = Math.max(1, Math.round(H * s));
@@ -67,8 +67,12 @@ export function findParts(keyed, { gap = 0.006, minArea = 0.0004, pad = 6 } = {}
 		}
 		boxes.push(b);
 	}
-	const keep = boxes.filter((b) => b.area >= minArea * w * h);
-	// reading order: rows grouped by centre height
+	// on a grid, thin strokes count once grouped with the rest of their cell
+	let keep = boxes.filter((b) => b.area >= minArea * w * h * (grid ? 0.1 : 1));
+	if (grid) keep = byGrid(keep, w, h, grid).filter((g) => g.area >= minArea * w * h);
+	else keep.forEach((b) => (b.ids = [b.id]));
+	// reading order: rows grouped by centre height (a grid sheet is already in cell order)
+	if (grid) return crop(keyed, keep, label, s, w, h, pad);
 	const hs = keep.map((b) => b.y1 - b.y0).sort((p, q) => p - q), tol = (hs[hs.length >> 1] || 1) * 0.55;
 	keep.sort((p, q) => (p.y0 + p.y1) - (q.y0 + q.y1));
 	const rows = [];
@@ -78,9 +82,31 @@ export function findParts(keyed, { gap = 0.006, minArea = 0.0004, pad = 6 } = {}
 		else rows.push({ cy, items: [b] });
 	}
 	const ordered = rows.flatMap((row) => row.items.sort((p, q) => p.x0 - q.x0));
-	// crop each piece at full size, clearing anything that belongs to another piece
+	return crop(keyed, ordered, label, s, w, h, pad);
+}
+
+/**
+ * On a sheet laid out as a grid (`grid: { rows, cols }`), everything in one cell is one piece (two sweat drops,
+ * three motion lines), and pieces come out in cell order.
+ */
+function byGrid(boxes, w, h, { rows, cols }) {
+	const cells = new Map();
+	for (const b of boxes) {
+		const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+		const cell = Math.min(rows - 1, Math.floor((cy / h) * rows)) * cols + Math.min(cols - 1, Math.floor((cx / w) * cols));
+		const g = cells.get(cell);
+		if (!g) cells.set(cell, { ...b, ids: [b.id], cell });
+		else { g.ids.push(b.id); g.x0 = Math.min(g.x0, b.x0); g.y0 = Math.min(g.y0, b.y0); g.x1 = Math.max(g.x1, b.x1); g.y1 = Math.max(g.y1, b.y1); g.area += b.area; }
+	}
+	return [...cells.values()].sort((a, b) => a.cell - b.cell);
+}
+
+// crop each piece at full size, clearing anything that belongs to another piece
+function crop(keyed, ordered, label, s, w, h, pad) {
+	const W = keyed.width, H = keyed.height;
 	const src = keyed.getContext('2d', { willReadFrequently: true });
 	return ordered.map((b) => {
+		const mine = new Set(b.ids);
 		const x0 = Math.max(0, Math.floor(b.x0 / s) - pad), y0 = Math.max(0, Math.floor(b.y0 / s) - pad);
 		const x1 = Math.min(W, Math.ceil((b.x1 + 1) / s) + pad), y1 = Math.min(H, Math.ceil((b.y1 + 1) / s) + pad);
 		const cw = x1 - x0, ch = y1 - y0;
@@ -88,7 +114,7 @@ export function findParts(keyed, { gap = 0.006, minArea = 0.0004, pad = 6 } = {}
 		for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
 			const lx = Math.min(w - 1, Math.floor((x0 + x) * s)), ly = Math.min(h - 1, Math.floor((y0 + y) * s));
 			const l = label[ly * w + lx];
-			if (l !== b.id && l >= 0) p[(y * cw + x) * 4 + 3] = 0;
+			if (l >= 0 && !mine.has(l)) p[(y * cw + x) * 4 + 3] = 0;
 		}
 		const cv = Object.assign(document.createElement('canvas'), { width: cw, height: ch });
 		cv.getContext('2d').putImageData(img, 0, 0);

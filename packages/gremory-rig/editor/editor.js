@@ -947,10 +947,19 @@ const SH = { pieces: [], guide: null, name: 'character' };
 const dlg = $('#dlgSheet');
 for (const [id, t] of Object.entries(TEMPLATES)) $('#shTemplate').append(new Option(t.label, id));
 const shTemplate = () => TEMPLATES[$('#shTemplate').value];
+/** the sheet being imported: its parts, grid and whether it adds to the open character */
+const shSheet = () => {
+	const t = shTemplate();
+	return (t.sheets || [{ id: 'parts', parts: t.parts }]).find((q) => q.id === $('#shKind').value) || t.sheets?.[0] || { id: 'parts', parts: t.parts };
+};
+function shKinds() {
+	const sel = $('#shKind'); sel.innerHTML = '';
+	for (const q of shTemplate().sheets || [{ id: 'parts', label: 'Parts sheet' }]) sel.append(new Option(q.label, q.id));
+}
 function shOptions(sel, chosen) {
 	sel.innerHTML = '';
 	sel.append(new Option('(skip)', ''));
-	for (const p of shTemplate().parts) sel.append(new Option(p.name, p.name, false, p.name === chosen));
+	for (const p of shSheet().parts) sel.append(new Option(p.name, p.name, false, p.name === chosen));
 	sel.append(new Option('(extra part)', '+', false, chosen === '+'));
 }
 function shCheck() {
@@ -959,7 +968,7 @@ function shCheck() {
 	for (const r of rows) { const v = r.querySelector('select').value; if (v && v !== '+') seen.set(v, (seen.get(v) || 0) + 1); }
 	let dupes = 0;
 	for (const r of rows) { const v = r.querySelector('select').value; const d = v && v !== '+' && seen.get(v) > 1; r.classList.toggle('dupe', !!d); dupes += d ? 1 : 0; }
-	const missing = shTemplate().parts.map((p) => p.name).filter((n) => !seen.has(n));
+	const missing = shSheet().parts.map((p) => p.name).filter((n) => !seen.has(n));
 	$('#shBuild').disabled = !SH.pieces.length || dupes > 0;
 	$('#shNote').textContent = !SH.pieces.length ? 'Pick the sheet drawn from the template\'s prompt.'
 		: dupes ? 'Two pieces have the same name: change one (outlined in pink).'
@@ -968,7 +977,7 @@ function shCheck() {
 function shRender() {
 	const box = $('#shParts');
 	box.innerHTML = '';
-	const names = shTemplate().parts.map((p) => p.name);
+	const names = shSheet().parts.map((p) => p.name);
 	SH.pieces.forEach((pc, i) => {
 		const d = document.createElement('div'); d.className = 'sh-part';
 		const cv = document.createElement('canvas'); cv.width = pc.w; cv.height = pc.h; cv.getContext('2d').drawImage(pc.canvas, 0, 0);
@@ -984,15 +993,17 @@ async function shLoad(file) {
 	const url = URL.createObjectURL(file);
 	try { return await loadImage(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
-$('#bSheet').onclick = () => { SH.pieces = []; SH.guide = null; $('#shFile').value = ''; $('#shGuide').value = ''; shRender(); dlg.showModal(); };
-$('#shTemplate').onchange = () => { for (const p of SH.pieces) p.name = undefined; shRender(); };
+$('#bSheet').onclick = () => { shKinds(); if (S.rig.template && S.rig.template === $('#shTemplate').value && $('#shKind').options.length > 1) $('#shKind').selectedIndex = 1; SH.pieces = []; SH.guide = null; $('#shFile').value = ''; $('#shGuide').value = ''; shRender(); dlg.showModal(); };
+$('#shTemplate').onchange = () => { shKinds(); for (const p of SH.pieces) p.name = undefined; shRender(); };
+$('#shKind').onchange = () => { for (const p of SH.pieces) p.name = undefined; SH.pieces = SH.raw ? findParts(SH.raw, { grid: shSheet().grid }) : []; shRender(); };
 $('#shFile').onchange = async (e) => {
 	const f = e.target.files[0];
 	if (!f) return;
 	$('#shNote').textContent = 'Cutting the sheet…';
 	try {
 		const { canvas } = keySheet(await shLoad(f));
-		SH.pieces = findParts(canvas);
+		SH.raw = canvas;
+		SH.pieces = findParts(canvas, { grid: shSheet().grid });
 		SH.name = f.name.replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-') || 'character';
 		shRender();
 	} catch (err) { $('#shNote').textContent = `Couldn't read that sheet: ${err.message}`; }
@@ -1015,7 +1026,7 @@ dlg.addEventListener('close', async () => {
 		const id = pc.name === '+' ? uniqueId('extra', new Set([...Object.keys(images), ...extras])) : pc.name;
 		let canvas = pc.canvas;
 		// a part with a hole (the bee's mouth) is cut open so the part behind shows through
-		const hole = shTemplate().parts.find((q) => q.name === pc.name)?.hole;
+		const hole = shSheet().parts.find((q) => q.name === pc.name)?.hole;
 		if (hole) {
 			const cut = cutHole(canvas);
 			if (cut) { canvas = cut.piece; images[hole] = { src: cut.hole.toDataURL('image/png'), w: pc.w, h: pc.h }; parts[hole] = hole; }
@@ -1023,10 +1034,28 @@ dlg.addEventListener('close', async () => {
 		images[id] = { src: canvas.toDataURL('image/png'), w: pc.w, h: pc.h };
 		if (pc.name === '+') extras.push(id); else parts[pc.name] = id;
 	}
-	const rig = shTemplate().assemble(images, parts, SH.name);
+	let rig;
+	if (shSheet().adds) {
+		// add to the open character: rebuild it with every part, keeping where you put things
+		const old = S.rig;
+		if (old.template !== $('#shTemplate').value) { status('Open a character built from this template first (Import sheet → Parts sheet)', true); return; }
+		// which picture is which part: recorded by the template, or read off the parts (left/right share one picture)
+		const known = old.templateParts || Object.fromEntries(old.slots.map((q) => [q.id.replace(/-[LR]$/, ''), q.image]));
+		rig = shTemplate().assemble({ ...old.images, ...images }, { ...known, ...parts }, old.name);
+		const ob = Object.fromEntries(old.bones.map((b) => [b.id, b])), os = Object.fromEntries(old.slots.map((q) => [q.id, q]));
+		for (const b of rig.bones) if (ob[b.id]) for (const key of ['x', 'y', 'rot', 'sx', 'sy']) b[key] = ob[b.id][key];
+		for (const q of rig.slots) if (os[q.id]) for (const key of ['x', 'y', 'rot', 'sx', 'sy', 'anchor', 'mesh', 'order']) if (os[q.id][key] !== undefined) q[key] = os[q.id][key];
+		// your own animations stay; the template's are rebuilt to use the new parts
+		for (const [n, a] of Object.entries(old.animations)) if (!rig.animations[n]) rig.animations[n] = a;
+		// new parts on a part you scaled: scale them the same (a squint eye like its eye, a blurred wing like its wing)
+		const scaleOf = (id) => os[id]?.sx;
+		for (const q of rig.slots) if (!os[q.id]) { const base = q.id.replace(/-(squint|blur)(?=-|$)/, ''); if (scaleOf(base)) { q.sx = os[base].sx; q.sy = os[base].sy; } }
+		if (old.editor) rig.editor = old.editor;
+		remember();
+	} else rig = shTemplate().assemble(images, parts, SH.name);
 	// extra pieces go on the body, beside it, for you to place
 	extras.forEach((id, i) => rig.slots.push({ id, bone: rig.bones.find((b) => b.id === 'body') ? 'body' : 'root', image: id, x: 260 + i * 40, y: 0, rot: 0, sx: 1, sy: 1, alpha: 1, anchor: [0.5, 0.5] }));
-	if (SH.guide) {
+	if (SH.guide && !shSheet().adds) {
 		// fit the guide over the built character
 		const gi = await loadImage(SH.guide), sol = solve(normalize(rig));
 		let y0 = Infinity, y1 = -Infinity, x0 = Infinity, x1 = -Infinity;
@@ -1034,7 +1063,7 @@ dlg.addEventListener('close', async () => {
 		const scale = Number.isFinite(y0) ? (y1 - y0) / gi.naturalHeight : 1;
 		rig.editor = { guide: { src: SH.guide, x: round((x0 + x1) / 2), y: round((y0 + y1) / 2), scale: round(scale, 4), alpha: 0.35 } };
 	}
-	await openRig(rig, `${SH.name} (${Object.keys(parts).length} parts, ${Object.keys(rig.animations).length} animations)`);
+	await openRig(rig, shSheet().adds ? `Added ${Object.keys(parts).length} parts to ${rig.name}` : `${SH.name} (${Object.keys(parts).length} parts, ${Object.keys(rig.animations).length} animations)`);
 	S.anim = rig.animations.idle ? 'idle' : S.anim;
 	refreshPanels();
 });

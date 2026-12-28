@@ -54,6 +54,15 @@ Scroll to zoom; middle-drag or Alt-drag to pan; scroll the timeline to see more 
 - **Export frames** downloads the current clip as a PNG strip, for anywhere the player can't run.
 - Your work is also kept in this browser between visits when it fits (large pictures may not).
 
+
+### Extras sheet
+
+A template can have more than one sheet. The bee's prompt has a third message for an **extras sheet**: pincers,
+squinting eyes, blurred wings, venom, a sting flash, sweat, a snot bubble, buzz lines, a dust puff and toxic breath.
+With the bee open, **Import sheet** offers *Extras sheet* and adds the pieces to it, keeping where you put
+everything; the template's animations start using them. Sheets are cut by grid cell, so a piece drawn as several
+strokes (sweat drops, motion lines) stays one piece.
+
 ## Use it in a game
 
 ```js

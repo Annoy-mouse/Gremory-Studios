@@ -1,11 +1,11 @@
-// The Zombee, rebuilt from the bee prompt's two pictures (source/guide.jpg, source/parts.jpg), in Gremory Rig.
+// The Zombee, rebuilt from the bee prompt's pictures (source/guide.jpg, source/parts.jpg, source/extras.jpg), in Gremory Rig.
 // The parts were cut by the editor's Import sheet; this file places them over the guide and writes zombee.rig.json.
 // Rig units are guide pixels (the guide is 2000 x 2000) with the origin under the bee, at the bottom centre.
 //   node packages/gremory-rig/examples/zombee2/build.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assembleBee, BEE_PARTS } from '../../src/template.js';
+import { assembleBee, BEE_PARTS, BEE_EXTRAS } from '../../src/template.js';
 import { solve, invert, apply, mul, local } from '../../src/core.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -18,9 +18,11 @@ const SIZE = {
 	'wing-fore': [466, 357], 'wing-hind': [421, 255], 'leg-front-upper': [115, 298], 'leg-front-lower': [81, 338],
 	'leg-mid-upper': [131, 265], 'leg-mid-lower': [104, 334], 'leg-back-upper': [152, 331], 'leg-back-lower': [122, 345],
 	drool: [163, 264], brow: [439, 176], mouth: [382, 396],
+	// the extras sheet (source/extras.jpg); the squint eyes are scaled and padded so their eyeball sits on the open eye's
+	'mandible': [293, 406], 'eye-big-squint': [333, 324], 'eye-small-squint': [300, 293], 'wing-fore-blur': [441, 376], 'wing-hind-blur': [419, 315], 'venom': [266, 439], 'sting-burst': [485, 481], 'sweat': [230, 276], 'snot-bubble': [343, 343], 'buzz-lines': [271, 270], 'puff': [354, 335], 'toxic-breath': [436, 313],
 };
 // the mouth is cut out of the head on import (the jaw shows through it)
-const NAMES = [...BEE_PARTS.map((p) => p.name), 'mouth'];
+const NAMES = [...BEE_PARTS, ...BEE_EXTRAS].map((p) => p.name).concat('mouth');
 const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1] }]));
 const rig = assembleBee(images, Object.fromEntries(NAMES.map((n) => [n, n])), 'zombee');
 
@@ -50,19 +52,30 @@ const BONE = {
 	'leg-front-lower-L': { rot: 42 },
 	'leg-mid-lower-L': { rot: 26 },
 	'leg-back-lower-L': { rot: 9 },
+	// extras: pincers hinge at the mouth's corners and their tips meet under the chin
+	'mandible-L': { at: g(922, 712), rot: -6 },
+	venom: { at: g(1005, 1846) },
+	'sting-burst': { at: g(1005, 1872) },
+	sweat: { at: g(1235, 520) },
+	'snot-bubble': { at: g(1045, 705) },
+	'toxic-breath': { at: g(1050, 745) },
+	'buzz-lines-L': { at: g(540, 640) },
+	'puff-L': { at: g(850, 1895) },
 };
 const SCALE = {
 	head: 1.15, mouth: 1.15, jaw: 0.8, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
 	stinger: 0.5, antenna: 1.0, 'wing-fore': 1.6, 'wing-hind': 1.35,
 	'leg-front-upper': 0.85, 'leg-mid-upper': 0.85, 'leg-back-upper': 0.85,
 	'leg-front-lower': 1.15, 'leg-mid-lower': 1.15, 'leg-back-lower': 1.1,
+	mandible: 0.62, venom: 0.28, 'sting-burst': 0.5, sweat: 0.5, 'snot-bubble': 0.32, 'toxic-breath': 0.85,
+	'buzz-lines': 0.6, puff: 0.55,
 };
 
 // ---- apply: set each bone so its world position and angle land on the guide ----
 const byId = Object.fromEntries(rig.bones.map((b) => [b.id, b]));
 const world = () => solve(rig).world;
 const order = ['body', 'head', 'jaw', 'drool', 'eye-big', 'eye-small', 'brow', 'abdomen', 'stinger', 'antenna-L',
-	'wing-fore-L', 'wing-hind-L', 'leg-front-upper-L', 'leg-front-lower-L', 'leg-mid-upper-L', 'leg-mid-lower-L', 'leg-back-upper-L', 'leg-back-lower-L'];
+	'wing-fore-L', 'wing-hind-L', 'mandible-L', 'venom', 'sting-burst', 'sweat', 'snot-bubble', 'toxic-breath', 'buzz-lines-L', 'puff-L', 'leg-front-upper-L', 'leg-front-lower-L', 'leg-mid-upper-L', 'leg-mid-lower-L', 'leg-back-upper-L', 'leg-back-lower-L'];
 const parentRot = (id) => { let rot = 0, p = byId[id].parent; while (p) { rot += byId[p].rot; p = byId[p].parent; } return rot; };
 for (const id of order) {
 	const b = byId[id], t = BONE[id];
@@ -84,13 +97,8 @@ for (const b of rig.bones) if (b.id.endsWith('-R') && !b.id.startsWith('side') &
 // head-L / head-R mirror about the head's centre line; the body sides about the body's
 for (const s of rig.slots) {
 	const part = s.id.replace(/-[LR]$/, '');
-	const k = SCALE[part] ?? (part.endsWith('-shut') ? SCALE[part.replace('-shut', '')] : 1);
+	const k = SCALE[part] ?? SCALE[part.replace(/-(shut|squint|blur)$/, '')] ?? 1;
 	s.sx = k; s.sy = k;
-}
-// the shut eyes swap in on the same slot: match the open eye's drawn width
-for (const e of ['eye-big', 'eye-small']) {
-	// swapped pictures draw at the slot's scale; the shut ones are a little bigger, which reads fine
-	void e;
 }
 
 fs.writeFileSync(path.join(HERE, 'zombee.rig.json'), JSON.stringify(rig, null, '\t') + '\n');

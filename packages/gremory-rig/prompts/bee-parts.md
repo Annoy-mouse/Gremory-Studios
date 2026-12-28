@@ -109,6 +109,51 @@ RULES FOR CUTTING (important)
 - Flat pure magenta background (#FF00FF), one even colour.
 ```
 
+## Message 3: the extras sheet (optional)
+
+More expression and effects: pincers, squinting eyes, blurred wings for fast buzzing, venom, a sting flash, sweat, a
+snot bubble, buzz lines, a dust puff and toxic breath. Send it in the same chat after message 2 (or attach the guide
+in a new chat). Then in the editor, with the bee open: **Import sheet** → Sheet: *Extras sheet* → **Build character**.
+It is added to the open bee, keeping where you put everything, and the animations start using the new pieces.
+
+```
+Now draw 12 EXTRA pieces for the SAME bee, on ONE square sheet. Same style, same outline thickness, same colours,
+and EXACTLY THE SAME SCALE as the bee you drew first: each piece is the size it would be on that bee.
+(If you can't see that bee in this chat, match the attached picture exactly.)
+
+LAYOUT: 3 rows of 4 pieces, in this exact order, left to right, top to bottom. Each piece alone in its own space,
+centred in an invisible grid cell, with a wide gap of plain background all around it. Pieces never touch or overlap.
+No labels, numbers, grid lines or arrows.
+
+Row 1
+ 1. mandible: ONE pincer, the bee's left one as seen on the picture: a curved, hooked mandible like a beetle's
+    pincer, brown and rotten, with a few jagged inner teeth. Its rounded root (hinge) at the TOP, curving down and
+    to the right, the sharp hooked tip pointing right. It sits beside the mouth and the two tips nearly meet under
+    the chin.
+ 2. eye-big-squint: the bigger glowing green eye half closed by an angry, droopy rotten eyelid across the top
+    half. Same size and outline as the open eye.
+ 3. eye-small-squint: the smaller eye, half closed the same way.
+ 4. wing-fore-blur: the big front wing again, same shape and size, as if buzzing fast: faded, softer and more
+    see-through, with 2 or 3 thin curved motion streaks inside its outline. Root at the bottom right, tip up and to
+    the left.
+Row 2
+ 5. wing-hind-blur: the small back wing buzzing fast, drawn the same way as piece 4.
+ 6. venom: a fat drop of glowing toxic-green venom hanging down, its top at the top (it drips from the stinger).
+ 7. sting-burst: a jagged comic-book impact burst, 8 spiky points, toxic lime green with a white centre and a
+    thick black outline. No text inside.
+ 8. sweat: two blue-white sweat drops, side by side, cartoon style.
+Row 3
+ 9. snot-bubble: a round shiny green snot bubble, see-through, for when he snores.
+10. buzz-lines: three short curved motion lines, black ink, fanned out, as one piece.
+11. puff: a small round cartoon dust cloud, pale grey-purple with a black outline.
+12. toxic-breath: a curling cloud of toxic green breath, puffy, with a black outline, wider at one end.
+
+RULES
+- Every piece is complete and fully outlined on all sides with the same thick black outline.
+- No cast shadows, no glow spilling onto the background, no extra props.
+- Flat pure magenta background (#FF00FF), one even colour.
+```
+
 ## If it goes wrong
 
 | Problem | Say |
@@ -120,6 +165,7 @@ RULES FOR CUTTING (important)
 | Jaw drawn with prongs or a jaw bone | "redo the jaw: only a row of teeth on a strip of gum, as wide as the mouth" |
 | Holes or sockets on the chest | "redo, the chest is a complete round fur shape with no holes" |
 | Soft shading or gradients | "redo, flat colour with one hard-edged shadow shape, no gradients" |
+| Two pincers drawn | "redo, draw only ONE mandible, the left one" |
 | Wrong order | No need to redo: fix the names in the Import sheet dialog |
 
 The importer finds the pieces by the background, so the order only sets the names it suggests. Any wrong name can
