@@ -54,6 +54,9 @@ build container). Open one in Studio's replay first to confirm Stake takes book 
 - **Win celebrations.** The tiers are wider, so the bigger plaques mean bigger wins: BIG WIN from 20x the bet,
   MEGA from 50x, EPIC from 150x, APOCALYPSE from 500x, and MAX at 15,000x. The amount counts up more slowly and
   steadily, and the plaque climbs a tier as it passes each step. The rules and Game Info list the new steps.
+- **Game Info clips.** Every feature clip was re-recorded from real rounds in this build (normal and stake.us
+  wording), so they show the current art: the wax, spill and Sticky Wax, Swarm Breach, the zombee's warning, the
+  Bloom, a day survived, a shield, the Day 4 knock, Overrun and MAX Mutation.
 - **Lighter download.** The music is re-encoded at 128 kbps, the rain loop is a small mp3 instead of a WAV, the
   studio intro pictures are WebP, and only the current layout's bonus art loads in the background. A player's
   first 15 seconds now fetch about 17 MB instead of 22 MB. No game art was recompressed.
