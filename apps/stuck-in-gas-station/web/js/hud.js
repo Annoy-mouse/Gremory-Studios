@@ -371,6 +371,7 @@ export function initHud(app, root) {
   // starts at, so narrow and portrait screens keep the bundle's own layout).
   const GAP = 28;
   const hug = () => {
+    if (!root.querySelector || !document.querySelector) return;
     const fr = document.querySelector('#board .fr-art') || document.getElementById('board');
     const L = root.querySelector('.side.left'), R = root.querySelector('.side.right');
     if (!fr || !L || !R) return;
@@ -380,9 +381,9 @@ export function initHud(app, root) {
     if (inL > 0) root.style.setProperty('--zb-side-l', `${inL}px`);
     if (inR > 0) root.style.setProperty('--zb-side-r', `${inR}px`);
   };
-  new ResizeObserver(hug).observe(document.getElementById('board'));
-  addEventListener('resize', () => requestAnimationFrame(hug));
-  setTimeout(hug, 0);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(hug).observe(document.getElementById('board'));
+  if (typeof window.addEventListener === 'function') window.addEventListener('resize', () => requestAnimationFrame(hug));
+  setTimeout(() => { try { hug(); } catch (e) { /* no layout (headless) */ } }, 0);
 
   return {
     sync,
