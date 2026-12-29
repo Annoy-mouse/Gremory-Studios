@@ -46,6 +46,17 @@ build container). Open one in Studio's replay first to confirm Stake takes book 
   a plain yellow honeycomb frame, and the line passes behind it so the symbol stays clear. This replaces the honey
   rope with drips, which looked busy.
 - **Scene.** Moths flutter over the lot and dusk clouds drift slowly across the sky in the base game.
+- **Overrun.** Stripped back to one clear idea: zombees pour in from every side until they cover the screen,
+  churn through the OVERRUN banner, then scatter. The Queen, the comb wall and the splats are gone. The Game Info
+  clip was re-recorded to match.
+- **Swarm symbol.** Redrawn to read as the danger symbol at a glance: a red badge with a bold ink rim and a toxic
+  green ring, one big zombee in front and two behind, all with a bold outline. On a win the big zombee bursts out.
+- **Win celebrations.** The tiers are wider, so the bigger plaques mean bigger wins: BIG WIN from 20x the bet,
+  MEGA from 50x, EPIC from 150x, APOCALYPSE from 500x, and MAX at 15,000x. The amount counts up more slowly and
+  steadily, and the plaque climbs a tier as it passes each step. The rules and Game Info list the new steps.
+- **Lighter download.** The music is re-encoded at 128 kbps, the rain loop is a small mp3 instead of a WAV, the
+  studio intro pictures are WebP, and only the current layout's bonus art loads in the background. A player's
+  first 15 seconds now fetch about 17 MB instead of 22 MB. No game art was recompressed.
 
 - **Rescue helicopter.** It now holds one steady drawing and flies a smooth path with a gentle hover sway. The rope
   ladder fades in while it hovers. Before, it swapped drawings that didn't line up, which made it shake.
@@ -60,7 +71,7 @@ build container). Open one in Studio's replay first to confirm Stake takes book 
   sound volume sliders, one-page game info with history, and the replay and resume prompts. The Game Info pictures of
   the controls are captured from it, in both normal and social wording. On wide screens the two corner groups sit
   just beside the reel frame instead of out at the screen edges.
-- **Kept from the last round:** the themed Game Info with feature clips, the Day 4 door, the Overrun swarm wall,
+- **Kept from the last round:** the themed Game Info with feature clips, the Day 4 door,
   the full sound set, reel landing bounce, win plaques with no dark box behind them, and the base game loading
   first.
 
@@ -103,7 +114,7 @@ social mode at 1024x576, with no errors.
 - Loss: 5
 - Normal win (2.4x): 3
 - Bonus trigger (57.5x): 0
-- Big win (96x, no bonus): 1171
+- Big win (96x, no bonus, MEGA WIN): 1171
 - Max win (15,000x): 4
 
 **Replay ids (MAX Mutation):** win 1, loss 0.
