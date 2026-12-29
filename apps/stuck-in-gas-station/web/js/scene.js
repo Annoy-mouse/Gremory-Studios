@@ -43,12 +43,17 @@ const SETS = {
     land: {
       glows: [[15, 94, 300, '166,255,58', 'pulse'], [35, 80, 220, '166,255,58', 'pulse'], [63.5, 83.5, 240, '166,255,58', 'pulse'],
         [94, 90.6, 280, '166,255,58', 'pulse']],
-      sky: [0, 30], moths: [],   // the canopy light sits behind the reels: no flicker or moth
+      sky: [0, 30], moths: [],   // the canopy light sits behind the reels: no flicker
+      // [cloud, y% (top), width px, opacity]
+      clouds: [['cloud1', 1, 400, 0.55], ['cloud3', 15, 300, 0.45], ['cloud2', 5, 340, 0.5], ['cloud1', 20, 260, 0.4]],
+      flutter: [[11, 47, 50], [86, 66, 54], [94, 47, 42], [50, 2.5, 42]],   // [x%, y%, width px]: the shop, the garage, the frame's lamps
     },
     port: {
       glows: [[9, 76.5, 260, '166,255,58', 'pulse'], [12, 97, 300, '166,255,58', 'pulse'], [94, 87.5, 280, '166,255,58', 'pulse'],
         [67.5, 67, 200, '166,255,58', 'pulse']],
       sky: [0, 24], moths: [],
+      clouds: [['cloud1', 0.5, 380, 0.55], ['cloud3', 7, 300, 0.45], ['cloud2', 3.5, 330, 0.5]],
+      flutter: [[57, 27.5, 46], [13, 74, 56], [84, 71.5, 50]],   // the canopy light, and the lot under the reels
     },
   },
   bonus: {
@@ -77,9 +82,17 @@ function buildSet(kind, orient, S) {
   if (S.sky) {
     // Far-off zombees sit in a layer masked to the painted sky (sky_mask_<orient>.webp, cut from
     // the base background by art/tools/make_sky_mask.py), so they never drift over the canopy, sign or shop.
-    // The drifting clouds were taken out on Dec 17 at Jessica's ask.
+    // Dec 29: a little cloud movement is back at Jessica's ask (taken out Dec 17): fewer, dusk-coloured, very slow.
     const sky = add(h('div', `skylayer ${orient}`));
     const addSky = el => { sky.appendChild(el); return el; };
+    const start = rnd(0, 1);
+    (S.clouds || []).forEach(([key, y, w, o], i, all) => {   // spread along the sky, all with the same wind
+      const lane = addSky(h('div', 'cloudlane')), dur = rnd(170, 210);
+      lane.style.top = `${y}%`; lane.style.opacity = o;
+      lane.style.animationDuration = `${dur.toFixed(0)}s`; lane.style.animationDelay = `${(-dur * ((start + i / all.length) % 1)).toFixed(1)}s`;
+      lane.style.transform = `translateX(${Math.round(i / all.length * 100)}%)`;   // where it rests with reduced motion
+      lane.appendChild(spr(key, w, 'cloud'));
+    });
     for (let i = 0; i < 3; i++) {   // zombees crossing far away, 3 wing frames
       const lane = addSky(h('div', 'dbee' + (i % 2 ? ' rev' : '')));
       lane.style.top = `${S.sky[0] + rnd(3, S.sky[1] - 4)}%`;
@@ -131,6 +144,13 @@ function buildSet(kind, orient, S) {
     if (i % 2) orbit.style.animationDirection = 'reverse';
     const m = spr(i % 2 ? 'moth2' : 'moth1', 30, 'flap2');
     orbit.appendChild(m);
+  });
+  (S.flutter || []).forEach(([x, y, w], i) => {   // moths wandering about one spot, never in a neat circle
+    const path = add(at(h('div', `mothfly${i % 2 ? ' b' : ''}`), x, y));
+    path.style.animationDuration = `${rnd(11, 16).toFixed(1)}s`; path.style.animationDelay = `${-rnd(0, 16).toFixed(1)}s`;
+    const m = spr(i % 2 ? 'moth2' : 'moth1', w, 'flap2');
+    m.style.animationDuration = `${rnd(0.15, 0.22).toFixed(2)}s`;
+    path.appendChild(m);
   });
   if (S.weed != null) {   // a tumbleweed rolls across the lot every so often
     const lane = add(h('div', 'weedlane'), false);
