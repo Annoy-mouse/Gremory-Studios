@@ -1,6 +1,7 @@
 // Stage-level effects: splats, particles, screen shake, flying numbers, banners and the flapping zombees.
 import { h, IMG, sp, rand, anim, wait } from './util.js';
 import { sfx } from './audio.js';
+import { loadRig, RigPlayer } from './rig/canvas.js';
 
 let layer = null, stage = null;
 export function initFx(stageEl) {
@@ -132,38 +133,72 @@ export async function popText(text, x, y, cls = 'poptext', hold = 700) {
   e.remove();
 }
 
-// Points on the bee's frame (share of width, height; the frame faces left): the stinger tip and the jaw's drool.
-export const ZB_STING = [0.497, 0.857], ZB_DROOL = [0.5, 0.334];   // where the stinger and the mouth are (share of the box)
+// Points on the bee's box (share of width, height): the stinger tip and the drool under the mandibles, worked out
+// from the rig's setup pose with the layout in zbRig (rig units: 2050 across the box, centre 925 above the origin).
+export const ZB_STING = [0.5, 0.947], ZB_DROOL = [0.517, 0.462];
 
-// The zombee (Dec 28): Jessica's full front-view drawing from the mascot sheet (body, legs and face in one piece,
-// assets/img/zb/pup/bee_body.webp, wings cut out by art/tools/key_mascot3.py) with its two wings as separate pieces
-// that flap behind it. Everything moves by CSS transform. Same hooks as before:
+// The zombee (Dec 29 test): the Gremory Rig zombee from tools/gremory-rig (examples/zombee2), drawn on a canvas by
+// the rig player (js/rig/, copied unchanged from packages/gremory-rig/src at 355b652). Pictures and clips are in
+// assets/img/zb/rig/. Same hooks as before, so ui.js, play.js and roamingBee need no changes:
 //   classes on the wrapper (hype / watch / hiding / dozing / tell) pick the loop; wrap.play(clip) a one-shot:
-//   'scared', 'tell', 'roar', 'cheer'; wrap.roar() the roar.
-// Parts in a 600 x 574 box: [file, class, left, top, width]
-const PUP = [['wingL', 'pw wl', 81, 47, 172], ['wingR', 'pw wr', 347, 47, 172], ['bee_body', 'bd', 101, 17, 398]];
-const PUP_FILES = PUP.map(p => p[0]);
-let pupReady = null;
+//   'scared', 'tell', 'roar', 'cheer', 'blast'; wrap.roar() the roar.
+// Every bee shares one frame loop; a bee that isn't on the page or can't be seen isn't drawn.
+let rigReady = null;
 export function zbLoad() {   // kept under the old name: main.js waits for it before the bee shows
-  pupReady = pupReady || Promise.all(PUP_FILES.map(f => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = `assets/img/zb/pup/${f}.webp`; })));
-  return pupReady;
+  rigReady = rigReady || loadRig('assets/img/zb/rig/zombee.rig.json');
+  return rigReady;
 }
 export function zbLoadRest() { return zbLoad(); }
-const pct = (l, t, w) => `left:${(l / 6).toFixed(2)}%;top:${(t / 5.74).toFixed(2)}%;width:${(w / 6).toFixed(2)}%;`;
+const ZB_PAD = 0.18;                         // the canvas reaches this far past the box, so a cheer's legs aren't cut off
+const ZB_UNITS = 2050, ZB_MID = 925;         // rig units across the box; the rig's middle, above its origin
+const SHOT = { scared: ['cower', 1], tell: ['alert', 1.3], roar: ['roar', 1], cheer: ['cheer', 1], blast: ['sting', 1] };
+const players = new Set();
+let loopOn = false, loopLast = 0;
+function zbLoop(now) {
+  const dt = loopLast ? Math.min(0.1, (now - loopLast) / 1000) : 0; loopLast = now;
+  for (const p of players) {
+    if (!p.canvas.isConnected) { players.delete(p); continue; }
+    const cw = p.canvas.clientWidth, ch = p.canvas.clientHeight;
+    if (!cw || !ch) continue;
+    const W = cw / (1 + 2 * ZB_PAD), H = ch / (1 + 2 * ZB_PAD);
+    p.scale = W / ZB_UNITS;
+    p.origin = [cw / 2, H * ZB_PAD + H / 2 + ZB_MID * p.scale];
+    p.tick(dt);
+  }
+  if (players.size) requestAnimationFrame(zbLoop); else { loopOn = false; loopLast = 0; }
+}
 function zbRig(wrap, host) {
-  const zp = h('div', 'zp');
-  PUP.forEach(([f, cls, l, t, w]) => { const im = h('img', cls); im.src = `assets/img/zb/pup/${f}.webp`; im.alt = ''; im.draggable = false; im.style.cssText = pct(l, t, w); zp.appendChild(im); });
-  host.appendChild(zp);
-  const SHOT_MS = { scared: 900, tell: 800, roar: 900, cheer: 1700 };
-  let act = '', timer = 0;
+  const cv = h('canvas', 'zrc');
+  cv.style.cssText = `position:absolute;left:${-ZB_PAD * 100}%;top:${-ZB_PAD * 100}%;width:${(1 + 2 * ZB_PAD) * 100}%;height:${(1 + 2 * ZB_PAD) * 100}%;pointer-events:none;`;
+  host.appendChild(cv);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let p = null, shot = false, loopName = '';
+  const loopFor = () => wrap.classList.contains('dozing') ? 'sleep' : wrap.classList.contains('hiding') ? 'cower' : 'idle';
+  const speedFor = () => wrap.classList.contains('hype') ? 1.7 : wrap.classList.contains('watch') ? 0.8 : 1;
+  const settle = () => {   // back to the loop the wrapper's classes ask for
+    if (!p || shot) return;
+    const want = loopFor();
+    if (want !== loopName) { p.play(want, { mix: 0.25 }); loopName = want; }
+    if (p.playback.cur) p.playback.cur.speed = speedFor();
+  };
+  zbLoad().then(({ rig, textures }) => {
+    p = new RigPlayer(cv, rig, textures, { autoStart: false });
+    p.paused = still;
+    p.on(e => { if (e.type === 'end' && SHOT_NAMES.has(e.anim)) { shot = false; loopName = ''; settle(); } });
+    settle();
+    players.add(p);
+    if (!loopOn) { loopOn = true; requestAnimationFrame(zbLoop); }
+  }).catch(() => {});
+  new MutationObserver(settle).observe(wrap, { attributes: true, attributeFilter: ['class'] });
   wrap.play = clip => {
-    if (!SHOT_MS[clip]) return;
-    if (act) zp.classList.remove('sh-' + act);
-    void zp.offsetWidth; act = clip; zp.classList.add('sh-' + clip);
-    clearTimeout(timer); timer = setTimeout(() => { zp.classList.remove('sh-' + clip); act = ''; }, SHOT_MS[clip]);
+    const s = SHOT[clip];
+    if (!s || !p || still) return;
+    shot = true; loopName = '';
+    p.play(s[0], { loop: false, mix: 0.12, speed: s[1] });
   };
   wrap.roar = () => wrap.play('roar');
 }
+const SHOT_NAMES = new Set(Object.values(SHOT).map(s => s[0]));
 
 // A zombee: the puppet (zbRig) inside a twitch layer and the body sway (.rig). Every bee on the stage is the puppet
 // now: the old three painted flap frames (bee_up / level / down) were retired with the comic-ink art (Dec 28).
