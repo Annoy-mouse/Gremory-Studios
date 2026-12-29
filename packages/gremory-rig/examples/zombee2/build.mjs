@@ -70,7 +70,7 @@ const BONE = {
 };
 const SCALE = {
 	// the head is scaled so its eye sockets are as far apart as the eyes (686 px in the picture, 286 on the guide)
-	head: 0.417, jaw: 1.0, drool: 0.5, brow: 1.0, 'eye-big': 0.6, 'eye-small': 0.55, thorax: 1.2, abdomen: 1.5,
+	head: 0.417, jaw: 1.0, drool: 0.5, brow: 1.0, 'eye-big': 0.69, 'eye-small': 0.65, thorax: 1.2, abdomen: 1.5,
 	stinger: 0.5, antenna: 1.0, 'wing-fore': 1.6, 'wing-hind': 1.35,
 	'leg-front-upper': 0.34, 'leg-mid-upper': 0.34, 'leg-back-upper': 0.34,
 	'leg-front-lower': 0.46, 'leg-mid-lower': 0.46, 'leg-back-lower': 0.5, 'leg-lower': 0.46, foot: 0.34,
