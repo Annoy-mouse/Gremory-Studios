@@ -46,7 +46,7 @@ const BONE = {
 	brow: { at: g(1015, 468) },
 	// the belly's top tucks well up under the chest fur, so the join never shows as the body sways and squashes
 	abdomen: { at: g(1005, 1050) },
-	stinger: { at: g(1005, 1712) },
+	stinger: { at: g(1005, 1658) },
 	'antenna-L': { at: g(952, 455), rot: -30 },
 	'wing-fore-L': { at: g(790, 735), rot: -7 },
 	'wing-hind-L': { at: g(790, 805), rot: -20 },
@@ -59,8 +59,8 @@ const BONE = {
 	'leg-back-lower-L': { rot: 6 },
 	// extras: pincers hinge at the mouth's corners and their tips meet under the chin
 	'mandible-L': { at: g(940, 748), rot: -4 },
-	venom: { at: g(1005, 1846) },
-	'sting-burst': { at: g(1005, 1872) },
+	venom: { at: g(1005, 1792) },
+	'sting-burst': { at: g(1005, 1818) },
 	sweat: { at: g(1235, 520) },
 	'snot-bubble': { at: g(1045, 705) },
 	'toxic-breath': { at: g(1050, 745) },
