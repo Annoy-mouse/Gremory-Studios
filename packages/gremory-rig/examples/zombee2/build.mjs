@@ -44,7 +44,8 @@ const BONE = {
 	'eye-big': { at: g(880, 575) },
 	'eye-small': { at: g(1166, 575) },
 	brow: { at: g(1015, 468) },
-	abdomen: { at: g(1005, 1104) },
+	// the belly's top tucks well up under the chest fur, so the join never shows as the body sways and squashes
+	abdomen: { at: g(1005, 1050) },
 	stinger: { at: g(1005, 1712) },
 	'antenna-L': { at: g(952, 455), rot: -30 },
 	'wing-fore-L': { at: g(790, 735), rot: -7 },

@@ -105,7 +105,8 @@ export function assembleBee(images, parts, name = 'bee') {
 		{ id: 'root', parent: null },
 		// the thorax's centre; the feet hang about 1.1 T below it
 		{ id: 'body', parent: 'root', y: -r(T * 1.55) },
-		{ id: 'abdomen', parent: 'body', y: r(Th * 0.32) },
+		// the belly's top tucks up under the chest (the chest draws over it), so the join never opens
+		{ id: 'abdomen', parent: 'body', y: r(Th * 0.22) },
 		{ id: 'stinger', parent: 'abdomen', y: r(Ah * 0.86) },
 		{ id: 'head', parent: 'body', y: -r(Th * 0.3) },
 		{ id: 'jaw', parent: 'head', y: -r(Hh * 0.2) },
