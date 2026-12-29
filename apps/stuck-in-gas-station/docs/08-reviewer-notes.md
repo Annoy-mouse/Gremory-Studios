@@ -1,6 +1,6 @@
-# 8. Reviewer notes for the resubmission (draft, updated Dec 24 2026)
+# 8. Reviewer notes for the resubmission (updated Dec 29 2026)
 
-Draft text for the notes box when the game is resubmitted (resubmitting opens 26 December 2026, 07:20 UTC).
+Draft text for the notes box when the game is resubmitted.
 Jessica edits and pastes it herself. The replay ids are book ids from the published books (checked Dec 18 in the
 build container). Open one in Studio's replay first to confirm Stake takes book ids as event ids.
 
@@ -8,69 +8,61 @@ build container). Open one in Studio's replay first to confirm Stake takes book 
 
 **Zombee: Stuck In: The Gas Station**, 5x4, 20 fixed lines, by Gremory Studios.
 
-**Changes since the Dec 23 review** (feedback: poor animations, given twice, and low quality assets):
-- **Smoothness.** The reel frame's moving slime, bubbles and glint now move on the GPU in layers cut to the parts of
-  the frame they use; before, the idle screen made the browser composite about 35 screens' worth of layers every
-  frame, now about 18. Hidden effects no longer animate in the background.
-- **Symbol wins.** Winning symbols pop and breathe with smooth motion while their painted win frames play.
-- **Win display.** The WIN readout now keeps the round's whole win until the next spin (it used to stall part-way
-  and then drain to 0.00 while the balance counted up).
-- **Symbol art.** See-through holes that background removal left inside eleven symbols and their win frames are
-  filled (the fuel can, flashlight, can, spray can, batteries, radio and others).
-- **Effects and layout.** Full-screen flashes are now a glow from the middle instead of a flat wash of colour. In
-  the bonus the logo and the Day panel no longer sit under the reel frame.
+**Changes since the last review** (feedback: poor animations, low quality assets):
+- **One art set.** All the game art was redrawn in one comic-ink style: bold black outlines, flat bright colour,
+  light cel shading, on a clean transparent background. That covers every symbol, the zombee, the base backgrounds
+  (both layouts), the reel frame and the logo. The bonus backgrounds were already drawn in this style.
+- **Symbol animations.** Each symbol is now cut into separate pieces, and a win animates those pieces smoothly
+  instead of flipping through a few painted frames. Every symbol rests in a calm state, then bursts into action
+  on a win:
+  - the can's lid pops and beans fly out
+  - the snack bag tears open and the chips scatter
+  - the batteries throw sparks
+  - the keys' skull snaps its jaw
+  - the fuel can's cap flies off and fuel splashes out
+  - the crowbar throws splinters
+  - the flashlight fires its beam
+  - the spray can puffs a green cloud
+  - the Wild drips wax
+  - the Bloom snaps open and sheds petals and pollen
+  - the Radio sends out signal waves
+  - the Swarm releases its zombee
+  All of this is drawn with transforms only, so it stays smooth at any frame rate, and it is off with reduced
+  motion.
+- **The zombee is now a jointed character.** He is built from about 30 separately drawn parts: head, eyes with
+  eyelids, pincers, antennae, four wings, six jointed legs with claws, chest, belly and stinger. Bones animate him
+  at the display's full frame rate, replacing both the old video frames (which juddered when the frame rate dipped)
+  and the flat two-piece puppet. His joints stay locked together in every pose. He no longer follows the pointer,
+  and his big moves are kept for big moments:
+  - idle: he breathes, his wings flutter, his antennae sway and he blinks
+  - tapped: he roars with a puff of toxic breath
+  - before a feature: he goes on alert and sweats
+  - big wins: he cheers, with buzz lines and dust puffs
+  - Day 4 knock and the helicopter: he cowers, eyes squeezed shut
+  - the sting: he squints and strikes, and his stinger fires a burst and a drop of venom
+  - left alone: he falls asleep and drools
+  Squints and closed eyes fade in over the open eyes, with no snapping between drawings.
+- **Win lines.** One clean yellow line with a thin dark edge, drawn on from the left. Each winning symbol sits in
+  a plain yellow honeycomb frame, and the line passes behind it so the symbol stays clear. This replaces the honey
+  rope with drips, which looked busy.
+- **Scene.** Moths flutter over the lot and dusk clouds drift slowly across the sky in the base game.
 
-**Earlier changes**, for the Dec 23 review (feedback: low quality assets, poor animations, Game Info could be more
-polished, character could be more interactive):
-- **Character.** The zombee beside the reels is new painted animation (nine clips) that reacts to the whole game.
-  It hovers and drools while idle and drifts after the player's pointer or finger, turns to watch the reels spin,
-  charges the glass before a bonus or a Swarm Breach, and celebrates big wins with a slime-spraying loop-the-loop.
-  In the bonus it cheers each Swarm hit and goes into a frenzy against the glass one hit from an Overrun, cowers in
-  the corner at the Day 4 knock (then cheers a zombee in, or flinches at a survivor), is knocked spinning by a
-  Shield's blue blast, snarls when a Day is survived and hides from the rescue helicopter. Left alone it nods off
-  with rising Zzz and wakes with a start. Taps escalate: one roars, three make it flinch, five make it lose it and
-  shake the screen. It is larger in both layouts.
-- **Game Info and menus.** Restyled to match the game: riveted steel panels with a hazard-stripe edge, comic
-  headings and framed symbol art in the paytable. Twelve features now have a looping example clip cut from real
-  rounds of the game: Expanding Wax, Wax Spill, Swarm Breach, the zombee's warning, the Blighted Bloom, a Day
-  survived and its multiplier going up, Sticky Wax, a Shield, an Overrun, the Day 4 knock, and MAX Mutation
-  holding and breaking. In social mode the clips are recorded in social mode, so they show GC amounts.
-- **Symbols.** Every symbol has a new hand-painted 10-frame win animation (the Zombee Swarm keeps its own). The
-  reels show each symbol in a calm state and a win bursts it into action: the fuel can sloshes, the flashlight
-  fires its beam, the spray can fires a green cloud, the sealed can pops open, the batteries arc with lightning,
-  the Bloom snaps open and blasts. At rest every symbol sways gently on its own timing, and one at a time gives a
-  small wiggle of its own (all of this is off with reduced motion).
-- **Wax.** A sealed reel is now a painted steel wax lock that pours in, with WILD on its crossbar and the
-  multiplier on a plate that runs amber, orange, then toxic green as it climbs. Sticky Wax is chained and
-  padlocked.
-- **Animations.** Each Swarm Breach cell now plays a dripping, splatting, electrified frame before it turns Wild.
-  The Overrun builds from a few zombees to the swarm, to the Hive Queen with her swarm, then a painted comb wall
-  bursts in over the whole screen with the reels showing through the hole. The Day 4 Knock at the Door is a
-  painted door that slams in over the reels and shakes with each knock (a nail pops, the door bulges, the padlock
-  snaps) before the outcome: it holds, a survivor's Shield appears in the blown-open door, or a zombee bursts
-  through. Steel shutters slam shut and tear open into the bonus. Win amounts count up as they pop in.
-  Surviving all 7 Days brings the Rescue: a painted helicopter flies in over the reels with its searchlight on
-  them, drops a rope ladder and flies off as the bonus win doubles.
-  In Survive the Week the free spins counter counts up from 0 with no total, since an Overrun can end the bonus
-  early; the opening banner says "Up to 21 free spins" and that 3 Swarms in one Day end them, and the same
-  reminder stays under the Swarm meter for the whole bonus.
-  Win plaques, banners, the MAX Mutation letters and the bonus tier reveal sit straight over the scene with no
-  dark box or haze behind them on any screen shape; feature banners are lettering only (the cover art stays in
-  the bonus menu). Symbols squash and rebound as each reel stops; the Radio, Wild, Bloom and Swarm land heavier,
-  with a flash of their own colour. The base game's weather alternates with the zombee: while he's away, toxic
-  green rain falls over the lot, and the shower ends the moment he's needed (his warning, a bonus, a big win).
-  Every so often the station's power stutters and the lights blink.
-- **Sound.** Every moment now has its own sound: win tiers, the big win, a win sound per symbol, each bonus
-  moment (Day start and survived, multiplier, Swarm meter, glass, Shield, Overrun, the knock and the door, the
-  helicopter) and the zombee's reactions (tap, snore, cheer, zap, cower, frenzy), plus the rain and the power
-  stutter.
-- **Loading.** The base game loads first (about 15 MB; playable in about 13 s on a 9 Mbps phone connection,
-  down from 29 s). The bonus art and the zombee's rarer clips then load in the background.
-- **Assets.** Reels sit in recessed columns with a honeycomb texture and a glow from below; low-pay symbols are
-  drawn closer in size to the high-pays; line wins keep the winning symbols clear. The Tap to Start screen shows
-  the studio mark and a proper button. The game logo sits top-centre above the reels and grows to fill the space
-  there on taller screens. Every painted effect was cleaned of the grey haze and pink fringe the art generator
-  left around it. Every bonus card in the menu has its own painted picture.
+- **Rescue helicopter.** It now holds one steady drawing and flies a smooth path with a gentle hover sway. The rope
+  ladder fades in while it hovers. Before, it swapped drawings that didn't line up, which made it shake.
+- **Reel frame and logo.** The new steel frame is fitted to the 5x4 reels with toxic green hazard stripes, painted
+  slime on its beams and a soft green glow round the reels. Green drops form and fall from it, and the lamp
+  housing's two bulbs glow (red when a bonus is close). The new comic logo replaces the old painted one.
+- **Symbol readability.** Symbols are drawn larger so they fill their cells, and each low symbol has its own colour
+  (red can, purple snack bag, blue batteries, steel keys).
+- **New controls (Gremory corner HUD).** The bottom bar is replaced by our studio's corner HUD: menu, BONUS and
+  balance bottom left; spin, autoplay, turbo and bet bottom right; the win under the reels. It brings a full-screen
+  bonus menu with confirm-on-card buying, a bet slider, autoplay with optional stop limits, two turbo speeds, music and
+  sound volume sliders, one-page game info with history, and the replay and resume prompts. The Game Info pictures of
+  the controls are captured from it, in both normal and social wording. On wide screens the two corner groups sit
+  just beside the reel frame instead of out at the screen edges.
+- **Kept from the last round:** the themed Game Info with feature clips, the Day 4 door, the Overrun swarm wall,
+  the full sound set, reel landing bounce, win plaques with no dark box behind them, and the base game loading
+  first.
 
 **Math.** 12 modes, all 96.30% RTP, max win 15,000x the bet in every mode. Stateless: every round starts fresh,
 no jackpot, no gamble, no carry-over between rounds. Day 4's "Knock at the Door" has no player choice; its result
@@ -101,7 +93,8 @@ against the round's cost, and a bought bonus that pays back less than its price 
 A bought bonus stays selected after its round, like a Bonus Hunt: the bar shows its total price as the bet and each
 spin plays it again until the player presses OFF on the BONUS button. The price is confirmed when it is chosen.
 Winning symbols play their animation above the win lines.
-Space bar spins. Sound can be turned off. Layouts checked at 1024x576, 800x450, 400x225 and 425x812.
+Space bar spins. Sound can be turned off. Every mode was played start to finish at 1280x720 and 425x812, and in
+social mode at 1024x576, with no errors.
 
 **Social mode.** stake.us wording (play, play amount, GC/SC) throughout, including replay. Wording list in
 `docs/05-social-mode.md`.
