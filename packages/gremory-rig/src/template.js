@@ -67,7 +67,7 @@ export const BEE_EXTRAS = [
 	{ name: 'toxic-breath', anchor: [0.06, 0.62], drawn: 'a curling cloud of toxic breath, wider at one end' },
 ];
 // effects that only show while an animation calls for them
-const BEE_HIDDEN = ['drool', 'brow', 'venom', 'sting-burst', 'sweat', 'snot-bubble', 'buzz-lines-L', 'buzz-lines-R', 'puff-L', 'puff-R', 'toxic-breath'];
+const BEE_HIDDEN = ['eye-big-lid', 'eye-small-lid', 'drool', 'brow', 'venom', 'sting-burst', 'sweat', 'snot-bubble', 'buzz-lines-L', 'buzz-lines-R', 'puff-L', 'puff-R', 'toxic-breath'];
 
 // back to front; `-L` / `-R` are the two sides of a `side` part
 const BEE_ORDER = [
@@ -80,7 +80,7 @@ const BEE_ORDER = [
 	// the jaw sits behind the head and shows through the mouth, cut out of the head on import (`hole`); the mouth's
 	// dark inside goes behind the jaw. The jaw opens by dropping down.
 	// the pincers hinge under the face: only their hooks show below the chin
-	'thorax', 'mandible-L', 'mandible-R', 'mouth', 'jaw', 'head', 'drool', 'snot-bubble', 'eye-big', 'eye-small', 'brow',
+	'thorax', 'mandible-L', 'mandible-R', 'mouth', 'jaw', 'head', 'drool', 'snot-bubble', 'eye-big', 'eye-small', 'eye-big-lid', 'eye-small-lid', 'brow',
 	'sweat', 'toxic-breath', 'puff-L', 'puff-R',
 ];
 
@@ -157,10 +157,12 @@ export function assembleBee(images, parts, name = 'bee') {
 	const slots = [];
 	for (const id of BEE_ORDER) {
 		const part = id.replace(/-[LR]$/, '');
-		const image = parts[part] ?? (/^leg-\w+-foot$/.test(part) ? parts.foot : undefined);
+		// the squint lids fade in over the open eyes, so a squint never snaps
+		const lid = /^eye-(big|small)-lid$/.test(part) ? part.replace('-lid', '') : null;
+		const image = lid ? parts[`${lid}-squint`] : parts[part] ?? (/^leg-\w+-foot$/.test(part) ? parts.foot : undefined);
 		if (!image || !images[image]) continue;
-		const bone = { thorax: 'body', mouth: 'head' }[id] ?? id;
-		const anchor = part === 'mouth' ? anchorOf.head : /^leg-\w+-foot$/.test(part) ? (endsOf('foot')?.top ?? anchorOf.foot) : (endsOf(part)?.top ?? anchorOf[part]);
+		const bone = lid ?? { thorax: 'body', mouth: 'head' }[id] ?? id;
+		const anchor = lid ? anchorOf[lid] : part === 'mouth' ? anchorOf.head : /^leg-\w+-foot$/.test(part) ? (endsOf('foot')?.top ?? anchorOf.foot) : (endsOf(part)?.top ?? anchorOf[part]);
 		slots.push({ id, bone, image, anchor: [...anchor], ...(part === 'abdomen' ? { mesh: { cols: 2, rows: 3 } } : {}) });
 	}
 	for (const s of slots) if (BEE_HIDDEN.includes(s.id)) s.alpha = 0;
@@ -358,9 +360,10 @@ function beeExtras(A, { T, has, img }) {
 	const blur = (t, end) => {
 		for (const w of ['wing-fore', 'wing-hind']) if (has(`${w}-blur`)) pairs(t, w, 'image', [k(0, img(`${w}-blur`), 'step'), k(end, img(w), 'step')]);
 	};
-	/** eyes to squint from `from` to `to` */
+	/** eyes squint from `from` to `to`: the lids fade in over the open eyes and back out; no separate brow */
 	const squint = (t, from, to) => {
-		for (const e of ['eye-big', 'eye-small']) if (has(`${e}-squint`)) t[`slot.${e}.image`] = [k(0, img(e), 'step'), k(from, img(`${e}-squint`), 'step'), k(to, img(e), 'step')];
+		for (const e of ['eye-big', 'eye-small']) if (has(`${e}-squint`)) t[`slot.${e}-lid.alpha`] = [k(0, 0), k(from, 0), k(from + 0.12, 1, 'out'), k(to - 0.15, 1), k(to, 0, 'in')];
+		if (has('eye-big-squint')) delete t['slot.brow.alpha'];
 	};
 	/** a flash: invisible, then shown at each time for `hold` seconds, popping from small to `size` */
 	const flash = (t, slot, bone, times, hold, size = 1) => {
@@ -368,6 +371,8 @@ function beeExtras(A, { T, has, img }) {
 		for (const at of times) { a.push(k(at, 1, 'step'), k(at + hold, 0, 'step')); sc.push(k(at, size * 0.3, 'backOut'), k(at + hold * 0.4, size), k(at + hold, size * 1.15)); }
 		t[`slot.${slot}.alpha`] = a; t[`bone.${bone}.sx`] = sc; t[`bone.${bone}.sy`] = sc;
 	};
+	// with squint eyes the lids make the angry look, so the separate brow never shows
+	if (has('eye-big-squint')) for (const an of Object.values(A)) delete an.tracks['slot.brow.alpha'];
 	const mand = (t, keys) => { if (has('mandible')) for (const s of ['L', 'R']) t[`bone.mandible-${s}.rot`] = keys; };
 
 	/** every foot the same way (both sides mirror) */

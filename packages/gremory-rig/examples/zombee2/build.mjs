@@ -108,7 +108,7 @@ for (const b of rig.bones) if (b.id.endsWith('-R') && !b.id.startsWith('side') &
 // head-L / head-R mirror about the head's centre line; the body sides about the body's
 for (const s of rig.slots) {
 	const part = s.id.replace(/-[LR]$/, '');
-	const k = SCALE[part] ?? SCALE[part.replace(/-(shut|squint|blur)$/, '')] ?? (/^leg-\w+-foot$/.test(part) ? SCALE.foot : 1);
+	const k = SCALE[part] ?? SCALE[part.replace(/-(shut|squint|blur|lid)$/, '')] ?? (/^leg-\w+-foot$/.test(part) ? SCALE.foot : 1);
 	s.sx = k; s.sy = k;
 }
 
