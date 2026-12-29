@@ -413,9 +413,8 @@ export class Board {
       this.reels[p.reel]?.el.classList.add('wintop');
     });
   }
-  // A win line in the game's own look: a rope of honey with an ink edge and a light top, a shine running along it
-  // and drips hanging off it, drawn on from the left. Each winning symbol sits on a lit honeycomb plate inside a
-  // honeycomb frame, and the line passes behind the frame, so the symbol stays clear.
+  // A win line: one clean yellow line with a thin dark edge, drawn on from the left. Each winning symbol sits on a lit
+  // honeycomb plate inside a honeycomb frame, and the line passes behind the frame, so the symbol stays clear.
   drawLine(lineIndex, positions = []) {
     const L = LINES[lineIndex];
     if (!L) return;
@@ -437,7 +436,6 @@ export class Board {
       defs.append(mask); this.svg.append(defs);
     }
     const cells = positions.filter(p => L[p.reel] === p.row - 1);
-    // a thin strand of honey: dark outline, deep amber body, a gold core and a wet highlight
     const sw = Math.max(7, ch * 0.062);
     cells.forEach(p => {
       const x = cw * (p.reel + 0.5), y = ch * (p.row - 0.5);
@@ -447,54 +445,16 @@ export class Board {
     });
     const g = el('g', { class: 'wline' });
     const line = el('g', { mask: 'url(#lwmask)' });
-    // a drip: a neck that thins, then a heavy bulb, stretching slowly; every so often a drop falls from it
-    const seed = (a, b) => ((Math.sin(lineIndex * 12.9898 + a * 78.233 + b * 3.17) * 43758.5453) % 1 + 1) % 1;
-    const drip = (x, y, len, w, i) => {
-      const n = w * 0.3, r = w * 0.4, yb = y + len - r * 1.25;
-      const dd = `M${x - w / 2} ${y} C${x - w / 2} ${y + len * 0.35} ${x - n} ${y + len * 0.3} ${x - n} ${yb} A${r} ${r} 0 1 0 ${x + n} ${yb} C${x + n} ${y + len * 0.3} ${x + w / 2} ${y + len * 0.35} ${x + w / 2} ${y} Z`;
-      const dg = el('g', { class: 'lw-drip' });
-      dg.style.transformOrigin = `${x}px ${y}px`; dg.style.animationDelay = `${(-i * 0.53).toFixed(2)}s`; dg.style.animationDuration = `${(1.6 + seed(i, 2) * 1.2).toFixed(2)}s`;
-      dg.append(el('path', { d: dd, class: 'lw-drip-ink', 'stroke-width': 3 }), el('path', { d: dd, class: 'lw-drip-honey' }),
-        el('ellipse', { cx: x - n * 0.6, cy: yb - r * 0.1, rx: r * 0.22, ry: r * 0.4, class: 'lw-drip-hi' }));
-      const drop = el('circle', { cx: x, cy: y + len, r: r * 0.6, class: 'lw-drop' });
-      drop.style.transformOrigin = `${x}px ${y + len}px`; drop.style.animationDelay = `${(seed(i, 5) * 2.4).toFixed(2)}s`;
-      return [dg, drop];
-    };
-    const drips = el('g', {});
-    let di = 0;
-    // on the line: one drip in each gap between two reels (the middle of a segment is never under a frame)
-    for (let r = 1; r < pts.length - 2; r++) {
-      if (seed(r, 1) < 0.3) continue;
-      const [x1, y1] = pts[r], [x2, y2] = pts[r + 1];
-      drips.append(...drip((x1 + x2) / 2, (y1 + y2) / 2 + sw * 0.2, sw * (2.4 + seed(r, 3) * 2.4), sw * 1.05, di++));
-    }
     line.append(
-      drips,
-      el('path', { d, class: 'lw-ink', 'stroke-width': sw + 5 }),
-      el('path', { d, class: 'lw-honey', 'stroke-width': sw }),
-      el('path', { d, class: 'lw-core', 'stroke-width': sw * 0.5 }),
-      Object.assign(el('path', { d, class: 'lw-hi', 'stroke-width': sw * 0.24, transform: `translate(0 ${(-sw * 0.2).toFixed(1)})` })),
-      el('path', { d, class: 'lw-shine', 'stroke-width': sw * 0.24, pathLength: 1000, transform: `translate(0 ${(-sw * 0.2).toFixed(1)})` }),
+      el('path', { d, class: 'lw-edge', 'stroke-width': sw * 0.62 + 4 }),
+      el('path', { d, class: 'lw-line', 'stroke-width': sw * 0.62 }),
     );
     g.append(line);
-    const runs = el('g', {});
     cells.forEach(p => {
-      const x = cw * (p.reel + 0.5), y = ch * (p.row - 0.5), k = 0.88, R = rad * k;
-      g.append(el('polygon', { points: hex(x, y, k), class: 'lw-cell-ink', 'stroke-width': sw * 0.75 + 5 }));
-      g.append(el('polygon', { points: hex(x, y, k), class: 'lw-cell', 'stroke-width': sw * 0.75 }));
-      g.append(el('polygon', { points: hex(x, y, k), class: 'lw-cell-hi', 'stroke-width': sw * 0.2, transform: `translate(0 ${(-sw * 0.14).toFixed(1)})` }));
-      // honey runs off the frame: from points along its two lower edges (bottom tip to the lower corners),
-      // drawn over every frame so the frame below never hides them
-      const cx = R * Math.cos(Math.PI / 6), cy = R * 0.5;
-      const spots = [[-0.62, seed(p.reel, p.row * 3)], [0.2, seed(p.reel * 5, p.row)], [0.7, seed(p.row, p.reel * 7)]];
-      spots.forEach(([t, s0], j) => {
-        if (j && s0 < 0.4) return;
-        const side = t < 0 ? -1 : 1, u = Math.abs(t);   // u: 0 at the tip, 1 at the corner
-        const ex = x + side * cx * u, ey = y + R - (R - cy) * u;
-        runs.append(...drip(ex, ey + sw * 0.15, sw * (1.9 + s0 * 2.4), sw * (0.8 + s0 * 0.35), di++));
-      });
+      const x = cw * (p.reel + 0.5), y = ch * (p.row - 0.5), k = 0.88;
+      g.append(el('polygon', { points: hex(x, y, k), class: 'lw-cell-ink', 'stroke-width': sw * 0.62 + 4 }));
+      g.append(el('polygon', { points: hex(x, y, k), class: 'lw-cell', 'stroke-width': sw * 0.62 }));
     });
-    g.append(runs);
     this.svg.append(g);
     const dur = state.turbo ? 160 : 380;
     for (const n of [g, ...this.under.querySelectorAll('polygon:not(.on)')]) {
