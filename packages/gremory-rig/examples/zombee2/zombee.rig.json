@@ -31,7 +31,6 @@
 		"venom": "venom",
 		"sting-burst": "sting-burst",
 		"sweat": "sweat",
-		"snot-bubble": "snot-bubble",
 		"buzz-lines": "buzz-lines",
 		"puff": "puff",
 		"toxic-breath": "toxic-breath",
@@ -234,11 +233,6 @@
 			"src": "sweat.webp",
 			"w": 230,
 			"h": 276
-		},
-		"snot-bubble": {
-			"src": "snot-bubble.webp",
-			"w": 343,
-			"h": 343
 		},
 		"buzz-lines": {
 			"src": "buzz-lines.webp",
@@ -1246,21 +1240,6 @@
 			"rot": 0,
 			"sx": 0.5,
 			"sy": 0.5
-		},
-		{
-			"id": "snot-bubble",
-			"bone": "snot-bubble",
-			"image": "snot-bubble",
-			"anchor": [
-				0.5,
-				0.2
-			],
-			"alpha": 0,
-			"x": 0,
-			"y": 0,
-			"rot": 0,
-			"sx": 0.32,
-			"sy": 0.32
 		},
 		{
 			"id": "eye-big",
@@ -9461,67 +9440,12 @@
 						"v": 10,
 						"ease": "sineInOut"
 					}
-				],
-				"slot.snot-bubble.alpha": [
-					{
-						"t": 0,
-						"v": 1,
-						"ease": "step"
-					},
-					{
-						"t": 3.168,
-						"v": 0,
-						"ease": "step"
-					},
-					{
-						"t": 3.456,
-						"v": 1,
-						"ease": "step"
-					}
-				],
-				"bone.snot-bubble.sx": [
-					{
-						"t": 0,
-						"v": 0.15,
-						"ease": "inOut"
-					},
-					{
-						"t": 3.132,
-						"v": 1,
-						"ease": "sineInOut"
-					},
-					{
-						"t": 3.456,
-						"v": 0.15,
-						"ease": "sineInOut"
-					}
-				],
-				"bone.snot-bubble.sy": [
-					{
-						"t": 0,
-						"v": 0.15,
-						"ease": "inOut"
-					},
-					{
-						"t": 3.132,
-						"v": 1,
-						"ease": "sineInOut"
-					},
-					{
-						"t": 3.456,
-						"v": 0.15,
-						"ease": "sineInOut"
-					}
 				]
 			},
 			"events": [
 				{
 					"t": 1.8,
 					"name": "snore"
-				},
-				{
-					"t": 3.168,
-					"name": "pop"
 				}
 			]
 		},

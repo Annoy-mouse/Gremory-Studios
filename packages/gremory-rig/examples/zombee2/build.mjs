@@ -24,7 +24,8 @@ const SIZE = {
 // the mouth is cut out of the head on import (the jaw shows through it)
 // this bee's head (source/head2.jpg) has a closed face: no mouth hole and no teeth. The jaw's bone stays, unused.
 // the legs come from the legs sheet (source/legs.jpg): one shin for all six, and a hooked foot on each
-const NAMES = [...new Set([...BEE_PARTS, ...BEE_LEGS, ...BEE_EXTRAS].map((p) => p.name))].filter((n) => n !== 'jaw' && !/^leg-\w+-lower$/.test(n));
+const NAMES = [...new Set([...BEE_PARTS, ...BEE_LEGS, ...BEE_EXTRAS].map((p) => p.name))].filter((n) => n !== 'jaw' && n !== 'snot-bubble' && !/^leg-\w+-lower$/.test(n));
+// (no snot bubble on this bee: it looked out of place while he sleeps)
 // the legs' real top and bottom ends (findEnds, as the editor's import finds them): joints pin to these
 const ENDS = {"leg-front-upper":{"top":[0.699,0.058],"bottom":[0.388,0.941]},"leg-mid-upper":{"top":[0.688,0.057],"bottom":[0.399,0.942]},"leg-back-upper":{"top":[0.306,0.058],"bottom":[0.606,0.942]},"leg-lower":{"top":[0.511,0.059],"bottom":[0.446,0.941]},"foot":{"top":[0.745,0.064],"bottom":[0.097,0.934]},"foot-mirror":{"top":[0.262,0.066],"bottom":[0.893,0.932]}};
 const images = Object.fromEntries(NAMES.map((n) => [n, { src: `${n}.webp`, w: SIZE[n][0], h: SIZE[n][1], ...(ENDS[n] ? { ends: ENDS[n] } : {}) }]));
