@@ -55,8 +55,25 @@ export class UI {
     $('#bigwin .bwglow').src = IMG('glow_ring');
     // Mascot bee: wanders beside the reels (right of the board in landscape; in portrait the open ground under the
     // board, clear of the logo and above the HUD).
+    // Portrait: the HUD sizes itself to the screen, so his floor is measured: the stinger stays above the balance,
+    // win and bet labels, and he shrinks a little where the gap under the board is short (tablets).
+    let floor = 1638, floorAt = -1e9;
+    const hudTop = () => {
+      const now = performance.now();
+      if (now - floorAt > 500) {
+        floorAt = now;
+        const s = this.stage.getBoundingClientRect(), k = s.width / this.stage.offsetWidth || 1;
+        const tops = [...document.querySelectorAll('.r-label')].map(e => e.getBoundingClientRect()).filter(r => r.width).map(r => (r.top - s.top) / k).filter(y => y > 1400 && y < 1800);
+        if (tops.length) floor = Math.round(Math.min(...tops));
+      }
+      return floor;
+    };
+    const portZone = () => {
+      const f = hudTop() - 36, size = Math.round(Math.max(220, Math.min(310, (f - 1340) / 0.92))), y1 = f - size * 0.48;
+      return { x0: 200, x1: 880, y0: y1 - 25, y1, size };
+    };
     this.roamBee = roamingBee($('.world'), () => this.stage.classList.contains('port')
-      ? { x0: 200, x1: 880, y0: 1460, y1: 1525, size: 310 }
+      ? portZone()
       : { x0: 1625, x1: 1735, y0: 300, y1: 640, size: 330 });
     // poke him: one tap, he roars and loops round; three quick taps, he flinches away; five, he loses it and
     // shakes the screen. A hover gets a snarl.

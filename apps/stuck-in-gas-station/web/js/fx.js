@@ -1,6 +1,8 @@
 // Stage-level effects: splats, particles, screen shake, flying numbers, banners and the flapping zombees.
 import { h, IMG, sp, rand, anim, wait } from './util.js';
 import { sfx } from './audio.js';
+import { loadRig, drawPose } from './rig/canvas.js';
+import { Playback, solve } from './rig/core.js';
 
 let layer = null, stage = null;
 export function initFx(stageEl) {
@@ -133,44 +135,73 @@ export async function popText(text, x, y, cls = 'poptext', hold = 700) {
 }
 
 // Points on the bee's frame (share of width, height; the frame faces left): the stinger tip and the jaw's drool.
-export const ZB_STING = [0.497, 0.857], ZB_DROOL = [0.5, 0.334];   // where the stinger and the mouth are (share of the box)
+export const ZB_STING = [0.5, 0.985], ZB_DROOL = [0.5, 0.39];   // where the stinger and the mouth are (share of the box)
 
-// The zombee (Dec 28): Jessica's full front-view drawing from the mascot sheet (body, legs and face in one piece,
-// assets/img/zb/pup/bee_body.webp, wings cut out by art/tools/key_mascot3.py) with its two wings as separate pieces
-// that flap behind it. Everything moves by CSS transform. Same hooks as before:
-//   classes on the wrapper (hype / watch / hiding / dozing / tell) pick the loop; wrap.play(clip) a one-shot:
-//   'scared', 'tell', 'roar', 'cheer'; wrap.roar() the roar.
-// Parts in a 600 x 574 box: [file, class, left, top, width]
-const PUP = [['wingL', 'pw wl', 81, 47, 172], ['wingR', 'pw wr', 347, 47, 172], ['bee_body', 'bd', 101, 17, 398]];
-const PUP_FILES = PUP.map(p => p[0]);
-let pupReady = null;
-export function zbLoad() {   // kept under the old name: main.js waits for it before the bee shows
-  pupReady = pupReady || Promise.all(PUP_FILES.map(f => new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = `assets/img/zb/pup/${f}.webp`; })));
-  return pupReady;
+// The zombee (Dec 29): a jointed rig made in Gremory Rig (packages/gremory-rig, branch tools/gremory-rig), copied in
+// by art/tools/import_rig.py: the player in js/rig/, the character in assets/img/zb/rig/. Each bee is one canvas.
+//   wrap.loop(name, speed)  what he does until told otherwise: 'idle', 'cower', 'sleep'
+//   wrap.play(clip)         a one-shot, then back to the loop: 'scared', 'tell', 'roar', 'cheer'
+const ZB_CLIP = { scared: 'alert', tell: 'sting', roar: 'roar', cheer: 'cheer' };
+// Where the rig sits in the bee's 600 x 574 box, and how far the canvas reaches past the box (leaps, wide wings).
+const ZB = { scale: 0.3177, ox: 300, oy: 584, l: 100, r: 100, t: 95, b: 130 };
+let rigReady = null, rigData = null;
+export function zbLoad() {   // main.js waits for it before the bee shows
+  rigReady = rigReady || loadRig('assets/img/zb/rig/zombee.rig.json').then(d => { rigData = d; }, e => { rigReady = null; throw e; });
+  return rigReady;
 }
-export function zbLoadRest() { return zbLoad(); }
-const pct = (l, t, w) => `left:${(l / 6).toFixed(2)}%;top:${(t / 5.74).toFixed(2)}%;width:${(w / 6).toFixed(2)}%;`;
+export function zbLoadRest() { return zbLoad().catch(() => {}); }
+const reduced = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+// one frame loop draws every bee on the stage, and stops when there are none
+const bees = new Set();
+let beeRaf = 0, beeLast = 0;
+function beeFrame(now) {
+  const dt = Math.min(0.1, Math.max(0, now - beeLast) / 1000); beeLast = now;
+  const k = (stage.getBoundingClientRect().width / stage.offsetWidth || 1) * Math.min(2, window.devicePixelRatio || 1);
+  for (const b of bees) { if (b.wrap.isConnected) b.draw(dt, k); else bees.delete(b); }
+  beeRaf = bees.size ? requestAnimationFrame(beeFrame) : 0;
+}
 function zbRig(wrap, host) {
-  const zp = h('div', 'zp');
-  PUP.forEach(([f, cls, l, t, w]) => { const im = h('img', cls); im.src = `assets/img/zb/pup/${f}.webp`; im.alt = ''; im.draggable = false; im.style.cssText = pct(l, t, w); zp.appendChild(im); });
-  host.appendChild(zp);
-  const SHOT_MS = { scared: 900, tell: 800, roar: 900, cheer: 1700 };
-  let act = '', timer = 0;
+  const cv = h('canvas', 'zp'), ctx = cv.getContext('2d'), still = reduced();
+  const W = 600 + ZB.l + ZB.r, H = 574 + ZB.t + ZB.b;
+  cv.style.cssText = `left:${-ZB.l / 6}%;top:${-ZB.t / 5.74}%;width:${W / 6}%;height:${H / 5.74}%;`;
+  host.appendChild(cv);
+  let pb = null, loop = 'idle', speed = 1, shot = null, drawn = 0;
+  const resume = mix => { shot = null; pb?.play(loop, { speed, mix }); };
+  wrap.loop = (name, sp = 1) => {
+    if (name === loop && sp === speed) return;
+    const same = name === loop; loop = name; speed = sp;
+    if (shot || !pb) return;
+    if (same) pb.cur.speed = sp; else resume(0.3);   // a new speed carries on from the same moment
+  };
   wrap.play = clip => {
-    if (!SHOT_MS[clip]) return;
-    if (act) zp.classList.remove('sh-' + act);
-    void zp.offsetWidth; act = clip; zp.classList.add('sh-' + clip);
-    clearTimeout(timer); timer = setTimeout(() => { zp.classList.remove('sh-' + clip); act = ''; }, SHOT_MS[clip]);
+    if (still || !pb || !ZB_CLIP[clip]) return;
+    shot = clip; pb.play(ZB_CLIP[clip], { loop: false, mix: 0.12 });
   };
   wrap.roar = () => wrap.play('roar');
+  const draw = (dt, k) => {
+    if (!rigData) return;
+    if (!pb) { pb = new Playback(rigData.rig); pb.on(e => { if (e.type === 'end') resume(0.2); }); resume(0); if (!still) pb.cur.time = rand(0, pb.cur.anim.duration); }
+    const box = wrap.offsetWidth;
+    if (!still) pb.update(dt);
+    if (!box) return;   // hidden (portrait bonus)
+    const u = box / 600 * k, w = Math.round(W * u), ht = Math.round(H * u);
+    if (cv.width !== w || cv.height !== ht) { cv.width = w; cv.height = ht; drawn = 0; }
+    if (still && drawn) return;
+    drawn = 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, ht);
+    ctx.imageSmoothingQuality = 'high';
+    drawPose(ctx, solve(rigData.rig, pb.pose()), rigData.textures, [ZB.scale * u, 0, 0, ZB.scale * u, (ZB.ox + ZB.l) * u, (ZB.oy + ZB.t) * u]);
+  };
+  bees.add({ wrap, draw });
+  if (!beeRaf) { beeLast = performance.now(); beeRaf = requestAnimationFrame(beeFrame); }
 }
 
-// A zombee: the puppet (zbRig) inside a twitch layer and the body sway (.rig). Every bee on the stage is the puppet
-// now: the old three painted flap frames (bee_up / level / down) were retired with the comic-ink art (Dec 28).
+// A zombee: the rig (zbRig) inside a twitch layer and a body layer (.rig). Every bee on the stage is this one.
 export function bee(parent, { size = 200, fps = 18, flip = false, cls = '' } = {}) {
   const wrap = h('div', `bee ${cls} zbee`);
   wrap.style.width = `${size}px`; wrap.style.height = `${size * 0.957}px`;
-  wrap.fps = fps; // kept for callers that set it; the wing beat is in CSS now
+  wrap.fps = fps; // kept for callers that set it; the rig has its own timing
   if (flip) wrap.style.transform = 'scaleX(-1)';
   const tw = h('div', 'tw'), body = h('div', 'rig');
   tw.appendChild(body); wrap.appendChild(tw);
@@ -179,18 +210,40 @@ export function bee(parent, { size = 200, fps = 18, flip = false, cls = '' } = {
   return wrap;
 }
 
-// A bee that flies across the stage along a wobbly path (decoration for breaches, overrun and the knock).
-export async function beeFlight(from, to, { size = 160, ms = 1200, wobble = 60 } = {}) {
-  const b = bee(layer, { size, flip: to.x > from.x, fps: 22 });
+// A bee that flies across the stage along a curved, wobbly path, leaning the way it goes (breaches, overrun, the
+// knock, MAX). curve: how far the path bows to one side, as a share of its length. delay: ms before it sets off.
+export async function beeFlight(from, to, { size = 160, ms = 1200, wobble = 60, curve = 0, delay = 0 } = {}) {
+  const right = to.x > from.x, b = bee(layer, { size, flip: right, fps: 22 });
   b.style.left = `${from.x - size / 2}px`; b.style.top = `${from.y - size / 2}px`;
-  const dx = to.x - from.x, dy = to.y - from.y, flip = to.x > from.x ? ' scaleX(-1)' : ''; // the art faces left
+  b.loop('idle', rand(1.3, 1.9));
+  const dx = to.x - from.x, dy = to.y - from.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  const at = t => { const off = 4 * t * (1 - t) * curve * len / 2 + Math.sin(t * Math.PI * 3) * wobble; return [dx * t + nx * off, dy * t + ny * off]; };
   const k = [];
-  for (let i = 0; i <= 10; i++) {
-    const t = i / 10;
-    k.push({ transform: `translate(${dx * t}px, ${dy * t + Math.sin(t * Math.PI * 3) * wobble}px)${flip}` });
+  for (let i = 0; i <= 18; i++) {
+    const t = i / 18, [x, y] = at(t), [x0, y0] = at(Math.max(0, t - 0.06)), [x1, y1] = at(Math.min(1, t + 0.06));
+    const lean = 55 * (x1 - x0) / (Math.hypot(x1 - x0, y1 - y0) || 1);   // head first when going sideways, upright going up or down
+    k.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${lean.toFixed(1)}deg)${right ? ' scaleX(-1)' : ''}` });   // the art faces left
   }
-  await anim(b, k, { duration: ms, easing: 'linear' });
+  await anim(b, k, { duration: ms, delay, easing: 'linear' });
   b.remove();
+}
+
+// The point just off the stage's edge, going out from c at an angle (radians; 0 = right, y points down).
+export function offstage(c, angle, size = 200) {
+  const w = stage.offsetWidth || 1920, ht = stage.offsetHeight || 1080, cos = Math.cos(angle), sin = Math.sin(angle), m = size * 0.75;
+  const tx = cos > 0 ? (w + m - c.x) / cos : cos < 0 ? (-m - c.x) / cos : Infinity, ty = sin > 0 ? (ht + m - c.y) / sin : sin < 0 ? (-m - c.y) / sin : Infinity;
+  const r = Math.min(tx, ty);
+  return { x: c.x + cos * r, y: c.y + sin * r };
+}
+
+// A swarm: n bees in from every side of the stage at once, crossing near c and out the far side, each with its own
+// size, speed, curve and start. Resolves when the last one has gone.
+export function swarmFlight(c, n, { size = 160, ms = 1100 } = {}) {
+  const turn = rand(0, Math.PI * 2);
+  return Promise.all(Array.from({ length: n }, (_, i) => {
+    const s = size * rand(0.7, 1.3), a = turn + (i + rand(-0.25, 0.25)) / n * Math.PI * 2, out = a + Math.PI + rand(-0.6, 0.6);
+    return beeFlight(offstage(c, a, s), offstage(c, out, s), { size: s, ms: ms * rand(0.85, 1.15), wobble: rand(15, 45), curve: rand(0.15, 0.4) * (i % 2 ? 1 : -1), delay: i * ms * 0.04 });
+  }));
 }
 
 // Big centred banner (Day cards, Overrun, Rescue). Resolves when it has gone.
@@ -270,6 +323,7 @@ export function roamingBee(parent, zone) {
   const setClass = () => {
     b.classList.toggle('hype', mood === 'excited' || mood === 'frenzy'); b.classList.toggle('tell', mood === 'tell' && t - moodT < 0.5); b.classList.toggle('watch', mood === 'watch');
     b.classList.toggle('tremble', mood === 'hide' || mood === 'frenzy'); b.classList.toggle('dozing', mood === 'doze'); b.classList.toggle('hiding', mood === 'hide'); zzz.classList.toggle('on', mood === 'doze');
+    if (mood === 'hide') b.loop('cower'); else if (mood === 'doze') b.loop('sleep'); else b.loop('idle', mood === 'excited' || mood === 'frenzy' ? 1.7 : 1);
   };
   let snoreT = 0;
   const startle = () => { if (mood === 'doze') { mood = 'idle'; b.play?.('scared'); tw.classList.remove('twitch'); void tw.offsetWidth; tw.classList.add('twitch'); } };
@@ -308,7 +362,7 @@ export function roamingBee(parent, zone) {
       let pull = 0.6, damp = 2.4, max = size * 0.22, slack = 0;   // idle: a slow, heavy drift
       const mt = t - moodT, g = glass(z);
       if (mood === 'idle') { if (t > nextPick) pick(z); }   // (he no longer follows the pointer)
-      else if (mood === 'doze') { tx = x; ty = z.y1 + size * 0.12; pull = 0.5; damp = 2.2; slack = size * 0.15; }
+      else if (mood === 'doze') { tx = x; ty = z.y1 + (port(z) ? 0 : size * 0.12); pull = 0.5; damp = 2.2; slack = size * 0.15; }
       else if (mood === 'frenzy') { // at the glass, juddering and banging on it
         tx = g.x + (port(z) ? Math.sin(mt * 9) * size * 0.25 : -size * 0.08); ty = g.y + Math.sin(mt * 21) * size * 0.07; pull = 8; damp = 3; max = size * 3; slack = size * 0.35;
         if (t > nextBang) { b.play?.(Math.random() < 0.6 ? 'scared' : 'roar'); vx += (port(z) ? 0 : -size * 1.6); vy += port(z) ? -size * 1.6 : 0; nextBang = t + rand(0.8, 1.5); }
@@ -331,7 +385,7 @@ export function roamingBee(parent, zone) {
       const sp = Math.hypot(vx, vy);
       if (sp > max) { vx *= max / sp; vy *= max / sp; }
       x += vx * dt; y += vy * dt;
-      x = Math.min(Math.max(x, z.x0 - slack * (port(z) ? 0 : 1.6)), z.x1 + slack); y = Math.min(Math.max(y, z.y0 - slack * (port(z) ? 1.6 : 1)), z.y1 + slack);
+      x = Math.min(Math.max(x, z.x0 - slack * (port(z) ? 0 : 1.6)), z.x1 + Math.min(slack, size * (port(z) ? 0.12 : 0.06)));   // (landscape: his wings stay on the screen) y = Math.min(Math.max(y, z.y0 - slack * (port(z) ? 1.6 : 1)), z.y1 + (port(z) ? (mood === 'hide' ? size * 0.1 : 0) : slack));   // (portrait: never down over the balance, win and bet; hiding he is smaller, so he can sit lower)
       if (mood === 'watch' || mood === 'frenzy' || (mood === 'tell' && !port(z))) face = port(z) ? face : -1; // the art faces left: the reels
       else if (mood === 'hide') face = port(z) ? (x < (z.x0 + z.x1) / 2 ? 1 : -1) : -1; // peeking back at the board
       else if (Math.abs(vx) > size * 0.12) face = vx > 0 ? 1 : -1;   // turns only when really travelling, not on every wobble
@@ -342,8 +396,8 @@ export function roamingBee(parent, zone) {
     sc += ((mood === 'hide' ? 0.74 : 1) - sc) * Math.min(1, dt * 6);
     tilt += ((mood === 'doze' ? 8 * -face : still ? 0 : Math.max(-4, Math.min(4, vy * 0.02 + vx * 0.01))) - tilt) * Math.min(1, dt * 3);   // eased, so it never snaps (dozing too)
     // (the random spasm every few seconds is gone: it read as jerky; he still twitches when startled or hyped)
-    // small specks: mostly off the stinger, now and then a little drool from the jaw
-    if (!still && t > nextDrip) { if (Math.random() < 0.75) drip(...sting()); else drip(); nextDrip = t + rand(0.6, 1.5); }
+    // small specks off the stinger (his face is closed now, so no drool)
+    if (!still && t > nextDrip) { drip(...sting()); nextDrip = t + rand(0.6, 1.5); }
     // placed with a transform, not left/top: sub-pixel smooth and no layout every frame
     b.style.transform = `translate3d(${x - size / 2}px, ${y + bob - size * 0.48}px, 0) rotate(${tilt}deg) scale(${sc}) scaleX(${face > 0 ? -1 : 1})`;
     if (mood === 'doze') { zzz.style.left = `${x + face * size * 0.28}px`; zzz.style.top = `${y + bob - size * 0.62}px`; }

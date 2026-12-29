@@ -1069,27 +1069,5 @@ svg.lines .lw-plate2 { fill: rgba(255, 182, 39, .14); stroke: none; }
 :is(#app, #loader) .reelwin.dim .reel:has(.sym.hit.hasp) { overflow: visible; z-index: 2; }
 :is(#app, #loader) .reelwin.dim .sym.hit.hasp { z-index: 3; }
 
-/* Dec 28: the zombee (fx.js zbRig): one front-view drawing with two flapping wings behind it; transforms only. */
-:is(#app, #loader) .bee .zp { position: absolute; inset: 0; }
-:is(#app, #loader) .bee .zp img { position: absolute; height: auto; max-width: none; pointer-events: none; user-select: none; }
-:is(#app, #loader) .bee .zp .wl { transform-origin: 93% 93%; animation: zpWl .11s ease-in-out infinite alternate; }
-:is(#app, #loader) .bee .zp .wr { transform-origin: 7% 93%; animation: zpWr .11s ease-in-out infinite alternate; }
-@keyframes zpWl { from { transform: rotate(4deg); } to { transform: rotate(-12deg) scaleY(.92); } }
-@keyframes zpWr { from { transform: rotate(-4deg); } to { transform: rotate(12deg) scaleY(.92); } }
-:is(#app, #loader) .bee .zp .bd { transform-origin: 50% 30%; animation: zpBreath 2.4s ease-in-out infinite alternate; }
-@keyframes zpBreath { from { transform: scale(1, 1); } to { transform: scale(1.01, .99); } }
-/* moods */
-:is(#app, #loader) .bee.hype .zp .pw { animation-duration: .07s; }
-:is(#app, #loader) .bee.hiding .zp .pw, :is(#app, #loader) .bee.tremble .zp .pw { animation-duration: .06s; }
-:is(#app, #loader) .bee.dozing .zp .pw { animation-duration: .45s; }
-:is(#app, #loader) .bee.dozing .zp { transform: rotate(8deg) translateY(2%); transition: transform 1s ease; }
-/* one-shots */
-:is(#app, #loader) .bee .zp.sh-roar { animation: zpRoar .9s cubic-bezier(.3,1.4,.5,1); }
-@keyframes zpRoar { 0% { transform: scale(1); } 25% { transform: scale(1.1) rotate(-4deg); } 60% { transform: scale(1.05) rotate(3deg); } 100% { transform: scale(1); } }
-:is(#app, #loader) .bee .zp.sh-tell { animation: zpShake .1s linear 8; }
-@keyframes zpShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.5%) rotate(-2deg); } 75% { transform: translateX(1.5%) rotate(2deg); } }
-:is(#app, #loader) .bee .zp.sh-scared { animation: zpRecoil .9s ease-out; }
-@keyframes zpRecoil { 0% { transform: none; } 15% { transform: translate(5%, -5%) rotate(8deg) scale(.93); } 40% { transform: translate(3%, -2%) rotate(5deg) scale(.96); } 100% { transform: none; } }
-:is(#app, #loader) .bee .zp.sh-cheer { animation: zpCheer 1.7s ease-in-out; }
-@keyframes zpCheer { 0% { transform: none; } 20% { transform: translateY(-8%) rotate(-6deg); } 40% { transform: translateY(0) rotate(5deg); } 60% { transform: translateY(-6%) rotate(-4deg); } 80% { transform: translateY(0) rotate(2deg); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { :is(#app, #loader) .bee .zp * { animation: none !important; } }
+/* The zombee (js/fx.js zbRig): a canvas a little bigger than the bee's box, drawn by the rig player (js/rig). */
+:is(#app, #loader) .bee canvas.zp { position: absolute; display: block; pointer-events: none; }

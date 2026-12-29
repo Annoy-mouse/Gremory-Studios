@@ -1,7 +1,7 @@
 // Plays one round's book events in order: one handler per event type, each awaiting its animation.
-import { state, wait, waitRaw, h, IMG, anim, countUp, $, tsp } from './util.js';
+import { state, wait, waitRaw, h, IMG, anim, countUp, $, tsp, rand } from './util.js';
 import { sfx, ambience, heartbeat } from './audio.js';
-import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, bee, sprite, clearFx, shutters, helicopter } from './fx.js';
+import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, swarmFlight, offstage, bee, sprite, clearFx, shutters, helicopter } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
 import { oneShot } from './winfx.js';
@@ -118,7 +118,7 @@ export class Round {
     burst(bc.x, bc.y - 100, { n: 16, imgs: ['fx_glass', 'fx_splinters'], size: [40, 110], dist: [200, 520] });
     popText(bmHTML('SWARM BREACH!', 'detailed'), bc.x, bc.y - bc.h / 2 + 40, 'poptext', 500);
     const fly = [];
-    for (let i = 0; i < Math.min(3, e.positions.length); i++) fly.push(beeFlight({ x: bc.x - 900 + i * 60, y: bc.y - 300 + i * 80 }, { x: bc.x + 900, y: bc.y + 200 - i * 120 }, { size: 150, ms: 1100 }));
+    fly.push(swarmFlight(bc, 7, { size: 150, ms: 1100 }));   // from every side
     await wait(350);
     for (let i = 0; i < e.positions.length; i++) {
       const p = e.positions[i];
@@ -300,7 +300,7 @@ export class Round {
     if (e.tier === 'epic') {
       sfx.alarm(); flash('#c060ff', 420); shake(undefined, 16, 520);
       burst(c.x, c.y, { n: 20, imgs: ['fx_slime', 'fx_wax'], size: [50, 130], dist: [200, 620] });
-      beeFlight({ x: c.x - 1000, y: c.y - 200 }, { x: c.x + 1000, y: c.y + 120 }, { size: 170, ms: 1100 });
+      swarmFlight(c, 4, { size: 170, ms: 1100 });
     }
     if (e.tier === 'hidden') {
       sfx.glass(); flash('#fff', 300);
@@ -309,7 +309,7 @@ export class Round {
       shake(undefined, 22, 800);
       await wait(250); flash('#ffd23a', 500); sfx.alarm();
       burst(c.x, c.y, { n: 28, imgs: ['fx_burst', 'fx_slime', 'fx_wax', 'fx_glass'], size: [60, 160], dist: [240, 760], dur: 1100 });
-      for (let i = 0; i < 5; i++) beeFlight({ x: c.x - 1100, y: c.y - 360 + i * 170 }, { x: c.x + 1100, y: c.y + 300 - i * 150 }, { size: 160 + i * 10, ms: 1000 + i * 120 });
+      swarmFlight(c, 9, { size: 180, ms: 1300 });
     }
     await wait({ basic: 900, super: 1200, epic: 1500, hidden: 2400 }[e.tier] || 900);
     await anim(wrap, [{ opacity: 1 }, { opacity: 0 }], { duration: 260 });
@@ -394,7 +394,7 @@ export class Round {
       show(6); shake(door, 22, 500); flash('#a6ff3a', 200);
       txt.innerHTML = 'A ZOMBEE GETS IN!<small>The Swarm meter starts at 1</small>'; txt.style.color = 'var(--blood)';
       splat('fx_splat', c.x, c.y + 260, 300, 500);
-      beeFlight({ x: c.x, y: c.y }, { x: c.x + 1100, y: c.y - 400 }, { size: 220, ms: 1000 });
+      beeFlight({ x: c.x, y: c.y }, offstage(c, rand(-Math.PI, 0), 220), { size: 220, ms: 1000, curve: rand(-0.3, 0.3) });
       sfx.swarmLand();
       this.swarm = 1; this.ui.setMeter(1, this.limit); heartbeat(1);
       this.bee?.calm?.(); this.bee?.mood?.('excited', 2.6);   // the zombee stays in the doorway until the scene fades
@@ -545,13 +545,12 @@ export class Round {
       const c = centerOf(t);
       msg.innerHTML = `THE SWARM ATTACKS THE ${['M', 'A', 'X'][i]}`;
       sfx.swarmLand();
-      // two or three zombees dive in from the side, staggered; the hit lands as the first one arrives
+      // two or three zombees dive in from different sides, staggered; the hit lands as the first one arrives
       const n = 2 + (i === 2 ? 1 : 0);
-      const flights = [];
+      const flights = [], turn = rand(0, Math.PI * 2);
       for (let k = 0; k < n; k++) {
-        const side = (i + k) % 2 ? -1 : 1;
-        const from = { x: c.x + side * 1100, y: c.y - 300 - k * 120 };
-        flights.push(wait(k * 160).then(() => beeFlight(from, { x: c.x, y: c.y }, { size: 220 - k * 30, ms: 900, wobble: 70 })));
+        const from = offstage(c, turn + (k + rand(-0.2, 0.2)) / n * Math.PI * 2, 220);
+        flights.push(wait(k * 160).then(() => beeFlight(from, { x: c.x, y: c.y }, { size: 220 - k * 30, ms: 900, wobble: 40, curve: rand(0.1, 0.35) * (k % 2 ? 1 : -1) })));
       }
       await wait(880);
       shake(t, 14, 360);
