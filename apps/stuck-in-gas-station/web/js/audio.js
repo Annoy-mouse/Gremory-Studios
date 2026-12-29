@@ -51,7 +51,8 @@ const SAMPLE_FILES = {
   sym_W: 'win_beeswax_wild', sym_F: 'win_bloom',
   zbSnore: 'zombee_snore', zbCheer: 'zombee_cheer', zbBlast: 'zombee_zapped', zbCower: 'zombee_whimper',
   zbPoke: 'zombee_poke', zbFrenzy: 'zombee_frenzy', brownout: 'power_flicker',
-  rain: 'rain_loop.wav',   // a seamless 26 s loop, kept as WAV: an mp3 would click at the seam
+  rain: 'rain_loop.mp3',   // a seamless 26 s loop; played between its first and last sound (rainLoop) so the mp3
+                           // encoder's silent padding never makes a click at the seam
 };
 const samples = {};
 function loadSamples() {
@@ -238,6 +239,7 @@ function rainSync() {
   if (want && samples.rain && !loops.rain) {
     const s = ctx.createBufferSource(), g = ctx.createGain();
     s.buffer = samples.rain; s.loop = true;
+    const [ls, le] = rainLoop(samples.rain); s.loopStart = ls; s.loopEnd = le;
     g.gain.value = 0.0001; g.gain.setTargetAtTime(SFX_VOL * 0.32, now(), 0.6);   // quietly under the music
     s.connect(g).connect(master); s.start();
     loops.rain = { g, nodes: [s] };
@@ -277,4 +279,14 @@ function stopLoop(k) {
   const l = loops[k]; if (!l) return;
   try { l.g.gain.setTargetAtTime(0.0001, now(), 0.2); l.nodes.forEach(n => n.stop(now() + 0.6)); } catch (e) { /* already stopped */ }
   delete loops[k];
+}
+
+// The rain's loop points: from its first to its last sound, skipping the silence an mp3 encoder pads either end with.
+function rainLoop(buf) {
+  if (buf._loop) return buf._loop;
+  const c = buf.getChannelData(0), th = 1e-4;
+  let a = 0, b = c.length - 1;
+  while (a < b && Math.abs(c[a]) < th) a++;
+  while (b > a && Math.abs(c[b]) < th) b--;
+  return (buf._loop = [a / buf.sampleRate, (b + 1) / buf.sampleRate]);
 }

@@ -1,7 +1,7 @@
 // Plays one round's book events in order: one handler per event type, each awaiting its animation.
 import { state, wait, waitRaw, h, IMG, anim, countUp, $, tsp, rand } from './util.js';
 import { sfx, ambience, heartbeat } from './audio.js';
-import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, swarmFlight, offstage, bee, sprite, clearFx, shutters, helicopter } from './fx.js';
+import { centerOf, splat, burst, shake, flyText, popText, popCount, banner, flash, beeFlight, swarmFlight, offstage, bee, sprite, clearFx, shutters, helicopter, swarmFill } from './fx.js';
 import { T, money, MODE_NAMES } from './text.js';
 import { bmHTML } from './bmfont.js';
 import { oneShot } from './winfx.js';
@@ -26,10 +26,10 @@ const BONUS_BANNER = {
 
 export function tierOf(x) {
   if (x >= 15000) return { level: 10, name: 'MAX WIN' };
-  if (x >= 100) return { level: 9, name: 'APOCALYPSE WIN' };
-  if (x >= 50) return { level: 8, name: 'EPIC WIN' };
-  if (x >= 30) return { level: 7, name: 'MEGA WIN' };
-  if (x >= 15) return { level: 6, name: 'BIG WIN' };
+  if (x >= 500) return { level: 9, name: 'APOCALYPSE WIN' };
+  if (x >= 150) return { level: 8, name: 'EPIC WIN' };
+  if (x >= 50) return { level: 7, name: 'MEGA WIN' };
+  if (x >= 20) return { level: 6, name: 'BIG WIN' };
   return { level: 0, name: '' };
 }
 
@@ -228,7 +228,7 @@ export class Round {
     popText(bmHTML(`X${e.multiplier}`, 'simple'), bc.x, bc.y - 60, 'poptext mult', 500);
     const from = this.amt(e.lineWin), to = this.amt(e.totalWin);
     const buzz = sfx.countStart();
-    await countUp(from, to, 900, v => this.ui.winMsg(`${T.win} <b>${money(v)}</b>`));
+    await countUp(from, to, 1400, v => this.ui.winMsg(`${T.win} <b>${money(v)}</b>`));
     buzz?.();
     sfx.ding();
     this.lastSpinWin = e.totalWin;
@@ -257,7 +257,7 @@ export class Round {
     if (this.inBonus) this.ui.bonusWin(this.amt(e.amount - this.bonusStart));
     if (e.amount > from) {
       sfx.tally();
-      await countUp(this.amt(from), this.amt(e.amount), 400, v => this.ui.setWin(v));
+      await countUp(this.amt(from), this.amt(e.amount), 700, v => this.ui.setWin(v));
     } else this.ui.setWin(this.amt(e.amount));
   }
 
@@ -446,31 +446,17 @@ export class Round {
   }
 
   async on_overrun(e) {
-    const bc = centerOf(this.board.win);
     sfx.overrun();
-    // Jessica's swarm stages (fx/swarm_stages.webp): a few zombees, the swarm, the Queen with her swarm; then the comb
-    // wall bursts in over the whole screen (fx/swarm_break_land / _port, the reels show through its hole) while the
-    // OVERRUN banner plays, and fades away after it. (The strip's 4th, square cell isn't used.)
-    const st = stripFx('swarm_stages', 4, bc.x, bc.y, Math.min(bc.w, bc.h) * 1.05, 669 / 660, 'swarmstage');
-    if (st) {
-      st.animate([{ transform: 'translate(-50%,-50%) scale(.45)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.8)', opacity: 1 }], { duration: tsp(360, 220, 120), easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'forwards' });
-      await wait(tsp(420, 260, 140)); st.dataset.f = '1'; shake(undefined, 10, 300);
-      st.animate([{ transform: 'translate(-50%,-50%) scale(.8)' }, { transform: 'translate(-50%,-50%) scale(.95)' }], { duration: tsp(400, 240, 120), fill: 'forwards' });
-      await wait(tsp(420, 260, 140)); st.dataset.f = '2'; this.bee?.roar?.(900); flash('#a6ff3a', 260);
-      st.animate([{ transform: 'translate(-50%,-50%) scale(.95)' }, { transform: 'translate(-50%,-50%) scale(1.05)' }], { duration: tsp(560, 320, 160), fill: 'forwards' });
-      await wait(tsp(600, 360, 180)); shake(undefined, 18, 700);
-      st.animate([{ transform: 'translate(-50%,-50%) scale(1.05)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.5)', opacity: 0 }], { duration: tsp(500, 320, 180), fill: 'forwards' }).finished.then(() => st.remove());
-    } else shake(undefined, 18, 700);
-    const brk = h('div', 'swarmbreak');
-    brk.style.backgroundImage = `url(${IMG($('#stage').classList.contains('port') ? 'fx/swarm_break_port' : 'fx/swarm_break_land')})`;
-    $('#stage').appendChild(brk);   // its own layer under .fx (z 40, which clips to the stage) so it covers the whole screen
-    brk.animate([{ opacity: 0, scale: '1.25' }, { opacity: 1, scale: '.98', offset: .7 }, { opacity: 1, scale: '1' }], { duration: tsp(380, 240, 140), easing: 'cubic-bezier(.3,1.2,.5,1)', fill: 'forwards' });
-    splat('fx_splat', bc.x - 200, bc.y, 500, 900);
-    splat('fx_slime', bc.x + 220, bc.y + 60, 420, 900);
+    // Zombees pour in from every side until they cover the screen (fx.js swarmFill), hold through the banner, then
+    // scatter. Nothing else on screen: no Queen, no comb wall, no splats.
+    const sw = swarmFill({ inMs: tsp(1500, 900, 500), outMs: tsp(750, 450, 250) });
+    shake(undefined, 8, 500);
     this.ui.loseDay(e.day);
     this.bee?.calm?.(); this.bee?.mood?.('excited', 4);  // they're in: he celebrates
+    await wait(tsp(1100, 650, 350));
     await banner(`OVERRUN!<small>The swarm broke in on Day ${e.day}</small>`, { cls: 'red', hold: 1300 });
-    brk.animate([{ opacity: 1 }, { opacity: 0, scale: '1.06' }], { duration: tsp(420, 260, 140), fill: 'forwards' }).finished.then(() => brk.remove());
+    sw.scatter();
+    await sw.done;
     heartbeat(0);
   }
 
@@ -491,7 +477,7 @@ export class Round {
     await banner(`RESCUE!<small>The helicopter doubles your bonus win</small>`, { cls: 'green', hold: 900 });
     const before = this.amt(e.bonusWin), after = this.amt(e.bonusWin + e.rescueWin);
     const buzz = sfx.countStart();
-    await countUp(before, after, 1200, v => this.ui.bonusWin(v));
+    await countUp(before, after, 1800, v => this.ui.bonusWin(v));
     buzz?.();
     sfx.ding();
   }

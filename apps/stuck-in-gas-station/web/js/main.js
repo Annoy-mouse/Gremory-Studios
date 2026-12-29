@@ -53,17 +53,20 @@ const PRELOAD = [
   // every symbol's win rig pieces (board.js PARTS)
   ...Object.entries(PARTS).flatMap(([n, r]) => ['calm', 'open', ...r.fly.map(f => f[0])].map(p => `parts/${n}/${p}`)),
 ];
-const LATER = [
-  ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).flatMap(m => [`tile_${m}_land`, `tile_${m}_port`]),
+// Only the layout on show: the bonus cards and backgrounds come in a landscape and a portrait version, and a player
+// who turns the device gets the other one fetched on the spot.
+const LATER = (lay = 'land') => [
+  ...Object.keys(COSTS).filter(m => m !== 'base' && !HUNT[m]).map(m => `tile_${m}_${lay}`),
   'hero_last_stand', 'hero_bloom_season', 'bee_cluster', 'hunt_icon_wide', 'hunt_knob_face',
-  'fx/swarm_stages', 'fx/swarm_break_land', 'fx/swarm_break_port', 'fx/knock', 'fx/heli',
+  'fx/knock', 'fx/heli',
   'card_day4', 'card_shield', 'card_bloom', 'card_breach', 'card_laststand', 'card_max', 'max_letters', 'hive_queen',
   ...['lightning', 'smoke', 'flowers', 'glassbee', 'queen'].map(n => `fx/ex_${n}`),
-  ...['bonus', 'getbonus', 'day4', 'beekeeper', 'bloom', 'laststand', 'queen'].flatMap(n => [`bg_${n}_land`, `bg_${n}_port`]),
+  ...['bonus', 'getbonus', 'day4', 'beekeeper', 'bloom', 'laststand', 'queen'].map(n => `bg_${n}_${lay}`),
 ];
 // two quiet streams side by side, one file at a time each: the bonus art, and the mascot's other clips
 function loadLater() {
-  (async () => { for (const n of LATER) await new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = IMG(n); }); })();
+  const lay = document.getElementById('stage')?.classList.contains('port') ? 'port' : 'land';
+  (async () => { for (const n of LATER(lay)) await new Promise(res => { const im = new Image(); im.onload = im.onerror = res; im.src = IMG(n); }); })();
   zbLoadRest();
 }
 

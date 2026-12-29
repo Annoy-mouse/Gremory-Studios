@@ -12,8 +12,8 @@ import { music } from './music.js';
 
 // Big win steps, in multiples of the bet (same thresholds as tierOf in play.js)
 const WIN_STEPS = [
-  { x: 15, level: 6, name: 'BIG WIN' }, { x: 30, level: 7, name: 'MEGA WIN' }, { x: 50, level: 8, name: 'EPIC WIN' },
-  { x: 100, level: 9, name: 'APOCALYPSE WIN' }, { x: 15000, level: 10, name: 'MAX WIN' },
+  { x: 20, level: 6, name: 'BIG WIN' }, { x: 50, level: 7, name: 'MEGA WIN' }, { x: 150, level: 8, name: 'EPIC WIN' },
+  { x: 500, level: 9, name: 'APOCALYPSE WIN' }, { x: 15000, level: 10, name: 'MAX WIN' },
 ];
 
 const DAY_MULTS = [1, 2, 3, 4, 6, 8, 10];
@@ -274,7 +274,7 @@ export class UI {
     $('#bwHex').src = IMG('fx/hex_win_frame'); $('#bwCrown').src = IMG('fx/hive_queen_crown');
     this.fitText($('#bwAmount'), money(amount), 17, 'simple');
     const bet = x > 0 ? amount / x : 0;
-    const steps = WIN_STEPS.filter(s => s.x <= Math.max(x, 15) && s.level <= tier.level);
+    const steps = WIN_STEPS.filter(s => s.x <= Math.max(x, 20) && s.level <= tier.level);
     let at = 0;
     const show = (s, pop) => {
       o.className = `overlay on l${s.level}`;
@@ -292,7 +292,7 @@ export class UI {
     o.onclick = () => { state.skipCount = true; };
     let last = 0;
     const buzz = sfx.countStart();   // her count-up buzz; the synth ticks only if it isn't loaded
-    await countUp(0, amount, 1800 + (steps.length - 1) * 1100, (v, k) => {
+    await countUp(0, amount, 2800 + (steps.length - 1) * 1700, (v, k) => {
       bmText($('#bwAmount'), money(v), 'simple');
       if (!buzz && k - last > 0.06) { sfx.tick(); last = k; }
       while (bet > 0 && at + 1 < steps.length && v >= steps[at + 1].x * bet) {
@@ -326,7 +326,7 @@ export class UI {
     if (!(tier.level >= 6 && amount > 0 && music.stinger())) sfx.bigWin();
     if (amount > 0) burst.start(o, Math.max(tier.level, 6));
     const buzz = amount > 0 ? sfx.countStart() : null;
-    await countUp(0, amount, amount > 0 ? 1800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
+    await countUp(0, amount, amount > 0 ? 2800 : 10, v => bmText($('#bwAmount'), money(v), 'simple'));
     buzz?.();
     if (amount > 0) sfx.ding();
     await this.holdResult(o, tsp(2200, 900, 500));
@@ -597,7 +597,7 @@ export class UI {
 <table><tr><th>Mode</th><th>${social ? 'Play amount' : 'Cost'}</th><th>At ${money(bet)}</th><th>RTP</th><th>Max win</th></tr>${costRows}</table>
 <p>${BUY_ORDER.map(m => `<b>${MODE_NAMES[m]}:</b> ${MODE_BLURB[m]}`).join('<br>')}</p>
 <p>The maximum win is 15,000x the ${betW} in every mode. A round that reaches it ends at once.</p>
-<p>Win celebrations are for show only and don't change any result: BIG WIN from 15x the ${betW}, MEGA WIN from 30x, EPIC WIN from 50x, APOCALYPSE WIN from 100x and MAX WIN at 15,000x.</p>
+<p>Win celebrations are for show only and don't change any result: BIG WIN from 20x the ${betW}, MEGA WIN from 50x, EPIC WIN from 150x, APOCALYPSE WIN from 500x and MAX WIN at 15,000x.</p>
 <h3>How to play</h3>
 <table>
 <tr><td>SPIN or the space bar</td><td>Plays one round at the current ${betW}. Press again while the reels spin to stop them faster.</td></tr>

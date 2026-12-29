@@ -125,10 +125,10 @@ function info(app) {
 
         head('Win celebrations', true),
         guide([
-          { src: art('fx/plaque_big'), title: 'Big win', text: `A round that wins 15x the ${betW} or more.` },
-          { src: art('fx/plaque_mega'), title: 'Mega win', text: `30x the ${betW} or more.` },
-          { src: art('fx/plaque_epic'), title: 'Epic win', text: `50x the ${betW} or more.` },
-          { src: art('fx/hex_win_frame'), title: 'Apocalypse win', text: `100x the ${betW} or more.` },
+          { src: art('fx/plaque_big'), title: 'Big win', text: `A round that wins 20x the ${betW} or more.` },
+          { src: art('fx/plaque_mega'), title: 'Mega win', text: `50x the ${betW} or more.` },
+          { src: art('fx/plaque_epic'), title: 'Epic win', text: `150x the ${betW} or more.` },
+          { src: art('fx/hex_win_frame'), title: 'Apocalypse win', text: `500x the ${betW} or more.` },
           { src: art('fx/hive_queen_crown'), title: 'Max win', text: `The maximum win of 15,000x the ${betW}.` },
         ]),
         txt('The count-up climbs through each title in turn. Celebrations are for show only and never change a win. Tap to jump to the final amount, and tap again to close it.'),

@@ -87,13 +87,12 @@ The tier comes from the win as a multiple of the bet: Engine says "final win amo
 
 | Tier | Win (x bet) | Celebration |
 |---|---|---|
-| Small | under 2x | The win counter ticks; winning symbols pop with a comic "!" |
-| Nice | 2x to 10x | Caption box: "NICE." Rain pauses for a beat |
-| Big | 10x to 50x | "BIG WIN." Neon flickers to full brightness and a coin-sound counter rolls up |
-| Huge | 50x to 250x | "HUGE." The camera shakes and a halftone burst fills the screen; the swarm scatters off the glass |
-| Legendary | 250x to 1,000x | "LEGENDARY." A full comic page, three panels of the survivors celebrating |
-| Survivor | 1,000x and up | "YOU SURVIVED." The dawn scene floods in and the helicopter flies over the station |
-| Max Win | 15,000x | The round ends at once (the max win caps the round) with a special "MAX WIN" splash page and its own stinger |
+| Line win | under 20x | The win counter rolls up; winning symbols play their animation inside a honeycomb frame on a clean yellow line |
+| Big Win | 20x to 50x | "BIG WIN" on the wooden plaque; the amount rolls up and the zombee cheers |
+| Mega Win | 50x to 150x | Climbs to "MEGA WIN" on the winged panel as the counter passes 50x |
+| Epic Win | 150x to 500x | Climbs to "EPIC WIN" on the riveted plaque |
+| Apocalypse Win | 500x to 15,000x | Climbs to "APOCALYPSE WIN" in the honeycomb frame |
+| Max Win | 15,000x | The round ends at once (the max win caps the round) with a special "MAX WIN" splash and its own stinger |
 
 Fast play shortens the celebrations but never skips the final win amount, the winning symbols or the multiplier values (front-end rules on fastplay).
 

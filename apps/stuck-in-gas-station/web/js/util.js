@@ -27,7 +27,7 @@ export function countUp(from, to, ms, onStep) {
     const t0 = performance.now(), d = Math.max(1, sp(ms));
     const step = t => {
       const k = Math.max(0, Math.min(1, (t - t0) / d));   // a frame stamped before t0 made the count dip below its start
-      const e = 1 - Math.pow(1 - k, 3);
+      const e = 0.45 * k + 0.55 * (1 - (1 - k) * (1 - k));   // a steady roll that eases in to the total, no rush then crawl
       onStep(from + (to - from) * e, k);
       if (k < 1 && !state.skipCount) requestAnimationFrame(step); else { onStep(to, 1); res(); }
     };

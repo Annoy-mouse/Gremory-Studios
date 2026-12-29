@@ -429,3 +429,67 @@ export function roamingBee(parent, zone) {
   requestAnimationFrame(step);
   return b;
 }
+
+// The Overrun: zombees pour in from every side until they cover the screen, hover in a churning mass, then scatter
+// when scatter() is called. Every bee is one of six wing-flap frames of the rig bee, drawn once, so the whole swarm is
+// a single canvas over the stage however many fly. Returns { done, scatter }.
+let swarmFrames = null;
+function bakeSwarm() {
+  if (swarmFrames || !rigData) return swarmFrames;
+  const pb = new Playback(rigData.rig), PX = 220, W = 600 + ZB.l + ZB.r, H = 574 + ZB.t + ZB.b, u = PX / 600;
+  pb.play('idle', { loop: true, mix: 0 });
+  swarmFrames = Array.from({ length: 6 }, (_, i) => {
+    const c = document.createElement('canvas'); c.width = Math.round(W * u); c.height = Math.round(H * u);
+    pb.cur.time = i * 0.2 / 6; pb.update(0);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    drawPose(g, solve(rigData.rig, pb.pose()), rigData.textures, [ZB.scale * u, 0, 0, ZB.scale * u, (ZB.ox + ZB.l) * u, (ZB.oy + ZB.t) * u]);
+    return c;
+  });
+  return swarmFrames;
+}
+export function swarmFill({ inMs = 1500, outMs = 750 } = {}) {
+  const frames = bakeSwarm(), W = stage.offsetWidth || 1920, Ht = stage.offsetHeight || 1080;
+  const cv = h('canvas', 'swarmfill'); cv.width = W; cv.height = Ht;
+  stage.appendChild(cv);
+  const g = cv.getContext('2d'), still = reduced(), t0 = performance.now();
+  // targets on a jittered grid so the mass covers the screen with no holes; bigger bees nearer (drawn last)
+  const cell = 128, cols = Math.ceil(W / cell) + 1, rows = Math.ceil(Ht / cell) + 1, bs = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const tx = (c - 0.5 + rand(0, 1)) * cell, ty = (r - 0.5 + rand(0, 1)) * cell, a = Math.atan2(ty - Ht / 2, tx - W / 2) + rand(-0.5, 0.5);
+    const from = offstage({ x: W / 2, y: Ht / 2 }, a + Math.PI + rand(-0.4, 0.4), 260), out = offstage({ x: tx, y: ty }, a + rand(-0.5, 0.5), 260);
+    bs.push({ tx, ty, from, out, s: rand(170, 300), d: rand(0, inMs * 0.55), f: rand(0, 6), fr: rand(26, 34), ph: rand(0, 6.3), rr: rand(6, 16), lean: 0 });
+  }
+  bs.sort((a, b) => a.s - b.s);
+  let sc = null, raf = 0, end;
+  const done = new Promise(res => { end = res; });
+  const ease = t => 1 - (1 - t) ** 3, easeIn = t => t * t;
+  const tick = now => {
+    const t = now - t0; g.clearRect(0, 0, W, Ht);
+    let alive = 0;
+    for (const b of bs) {
+      let x, y, k;
+      const hx = b.tx + Math.cos(t / 260 + b.ph) * b.rr, hy = b.ty + Math.sin(t / 210 + b.ph * 1.3) * b.rr;   // churning hover
+      if (still) { x = b.tx; y = b.ty; }
+      else if (t < b.d) continue;
+      else if ((k = (t - b.d) / (inMs * 0.45)) < 1) { const e = ease(k); x = b.from.x + (hx - b.from.x) * e; y = b.from.y + (hy - b.from.y) * e; }
+      else { x = hx; y = hy; }
+      if (sc !== null) {
+        const q = (now - sc - b.d * 0.3) / outMs;
+        if (q > 0) { if (q >= 1) continue; const e = easeIn(q); x += (b.out.x - x) * e; y += (b.out.y - y) * e; }
+      }
+      alive++;
+      const vx = x - (b.px ?? x); b.px = x; b.lean += (Math.max(-28, Math.min(28, vx * 1.5)) - b.lean) * 0.2;
+      const img = frames ? frames[Math.floor(b.f + t / 1000 * b.fr) % 6] : null;
+      if (!img) continue;
+      const w = b.s, hh = w * img.height / img.width;
+      g.setTransform(1, 0, 0, 1, x, y); g.rotate(b.lean * Math.PI / 180);
+      g.drawImage(img, -w / 2, -hh / 2, w, hh);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (sc !== null && !alive) { cv.remove(); end(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  if (still) cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  return { done, scatter: () => { if (sc === null) sc = performance.now(); if (still) { cancelAnimationFrame(raf); cv.remove(); end(); } } };
+}
