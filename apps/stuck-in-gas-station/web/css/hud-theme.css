@@ -166,3 +166,7 @@
    shared size they read smaller than the others; scaled up to match (scale, not transform: the HUD floats them). */
 #hudRoot .scene img.hero[src*="hero_last_stand"] { scale: 1.32; transform-origin: 50% 60%; }
 #hudRoot .scene img.hero[src*="hero_bloom_season"] { scale: 1.12; transform-origin: 50% 70%; }
+
+/* ---- the corner groups beside the reel frame (js/hud.js measures the shift; 0 leaves them at the screen edge) ---- */
+#hudRoot .side.left { translate: var(--zb-side-l, 0px) 0; }
+#hudRoot .side.right { translate: calc(-1 * var(--zb-side-r, 0px)) 0; }

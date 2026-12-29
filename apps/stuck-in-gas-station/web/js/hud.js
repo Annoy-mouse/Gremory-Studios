@@ -366,6 +366,24 @@ export function initHud(app, root) {
   };
   const watch = id => { const rec = events.get(id); if (rec && !app.busy && !app.auto) replay(rec, true); };
 
+  // The two corner groups sit beside the reel frame instead of out at the screen edges: each one's gap to the frame is
+  // measured on every resize and the group moves in until it is GAP px from the frame (never past the 16 px edge it
+  // starts at, so narrow and portrait screens keep the bundle's own layout).
+  const GAP = 28;
+  const hug = () => {
+    const fr = document.querySelector('#board .fr-art') || document.getElementById('board');
+    const L = root.querySelector('.side.left'), R = root.querySelector('.side.right');
+    if (!fr || !L || !R) return;
+    root.style.removeProperty('--zb-side-l'); root.style.removeProperty('--zb-side-r');
+    const f = fr.getBoundingClientRect(), l = L.getBoundingClientRect(), r = R.getBoundingClientRect();
+    const inL = f.left - GAP - l.right, inR = r.left - (f.right + GAP);
+    if (inL > 0) root.style.setProperty('--zb-side-l', `${inL}px`);
+    if (inR > 0) root.style.setProperty('--zb-side-r', `${inR}px`);
+  };
+  new ResizeObserver(hug).observe(document.getElementById('board'));
+  addEventListener('resize', () => requestAnimationFrame(hug));
+  setTimeout(hug, 0);
+
   return {
     sync,
     hud,
